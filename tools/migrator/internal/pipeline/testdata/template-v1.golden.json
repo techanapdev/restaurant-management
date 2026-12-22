@@ -1,0 +1,1597 @@
+{
+ "data": {
+  "categories": [
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#หมวด",
+    "row": 3,
+    "key": "C01",
+    "name": "ข้าวราด",
+    "sort": 1
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#หมวด",
+    "row": 4,
+    "key": "C02",
+    "name": "ก๋วยเตี๋ยว",
+    "sort": 2
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#หมวด",
+    "row": 5,
+    "key": "C03",
+    "name": "กับข้าว",
+    "sort": 3
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#หมวด",
+    "row": 6,
+    "key": "C04",
+    "name": "ของทอด",
+    "sort": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#หมวด",
+    "row": 7,
+    "key": "C05",
+    "name": "ของหวาน",
+    "sort": 5
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#หมวด",
+    "row": 8,
+    "key": "C06",
+    "name": "เครื่องดื่ม",
+    "sort": 6
+   }
+  ],
+  "modifier_groups": [
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#กลุ่มตัวเลือก",
+    "row": 3,
+    "key": "G01",
+    "name": "ระดับความเผ็ด",
+    "min": 1,
+    "max": 1,
+    "sort": 3
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#กลุ่มตัวเลือก",
+    "row": 4,
+    "key": "G02",
+    "name": "ท็อปปิ้ง",
+    "min": 0,
+    "max": 3,
+    "sort": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#กลุ่มตัวเลือก",
+    "row": 5,
+    "key": "G03",
+    "name": "ความหวาน",
+    "min": 0,
+    "max": 1,
+    "sort": 5
+   }
+  ],
+  "modifier_options": [
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ตัวเลือก",
+    "row": 3,
+    "key": "O01",
+    "group_key": "G01",
+    "name": "ไม่เผ็ด",
+    "delta": 0,
+    "sort": 3
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ตัวเลือก",
+    "row": 4,
+    "key": "O02",
+    "group_key": "G01",
+    "name": "เผ็ดน้อย",
+    "delta": 0,
+    "sort": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ตัวเลือก",
+    "row": 5,
+    "key": "O03",
+    "group_key": "G01",
+    "name": "เผ็ดกลาง",
+    "delta": 0,
+    "sort": 5
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ตัวเลือก",
+    "row": 6,
+    "key": "O04",
+    "group_key": "G01",
+    "name": "เผ็ดมาก",
+    "delta": 0,
+    "sort": 6
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ตัวเลือก",
+    "row": 7,
+    "key": "O05",
+    "group_key": "G02",
+    "name": "ไข่ดาว",
+    "delta": 1000,
+    "sort": 7
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ตัวเลือก",
+    "row": 8,
+    "key": "O06",
+    "group_key": "G02",
+    "name": "ไข่เจียว",
+    "delta": 1500,
+    "sort": 8
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ตัวเลือก",
+    "row": 9,
+    "key": "O07",
+    "group_key": "G02",
+    "name": "กุ้งเพิ่ม",
+    "delta": 3000,
+    "sort": 9
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ตัวเลือก",
+    "row": 10,
+    "key": "O08",
+    "group_key": "G03",
+    "name": "หวานน้อย",
+    "delta": 0,
+    "sort": 10
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ตัวเลือก",
+    "row": 11,
+    "key": "O09",
+    "group_key": "G03",
+    "name": "ไม่หวาน",
+    "delta": 0,
+    "sort": 11
+   }
+  ],
+  "items": [
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 3,
+    "key": "M001",
+    "category_key": "C01",
+    "name": "ข้าวกะเพราหมูสับ",
+    "sku": "SKU-001",
+    "price": 7500,
+    "available": true,
+    "sort": 3
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 4,
+    "key": "M002",
+    "category_key": "C01",
+    "name": "ข้าวกะเพราไก่",
+    "sku": "SKU-002",
+    "price": 8500,
+    "available": true,
+    "sort": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 5,
+    "key": "M003",
+    "category_key": "C01",
+    "name": "ข้าวผัดหมู",
+    "sku": "SKU-003",
+    "price": 5000,
+    "available": true,
+    "sort": 5
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 6,
+    "key": "M004",
+    "category_key": "C01",
+    "name": "ข้าวผัดกุ้ง",
+    "sku": "SKU-004",
+    "price": 6000,
+    "available": true,
+    "sort": 6
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 7,
+    "key": "M005",
+    "category_key": "C01",
+    "name": "ข้าวหมูกระเทียม",
+    "sku": "SKU-005",
+    "price": 7000,
+    "available": true,
+    "sort": 7
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 8,
+    "key": "M006",
+    "category_key": "C01",
+    "name": "ข้าวพริกแกงหมู",
+    "sku": "SKU-006",
+    "price": 6000,
+    "available": true,
+    "sort": 8
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 9,
+    "key": "M007",
+    "category_key": "C01",
+    "name": "ข้าวไข่เจียวหมูสับ",
+    "sku": "SKU-007",
+    "price": 6000,
+    "available": true,
+    "sort": 9
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 10,
+    "key": "M008",
+    "category_key": "C01",
+    "name": "ข้าวคะน้าหมูกรอบ",
+    "sku": "SKU-008",
+    "price": 7000,
+    "available": true,
+    "sort": 10
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 11,
+    "key": "M009",
+    "category_key": "C01",
+    "name": "ข้าวหน้าเป็ด",
+    "sku": "SKU-009",
+    "price": 5500,
+    "available": true,
+    "sort": 11
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 12,
+    "key": "M010",
+    "category_key": "C01",
+    "name": "ข้าวผัดพริกเผาทะเล",
+    "sku": "SKU-010",
+    "price": 5000,
+    "available": true,
+    "sort": 12
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 13,
+    "key": "M011",
+    "category_key": "C02",
+    "name": "ก๋วยเตี๋ยวต้มยำหมู",
+    "sku": "SKU-011",
+    "price": 5500,
+    "available": true,
+    "sort": 13
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 14,
+    "key": "M012",
+    "category_key": "C02",
+    "name": "ก๋วยเตี๋ยวเรือ",
+    "sku": "SKU-012",
+    "price": 6500,
+    "available": true,
+    "sort": 14
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 15,
+    "key": "M013",
+    "category_key": "C02",
+    "name": "เส้นใหญ่ราดหน้า",
+    "sku": "SKU-013",
+    "price": 7500,
+    "available": true,
+    "sort": 15
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 16,
+    "key": "M014",
+    "category_key": "C02",
+    "name": "ผัดซีอิ๊วหมู",
+    "sku": "SKU-014",
+    "price": 8500,
+    "available": true,
+    "sort": 16
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 17,
+    "key": "M015",
+    "category_key": "C02",
+    "name": "ผัดไทยกุ้งสด",
+    "sku": "SKU-015",
+    "price": 5000,
+    "available": true,
+    "sort": 17
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 18,
+    "key": "M016",
+    "category_key": "C02",
+    "name": "บะหมี่เกี๊ยวหมูแดง",
+    "sku": "SKU-016",
+    "price": 8000,
+    "available": true,
+    "sort": 18
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 19,
+    "key": "M017",
+    "category_key": "C02",
+    "name": "เย็นตาโฟ",
+    "sku": "SKU-017",
+    "price": 9000,
+    "available": true,
+    "sort": 19
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 20,
+    "key": "M018",
+    "category_key": "C02",
+    "name": "สุกี้น้ำ",
+    "sku": "SKU-018",
+    "price": 9000,
+    "available": true,
+    "sort": 20
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 21,
+    "key": "M019",
+    "category_key": "C03",
+    "name": "ต้มยำกุ้งน้ำข้น",
+    "sku": "SKU-019",
+    "price": 15000,
+    "available": true,
+    "sort": 21
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 22,
+    "key": "M020",
+    "category_key": "C03",
+    "name": "แกงเขียวหวานไก่",
+    "sku": "SKU-020",
+    "price": 8000,
+    "available": true,
+    "sort": 22
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 23,
+    "key": "M021",
+    "category_key": "C03",
+    "name": "ผัดผักบุ้งไฟแดง",
+    "sku": "SKU-021",
+    "price": 21000,
+    "available": true,
+    "sort": 23
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 24,
+    "key": "M022",
+    "category_key": "C03",
+    "name": "ไข่เจียวปู",
+    "sku": "SKU-022",
+    "price": 18000,
+    "available": true,
+    "sort": 24
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 25,
+    "key": "M023",
+    "category_key": "C03",
+    "name": "ต้มจืดเต้าหู้หมูสับ",
+    "sku": "SKU-023",
+    "price": 18000,
+    "available": true,
+    "sort": 25
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 26,
+    "key": "M024",
+    "category_key": "C03",
+    "name": "ปลากะพงนึ่งมะนาว",
+    "sku": "SKU-024",
+    "price": 15000,
+    "available": true,
+    "sort": 26
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 27,
+    "key": "M025",
+    "category_key": "C03",
+    "name": "ยำวุ้นเส้น",
+    "sku": "SKU-025",
+    "price": 20000,
+    "available": true,
+    "sort": 27
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 28,
+    "key": "M026",
+    "category_key": "C03",
+    "name": "ลาบหมู",
+    "sku": "SKU-026",
+    "price": 14000,
+    "available": true,
+    "sort": 28
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 29,
+    "key": "M027",
+    "category_key": "C03",
+    "name": "ส้มตำไทย",
+    "sku": "SKU-027",
+    "price": 23000,
+    "available": true,
+    "sort": 29
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 30,
+    "key": "M028",
+    "category_key": "C03",
+    "name": "แกงส้มชะอม",
+    "sku": "SKU-028",
+    "price": 21000,
+    "available": true,
+    "sort": 30
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 31,
+    "key": "M029",
+    "category_key": "C04",
+    "name": "หมูทอดกระเทียม",
+    "sku": "SKU-029",
+    "price": 6000,
+    "available": true,
+    "sort": 31
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 32,
+    "key": "M030",
+    "category_key": "C04",
+    "name": "ไก่ทอดน้ำปลา",
+    "sku": "SKU-030",
+    "price": 7000,
+    "available": true,
+    "sort": 32
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 33,
+    "key": "M031",
+    "category_key": "C04",
+    "name": "ปีกไก่ทอด",
+    "sku": "SKU-031",
+    "price": 9000,
+    "available": true,
+    "sort": 33
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 34,
+    "key": "M032",
+    "category_key": "C04",
+    "name": "เฟรนช์ฟรายส์",
+    "sku": "SKU-032",
+    "price": 8500,
+    "available": true,
+    "sort": 34
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 35,
+    "key": "M033",
+    "category_key": "C04",
+    "name": "ทอดมันปลา",
+    "sku": "SKU-033",
+    "price": 9000,
+    "available": true,
+    "sort": 35
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 36,
+    "key": "M034",
+    "category_key": "C04",
+    "name": "เปาะเปี๊ยะทอด",
+    "sku": "SKU-034",
+    "price": 7500,
+    "available": true,
+    "sort": 36
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 37,
+    "key": "M035",
+    "category_key": "C05",
+    "name": "บัวลอยไข่หวาน",
+    "sku": "SKU-035",
+    "price": 6000,
+    "available": true,
+    "sort": 37
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 38,
+    "key": "M036",
+    "category_key": "C05",
+    "name": "ข้าวเหนียวมะม่วง",
+    "sku": "SKU-036",
+    "price": 4500,
+    "available": true,
+    "sort": 38
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 39,
+    "key": "M037",
+    "category_key": "C05",
+    "name": "ทับทิมกรอบ",
+    "sku": "SKU-037",
+    "price": 5500,
+    "available": true,
+    "sort": 39
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 40,
+    "key": "M038",
+    "category_key": "C05",
+    "name": "ขนมปังปิ้งสังขยา",
+    "sku": "SKU-038",
+    "price": 4500,
+    "available": true,
+    "sort": 40
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 41,
+    "key": "M039",
+    "category_key": "C05",
+    "name": "ไอศกรีมกะทิ",
+    "sku": "SKU-039",
+    "price": 5500,
+    "available": true,
+    "sort": 41
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 42,
+    "key": "M040",
+    "category_key": "C06",
+    "name": "ชาไทยเย็น",
+    "sku": "SKU-040",
+    "price": 4000,
+    "available": true,
+    "sort": 42
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 43,
+    "key": "M041",
+    "category_key": "C06",
+    "name": "ชาเขียวเย็น",
+    "sku": "SKU-041",
+    "price": 5000,
+    "available": true,
+    "sort": 43
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 44,
+    "key": "M042",
+    "category_key": "C06",
+    "name": "กาแฟเย็น",
+    "sku": "SKU-042",
+    "price": 2000,
+    "available": true,
+    "sort": 44
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 45,
+    "key": "M043",
+    "category_key": "C06",
+    "name": "โอเลี้ยง",
+    "sku": "SKU-043",
+    "price": 2000,
+    "available": true,
+    "sort": 45
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 46,
+    "key": "M044",
+    "category_key": "C06",
+    "name": "น้ำมะนาวโซดา",
+    "sku": "SKU-044",
+    "price": 3000,
+    "available": true,
+    "sort": 46
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 47,
+    "key": "M045",
+    "category_key": "C06",
+    "name": "น้ำเปล่า",
+    "sku": "SKU-045",
+    "price": 2000,
+    "available": true,
+    "sort": 47
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 48,
+    "key": "M046",
+    "category_key": "C06",
+    "name": "โค้ก",
+    "sku": "SKU-046",
+    "price": 3000,
+    "available": true,
+    "sort": 48
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 49,
+    "key": "M047",
+    "category_key": "C06",
+    "name": "น้ำส้มคั้น",
+    "sku": "SKU-047",
+    "price": 3000,
+    "available": true,
+    "sort": 49
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 56,
+    "key": "M906",
+    "category_key": "C06",
+    "name": "น้ำแข็งเปล่า",
+    "price": 0,
+    "available": true,
+    "sort": 56
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 57,
+    "key": "M907",
+    "category_key": "C05",
+    "name": "ลอดช่องน้ำกะทิ",
+    "price": 3500,
+    "available": true,
+    "sort": 57
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+    "row": 58,
+    "key": "M908",
+    "category_key": "C03",
+    "name": "ปลาช่อนลุยสวน",
+    "description": "เมนูพิเศษสั่งล่วงหน้า",
+    "price": 125000,
+    "available": false,
+    "sort": 58
+   }
+  ],
+  "branch_prices": [
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 3,
+    "item_key": "M001",
+    "branch": "SIM-T2",
+    "price": 8000
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 4,
+    "item_key": "M001",
+    "branch": "SIM-T1",
+    "available": false
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 5,
+    "item_key": "M007",
+    "branch": "SIM-T2",
+    "price": 6500
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 6,
+    "item_key": "M013",
+    "branch": "SIM-T2",
+    "price": 8000
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 7,
+    "item_key": "M018",
+    "branch": "SIM-T1",
+    "available": false
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 8,
+    "item_key": "M019",
+    "branch": "SIM-T2",
+    "price": 15500
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 9,
+    "item_key": "M025",
+    "branch": "SIM-T2",
+    "price": 20500
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 10,
+    "item_key": "M031",
+    "branch": "SIM-T2",
+    "price": 9500
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 11,
+    "item_key": "M035",
+    "branch": "SIM-T1",
+    "available": false
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 12,
+    "item_key": "M037",
+    "branch": "SIM-T2",
+    "price": 6000
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+    "row": 13,
+    "item_key": "M043",
+    "branch": "SIM-T2",
+    "price": 2500
+   }
+  ],
+  "item_modifiers": [
+   {
+    "item_key": "M001",
+    "group_key": "G01",
+    "sort": 3
+   },
+   {
+    "item_key": "M001",
+    "group_key": "G02",
+    "sort": 4
+   },
+   {
+    "item_key": "M002",
+    "group_key": "G01",
+    "sort": 5
+   },
+   {
+    "item_key": "M002",
+    "group_key": "G02",
+    "sort": 6
+   },
+   {
+    "item_key": "M003",
+    "group_key": "G01",
+    "sort": 7
+   },
+   {
+    "item_key": "M003",
+    "group_key": "G02",
+    "sort": 8
+   },
+   {
+    "item_key": "M004",
+    "group_key": "G01",
+    "sort": 9
+   },
+   {
+    "item_key": "M004",
+    "group_key": "G02",
+    "sort": 10
+   },
+   {
+    "item_key": "M005",
+    "group_key": "G01",
+    "sort": 11
+   },
+   {
+    "item_key": "M005",
+    "group_key": "G02",
+    "sort": 12
+   },
+   {
+    "item_key": "M006",
+    "group_key": "G01",
+    "sort": 13
+   },
+   {
+    "item_key": "M006",
+    "group_key": "G02",
+    "sort": 14
+   },
+   {
+    "item_key": "M007",
+    "group_key": "G01",
+    "sort": 15
+   },
+   {
+    "item_key": "M007",
+    "group_key": "G02",
+    "sort": 16
+   },
+   {
+    "item_key": "M008",
+    "group_key": "G01",
+    "sort": 17
+   },
+   {
+    "item_key": "M008",
+    "group_key": "G02",
+    "sort": 18
+   },
+   {
+    "item_key": "M009",
+    "group_key": "G01",
+    "sort": 19
+   },
+   {
+    "item_key": "M009",
+    "group_key": "G02",
+    "sort": 20
+   },
+   {
+    "item_key": "M010",
+    "group_key": "G01",
+    "sort": 21
+   },
+   {
+    "item_key": "M010",
+    "group_key": "G02",
+    "sort": 22
+   },
+   {
+    "item_key": "M011",
+    "group_key": "G01",
+    "sort": 23
+   },
+   {
+    "item_key": "M011",
+    "group_key": "G02",
+    "sort": 24
+   },
+   {
+    "item_key": "M012",
+    "group_key": "G01",
+    "sort": 25
+   },
+   {
+    "item_key": "M012",
+    "group_key": "G02",
+    "sort": 26
+   },
+   {
+    "item_key": "M013",
+    "group_key": "G01",
+    "sort": 27
+   },
+   {
+    "item_key": "M013",
+    "group_key": "G02",
+    "sort": 28
+   },
+   {
+    "item_key": "M014",
+    "group_key": "G01",
+    "sort": 29
+   },
+   {
+    "item_key": "M014",
+    "group_key": "G02",
+    "sort": 30
+   },
+   {
+    "item_key": "M015",
+    "group_key": "G01",
+    "sort": 31
+   },
+   {
+    "item_key": "M015",
+    "group_key": "G02",
+    "sort": 32
+   },
+   {
+    "item_key": "M016",
+    "group_key": "G01",
+    "sort": 33
+   },
+   {
+    "item_key": "M016",
+    "group_key": "G02",
+    "sort": 34
+   },
+   {
+    "item_key": "M017",
+    "group_key": "G01",
+    "sort": 35
+   },
+   {
+    "item_key": "M017",
+    "group_key": "G02",
+    "sort": 36
+   },
+   {
+    "item_key": "M018",
+    "group_key": "G01",
+    "sort": 37
+   },
+   {
+    "item_key": "M018",
+    "group_key": "G02",
+    "sort": 38
+   },
+   {
+    "item_key": "M019",
+    "group_key": "G01",
+    "sort": 39
+   },
+   {
+    "item_key": "M019",
+    "group_key": "G02",
+    "sort": 40
+   },
+   {
+    "item_key": "M020",
+    "group_key": "G01",
+    "sort": 41
+   },
+   {
+    "item_key": "M020",
+    "group_key": "G02",
+    "sort": 42
+   },
+   {
+    "item_key": "M021",
+    "group_key": "G01",
+    "sort": 43
+   },
+   {
+    "item_key": "M021",
+    "group_key": "G02",
+    "sort": 44
+   },
+   {
+    "item_key": "M022",
+    "group_key": "G01",
+    "sort": 45
+   },
+   {
+    "item_key": "M022",
+    "group_key": "G02",
+    "sort": 46
+   },
+   {
+    "item_key": "M023",
+    "group_key": "G01",
+    "sort": 47
+   },
+   {
+    "item_key": "M023",
+    "group_key": "G02",
+    "sort": 48
+   },
+   {
+    "item_key": "M024",
+    "group_key": "G01",
+    "sort": 49
+   },
+   {
+    "item_key": "M024",
+    "group_key": "G02",
+    "sort": 50
+   },
+   {
+    "item_key": "M025",
+    "group_key": "G01",
+    "sort": 51
+   },
+   {
+    "item_key": "M025",
+    "group_key": "G02",
+    "sort": 52
+   },
+   {
+    "item_key": "M026",
+    "group_key": "G01",
+    "sort": 53
+   },
+   {
+    "item_key": "M026",
+    "group_key": "G02",
+    "sort": 54
+   },
+   {
+    "item_key": "M027",
+    "group_key": "G01",
+    "sort": 55
+   },
+   {
+    "item_key": "M027",
+    "group_key": "G02",
+    "sort": 56
+   },
+   {
+    "item_key": "M028",
+    "group_key": "G01",
+    "sort": 57
+   },
+   {
+    "item_key": "M028",
+    "group_key": "G02",
+    "sort": 58
+   },
+   {
+    "item_key": "M040",
+    "group_key": "G03",
+    "sort": 59
+   },
+   {
+    "item_key": "M041",
+    "group_key": "G03",
+    "sort": 60
+   },
+   {
+    "item_key": "M042",
+    "group_key": "G03",
+    "sort": 61
+   },
+   {
+    "item_key": "M043",
+    "group_key": "G03",
+    "sort": 62
+   },
+   {
+    "item_key": "M044",
+    "group_key": "G03",
+    "sort": 63
+   },
+   {
+    "item_key": "M045",
+    "group_key": "G03",
+    "sort": 64
+   },
+   {
+    "item_key": "M046",
+    "group_key": "G03",
+    "sort": 65
+   },
+   {
+    "item_key": "M047",
+    "group_key": "G03",
+    "sort": 66
+   }
+  ],
+  "tables": [
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 3,
+    "key": "SIM-T1-T01",
+    "branch": "SIM-T1",
+    "label": "T1",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 4,
+    "key": "SIM-T1-T02",
+    "branch": "SIM-T1",
+    "label": "T2",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 5,
+    "key": "SIM-T1-T03",
+    "branch": "SIM-T1",
+    "label": "T3",
+    "zone": "ในร้าน",
+    "seats": 6
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 6,
+    "key": "SIM-T1-T04",
+    "branch": "SIM-T1",
+    "label": "T4",
+    "zone": "ในร้าน",
+    "seats": 2
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 7,
+    "key": "SIM-T1-T05",
+    "branch": "SIM-T1",
+    "label": "T5",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 8,
+    "key": "SIM-T1-T06",
+    "branch": "SIM-T1",
+    "label": "T6",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 9,
+    "key": "SIM-T1-T07",
+    "branch": "SIM-T1",
+    "label": "T7",
+    "zone": "ในร้าน",
+    "seats": 6
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 10,
+    "key": "SIM-T1-T08",
+    "branch": "SIM-T1",
+    "label": "T8",
+    "zone": "ในร้าน",
+    "seats": 2
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 11,
+    "key": "SIM-T1-T09",
+    "branch": "SIM-T1",
+    "label": "T9",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 12,
+    "key": "SIM-T1-T10",
+    "branch": "SIM-T1",
+    "label": "T10",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 13,
+    "key": "SIM-T1-T11",
+    "branch": "SIM-T1",
+    "label": "T11",
+    "zone": "ในร้าน",
+    "seats": 6
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 14,
+    "key": "SIM-T1-T12",
+    "branch": "SIM-T1",
+    "label": "T12",
+    "zone": "ในร้าน",
+    "seats": 2
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 15,
+    "key": "SIM-T1-T13",
+    "branch": "SIM-T1",
+    "label": "T13",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 16,
+    "key": "SIM-T1-T14",
+    "branch": "SIM-T1",
+    "label": "T14",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 17,
+    "key": "SIM-T1-T15",
+    "branch": "SIM-T1",
+    "label": "T15",
+    "zone": "ในร้าน",
+    "seats": 6
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 18,
+    "key": "SIM-T1-T16",
+    "branch": "SIM-T1",
+    "label": "T16",
+    "zone": "ระเบียง",
+    "seats": 2
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 19,
+    "key": "SIM-T1-T17",
+    "branch": "SIM-T1",
+    "label": "T17",
+    "zone": "ระเบียง",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 20,
+    "key": "SIM-T1-T18",
+    "branch": "SIM-T1",
+    "label": "T18",
+    "zone": "ระเบียง",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 21,
+    "key": "SIM-T1-T19",
+    "branch": "SIM-T1",
+    "label": "T19",
+    "zone": "ระเบียง",
+    "seats": 6
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 22,
+    "key": "SIM-T1-T20",
+    "branch": "SIM-T1",
+    "label": "T20",
+    "zone": "ระเบียง",
+    "seats": 2
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 23,
+    "key": "SIM-T2-T01",
+    "branch": "SIM-T2",
+    "label": "T1",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 24,
+    "key": "SIM-T2-T02",
+    "branch": "SIM-T2",
+    "label": "T2",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 25,
+    "key": "SIM-T2-T03",
+    "branch": "SIM-T2",
+    "label": "T3",
+    "zone": "ในร้าน",
+    "seats": 6
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 26,
+    "key": "SIM-T2-T04",
+    "branch": "SIM-T2",
+    "label": "T4",
+    "zone": "ในร้าน",
+    "seats": 2
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 27,
+    "key": "SIM-T2-T05",
+    "branch": "SIM-T2",
+    "label": "T5",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 28,
+    "key": "SIM-T2-T06",
+    "branch": "SIM-T2",
+    "label": "T6",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 29,
+    "key": "SIM-T2-T07",
+    "branch": "SIM-T2",
+    "label": "T7",
+    "zone": "ในร้าน",
+    "seats": 6
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 30,
+    "key": "SIM-T2-T08",
+    "branch": "SIM-T2",
+    "label": "T8",
+    "zone": "ในร้าน",
+    "seats": 2
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 31,
+    "key": "SIM-T2-T09",
+    "branch": "SIM-T2",
+    "label": "T9",
+    "zone": "ในร้าน",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 32,
+    "key": "SIM-T2-T10",
+    "branch": "SIM-T2",
+    "label": "T10",
+    "zone": "ระเบียง",
+    "seats": 4
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 33,
+    "key": "SIM-T2-T11",
+    "branch": "SIM-T2",
+    "label": "T11",
+    "zone": "ระเบียง",
+    "seats": 6
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 34,
+    "key": "SIM-T2-T12",
+    "branch": "SIM-T2",
+    "label": "T12",
+    "zone": "ระเบียง",
+    "seats": 2
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+    "row": 35,
+    "key": "ZZ-T01",
+    "branch": "ZZ",
+    "label": "T1",
+    "seats": 4
+   }
+  ],
+  "members": [
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
+    "row": 3,
+    "key": "MB00001",
+    "name": "มาลี ทองดี",
+    "phone": "+66xxxxxxx75",
+    "points": 98
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
+    "row": 4,
+    "key": "MB00002",
+    "name": "ปิยะนุช ใจดี",
+    "phone": "+66xxxxxxx16",
+    "points": 56
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
+    "row": 5,
+    "key": "MB00003",
+    "name": "จันทร์เพ็ญ ใจดี",
+    "phone": "+66xxxxxxx18",
+    "points": 51
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
+    "row": 6,
+    "key": "MB00004",
+    "name": "สมหญิง พรหมมา",
+    "phone": "+66xxxxxxx46",
+    "points": 156
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
+    "row": 7,
+    "key": "MB00005",
+    "name": "ณัฐวุฒิ วงศ์ใหญ่",
+    "phone": "+66xxxxxxx86",
+    "points": 17
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
+    "row": 8,
+    "key": "MB00006",
+    "name": "จันทร์เพ็ญ สายทอง",
+    "phone": "+66xxxxxxx81",
+    "points": 389
+   },
+   {
+    "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
+    "row": 12,
+    "key": "MB90004",
+    "name": "สุดา มั่นคง",
+    "phone": "+66xxxxxxx33",
+    "points": 15,
+    "consent_at": "2026-01-14T17:00:00Z"
+   }
+  ],
+  "sales": null,
+  "sale_lines": null
+ },
+ "issues": [
+  {
+   "level": "error",
+   "entity": "modifiers",
+   "file": "ร้านจำลอง-template-v1.xlsx#ตัวเลือก",
+   "row": 12,
+   "key": "O99",
+   "reason": "ไม่พบกลุ่มตัวเลือก G99"
+  },
+  {
+   "level": "error",
+   "entity": "items",
+   "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+   "row": 14,
+   "key": "M999",
+   "reason": "ราคาสาขาอ้างเมนูที่ไม่มี"
+  },
+  {
+   "level": "error",
+   "entity": "items",
+   "file": "ร้านจำลอง-template-v1.xlsx#ราคาสาขา",
+   "row": 15,
+   "key": "M001@SIM-T2",
+   "reason": "ราคาสาขาซ้ำ (เมนูและสาขาเดียวกัน)"
+  },
+  {
+   "level": "error",
+   "entity": "members",
+   "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
+   "row": 9,
+   "key": "MB90001",
+   "reason": "เบอร์โทรไม่ถูกต้อง"
+  },
+  {
+   "level": "error",
+   "entity": "members",
+   "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
+   "row": 10,
+   "key": "MB90002",
+   "reason": "แต้มไม่ถูกต้อง: -5"
+  },
+  {
+   "level": "warning",
+   "entity": "members",
+   "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
+   "row": 11,
+   "key": "MB90003",
+   "reason": "เบอร์ซ้ำกับสมาชิก MB00001 นำเข้าเฉพาะคนแรก (แต้มไม่ได้รวม)"
+  },
+  {
+   "level": "error",
+   "entity": "items",
+   "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+   "row": 50,
+   "key": "M901",
+   "reason": "ไม่มีชื่อเมนู"
+  },
+  {
+   "level": "error",
+   "entity": "items",
+   "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+   "row": 51,
+   "key": "M902",
+   "reason": "ราคาติดลบ"
+  },
+  {
+   "level": "error",
+   "entity": "items",
+   "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+   "row": 52,
+   "key": "M903",
+   "reason": "ราคาอ่านเป็นตัวเลขไม่ได้: ฟรี"
+  },
+  {
+   "level": "error",
+   "entity": "items",
+   "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+   "row": 53,
+   "key": "M904",
+   "reason": "ไม่พบหมวด C99"
+  },
+  {
+   "level": "error",
+   "entity": "items",
+   "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+   "row": 54,
+   "key": "M001",
+   "reason": "รหัสเมนูซ้ำ"
+  },
+  {
+   "level": "error",
+   "entity": "items",
+   "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+   "row": 55,
+   "key": "M905",
+   "reason": "ราคาอ่านเป็นตัวเลขไม่ได้: "
+  },
+  {
+   "level": "warning",
+   "entity": "items",
+   "file": "ร้านจำลอง-template-v1.xlsx#เมนู",
+   "row": 56,
+   "key": "M906",
+   "reason": "ราคา 0 บาท"
+  },
+  {
+   "level": "error",
+   "entity": "tables",
+   "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+   "row": 36,
+   "key": "BAD-T1",
+   "reason": "จำนวนที่นั่งไม่ถูกต้อง: 0"
+  },
+  {
+   "level": "error",
+   "entity": "tables",
+   "file": "ร้านจำลอง-template-v1.xlsx#โต๊ะ",
+   "row": 37,
+   "key": "DUP-T1",
+   "reason": "ชื่อโต๊ะซ้ำในสาขาเดียวกัน: T1"
+  }
+ ],
+ "missing": {
+  "Branches": null,
+  "Payments": null,
+  "Modifiers": null
+ }
+}

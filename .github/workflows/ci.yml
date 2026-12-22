@@ -19,6 +19,21 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
 
+  migrator:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/migrator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/migrator/go.mod
+          cache-dependency-path: tools/migrator/go.sum
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
   database:
     runs-on: ubuntu-latest
     steps:

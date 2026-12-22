@@ -1,0 +1,1515 @@
+{
+ "data": {
+  "categories": [
+   {
+    "file": "",
+    "row": 0,
+    "key": "cat:กับข้าว",
+    "name": "กับข้าว",
+    "sort": 1
+   },
+   {
+    "file": "",
+    "row": 0,
+    "key": "cat:ก๋วยเตี๋ยว",
+    "name": "ก๋วยเตี๋ยว",
+    "sort": 2
+   },
+   {
+    "file": "",
+    "row": 0,
+    "key": "cat:ของทอด",
+    "name": "ของทอด",
+    "sort": 3
+   },
+   {
+    "file": "",
+    "row": 0,
+    "key": "cat:ของหวาน",
+    "name": "ของหวาน",
+    "sort": 4
+   },
+   {
+    "file": "",
+    "row": 0,
+    "key": "cat:ข้าวราด",
+    "name": "ข้าวราด",
+    "sort": 5
+   },
+   {
+    "file": "",
+    "row": 0,
+    "key": "cat:เครื่องดื่ม",
+    "name": "เครื่องดื่ม",
+    "sort": 6
+   }
+  ],
+  "modifier_groups": [
+   {
+    "file": "",
+    "row": 0,
+    "key": "mod:ท็อปปิ้ง",
+    "name": "ท็อปปิ้ง",
+    "min": 0,
+    "max": 3,
+    "sort": 0
+   },
+   {
+    "file": "",
+    "row": 0,
+    "key": "mod:ระดับความหวาน",
+    "name": "ระดับความหวาน",
+    "min": 0,
+    "max": 1,
+    "sort": 0
+   },
+   {
+    "file": "items.csv",
+    "row": 2,
+    "key": "item-001#variant",
+    "name": "ขนาด (ข้าวกะเพราหมูสับ)",
+    "min": 1,
+    "max": 1,
+    "sort": 2
+   },
+   {
+    "file": "items.csv",
+    "row": 4,
+    "key": "item-002#variant",
+    "name": "ขนาด (ข้าวผัดหมู)",
+    "min": 1,
+    "max": 1,
+    "sort": 4
+   },
+   {
+    "file": "items.csv",
+    "row": 6,
+    "key": "item-003#variant",
+    "name": "ขนาด (ข้าวหมูกระเทียม)",
+    "min": 1,
+    "max": 1,
+    "sort": 6
+   },
+   {
+    "file": "items.csv",
+    "row": 8,
+    "key": "item-004#variant",
+    "name": "ขนาด (ข้าวไข่เจียวหมูสับ)",
+    "min": 1,
+    "max": 1,
+    "sort": 8
+   },
+   {
+    "file": "items.csv",
+    "row": 10,
+    "key": "item-005#variant",
+    "name": "ขนาด (ข้าวหน้าเป็ด)",
+    "min": 1,
+    "max": 1,
+    "sort": 10
+   },
+   {
+    "file": "items.csv",
+    "row": 12,
+    "key": "item-006#variant",
+    "name": "ขนาด (ก๋วยเตี๋ยวต้มยำหมู)",
+    "min": 1,
+    "max": 1,
+    "sort": 12
+   },
+   {
+    "file": "items.csv",
+    "row": 14,
+    "key": "item-007#variant",
+    "name": "ขนาด (เส้นใหญ่ราดหน้า)",
+    "min": 1,
+    "max": 1,
+    "sort": 14
+   },
+   {
+    "file": "items.csv",
+    "row": 16,
+    "key": "item-008#variant",
+    "name": "ขนาด (ผัดไทยกุ้งสด)",
+    "min": 1,
+    "max": 1,
+    "sort": 16
+   },
+   {
+    "file": "items.csv",
+    "row": 18,
+    "key": "item-009#variant",
+    "name": "ขนาด (เย็นตาโฟ)",
+    "min": 1,
+    "max": 1,
+    "sort": 18
+   }
+  ],
+  "modifier_options": [
+   {
+    "file": "",
+    "row": 0,
+    "key": "mod:ท็อปปิ้ง#1",
+    "group_key": "mod:ท็อปปิ้ง",
+    "name": "ไข่ดาว",
+    "delta": 1000,
+    "sort": 0
+   },
+   {
+    "file": "",
+    "row": 0,
+    "key": "mod:ท็อปปิ้ง#2",
+    "group_key": "mod:ท็อปปิ้ง",
+    "name": "ไข่ต้ม",
+    "delta": 1000,
+    "sort": 1
+   },
+   {
+    "file": "",
+    "row": 0,
+    "key": "mod:ท็อปปิ้ง#3",
+    "group_key": "mod:ท็อปปิ้ง",
+    "name": "หนังไก่ทอด",
+    "delta": 1500,
+    "sort": 2
+   },
+   {
+    "file": "",
+    "row": 0,
+    "key": "mod:ระดับความหวาน#1",
+    "group_key": "mod:ระดับความหวาน",
+    "name": "หวานน้อย",
+    "delta": 0,
+    "sort": 0
+   },
+   {
+    "file": "",
+    "row": 0,
+    "key": "mod:ระดับความหวาน#2",
+    "group_key": "mod:ระดับความหวาน",
+    "name": "ไม่หวาน",
+    "delta": 0,
+    "sort": 1
+   },
+   {
+    "file": "items.csv",
+    "row": 2,
+    "key": "item-001#variant#1",
+    "group_key": "item-001#variant",
+    "name": "ธรรมดา",
+    "delta": 0,
+    "sort": 0
+   },
+   {
+    "file": "items.csv",
+    "row": 3,
+    "key": "item-001#variant#2",
+    "group_key": "item-001#variant",
+    "name": "พิเศษ",
+    "delta": 1000,
+    "sort": 1
+   },
+   {
+    "file": "items.csv",
+    "row": 4,
+    "key": "item-002#variant#1",
+    "group_key": "item-002#variant",
+    "name": "ธรรมดา",
+    "delta": 0,
+    "sort": 0
+   },
+   {
+    "file": "items.csv",
+    "row": 5,
+    "key": "item-002#variant#2",
+    "group_key": "item-002#variant",
+    "name": "พิเศษ",
+    "delta": 1000,
+    "sort": 1
+   },
+   {
+    "file": "items.csv",
+    "row": 6,
+    "key": "item-003#variant#1",
+    "group_key": "item-003#variant",
+    "name": "ธรรมดา",
+    "delta": 0,
+    "sort": 0
+   },
+   {
+    "file": "items.csv",
+    "row": 7,
+    "key": "item-003#variant#2",
+    "group_key": "item-003#variant",
+    "name": "พิเศษ",
+    "delta": 1000,
+    "sort": 1
+   },
+   {
+    "file": "items.csv",
+    "row": 8,
+    "key": "item-004#variant#1",
+    "group_key": "item-004#variant",
+    "name": "ธรรมดา",
+    "delta": 0,
+    "sort": 0
+   },
+   {
+    "file": "items.csv",
+    "row": 9,
+    "key": "item-004#variant#2",
+    "group_key": "item-004#variant",
+    "name": "พิเศษ",
+    "delta": 1000,
+    "sort": 1
+   },
+   {
+    "file": "items.csv",
+    "row": 10,
+    "key": "item-005#variant#1",
+    "group_key": "item-005#variant",
+    "name": "ธรรมดา",
+    "delta": 0,
+    "sort": 0
+   },
+   {
+    "file": "items.csv",
+    "row": 11,
+    "key": "item-005#variant#2",
+    "group_key": "item-005#variant",
+    "name": "พิเศษ",
+    "delta": 1000,
+    "sort": 1
+   },
+   {
+    "file": "items.csv",
+    "row": 12,
+    "key": "item-006#variant#1",
+    "group_key": "item-006#variant",
+    "name": "ธรรมดา",
+    "delta": 0,
+    "sort": 0
+   },
+   {
+    "file": "items.csv",
+    "row": 13,
+    "key": "item-006#variant#2",
+    "group_key": "item-006#variant",
+    "name": "พิเศษ",
+    "delta": 1000,
+    "sort": 1
+   },
+   {
+    "file": "items.csv",
+    "row": 14,
+    "key": "item-007#variant#1",
+    "group_key": "item-007#variant",
+    "name": "ธรรมดา",
+    "delta": 0,
+    "sort": 0
+   },
+   {
+    "file": "items.csv",
+    "row": 15,
+    "key": "item-007#variant#2",
+    "group_key": "item-007#variant",
+    "name": "พิเศษ",
+    "delta": 1000,
+    "sort": 1
+   },
+   {
+    "file": "items.csv",
+    "row": 16,
+    "key": "item-008#variant#1",
+    "group_key": "item-008#variant",
+    "name": "ธรรมดา",
+    "delta": 0,
+    "sort": 0
+   },
+   {
+    "file": "items.csv",
+    "row": 17,
+    "key": "item-008#variant#2",
+    "group_key": "item-008#variant",
+    "name": "พิเศษ",
+    "delta": 1000,
+    "sort": 1
+   },
+   {
+    "file": "items.csv",
+    "row": 18,
+    "key": "item-009#variant#1",
+    "group_key": "item-009#variant",
+    "name": "ธรรมดา",
+    "delta": 0,
+    "sort": 0
+   },
+   {
+    "file": "items.csv",
+    "row": 19,
+    "key": "item-009#variant#2",
+    "group_key": "item-009#variant",
+    "name": "พิเศษ",
+    "delta": 1000,
+    "sort": 1
+   }
+  ],
+  "items": [
+   {
+    "file": "items.csv",
+    "row": 2,
+    "key": "item-001",
+    "category_key": "cat:ข้าวราด",
+    "name": "ข้าวกะเพราหมูสับ",
+    "sku": "1000100",
+    "price": 7500,
+    "available": true,
+    "sort": 2
+   },
+   {
+    "file": "items.csv",
+    "row": 4,
+    "key": "item-002",
+    "category_key": "cat:ข้าวราด",
+    "name": "ข้าวผัดหมู",
+    "sku": "1000200",
+    "price": 9000,
+    "available": true,
+    "sort": 4
+   },
+   {
+    "file": "items.csv",
+    "row": 6,
+    "key": "item-003",
+    "category_key": "cat:ข้าวราด",
+    "name": "ข้าวหมูกระเทียม",
+    "sku": "1000300",
+    "price": 5000,
+    "available": true,
+    "sort": 6
+   },
+   {
+    "file": "items.csv",
+    "row": 8,
+    "key": "item-004",
+    "category_key": "cat:ข้าวราด",
+    "name": "ข้าวไข่เจียวหมูสับ",
+    "sku": "1000400",
+    "price": 5000,
+    "available": true,
+    "sort": 8
+   },
+   {
+    "file": "items.csv",
+    "row": 10,
+    "key": "item-005",
+    "category_key": "cat:ข้าวราด",
+    "name": "ข้าวหน้าเป็ด",
+    "sku": "1000500",
+    "price": 7000,
+    "available": true,
+    "sort": 10
+   },
+   {
+    "file": "items.csv",
+    "row": 12,
+    "key": "item-006",
+    "category_key": "cat:ก๋วยเตี๋ยว",
+    "name": "ก๋วยเตี๋ยวต้มยำหมู",
+    "sku": "1000600",
+    "price": 9000,
+    "available": true,
+    "sort": 12
+   },
+   {
+    "file": "items.csv",
+    "row": 14,
+    "key": "item-007",
+    "category_key": "cat:ก๋วยเตี๋ยว",
+    "name": "เส้นใหญ่ราดหน้า",
+    "sku": "1000700",
+    "price": 5000,
+    "available": true,
+    "sort": 14
+   },
+   {
+    "file": "items.csv",
+    "row": 16,
+    "key": "item-008",
+    "category_key": "cat:ก๋วยเตี๋ยว",
+    "name": "ผัดไทยกุ้งสด",
+    "sku": "1000800",
+    "price": 6000,
+    "available": true,
+    "sort": 16
+   },
+   {
+    "file": "items.csv",
+    "row": 18,
+    "key": "item-009",
+    "category_key": "cat:ก๋วยเตี๋ยว",
+    "name": "เย็นตาโฟ",
+    "sku": "1000900",
+    "price": 8500,
+    "available": true,
+    "sort": 18
+   },
+   {
+    "file": "items.csv",
+    "row": 20,
+    "key": "item-010",
+    "category_key": "cat:กับข้าว",
+    "name": "ต้มยำกุ้งน้ำข้น",
+    "sku": "1001000",
+    "price": 22000,
+    "available": true,
+    "sort": 20
+   },
+   {
+    "file": "items.csv",
+    "row": 21,
+    "key": "item-011",
+    "category_key": "cat:กับข้าว",
+    "name": "ผัดผักบุ้งไฟแดง",
+    "sku": "1001100",
+    "price": 9000,
+    "available": true,
+    "sort": 21
+   },
+   {
+    "file": "items.csv",
+    "row": 22,
+    "key": "item-012",
+    "category_key": "cat:กับข้าว",
+    "name": "ต้มจืดเต้าหู้หมูสับ",
+    "sku": "1001200",
+    "price": 19000,
+    "available": true,
+    "sort": 22
+   },
+   {
+    "file": "items.csv",
+    "row": 23,
+    "key": "item-013",
+    "category_key": "cat:กับข้าว",
+    "name": "ยำวุ้นเส้น",
+    "sku": "1001300",
+    "price": 21000,
+    "available": true,
+    "sort": 23
+   },
+   {
+    "file": "items.csv",
+    "row": 24,
+    "key": "item-014",
+    "category_key": "cat:กับข้าว",
+    "name": "ส้มตำไทย",
+    "sku": "1001400",
+    "price": 24000,
+    "available": true,
+    "sort": 24
+   },
+   {
+    "file": "items.csv",
+    "row": 25,
+    "key": "item-015",
+    "category_key": "cat:ของทอด",
+    "name": "หมูทอดกระเทียม",
+    "sku": "1001500",
+    "price": 9000,
+    "available": true,
+    "sort": 25
+   },
+   {
+    "file": "items.csv",
+    "row": 26,
+    "key": "item-016",
+    "category_key": "cat:ของทอด",
+    "name": "ปีกไก่ทอด",
+    "sku": "1001600",
+    "price": 5000,
+    "available": true,
+    "sort": 26
+   },
+   {
+    "file": "items.csv",
+    "row": 27,
+    "key": "item-017",
+    "category_key": "cat:ของทอด",
+    "name": "ทอดมันปลา",
+    "sku": "1001700",
+    "price": 5000,
+    "available": true,
+    "sort": 27
+   },
+   {
+    "file": "items.csv",
+    "row": 28,
+    "key": "item-018",
+    "category_key": "cat:ของหวาน",
+    "name": "บัวลอยไข่หวาน",
+    "sku": "1001800",
+    "price": 4500,
+    "available": true,
+    "sort": 28
+   },
+   {
+    "file": "items.csv",
+    "row": 29,
+    "key": "item-019",
+    "category_key": "cat:ของหวาน",
+    "name": "ทับทิมกรอบ",
+    "sku": "1001900",
+    "price": 4500,
+    "available": true,
+    "sort": 29
+   },
+   {
+    "file": "items.csv",
+    "row": 30,
+    "key": "item-020",
+    "category_key": "cat:ของหวาน",
+    "name": "ไอศกรีมกะทิ",
+    "sku": "1002000",
+    "price": 6000,
+    "available": true,
+    "sort": 30
+   },
+   {
+    "file": "items.csv",
+    "row": 31,
+    "key": "item-021",
+    "category_key": "cat:เครื่องดื่ม",
+    "name": "ชาไทยเย็น",
+    "sku": "1002100",
+    "price": 3500,
+    "available": true,
+    "sort": 31
+   },
+   {
+    "file": "items.csv",
+    "row": 32,
+    "key": "item-022",
+    "category_key": "cat:เครื่องดื่ม",
+    "name": "ชาเขียวเย็น",
+    "sku": "1002200",
+    "price": 4500,
+    "available": true,
+    "sort": 32
+   },
+   {
+    "file": "items.csv",
+    "row": 33,
+    "key": "item-023",
+    "category_key": "cat:เครื่องดื่ม",
+    "name": "กาแฟเย็น",
+    "sku": "1002300",
+    "price": 3500,
+    "available": true,
+    "sort": 33
+   },
+   {
+    "file": "items.csv",
+    "row": 34,
+    "key": "item-024",
+    "category_key": "cat:เครื่องดื่ม",
+    "name": "โอเลี้ยง",
+    "sku": "1002400",
+    "price": 3000,
+    "available": true,
+    "sort": 34
+   },
+   {
+    "file": "items.csv",
+    "row": 35,
+    "key": "item-025",
+    "category_key": "cat:เครื่องดื่ม",
+    "name": "น้ำมะนาวโซดา",
+    "sku": "1002500",
+    "price": 4000,
+    "available": true,
+    "sort": 35
+   },
+   {
+    "file": "items.csv",
+    "row": 36,
+    "key": "item-026",
+    "category_key": "cat:เครื่องดื่ม",
+    "name": "น้ำเปล่า",
+    "sku": "1002600",
+    "price": 2500,
+    "available": true,
+    "sort": 36
+   },
+   {
+    "file": "items.csv",
+    "row": 37,
+    "key": "item-027",
+    "category_key": "cat:เครื่องดื่ม",
+    "name": "โค้ก",
+    "sku": "1002700",
+    "price": 4500,
+    "available": true,
+    "sort": 37
+   },
+   {
+    "file": "items.csv",
+    "row": 38,
+    "key": "item-028",
+    "category_key": "cat:เครื่องดื่ม",
+    "name": "น้ำส้มคั้น",
+    "sku": "1002800",
+    "price": 4000,
+    "available": true,
+    "sort": 38
+   }
+  ],
+  "branch_prices": [
+   {
+    "file": "items.csv",
+    "row": 10,
+    "item_key": "item-005",
+    "branch": "SIM-L2",
+    "price": 7500
+   },
+   {
+    "file": "items.csv",
+    "row": 20,
+    "item_key": "item-010",
+    "branch": "SIM-L2",
+    "price": 22500
+   },
+   {
+    "file": "items.csv",
+    "row": 23,
+    "item_key": "item-013",
+    "branch": "SIM-L1",
+    "available": false
+   },
+   {
+    "file": "items.csv",
+    "row": 25,
+    "item_key": "item-015",
+    "branch": "SIM-L2",
+    "price": 9500
+   },
+   {
+    "file": "items.csv",
+    "row": 30,
+    "item_key": "item-020",
+    "branch": "SIM-L2",
+    "price": 6500
+   },
+   {
+    "file": "items.csv",
+    "row": 35,
+    "item_key": "item-025",
+    "branch": "SIM-L2",
+    "price": 4500
+   },
+   {
+    "file": "items.csv",
+    "row": 36,
+    "item_key": "item-026",
+    "branch": "SIM-L1",
+    "available": false
+   }
+  ],
+  "item_modifiers": [
+   {
+    "item_key": "item-001",
+    "group_key": "item-001#variant",
+    "sort": 0
+   },
+   {
+    "item_key": "item-001",
+    "group_key": "mod:ท็อปปิ้ง",
+    "sort": 1
+   },
+   {
+    "item_key": "item-002",
+    "group_key": "item-002#variant",
+    "sort": 0
+   },
+   {
+    "item_key": "item-002",
+    "group_key": "mod:ท็อปปิ้ง",
+    "sort": 1
+   },
+   {
+    "item_key": "item-003",
+    "group_key": "item-003#variant",
+    "sort": 0
+   },
+   {
+    "item_key": "item-003",
+    "group_key": "mod:ท็อปปิ้ง",
+    "sort": 1
+   },
+   {
+    "item_key": "item-004",
+    "group_key": "item-004#variant",
+    "sort": 0
+   },
+   {
+    "item_key": "item-004",
+    "group_key": "mod:ท็อปปิ้ง",
+    "sort": 1
+   },
+   {
+    "item_key": "item-005",
+    "group_key": "item-005#variant",
+    "sort": 0
+   },
+   {
+    "item_key": "item-005",
+    "group_key": "mod:ท็อปปิ้ง",
+    "sort": 1
+   },
+   {
+    "item_key": "item-006",
+    "group_key": "item-006#variant",
+    "sort": 0
+   },
+   {
+    "item_key": "item-006",
+    "group_key": "mod:ท็อปปิ้ง",
+    "sort": 1
+   },
+   {
+    "item_key": "item-007",
+    "group_key": "item-007#variant",
+    "sort": 0
+   },
+   {
+    "item_key": "item-007",
+    "group_key": "mod:ท็อปปิ้ง",
+    "sort": 1
+   },
+   {
+    "item_key": "item-008",
+    "group_key": "item-008#variant",
+    "sort": 0
+   },
+   {
+    "item_key": "item-008",
+    "group_key": "mod:ท็อปปิ้ง",
+    "sort": 1
+   },
+   {
+    "item_key": "item-009",
+    "group_key": "item-009#variant",
+    "sort": 0
+   },
+   {
+    "item_key": "item-009",
+    "group_key": "mod:ท็อปปิ้ง",
+    "sort": 1
+   },
+   {
+    "item_key": "item-021",
+    "group_key": "mod:ระดับความหวาน",
+    "sort": 1
+   },
+   {
+    "item_key": "item-022",
+    "group_key": "mod:ระดับความหวาน",
+    "sort": 1
+   },
+   {
+    "item_key": "item-023",
+    "group_key": "mod:ระดับความหวาน",
+    "sort": 1
+   },
+   {
+    "item_key": "item-024",
+    "group_key": "mod:ระดับความหวาน",
+    "sort": 1
+   },
+   {
+    "item_key": "item-025",
+    "group_key": "mod:ระดับความหวาน",
+    "sort": 1
+   },
+   {
+    "item_key": "item-026",
+    "group_key": "mod:ระดับความหวาน",
+    "sort": 1
+   },
+   {
+    "item_key": "item-027",
+    "group_key": "mod:ระดับความหวาน",
+    "sort": 1
+   },
+   {
+    "item_key": "item-028",
+    "group_key": "mod:ระดับความหวาน",
+    "sort": 1
+   }
+  ],
+  "tables": null,
+  "members": [
+   {
+    "file": "customers.csv",
+    "row": 2,
+    "key": "CUS00001",
+    "name": "สมหญิง พรหมมา",
+    "phone": "+66xxxxxxx46",
+    "points": 505
+   },
+   {
+    "file": "customers.csv",
+    "row": 3,
+    "key": "CUS00002",
+    "name": "ณัฐวุฒิ วงศ์ใหญ่",
+    "phone": "+66xxxxxxx66",
+    "points": 283
+   },
+   {
+    "file": "customers.csv",
+    "row": 4,
+    "key": "CUS00003",
+    "name": "กิตติ บุญมา",
+    "phone": "+66xxxxxxx97",
+    "points": 435
+   },
+   {
+    "file": "customers.csv",
+    "row": 5,
+    "key": "CUS00004",
+    "name": "ประเสริฐ บุญมา",
+    "phone": "+66xxxxxxx60",
+    "points": 292
+   },
+   {
+    "file": "customers.csv",
+    "row": 6,
+    "key": "CUS00005",
+    "name": "กิตติ แก้วใส",
+    "phone": "+66xxxxxxx04",
+    "points": 216
+   },
+   {
+    "file": "customers.csv",
+    "row": 7,
+    "key": "CUS00006",
+    "name": "สมชาย รักไทย",
+    "phone": "+66xxxxxxx03",
+    "points": 595
+   },
+   {
+    "file": "customers.csv",
+    "row": 8,
+    "key": "CUS00007",
+    "name": "ประเสริฐ สายทอง",
+    "phone": "+66xxxxxxx02",
+    "points": 308
+   },
+   {
+    "file": "customers.csv",
+    "row": 9,
+    "key": "CUS00008",
+    "name": "ปิยะนุช สายทอง",
+    "phone": "+66xxxxxxx83",
+    "points": 449
+   },
+   {
+    "file": "customers.csv",
+    "row": 10,
+    "key": "CUS00009",
+    "name": "จันทร์เพ็ญ แก้วใส",
+    "phone": "+66xxxxxxx57",
+    "points": 268
+   }
+  ],
+  "sales": [
+   {
+    "file": "receipts.csv",
+    "row": 2,
+    "key": "1-00001",
+    "branch": "SIM-L1",
+    "bill_no": "1-00001",
+    "sold_at": "2026-08-23T06:01:00Z",
+    "subtotal": 8000,
+    "discount": 800,
+    "service_charge": 0,
+    "vat": 471,
+    "total": 7200,
+    "payment": "card",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 3,
+    "key": "1-00002",
+    "branch": "SIM-L1",
+    "bill_no": "1-00002",
+    "sold_at": "2026-08-23T12:55:01Z",
+    "subtotal": 32000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 2093,
+    "total": 32000,
+    "payment": "other",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 4,
+    "key": "1-00003",
+    "branch": "SIM-L1",
+    "bill_no": "1-00003",
+    "sold_at": "2026-08-23T06:13:02Z",
+    "subtotal": 14000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 915,
+    "total": 14000,
+    "payment": "promptpay",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 5,
+    "key": "1-00004",
+    "branch": "SIM-L1",
+    "bill_no": "1-00004",
+    "sold_at": "2026-08-24T12:41:00Z",
+    "subtotal": 36000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 2355,
+    "total": 36000,
+    "payment": "card",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 6,
+    "key": "1-00005",
+    "branch": "SIM-L1",
+    "bill_no": "1-00005",
+    "sold_at": "2026-08-24T11:29:01Z",
+    "subtotal": 21000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 1373,
+    "total": 21000,
+    "payment": "other",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 7,
+    "key": "1-00006",
+    "branch": "SIM-L1",
+    "bill_no": "1-00006",
+    "sold_at": "2026-08-24T12:17:02Z",
+    "subtotal": 47000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 3074,
+    "total": 47000,
+    "payment": "card",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 8,
+    "key": "1-00007",
+    "branch": "SIM-L1",
+    "bill_no": "1-00007",
+    "sold_at": "2026-08-24T11:14:03Z",
+    "subtotal": 13000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 850,
+    "total": 13000,
+    "payment": "other",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 10,
+    "key": "2-00001",
+    "branch": "SIM-L2",
+    "bill_no": "2-00001",
+    "sold_at": "2026-08-23T06:32:00Z",
+    "subtotal": 18000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 1177,
+    "total": 18000,
+    "payment": "card",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 11,
+    "key": "2-00002",
+    "branch": "SIM-L2",
+    "bill_no": "2-00002",
+    "sold_at": "2026-08-23T12:11:01Z",
+    "subtotal": 18000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 1177,
+    "total": 18000,
+    "payment": "promptpay",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 12,
+    "key": "2-00003",
+    "branch": "SIM-L2",
+    "bill_no": "2-00003",
+    "sold_at": "2026-08-23T12:19:02Z",
+    "subtotal": 55000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 3598,
+    "total": 55000,
+    "payment": "promptpay",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 13,
+    "key": "2-00004",
+    "branch": "SIM-L2",
+    "bill_no": "2-00004",
+    "sold_at": "2026-08-24T04:21:00Z",
+    "subtotal": 23000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 1504,
+    "total": 23000,
+    "payment": "cash",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 14,
+    "key": "2-00005",
+    "branch": "SIM-L2",
+    "bill_no": "2-00005",
+    "sold_at": "2026-08-24T05:04:01Z",
+    "subtotal": 22000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 1439,
+    "total": 22000,
+    "payment": "cash",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 15,
+    "key": "2-00006",
+    "branch": "SIM-L2",
+    "bill_no": "2-00006",
+    "sold_at": "2026-08-24T06:14:02Z",
+    "subtotal": 9000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 588,
+    "total": 9000,
+    "payment": "promptpay",
+    "status": "paid"
+   },
+   {
+    "file": "receipts.csv",
+    "row": 16,
+    "key": "2-00007",
+    "branch": "SIM-L2",
+    "bill_no": "2-00007",
+    "sold_at": "2026-08-24T05:40:03Z",
+    "subtotal": 108000,
+    "discount": 0,
+    "service_charge": 0,
+    "vat": 7065,
+    "total": 108000,
+    "payment": "other",
+    "status": "paid"
+   }
+  ],
+  "sale_lines": [
+   {
+    "sale_key": "1-00001",
+    "line_no": 1,
+    "item_key": "item-028",
+    "name": "น้ำส้มคั้น",
+    "qty_milli": 2000,
+    "unit_price": 4000,
+    "amount": 8000
+   },
+   {
+    "sale_key": "1-00002",
+    "line_no": 1,
+    "item_key": "item-005",
+    "name": "ข้าวหน้าเป็ด (ธรรมดา)",
+    "qty_milli": 2000,
+    "unit_price": 7000,
+    "amount": 14000
+   },
+   {
+    "sale_key": "1-00002",
+    "line_no": 2,
+    "item_key": "item-011",
+    "name": "ผัดผักบุ้งไฟแดง",
+    "qty_milli": 2000,
+    "unit_price": 9000,
+    "amount": 18000
+   },
+   {
+    "sale_key": "1-00003",
+    "line_no": 1,
+    "item_key": "item-006",
+    "name": "ก๋วยเตี๋ยวต้มยำหมู (ธรรมดา)",
+    "qty_milli": 1000,
+    "unit_price": 9000,
+    "amount": 9000
+   },
+   {
+    "sale_key": "1-00003",
+    "line_no": 2,
+    "item_key": "item-007",
+    "name": "เส้นใหญ่ราดหน้า (ธรรมดา)",
+    "qty_milli": 1000,
+    "unit_price": 5000,
+    "amount": 5000
+   },
+   {
+    "sale_key": "1-00004",
+    "line_no": 1,
+    "name": "ข้าวมันไก่ทอด (เลิกขาย)",
+    "qty_milli": 2000,
+    "unit_price": 3500,
+    "amount": 7000
+   },
+   {
+    "sale_key": "1-00004",
+    "line_no": 2,
+    "item_key": "item-001",
+    "name": "ข้าวกะเพราหมูสับ (พิเศษ)",
+    "qty_milli": 2000,
+    "unit_price": 8500,
+    "amount": 17000
+   },
+   {
+    "sale_key": "1-00004",
+    "line_no": 3,
+    "item_key": "item-020",
+    "name": "ไอศกรีมกะทิ",
+    "qty_milli": 2000,
+    "unit_price": 6000,
+    "amount": 12000
+   },
+   {
+    "sale_key": "1-00005",
+    "line_no": 1,
+    "item_key": "item-013",
+    "name": "ยำวุ้นเส้น",
+    "qty_milli": 1000,
+    "unit_price": 21000,
+    "amount": 21000
+   },
+   {
+    "sale_key": "1-00006",
+    "line_no": 1,
+    "item_key": "item-016",
+    "name": "ปีกไก่ทอด",
+    "qty_milli": 2000,
+    "unit_price": 5000,
+    "amount": 10000
+   },
+   {
+    "sale_key": "1-00006",
+    "line_no": 2,
+    "item_key": "item-009",
+    "name": "เย็นตาโฟ (พิเศษ)",
+    "qty_milli": 2000,
+    "unit_price": 9500,
+    "amount": 19000
+   },
+   {
+    "sale_key": "1-00006",
+    "line_no": 3,
+    "item_key": "item-006",
+    "name": "ก๋วยเตี๋ยวต้มยำหมู (ธรรมดา)",
+    "qty_milli": 2000,
+    "unit_price": 9000,
+    "amount": 18000
+   },
+   {
+    "sale_key": "1-00007",
+    "line_no": 1,
+    "item_key": "item-004",
+    "name": "ข้าวไข่เจียวหมูสับ (ธรรมดา)",
+    "qty_milli": 2000,
+    "unit_price": 5000,
+    "amount": 10000
+   },
+   {
+    "sale_key": "1-00007",
+    "line_no": 2,
+    "item_key": "item-024",
+    "name": "โอเลี้ยง",
+    "qty_milli": 1000,
+    "unit_price": 3000,
+    "amount": 3000
+   },
+   {
+    "sale_key": "2-00001",
+    "line_no": 1,
+    "item_key": "item-017",
+    "name": "ทอดมันปลา",
+    "qty_milli": 2000,
+    "unit_price": 5000,
+    "amount": 10000
+   },
+   {
+    "sale_key": "2-00001",
+    "line_no": 2,
+    "item_key": "item-005",
+    "name": "ข้าวหน้าเป็ด (พิเศษ)",
+    "qty_milli": 1000,
+    "unit_price": 8000,
+    "amount": 8000
+   },
+   {
+    "sale_key": "2-00002",
+    "line_no": 1,
+    "item_key": "item-019",
+    "name": "ทับทิมกรอบ",
+    "qty_milli": 2000,
+    "unit_price": 4500,
+    "amount": 9000
+   },
+   {
+    "sale_key": "2-00002",
+    "line_no": 2,
+    "item_key": "item-027",
+    "name": "โค้ก",
+    "qty_milli": 2000,
+    "unit_price": 4500,
+    "amount": 9000
+   },
+   {
+    "sale_key": "2-00003",
+    "line_no": 1,
+    "item_key": "item-012",
+    "name": "ต้มจืดเต้าหู้หมูสับ",
+    "qty_milli": 2000,
+    "unit_price": 19000,
+    "amount": 38000
+   },
+   {
+    "sale_key": "2-00003",
+    "line_no": 2,
+    "item_key": "item-021",
+    "name": "ชาไทยเย็น",
+    "qty_milli": 1000,
+    "unit_price": 3500,
+    "amount": 3500
+   },
+   {
+    "sale_key": "2-00003",
+    "line_no": 3,
+    "item_key": "item-022",
+    "name": "ชาเขียวเย็น",
+    "qty_milli": 1000,
+    "unit_price": 4500,
+    "amount": 4500
+   },
+   {
+    "sale_key": "2-00003",
+    "line_no": 4,
+    "item_key": "item-015",
+    "name": "หมูทอดกระเทียม",
+    "qty_milli": 1000,
+    "unit_price": 9000,
+    "amount": 9000
+   },
+   {
+    "sale_key": "2-00004",
+    "line_no": 1,
+    "item_key": "item-006",
+    "name": "ก๋วยเตี๋ยวต้มยำหมู (ธรรมดา)",
+    "qty_milli": 2000,
+    "unit_price": 9000,
+    "amount": 18000
+   },
+   {
+    "sale_key": "2-00004",
+    "line_no": 2,
+    "item_key": "item-017",
+    "name": "ทอดมันปลา",
+    "qty_milli": 1000,
+    "unit_price": 5000,
+    "amount": 5000
+   },
+   {
+    "sale_key": "2-00005",
+    "line_no": 1,
+    "item_key": "item-008",
+    "name": "ผัดไทยกุ้งสด (ธรรมดา)",
+    "qty_milli": 1000,
+    "unit_price": 6000,
+    "amount": 6000
+   },
+   {
+    "sale_key": "2-00005",
+    "line_no": 2,
+    "item_key": "item-018",
+    "name": "บัวลอยไข่หวาน",
+    "qty_milli": 1000,
+    "unit_price": 4500,
+    "amount": 4500
+   },
+   {
+    "sale_key": "2-00005",
+    "line_no": 3,
+    "item_key": "item-026",
+    "name": "น้ำเปล่า",
+    "qty_milli": 1000,
+    "unit_price": 2500,
+    "amount": 2500
+   },
+   {
+    "sale_key": "2-00005",
+    "line_no": 4,
+    "item_key": "item-006",
+    "name": "ก๋วยเตี๋ยวต้มยำหมู (ธรรมดา)",
+    "qty_milli": 1000,
+    "unit_price": 9000,
+    "amount": 9000
+   },
+   {
+    "sale_key": "2-00006",
+    "line_no": 1,
+    "item_key": "item-018",
+    "name": "บัวลอยไข่หวาน",
+    "qty_milli": 2000,
+    "unit_price": 4500,
+    "amount": 9000
+   },
+   {
+    "sale_key": "2-00007",
+    "line_no": 1,
+    "item_key": "item-013",
+    "name": "ยำวุ้นเส้น",
+    "qty_milli": 2000,
+    "unit_price": 21000,
+    "amount": 42000
+   },
+   {
+    "sale_key": "2-00007",
+    "line_no": 2,
+    "item_key": "item-013",
+    "name": "ยำวุ้นเส้น",
+    "qty_milli": 2000,
+    "unit_price": 21000,
+    "amount": 42000
+   },
+   {
+    "sale_key": "2-00007",
+    "line_no": 3,
+    "item_key": "item-005",
+    "name": "ข้าวหน้าเป็ด (ธรรมดา)",
+    "qty_milli": 2000,
+    "unit_price": 7000,
+    "amount": 14000
+   },
+   {
+    "sale_key": "2-00007",
+    "line_no": 4,
+    "item_key": "item-002",
+    "name": "ข้าวผัดหมู (พิเศษ)",
+    "qty_milli": 1000,
+    "unit_price": 10000,
+    "amount": 10000
+   }
+  ]
+ },
+ "issues": [
+  {
+   "level": "warning",
+   "entity": "sales",
+   "file": "",
+   "row": 0,
+   "reason": "1 รายการขายจับคู่กับเมนูไม่ได้ (เมนูเลิกขายแล้ว?) เก็บเป็นชื่อเดิม"
+  },
+  {
+   "level": "warning",
+   "entity": "sales",
+   "file": "",
+   "row": 0,
+   "reason": "ข้าม 8 บิล (ยกเลิก หรือสาขาที่ไม่ได้ย้าย)"
+  },
+  {
+   "level": "error",
+   "entity": "members",
+   "file": "customers.csv",
+   "row": 11,
+   "key": "CUS90001",
+   "reason": "เบอร์โทรไม่ถูกต้อง"
+  },
+  {
+   "level": "warning",
+   "entity": "members",
+   "file": "customers.csv",
+   "row": 12,
+   "key": "CUS90002",
+   "reason": "เบอร์ซ้ำกับสมาชิก CUS00001 นำเข้าเฉพาะคนแรก (แต้มไม่ได้รวม)"
+  },
+  {
+   "level": "error",
+   "entity": "items",
+   "file": "items.csv",
+   "row": 39,
+   "key": "item-901",
+   "reason": "ไม่มีชื่อเมนู"
+  },
+  {
+   "level": "error",
+   "entity": "items",
+   "file": "items.csv",
+   "row": 40,
+   "key": "item-902",
+   "reason": "ราคาไม่ถูกต้อง: สี่สิบ"
+  },
+  {
+   "level": "warning",
+   "entity": "sales",
+   "file": "mapping.yaml",
+   "row": 0,
+   "key": "LINE Pay",
+   "reason": "ไม่รู้ว่าวิธีชำระ \"LINE Pay\" คืออะไร บันทึกเป็น other (ระบุใน mapping.yaml ได้)"
+  },
+  {
+   "level": "error",
+   "entity": "sales",
+   "file": "receipts.csv",
+   "row": 9,
+   "key": "1-00001",
+   "reason": "เลขที่บิลซ้ำ"
+  },
+  {
+   "level": "error",
+   "entity": "sales",
+   "file": "receipts_by_item.csv",
+   "row": 16,
+   "key": "9-99999",
+   "reason": "รายการขายอ้างบิลที่ไม่มีในไฟล์ receipts"
+  }
+ ],
+ "missing": {
+  "Branches": null,
+  "Payments": [
+   "LINE Pay"
+  ],
+  "Modifiers": null
+ }
+}

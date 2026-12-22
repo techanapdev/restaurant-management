@@ -435,8 +435,10 @@ export type Database = {
           display_name: string | null
           first_seen_at: string
           id: string
+          imported_from: string | null
           last_seen_at: string
           line_user_id: string | null
+          marketing_consent_at: string | null
           phone: string | null
           picture_url: string | null
           points: number
@@ -446,8 +448,10 @@ export type Database = {
           display_name?: string | null
           first_seen_at?: string
           id?: string
+          imported_from?: string | null
           last_seen_at?: string
           line_user_id?: string | null
+          marketing_consent_at?: string | null
           phone?: string | null
           picture_url?: string | null
           points?: number
@@ -457,8 +461,10 @@ export type Database = {
           display_name?: string | null
           first_seen_at?: string
           id?: string
+          imported_from?: string | null
           last_seen_at?: string
           line_user_id?: string | null
+          marketing_consent_at?: string | null
           phone?: string | null
           picture_url?: string | null
           points?: number
@@ -720,6 +726,140 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "branches"
             referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      legacy_sale_lines: {
+        Row: {
+          amount: number
+          branch_id: string
+          line_no: number
+          menu_item_id: string | null
+          name: string
+          qty: number
+          sale_id: string
+          tenant_id: string
+          unit_price: number
+        }
+        Insert: {
+          amount: number
+          branch_id: string
+          line_no: number
+          menu_item_id?: string | null
+          name: string
+          qty: number
+          sale_id: string
+          tenant_id: string
+          unit_price: number
+        }
+        Update: {
+          amount?: number
+          branch_id?: string
+          line_no?: number
+          menu_item_id?: string | null
+          name?: string
+          qty?: number
+          sale_id?: string
+          tenant_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legacy_sale_lines_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "legacy_sale_lines_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branch_menu"
+            referencedColumns: ["menu_item_id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "legacy_sale_lines_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "legacy_sale_lines_sale_id_tenant_id_fkey"
+            columns: ["sale_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "legacy_sales"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      legacy_sales: {
+        Row: {
+          bill_no: string
+          branch_id: string
+          created_at: string
+          discount: number
+          id: string
+          payment_method: string
+          run_id: string
+          service_charge: number
+          sold_at: string
+          source_system: string
+          status: string
+          subtotal: number
+          tenant_id: string
+          total: number
+          vat: number
+        }
+        Insert: {
+          bill_no: string
+          branch_id: string
+          created_at?: string
+          discount?: number
+          id: string
+          payment_method: string
+          run_id: string
+          service_charge?: number
+          sold_at: string
+          source_system: string
+          status: string
+          subtotal: number
+          tenant_id: string
+          total: number
+          vat?: number
+        }
+        Update: {
+          bill_no?: string
+          branch_id?: string
+          created_at?: string
+          discount?: number
+          id?: string
+          payment_method?: string
+          run_id?: string
+          service_charge?: number
+          sold_at?: string
+          source_system?: string
+          status?: string
+          subtotal?: number
+          tenant_id?: string
+          total?: number
+          vat?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legacy_sales_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "legacy_sales_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2401,6 +2541,10 @@ export type Database = {
         Args: { p_bill: string; p_preset: string }
         Returns: undefined
       }
+      approve_migration_run: {
+        Args: { p_members?: boolean; p_run: string }
+        Returns: undefined
+      }
       archive_modifier_group: { Args: { p_group: string }; Returns: undefined }
       branch_floor: { Args: { p_branch: string }; Returns: Json }
       branch_pos_access: { Args: { p_branch: string }; Returns: Json }
@@ -2438,6 +2582,10 @@ export type Database = {
           p_width: number
         }
         Returns: Json
+      }
+      create_migration_run: {
+        Args: { p_file_hash: string; p_source: string; p_tenant: string }
+        Returns: string
       }
       create_print_bridge: {
         Args: { p_branch: string; p_name: string; p_token_hash: string }

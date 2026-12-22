@@ -16,3 +16,5 @@
   calling a service in `src/modules/<feature>/server`. Client code calls them through the module's `api-client.ts`.
 - Orders, table sessions, bills and payments are written only through SECURITY DEFINER functions;
   clients have no direct writes on those tables. Bill totals mirror `computeBill` (pgTAP checks parity).
+- `tools/migrator` (Go) imports a shop's data from its previous POS through `migration.apply_run`
+  as the `migrator` role; see its README. Keep `apply_entity` joins on plain ids (no `ref_id()` in joins).

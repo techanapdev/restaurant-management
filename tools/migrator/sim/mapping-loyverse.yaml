@@ -1,0 +1,21 @@
+# What the setup team fills in for the simulated Loyverse shop.
+branches:
+  สาขาอารีย์: SIM-L1
+  สาขาสยาม: SIM-L2
+  สาขาเก่า (ปิดแล้ว): "-"
+payments:
+  QR PromptPay: promptpay
+modifiers:
+  ท็อปปิ้ง:
+    min: 0
+    max: 3
+    options:
+      - {name: ไข่ดาว, price: "10"}
+      - {name: ไข่ต้ม, price: "10"}
+      - {name: หนังไก่ทอด, price: "15"}
+  ระดับความหวาน:
+    min: 0
+    max: 1
+    options:
+      - {name: หวานน้อย, price: "0"}
+      - {name: ไม่หวาน, price: "0"}
