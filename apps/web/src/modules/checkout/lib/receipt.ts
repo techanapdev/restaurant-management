@@ -1,6 +1,6 @@
-import { baht, formatReceipt, orderRef } from "@rm/restaurant";
+import { baht, formatReceipt, formatTaxInvoice, orderRef } from "@rm/restaurant";
 import { printText } from "@/lib/print";
-import { PAYMENT_LABELS, type Bill, type Checkout } from "../schema";
+import { PAYMENT_LABELS, type Bill, type Checkout, type TaxInvoice } from "../schema";
 
 /** "โต๊ะ T1" for a table party, the counter label (e.g. "กลับบ้าน #1A2B") otherwise. */
 export const placeLabel = (s: Checkout["session"]) => (s.atTable ? `โต๊ะ ${s.label}` : s.label);
@@ -26,4 +26,23 @@ export function printReceipt(checkout: Checkout, bill: Bill, change?: number) {
     change: change === undefined ? undefined : baht(change),
   });
   return printText(text);
+}
+
+/** Print a full tax invoice (80 mm paper) from what the server issued. */
+export function printTaxInvoice(invoice: TaxInvoice, bill: Bill, vatRate: number) {
+  const text = formatTaxInvoice({
+    number: invoice.number,
+    issuedAt: new Date(invoice.issued_at),
+    seller: invoice.seller,
+    buyer: invoice.buyer,
+    lines: bill.lines.map((l) => ({ description: l.description, qty: Number(l.qty), amount: baht(l.amount) })),
+    subtotal: baht(invoice.subtotal),
+    discount: baht(invoice.discount),
+    serviceCharge: baht(invoice.service_charge),
+    vat: baht(invoice.vat),
+    total: baht(invoice.total),
+    vatMode: invoice.vat_mode,
+    vatRate,
+  }, 48);
+  return printText(text, 80);
 }

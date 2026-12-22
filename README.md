@@ -49,6 +49,10 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 - Takeaway: on the POS, "ส่งและชำระเงิน" sends the order and opens checkout; "ส่ง (จ่ายทีหลัง)"
   leaves it in the floor plan's "หน้าร้าน · รอชำระ" strip (also where orders taken offline end up).
   Each takeaway / delivery order without a table gets its own counter party on the server.
+- Full tax invoices (ใบกำกับภาษีเต็มรูป): on a paid bill, "ใบกำกับภาษี" asks for the buyer's name,
+  tax id (check digit verified), branch and address. Numbers run without gaps per branch and month
+  (`TI-<branch>-YYMM-00001`); one invoice per bill, reprints show the same one. Needs the tenant's
+  `vat_registered`, `tax_id` (and `legal_name`) and the branch's `settings.tax.address`.
 - Checkout: `/t/<tenant>/b/<branch>/checkout/<session>` (from the floor plan's "เช็กบิล"). Bill the
   party (items, buffet per head, overtime), split evenly or by item, merge bills back, discount
   (managers, with a reason), take cash / card / PromptPay QR / transfer, confirm transfers, print a
@@ -80,6 +84,7 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | POST | `/api/v1/bills/:id/move` | move lines (or part of them) to a new bill |
 | POST | `/api/v1/bills/:id/merge` | merge another unpaid bill back in |
 | PUT | `/api/v1/bills/:id/discount` | discount with reason (managers) |
+| GET/POST | `/api/v1/bills/:id/tax-invoice` | Read (reprint) / issue the full tax invoice |
 | POST | `/api/v1/bills/:id/payments` | record a payment (idempotent by id) |
 | POST | `/api/v1/payments/:id/confirm` | confirm / reject a transfer |
 | GET | `/api/v1/qr/:token/menu` | public: menu for the table |

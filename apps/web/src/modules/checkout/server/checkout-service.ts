@@ -3,7 +3,7 @@ import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
-import type { Checkout, DiscountBody, MoveBody, PaymentBody, PaymentResult } from "../schema";
+import type { Checkout, DiscountBody, MoveBody, PaymentBody, PaymentResult, TaxInvoice, TaxInvoiceBody } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -62,4 +62,16 @@ export async function recordPayment(db: Db, billId: string, body: PaymentBody): 
 
 export async function confirmPayment(db: Db, paymentId: string, accept: boolean): Promise<PaymentResult> {
   return unwrap(await db.rpc("confirm_payment", { p_payment: paymentId, p_accept: accept })) as unknown as PaymentResult;
+}
+
+/** Issue (or, if it exists, return) the bill's full tax invoice. */
+export async function issueTaxInvoice(db: Db, billId: string, buyer: TaxInvoiceBody): Promise<TaxInvoice> {
+  return unwrap(await db.rpc("issue_tax_invoice", { p_bill: billId, p_buyer: buyer })) as unknown as TaxInvoice;
+}
+
+/** The bill's issued tax invoice, for reprinting (RLS: bill.read at the branch). */
+export async function getTaxInvoice(db: Db, billId: string): Promise<TaxInvoice> {
+  const row = unwrap(await db.from("tax_invoices").select("*").eq("bill_id", billId).maybeSingle());
+  if (!row) throw ApiError.notFound("บิลนี้ยังไม่มีใบกำกับภาษี");
+  return row as unknown as TaxInvoice;
 }

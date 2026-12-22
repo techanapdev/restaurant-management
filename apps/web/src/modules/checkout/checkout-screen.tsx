@@ -7,13 +7,15 @@ import { useToast } from "@/hooks/use-toast";
 import * as checkoutApi from "./api-client";
 import { useCheckout } from "./hooks/use-checkout";
 import { useLineSelection } from "./hooks/use-line-selection";
-import { placeLabel, printReceipt } from "./lib/receipt";
+import { placeLabel, printReceipt, printTaxInvoice } from "./lib/receipt";
 import { BillCard } from "./ui/bill-card";
 import { DiscountDialog } from "./ui/discount-dialog";
 import { PaymentPanel } from "./ui/payment-panel";
 import { SplitDialog } from "./ui/split-dialog";
+import { TaxInvoiceDialog } from "./ui/tax-invoice-dialog";
+import type { Bill, TaxInvoiceBody } from "./schema";
 
-type DialogState = { kind: "split" | "discount"; billId: string } | null;
+type DialogState = { kind: "split" | "discount" | "taxInvoice"; billId: string } | null;
 
 /** Container for checking out a party: bills, splitting, discounts and payment. */
 export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false }: {
@@ -63,6 +65,14 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
     payKey.settle();
     if (p.method === "cash") setChangeByBill((m) => ({ ...m, [billId]: (m[billId] ?? 0) + p.change }));
     toast.show(result.status === "pending" ? "บันทึกแล้ว รอยืนยันว่าได้รับเงิน" : result.billStatus === "paid" ? "ชำระครบแล้ว" : "รับชำระแล้ว");
+  }
+
+  /** Issue the tax invoice (or fetch the issued one, for a reprint) and print it. */
+  async function taxInvoice(bill: Bill, buyer?: TaxInvoiceBody) {
+    const invoice = await run(() =>
+      buyer ? checkoutApi.issueTaxInvoice(bill.id, buyer) : checkoutApi.fetchTaxInvoice(bill.id),
+    );
+    if (invoice) void printTaxInvoice(invoice, bill, checkout?.branch.billing.vatRate ?? 0.07);
   }
 
   return (
@@ -133,7 +143,9 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
                 onStartMove={() => selection.start(bill.id)}
                 onMerge={() => void run(() => checkoutApi.mergeBills(openBills[0]!.id, bill.id))}
                 onDiscount={() => setDialog({ kind: "discount", billId: bill.id })}
+                taxInvoices={checkout.taxInvoices}
                 onPrint={() => void printReceipt(checkout, bill, changeByBill[bill.id])}
+                onTaxInvoice={() => (bill.taxInvoice ? void taxInvoice(bill) : setDialog({ kind: "taxInvoice", billId: bill.id }))}
               />
             ))}
           </div>
@@ -166,6 +178,10 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
         <DiscountDialog subtotal={dialogBill.subtotal} current={{ amount: dialogBill.discount, reason: dialogBill.discountReason }}
           busy={busy} onClose={() => setDialog(null)}
           onSave={(body) => { setDialog(null); void run(() => checkoutApi.setDiscount(dialogBill.id, body)); }} />
+      )}
+      {dialog?.kind === "taxInvoice" && dialogBill && (
+        <TaxInvoiceDialog busy={busy} onClose={() => setDialog(null)}
+          onIssue={(buyer) => { setDialog(null); void taxInvoice(dialogBill, buyer); }} />
       )}
       <Toast message={toast.message} />
     </div>

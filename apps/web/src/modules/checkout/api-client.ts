@@ -1,5 +1,5 @@
 import { api } from "@/lib/api/client";
-import type { Checkout, DiscountBody, MoveBody, PaymentBody, PaymentResult } from "./schema";
+import type { Checkout, DiscountBody, MoveBody, PaymentBody, PaymentResult, TaxInvoice, TaxInvoiceBody } from "./schema";
 
 type Ref = { id: string };
 
@@ -26,3 +26,9 @@ export const recordPayment = (billId: string, body: PaymentBody) =>
 
 export const confirmPayment = (paymentId: string, accept: boolean) =>
   api<PaymentResult>(`/payments/${paymentId}/confirm`, { method: "POST", body: { accept } });
+
+/** Issue the bill's tax invoice; for an invoiced bill this returns the existing one (reprint). */
+export const issueTaxInvoice = (billId: string, buyer: TaxInvoiceBody) =>
+  api<TaxInvoice>(`/bills/${billId}/tax-invoice`, { method: "POST", body: buyer });
+
+export const fetchTaxInvoice = (billId: string) => api<TaxInvoice>(`/bills/${billId}/tax-invoice`);

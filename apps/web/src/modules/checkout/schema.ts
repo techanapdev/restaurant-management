@@ -74,6 +74,7 @@ export interface Bill {
   closedAt: string | null;
   lines: BillLine[];
   payments: BillPayment[];
+  taxInvoice: { id: string; number: string; issuedAt: string; buyerName: string } | null;
 }
 
 /** All amounts are baht as stored (numeric); convert to satang at the edge. */
@@ -92,9 +93,11 @@ export interface Checkout {
   branch: {
     name: string;
     promptPayId: string | null;
-    billing: { vatMode?: "none" | "inclusive" | "exclusive" };
+    billing: { vatMode?: "none" | "inclusive" | "exclusive"; vatRate?: number };
   };
   shopName: string;
+  /** The shop can issue full tax invoices (VAT registered, tax details set). */
+  taxInvoices: boolean;
   unbilledCount: number;
   bills: Bill[];
 }
@@ -103,4 +106,35 @@ export interface PaymentResult {
   paymentId: string;
   status: BillPayment["status"];
   billStatus: Bill["status"];
+}
+
+export const TaxInvoiceBody = z.object({
+  name: z.string().trim().min(1).max(200),
+  taxId: z.string().regex(/^\d{13}$/, "เลขผู้เสียภาษี 13 หลัก"),
+  branchCode: z.string().regex(/^\d{5}$/, "รหัสสาขา 5 หลัก").default("00000"),
+  address: z.string().trim().min(1).max(500),
+});
+export type TaxInvoiceBody = z.input<typeof TaxInvoiceBody>;
+
+export interface TaxParty {
+  name: string;
+  taxId: string;
+  branchCode: string;
+  address: string;
+}
+
+/** As issued (amounts in baht). */
+export interface TaxInvoice {
+  id: string;
+  bill_id: string;
+  number: string;
+  seller: TaxParty;
+  buyer: TaxParty;
+  subtotal: number;
+  discount: number;
+  service_charge: number;
+  vat: number;
+  total: number;
+  vat_mode: "inclusive" | "exclusive";
+  issued_at: string;
 }

@@ -8,5 +8,6 @@ export * from './cart';
 export * from './tables';
 export * from './checkout';
 export * from './promptpay';
+export * from './tax-invoice';
 export * from './ids';
 export * from './offline';

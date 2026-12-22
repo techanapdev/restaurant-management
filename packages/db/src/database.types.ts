@@ -1280,6 +1280,104 @@ export type Database = {
           },
         ]
       }
+      tax_invoice_counters: {
+        Row: {
+          branch_id: string
+          last: number
+          period: string
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          last?: number
+          period: string
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          last?: number
+          period?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tax_invoice_counters_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      tax_invoices: {
+        Row: {
+          bill_id: string
+          branch_id: string
+          buyer: Json
+          discount: number
+          id: string
+          issued_at: string
+          issued_by: string | null
+          number: string
+          seller: Json
+          service_charge: number
+          subtotal: number
+          tenant_id: string
+          total: number
+          vat: number
+          vat_mode: string
+        }
+        Insert: {
+          bill_id: string
+          branch_id: string
+          buyer: Json
+          discount: number
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          number: string
+          seller: Json
+          service_charge: number
+          subtotal: number
+          tenant_id: string
+          total: number
+          vat: number
+          vat_mode: string
+        }
+        Update: {
+          bill_id?: string
+          branch_id?: string
+          buyer?: Json
+          discount?: number
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          number?: string
+          seller?: Json
+          service_charge?: number
+          subtotal?: number
+          tenant_id?: string
+          total?: number
+          vat?: number
+          vat_mode?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tax_invoices_bill_id_tenant_id_fkey"
+            columns: ["bill_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "bills"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "tax_invoices_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       tenant_invitations: {
         Row: {
           accepted_at: string | null
@@ -1350,6 +1448,7 @@ export type Database = {
           business_type: Database["public"]["Enums"]["business_type"]
           created_at: string
           id: string
+          legal_name: string | null
           managed_by: Database["public"]["Enums"]["tenant_manager"]
           name: string
           owner_user_id: string | null
@@ -1367,6 +1466,7 @@ export type Database = {
           business_type?: Database["public"]["Enums"]["business_type"]
           created_at?: string
           id?: string
+          legal_name?: string | null
           managed_by?: Database["public"]["Enums"]["tenant_manager"]
           name: string
           owner_user_id?: string | null
@@ -1384,6 +1484,7 @@ export type Database = {
           business_type?: Database["public"]["Enums"]["business_type"]
           created_at?: string
           id?: string
+          legal_name?: string | null
           managed_by?: Database["public"]["Enums"]["tenant_manager"]
           name?: string
           owner_user_id?: string | null
@@ -1494,6 +1595,10 @@ export type Database = {
       has_branch_permission: {
         Args: { p_branch: string; p_perm: string }
         Returns: boolean
+      }
+      issue_tax_invoice: {
+        Args: { p_bill: string; p_buyer: Json }
+        Returns: Json
       }
       loan_staff: {
         Args: {

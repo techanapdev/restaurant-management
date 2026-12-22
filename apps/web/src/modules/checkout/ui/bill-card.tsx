@@ -12,6 +12,8 @@ export interface BillCardProps {
   picking: ReadonlyMap<string, number> | null;
   busy: boolean;
   canMerge: boolean;
+  /** The shop can issue full tax invoices. */
+  taxInvoices: boolean;
   onPick: (line: BillLine, qty: number) => void;
   onSelect: () => void;
   onSplit: () => void;
@@ -19,11 +21,12 @@ export interface BillCardProps {
   onMerge: () => void;
   onDiscount: () => void;
   onPrint: () => void;
+  onTaxInvoice: () => void;
 }
 
 const fmtQty = (q: number) => (Number.isInteger(q) ? String(q) : q.toFixed(3).replace(/0+$/, ""));
 
-export function BillCard({ bill, title, vatMode, active, picking, busy, canMerge, onPick, onSelect, onSplit, onStartMove, onMerge, onDiscount, onPrint }: BillCardProps) {
+export function BillCard({ bill, title, vatMode, active, picking, busy, canMerge, taxInvoices, onPick, onSelect, onSplit, onStartMove, onMerge, onDiscount, onPrint, onTaxInvoice }: BillCardProps) {
   const unpaid = bill.status === "open" && bill.paid === 0 && bill.pending === 0;
   const due = Math.max(0, bill.total - bill.paid);
   // A single line of quantity 1 cannot be split off: it would leave the bill empty.
@@ -86,6 +89,11 @@ export function BillCard({ bill, title, vatMode, active, picking, busy, canMerge
             </>
           )}
           <Button size="sm" variant="ghost" onClick={onPrint}>พิมพ์ใบเสร็จ</Button>
+          {bill.status === "paid" && taxInvoices && (
+            <Button size="sm" variant="secondary" disabled={busy} onClick={onTaxInvoice}>
+              {bill.taxInvoice ? `พิมพ์ใบกำกับภาษี ${bill.taxInvoice.number}` : "ใบกำกับภาษี"}
+            </Button>
+          )}
         </div>
       )}
     </Card>

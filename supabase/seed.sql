@@ -36,7 +36,7 @@ values ('b0000000-0000-0000-0000-000000000001', 'ครัวบ้านสว�
 
 insert into public.branches (id, tenant_id, name, code, settings) values
   ('c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'สาขาสยาม', 'SIAM',
-   '{"billing":{"vatMode":"inclusive","vatRate":0.07,"serviceChargeRate":0},"payTiming":{"dine_in":"after","takeaway":"before"},"payment":{"promptPayId":"0812345678"}}'),
+   '{"billing":{"vatMode":"inclusive","vatRate":0.07,"serviceChargeRate":0},"payTiming":{"dine_in":"after","takeaway":"before"},"payment":{"promptPayId":"0812345678"},"tax":{"branchCode":"00000","address":"99 ถนนพระราม 1 แขวงปทุมวัน เขตปทุมวัน กรุงเทพฯ 10330"}}'),
   ('c0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'สาขาอารีย์', 'ARI',
    '{"billing":{"vatMode":"inclusive","vatRate":0.07,"serviceChargeRate":0.1}}');
 
@@ -117,6 +117,10 @@ begin
     end if;
   end loop;
 end $$;
+
+-- Tax details for full tax invoices (demo values; the tax id passes the check digit).
+update public.tenants set legal_name = 'บริษัท ครัวบ้านสวน จำกัด', tax_id = '0105555123450'
+ where id = 'b0000000-0000-0000-0000-000000000001';
 
 -- Buffet: 2 hours, 50 baht per started 15 min overtime after 10 min grace.
 insert into public.buffet_packages (id, tenant_id, name, price_adult, price_child, duration_minutes, rules)
