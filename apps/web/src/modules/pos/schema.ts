@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Id } from "@/lib/schemas";
 
 /** branches.settings.billing, with safe defaults when unset. */
 export const BillingSettings = z
@@ -34,4 +35,15 @@ export interface PosMenu {
     stationKey: string | null;
     imageUrl: string | null;
   }>;
+}
+
+/** POS page query: an optional table party from the floor plan. */
+export const PosSearch = z.object({
+  session: Id.optional(),
+  table: z.string().max(40).optional(),
+});
+
+export interface PosTable {
+  sessionId: string;
+  label: string;
 }

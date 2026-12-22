@@ -5,5 +5,6 @@ export * from './buffet';
 export * from './kitchen';
 export * from './ticket';
 export * from './cart';
+export * from './tables';
 export * from './ids';
 export * from './offline';

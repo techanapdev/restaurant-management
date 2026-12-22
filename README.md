@@ -42,6 +42,10 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 - POS: `/t/<tenant>/b/<branch>/pos`. Works offline: orders queue in IndexedDB and upload when the
   connection returns; kitchen tickets print straight from the POS (run Chrome with `--kiosk-printing`
   to skip the print dialog).
+- Floor plan: `/t/<tenant>/b/<branch>/floor`. Seat a party at one or more tables (optionally a
+  buffet package), add tables, merge parties, show/print the table's ordering QR, close the table.
+- Customer QR ordering: `/q/<table-qr-token>`. No login; ordering works only while staff have the
+  table open, prices come from the server, and orders are rate limited per table.
 - Kitchen display: `/t/<tenant>/b/<branch>/kitchen?station=hot`. Live over Supabase Realtime, polls
   every 30 s as a fallback.
 
@@ -55,6 +59,15 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | GET | `/api/v1/branches/:id/kitchen-items?station=` | open kitchen work |
 | POST | `/api/v1/orders/sync` | idempotent upload of queued orders |
 | PATCH | `/api/v1/order-items/:id` | kitchen bump / void |
+| GET | `/api/v1/branches/:id/floor` | tables, open parties, buffet packages |
+| POST | `/api/v1/branches/:id/table-sessions` | seat a party |
+| PATCH | `/api/v1/table-sessions/:id` | guest counts |
+| POST | `/api/v1/table-sessions/:id/tables` | add a table to the party |
+| POST | `/api/v1/table-sessions/:id/merge` | merge another party in |
+| POST | `/api/v1/table-sessions/:id/close` | free the tables |
+| POST | `/api/v1/dining-tables/:id/rotate-qr` | new QR code (old stickers stop working) |
+| GET | `/api/v1/qr/:token/menu` | public: menu for the table |
+| GET/POST | `/api/v1/qr/:token/orders` | public: table's orders / place an order |
 
 Responses: `{ "data": … }` or `{ "error": { code, message, requestId } }`.
 

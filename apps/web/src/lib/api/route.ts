@@ -7,11 +7,11 @@ import { ApiError, fromDatabaseError, type ApiErrorBody } from "./errors";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-export interface RouteContext<P, Q, B> {
+export interface RouteContext<P, Q, B, U = { id: string; email: string }> {
   params: P;
   query: Q;
   body: B;
-  user: { id: string; email: string };
+  user: U;
   supabase: Supabase;
   requestId: string;
 }
@@ -24,6 +24,8 @@ interface RouteOptions<P, Q, B> {
   maxBodyBytes?: number;
 }
 
+type Handler = (request: Request, segment: { params: Promise<Record<string, string | string[] | undefined>> }) => Promise<Response>;
+
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /**
@@ -34,8 +36,28 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 export function route<P = Record<string, never>, Q = Record<string, never>, B = undefined>(
   options: RouteOptions<P, Q, B>,
   handler: (ctx: RouteContext<P, Q, B>) => Promise<unknown>,
-) {
-  return async (request: Request, segment: { params: Promise<Record<string, string | string[] | undefined>> }) => {
+): Handler {
+  return build(options, true, handler as (ctx: RouteContext<P, Q, B, unknown>) => Promise<unknown>);
+}
+
+/**
+ * Same pipeline without requiring sign-in, for customer-facing endpoints
+ * (QR ordering). Database functions behind them must do their own checks
+ * and be granted to `anon` explicitly.
+ */
+export function publicRoute<P = Record<string, never>, Q = Record<string, never>, B = undefined>(
+  options: RouteOptions<P, Q, B>,
+  handler: (ctx: RouteContext<P, Q, B, { id: string; email: string } | null>) => Promise<unknown>,
+): Handler {
+  return build(options, false, handler as (ctx: RouteContext<P, Q, B, unknown>) => Promise<unknown>);
+}
+
+function build<P, Q, B>(
+  options: RouteOptions<P, Q, B>,
+  requireUser: boolean,
+  handler: (ctx: RouteContext<P, Q, B, unknown>) => Promise<unknown>,
+): Handler {
+  return async (request, segment) => {
     // API responses are per-user: never prerender or cache them.
     await connection();
     const requestId = crypto.randomUUID();
@@ -44,8 +66,10 @@ export function route<P = Record<string, never>, Q = Record<string, never>, B = 
 
       const supabase = await createClient();
       const { data: auth } = await supabase.auth.getClaims();
-      if (!auth?.claims) throw new ApiError(401, "unauthenticated", "กรุณาเข้าสู่ระบบ");
-      const user = { id: auth.claims.sub, email: (auth.claims.email as string | undefined) ?? "" };
+      const user = auth?.claims
+        ? { id: auth.claims.sub, email: (auth.claims.email as string | undefined) ?? "" }
+        : null;
+      if (requireUser && !user) throw new ApiError(401, "unauthenticated", "กรุณาเข้าสู่ระบบ");
 
       const params = parse(options.params, await segment.params, "params") as P;
       const query = parse(options.query, Object.fromEntries(new URL(request.url).searchParams), "query") as Q;

@@ -35,6 +35,11 @@ src/modules/<feature>/
 - Every handler is built with `route()` from `src/lib/api/route.ts`. It authenticates,
   checks same-origin for writes, enforces JSON + a body size limit, validates
   params/query/body with zod, maps errors, and sets `Cache-Control: no-store` + `X-Request-Id`.
+- Customer-facing endpoints without a login (QR ordering) use `publicRoute()`: same pipeline
+  minus the sign-in check. They may only call database functions that are granted to `anon`
+  and check everything themselves (secret token, open table, prices, rate limits).
+- Database functions raise `P0001` for business rules (→ 422) and `PT404` for "not found"
+  (→ 404). Avoid `P0002`: PostgREST turns it into a bare 500.
 - Response envelope: `{ "data": ... }` on success, `{ "error": { code, message, requestId, issues? } }` on failure.
 - Status codes: 400 validation, 401 signed out, 403 not allowed, 404 not found, 409 conflict,
   422 business rule, 500 unexpected (generic message; details only in server logs).
@@ -46,6 +51,9 @@ src/modules/<feature>/
 
 - Authorization lives in Postgres (RLS + `SECURITY DEFINER` functions with explicit checks).
   TypeScript permission checks are for showing/hiding UI only.
+- Shared building blocks: `src/hooks/use-live-query.ts` (load + Realtime + polling),
+  `src/lib/api/access.ts` (`assertBranchAccess`). Modules never import another module's
+  `server/` or `ui/` internals; shared pieces move to `lib/`, `hooks/` or `components/ui`.
 - Services use the request-scoped Supabase client (acts as the user). There is no
   service-role key in the web app.
 - Never trust the device for money: prices, buffet inclusion and `placed_by` are decided by

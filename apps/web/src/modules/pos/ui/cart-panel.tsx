@@ -8,16 +8,22 @@ export interface CartPanelProps {
   cart: Cart;
   totals: BillTotals;
   vatMode: "none" | "inclusive" | "exclusive";
+  /** Ordering for a seated table: channel is fixed to dine-in. */
+  tableLabel: string | null;
   submitting: boolean;
   onAction: (action: CartAction) => void;
   onSubmit: () => void;
 }
 
-export function CartPanel({ cart, totals, vatMode, submitting, onAction, onSubmit }: CartPanelProps) {
+export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, onAction, onSubmit }: CartPanelProps) {
   const empty = cart.lines.length === 0;
   return (
     <aside aria-label="ตะกร้า" className="flex h-full flex-col gap-3 bg-white p-4">
-      <ChannelSwitch value={cart.channel} onChange={(channel) => onAction({ type: "setChannel", channel })} />
+      {tableLabel ? (
+        <div className="rounded-lg bg-amber-50 px-3 py-2 text-center font-medium text-amber-900">ทานที่ร้าน · โต๊ะ {tableLabel}</div>
+      ) : (
+        <ChannelSwitch value={cart.channel} onChange={(channel) => onAction({ type: "setChannel", channel })} />
+      )}
 
       <ul className="-mx-1 flex-1 space-y-2 overflow-y-auto px-1">
         {empty && <li className="py-12 text-center text-sm text-stone-400">แตะเมนูเพื่อเพิ่มรายการ</li>}

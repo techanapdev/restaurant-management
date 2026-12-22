@@ -2,19 +2,11 @@ import "server-only";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
+import { assertBranchAccess } from "@/lib/api/access";
 import { rows, unwrap } from "@/lib/api/route";
 import { BillingSettings, type PosConfig, type PosMenu } from "../schema";
 
 type Db = SupabaseClient<Database>;
-
-/**
- * Branch rows are visible tenant-wide (for transfers, reports), so device
- * config needs an explicit check that the caller works at this branch.
- */
-export async function assertBranchAccess(db: Db, branchId: string, perm = "order.read") {
-  const allowed = unwrap(await db.rpc("has_branch_permission", { p_branch: branchId, p_perm: perm }));
-  if (!allowed) throw ApiError.notFound("ไม่พบสาขา");
-}
 
 /** Everything the POS / kitchen screen needs about a branch besides the menu. */
 export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig> {

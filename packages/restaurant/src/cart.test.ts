@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_POLICY } from './billing';
-import { cartCount, cartReducer, cartToSyncOrder, cartTotals, emptyCart, type MenuEntry } from './cart';
+import { MAX_QR_LINE_QTY, cartCount, cartReducer, cartToQrItems, cartToSyncOrder, cartTotals, emptyCart, type MenuEntry } from './cart';
 import { baht } from './money';
 
 let n = 0;
@@ -44,5 +44,15 @@ describe('cartToSyncOrder', () => {
   });
   it('refuses an empty cart', () => {
     expect(() => cartToSyncOrder(emptyCart(), { tenantId: 't', branchId: 'b', deviceId: 'd' })).toThrow();
+  });
+});
+
+describe('cartToQrItems', () => {
+  it('sends ids, capped quantities and trimmed notes only', () => {
+    let c = emptyCart();
+    c = cartReducer(c, { type: 'add', item: { menuItemId: 'm1', name: 'A', price: baht(50), stationKey: null } }, () => 'l1');
+    c = cartReducer(c, { type: 'setQty', lineId: 'l1', qty: 30 });
+    c = cartReducer(c, { type: 'setNote', lineId: 'l1', note: '  ไม่เผ็ด ' });
+    expect(cartToQrItems(c)).toEqual([{ id: 'l1', menuItemId: 'm1', qty: MAX_QR_LINE_QTY, note: 'ไม่เผ็ด' }]);
   });
 });

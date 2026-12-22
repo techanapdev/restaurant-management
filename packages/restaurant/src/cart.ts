@@ -121,3 +121,19 @@ export function cartToSyncOrder(cart: Cart, ctx: OrderContext, makeId: () => str
     })),
   };
 }
+
+/** Most of one item a customer may order at once by QR (staff can take more). */
+export const MAX_QR_LINE_QTY = 20;
+
+/**
+ * Lines for a customer (QR) order. Only ids, quantities and notes are sent:
+ * the server looks up names and prices itself.
+ */
+export function cartToQrItems(cart: Cart): Array<{ id: string; menuItemId: string; qty: number; note: string | null }> {
+  return cart.lines.map((l) => ({
+    id: l.id,
+    menuItemId: l.menuItemId,
+    qty: Math.min(l.qty, MAX_QR_LINE_QTY),
+    note: l.note.trim() || null,
+  }));
+}

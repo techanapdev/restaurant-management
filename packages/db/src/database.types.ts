@@ -1444,11 +1444,17 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: string }
+      add_table_to_session: {
+        Args: { p_session: string; p_table_id: string }
+        Returns: undefined
+      }
+      branch_floor: { Args: { p_branch: string }; Returns: Json }
       branch_today: { Args: { p_branch: string }; Returns: Json }
       brand_overview: {
         Args: { p_days?: number; p_tenant: string }
         Returns: Json
       }
+      close_table_session: { Args: { p_session: string }; Returns: undefined }
       create_tenant: {
         Args: {
           p_business_type?: Database["public"]["Enums"]["business_type"]
@@ -1488,6 +1494,10 @@ export type Database = {
         }
         Returns: string
       }
+      merge_table_sessions: {
+        Args: { p_source: string; p_target: string }
+        Returns: undefined
+      }
       my_access: {
         Args: never
         Returns: {
@@ -1500,8 +1510,32 @@ export type Database = {
           via_grant_id: string
         }[]
       }
+      open_table_session: {
+        Args: {
+          p_branch: string
+          p_buffet_package_id?: string
+          p_guests_adult: number
+          p_guests_child?: number
+          p_table_ids: string[]
+        }
+        Returns: string
+      }
       platform_overview: { Args: never; Returns: Json }
+      qr_menu: { Args: { p_token: string }; Returns: Json }
+      qr_place_order: {
+        Args: {
+          p_customer_ref?: string
+          p_items: Json
+          p_note?: string
+          p_order_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      qr_session_orders: { Args: { p_token: string }; Returns: Json }
       revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
+      rotate_table_qr: { Args: { p_table: string }; Returns: string }
+      session_summary: { Args: { p_session: string }; Returns: Json }
       sync_orders: {
         Args: { p_batch: Json }
         Returns: {
@@ -1510,6 +1544,14 @@ export type Database = {
         }[]
       }
       take_over_tenant: { Args: { p_tenant: string }; Returns: undefined }
+      update_session_guests: {
+        Args: {
+          p_guests_adult: number
+          p_guests_child: number
+          p_session: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       assignment_kind: "permanent" | "loan"

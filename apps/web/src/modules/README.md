@@ -11,7 +11,9 @@ call those rules, and render.
 | `tables` | floor plan, table sessions, merge/move, buffet timers |
 | `qr-order` | customer self-order by table QR / LIFF |
 | `kitchen` | station screens over Supabase Realtime — built |
-| `orders` | order sync API (shared by POS, QR, LINE) — built |
+| `orders` | order sync API for staff devices — built |
+| `floor` | floor plan: seat, add table, merge, close, table QR codes — built |
+| `qr-order` | customer self-ordering from a table QR (public) — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
 | `menu` | brand master, branch overrides, buffet packages |
 | `stock` | recipes, per-branch stock, suppliers, waste |

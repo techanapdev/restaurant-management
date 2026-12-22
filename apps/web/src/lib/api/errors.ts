@@ -64,6 +64,8 @@ export function fromDatabaseError(err: PostgresLikeError): ApiError {
       return new ApiError(422, "rule_violation", "ข้อมูลอ้างอิงไม่ถูกต้อง");
     case "PGRST116":
       return ApiError.notFound();
+    case "PT404": // raised on purpose with a user-facing message (PostgREST answers 404)
+      return ApiError.notFound(err.message);
     default:
       return new ApiError(500, "internal_error", "ระบบขัดข้อง กรุณาลองใหม่");
   }

@@ -3,3 +3,8 @@ export { Card, Panel } from "./card";
 export { Stat } from "./stat";
 export { Badge } from "./badge";
 export { Skeleton, EmptyState, ErrorNotice } from "./feedback";
+export { Dialog, type DialogProps } from "./dialog";
+export { PillTabs, type PillTabsProps } from "./pill-tabs";
+export { Stepper, type StepperProps } from "./stepper";
+export { LiveBadge } from "./live-badge";
+export { Toast } from "./toast";

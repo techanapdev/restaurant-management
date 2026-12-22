@@ -1,0 +1,152 @@
+"use client";
+import { useMemo, useState } from "react";
+import { baht, sessionClock, toBaht } from "@rm/restaurant";
+import { resolveTheme, themeToCssVars } from "@rm/platform/tenancy";
+import { ErrorNotice, PillTabs, Skeleton, Toast } from "@/components/ui";
+import { useLiveQuery } from "@/hooks/use-live-query";
+import { useNow } from "@/hooks/use-now";
+import { useToast } from "@/hooks/use-toast";
+import { thb } from "@/lib/format";
+import { fetchQrMenu, fetchQrOrders } from "./api-client";
+import { useQrCart } from "./hooks/use-qr-cart";
+import { CartSheet } from "./ui/cart-sheet";
+import { MenuList } from "./ui/menu-list";
+import { OrderStatusList } from "./ui/order-status-list";
+
+type Tab = "menu" | "orders";
+
+/** Container for customer self-ordering from a table's QR code. */
+export function QrOrderScreen({ token }: { token: string }) {
+  // No login for customers, so no Realtime: poll instead.
+  const menuQuery = useLiveQuery(`menu:${token}`, (s) => fetchQrMenu(token, s), null, 30_000);
+  const ordersQuery = useLiveQuery(`orders:${token}`, (s) => fetchQrOrders(token, s), null, 15_000);
+  const { cart, dispatch, count, submitting, submit } = useQrCart(token);
+  const toast = useToast(4000);
+  const now = useNow(30_000);
+  const [tab, setTab] = useState<Tab>("menu");
+  const [category, setCategory] = useState<string | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const menu = menuQuery.data;
+  const included = useMemo(() => new Set(menu?.session?.buffet?.includedItemIds ?? []), [menu]);
+  const inCart = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const l of cart.lines) m.set(l.menuItemId, (m.get(l.menuItemId) ?? 0) + l.qty);
+    return m;
+  }, [cart]);
+  const subtotal = cart.lines.reduce((sum, l) => sum + l.unitPrice * l.qty, 0);
+  const style = useMemo(
+    () => (menu ? (themeToCssVars(resolveTheme(menu.shop.theme, menu.branch.theme)) as React.CSSProperties) : undefined),
+    [menu],
+  );
+
+  if (!menu) {
+    return menuQuery.error ? (
+      <main className="mx-auto max-w-md p-6"><ErrorNotice message={menuQuery.error} onRetry={menuQuery.reload} /></main>
+    ) : (
+      <Skeleton className="m-4 h-[80vh]" />
+    );
+  }
+
+  const items = menu.items.filter((i) => category === null || i.categoryId === category);
+  // Customers only see the buffet countdown, so the seated time is irrelevant here.
+  const clock = menu.session?.dueAt ? sessionClock(new Date(now), menu.session.dueAt, new Date(now)) : null;
+
+  async function confirm() {
+    const result = await submit();
+    if (result.ok) {
+      setCartOpen(false);
+      setSubmitError(null);
+      toast.show("ส่งรายการเข้าครัวแล้ว");
+      setTab("orders");
+      ordersQuery.reload();
+    } else {
+      setSubmitError(result.message);
+      if (result.closed) menuQuery.reload();
+    }
+  }
+
+  return (
+    <div style={style} className="min-h-dvh bg-[var(--brand-bg)] pb-28 font-[family-name:var(--brand-font)] text-[var(--brand-fg)]">
+      <header className="sticky top-0 z-10 space-y-3 bg-[var(--brand-bg)] px-4 pb-3 pt-4 shadow-sm">
+        <div className="flex items-baseline justify-between gap-2">
+          <div>
+            <h1 className="text-xl font-semibold">{menu.shop.name}</h1>
+            <p className="text-sm opacity-70">{menu.branch.name} · โต๊ะ {menu.session?.label ?? menu.table}</p>
+          </div>
+          {clock?.remainingMinutes != null && (
+            <span className="rounded-full bg-[var(--brand-accent)] px-3 py-1 text-sm font-medium text-black">
+              {clock.remainingMinutes >= 0 ? `เหลือ ${clock.remainingMinutes} นาที` : "หมดเวลาบุฟเฟต์"}
+            </span>
+          )}
+        </div>
+        <PillTabs<Tab>
+          label="หน้า"
+          options={[{ value: "menu", label: "เมนู" }, { value: "orders", label: "รายการที่สั่ง" }]}
+          value={tab}
+          onChange={setTab}
+        />
+      </header>
+
+      <main className="mx-auto max-w-2xl px-4 pt-3">
+        {!menu.orderingOpen && (
+          <p role="status" className="mb-3 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
+            โต๊ะนี้ยังไม่เปิดรับออร์เดอร์ ดูเมนูได้ก่อน หรือเรียกพนักงานเพื่อเปิดโต๊ะ
+          </p>
+        )}
+        {tab === "menu" ? (
+          <>
+            <PillTabs<string | null>
+              label="หมวดเมนู"
+              options={[{ value: null, label: "ทั้งหมด" }, ...menu.categories.map((c) => ({ value: c.id, label: c.name }))]}
+              value={category}
+              onChange={setCategory}
+            />
+            <MenuList
+              items={items}
+              included={included}
+              inCart={inCart}
+              canOrder={menu.orderingOpen}
+              onAdd={(i) =>
+                dispatch({
+                  type: "add",
+                  item: { menuItemId: i.menuItemId, name: i.name, price: included.has(i.menuItemId) ? baht(0) : baht(i.price), stationKey: i.stationKey },
+                })
+              }
+            />
+          </>
+        ) : ordersQuery.error && !ordersQuery.data ? (
+          <ErrorNotice message={ordersQuery.error} onRetry={ordersQuery.reload} />
+        ) : (
+          <OrderStatusList lines={ordersQuery.data ?? []} />
+        )}
+      </main>
+
+      {count > 0 && (
+        <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-[var(--brand-bg)] p-4">
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between rounded-[var(--brand-radius)] bg-[var(--brand-primary)] px-5 text-lg font-medium text-[var(--brand-primary-fg)] shadow-lg"
+          >
+            <span>ตะกร้า ({count})</span>
+            <span className="tabular-nums">{thb(toBaht(subtotal))}</span>
+          </button>
+        </div>
+      )}
+
+      <CartSheet
+        open={cartOpen}
+        cart={cart}
+        subtotal={subtotal}
+        submitting={submitting}
+        error={submitError}
+        onAction={dispatch}
+        onSubmit={confirm}
+        onClose={() => setCartOpen(false)}
+      />
+      <Toast message={toast.message} />
+    </div>
+  );
+}

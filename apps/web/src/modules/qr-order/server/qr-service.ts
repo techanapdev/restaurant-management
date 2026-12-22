@@ -1,0 +1,33 @@
+import "server-only";
+import type { Database } from "@rm/db";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { unwrap } from "@/lib/api/route";
+import type { PlaceQrOrderBody, QrMenu, QrOrderLine } from "../schema";
+
+type Db = SupabaseClient<Database>;
+
+/*
+ * Customer endpoints run without a login. The table's secret QR token is the
+ * only credential; the qr_* database functions resolve it, check the table is
+ * open, price everything from the menu and rate-limit ordering.
+ */
+
+export async function getQrMenu(db: Db, token: string): Promise<QrMenu> {
+  return unwrap(await db.rpc("qr_menu", { p_token: token })) as unknown as QrMenu;
+}
+
+export async function getQrOrders(db: Db, token: string): Promise<QrOrderLine[]> {
+  return unwrap(await db.rpc("qr_session_orders", { p_token: token })) as unknown as QrOrderLine[];
+}
+
+export async function placeQrOrder(db: Db, token: string, body: PlaceQrOrderBody) {
+  const result = unwrap(
+    await db.rpc("qr_place_order", {
+      p_token: token,
+      p_order_id: body.orderId,
+      p_items: body.items.map((i) => ({ id: i.id, menu_item_id: i.menuItemId, qty: i.qty, note: i.note ?? null })),
+      p_note: body.note ?? undefined,
+    }),
+  );
+  return result as { orderId: string; inserted: boolean };
+}

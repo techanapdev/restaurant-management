@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { Badge, ErrorNotice } from "@/components/ui";
+import { ErrorNotice, LiveBadge } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
 import { fetchPosConfig } from "@/modules/pos/api-client";
 import type { PosStation } from "@/modules/pos/schema";
@@ -29,9 +29,7 @@ export function KitchenScreen({ branchId, initialStation }: { branchId: string; 
     <div className="min-h-dvh bg-stone-900 p-4 text-stone-100">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <StationFilter stations={stations} selected={station} onSelect={setStation} />
-        <Badge tone={live === "live" ? "success" : "warn"}>
-          {live === "live" ? "● เชื่อมต่อสด" : live === "polling" ? "● อัปเดตทุก 30 วินาที" : "● กำลังเชื่อมต่อ…"}
-        </Badge>
+        <LiveBadge state={live} />
       </header>
       {error && <div className="mb-4"><ErrorNotice message={error} onRetry={reload} /></div>}
       {items === null ? (
