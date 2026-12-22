@@ -1,3 +1,4 @@
+import type { ModifierGroupDto } from "@/lib/menu/modifiers";
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
 
@@ -36,6 +37,8 @@ export interface PosConfig {
 
 export interface PosMenu {
   categories: Array<{ id: string; name: string }>;
+  /** The brand's active modifier groups (prices in baht). */
+  modifierGroups: ModifierGroupDto[];
   /** Prices are baht (numeric) as stored; convert to satang at the edge. */
   items: Array<{
     menuItemId: string;
@@ -44,6 +47,8 @@ export interface PosMenu {
     price: number;
     stationKey: string | null;
     imageUrl: string | null;
+    /** Groups to choose from before adding (empty: add straight away). */
+    modifierGroupIds: string[];
   }>;
 }
 

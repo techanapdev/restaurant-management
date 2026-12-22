@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
-import { baht, sessionClock, toBaht } from "@rm/restaurant";
+import { baht, sessionClock, toBaht, type ChosenModifier } from "@rm/restaurant";
+import { ModifierDialog } from "@/components/modifier-dialog";
+import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { resolveTheme, themeToCssVars } from "@rm/platform/tenancy";
 import { ErrorNotice, PillTabs, Skeleton, Toast } from "@/components/ui";
 import { useLiveQuery } from "@/hooks/use-live-query";
@@ -8,6 +10,7 @@ import { useNow } from "@/hooks/use-now";
 import { useToast } from "@/hooks/use-toast";
 import { thb } from "@/lib/format";
 import { fetchQrMenu, fetchQrOrders } from "./api-client";
+import type { QrMenuItem } from "./schema";
 import { useQrCart } from "./hooks/use-qr-cart";
 import { CartSheet } from "./ui/cart-sheet";
 import { MenuList } from "./ui/menu-list";
@@ -27,6 +30,8 @@ export function QrOrderScreen({ token }: { token: string }) {
   const [category, setCategory] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [picking, setPicking] = useState<QrMenuItem | null>(null);
+  const modifierGroups = useMemo(() => toModifierGroups(menuQuery.data?.modifierGroups ?? []), [menuQuery.data]);
 
   const menu = menuQuery.data;
   const included = useMemo(() => new Set(menu?.session?.buffet?.includedItemIds ?? []), [menu]);
@@ -52,6 +57,17 @@ export function QrOrderScreen({ token }: { token: string }) {
   const items = menu.items.filter((i) => category === null || i.categoryId === category);
   // Customers only see the buffet countdown, so the seated time is irrelevant here.
   const clock = menu.session?.dueAt ? sessionClock(new Date(now), menu.session.dueAt, new Date(now)) : null;
+
+  /** Items with options open the picker first. Buffet-included items cost nothing, add-ons still do. */
+  function add(i: QrMenuItem, modifiers?: ChosenModifier[]) {
+    if (!modifiers && groupsFor(i.modifierGroupIds, modifierGroups).length > 0) {
+      setPicking(i);
+      return;
+    }
+    const price = included.has(i.menuItemId) ? baht(0) : baht(i.price);
+    dispatch({ type: "add", item: { menuItemId: i.menuItemId, name: i.name, price, stationKey: i.stationKey, modifiers } });
+    setPicking(null);
+  }
 
   async function confirm() {
     const result = await submit();
@@ -108,12 +124,7 @@ export function QrOrderScreen({ token }: { token: string }) {
               included={included}
               inCart={inCart}
               canOrder={menu.orderingOpen}
-              onAdd={(i) =>
-                dispatch({
-                  type: "add",
-                  item: { menuItemId: i.menuItemId, name: i.name, price: included.has(i.menuItemId) ? baht(0) : baht(i.price), stationKey: i.stationKey },
-                })
-              }
+              onAdd={(i) => add(i)}
             />
           </>
         ) : ordersQuery.error && !ordersQuery.data ? (
@@ -146,6 +157,12 @@ export function QrOrderScreen({ token }: { token: string }) {
         onSubmit={confirm}
         onClose={() => setCartOpen(false)}
       />
+      {picking && (
+        <ModifierDialog key={picking.menuItemId} open size="lg" itemName={picking.name}
+          basePrice={included.has(picking.menuItemId) ? baht(0) : baht(picking.price)}
+          groups={groupsFor(picking.modifierGroupIds, modifierGroups)}
+          onConfirm={(mods) => add(picking, mods)} onClose={() => setPicking(null)} />
+      )}
       <Toast message={toast.message} />
     </div>
   );

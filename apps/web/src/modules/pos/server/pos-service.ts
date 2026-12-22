@@ -46,14 +46,33 @@ export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> 
       .order("name"),
   );
   const tenantId = items[0]?.tenant_id;
-  const categories = tenantId
-    ? rows(
-        await db.from("menu_categories").select("id, name").eq("tenant_id", tenantId).eq("active", true).order("sort"),
-      )
-    : [];
+  const [categories, groups, links] = tenantId
+    ? await Promise.all([
+        db.from("menu_categories").select("id, name").eq("tenant_id", tenantId).eq("active", true).order("sort").then(rows),
+        db.from("modifier_groups")
+          .select("id, name, min_select, max_select, sort, modifier_options(id, name, price_delta, sort, active)")
+          .eq("tenant_id", tenantId).eq("active", true).order("sort").then(rows),
+        db.from("menu_item_modifier_groups").select("menu_item_id, group_id, sort").eq("tenant_id", tenantId).order("sort").then(rows),
+      ])
+    : [[], [], []];
+  const groupIdsByItem = new Map<string, string[]>();
+  const activeGroups = new Set(groups.map((g) => g.id));
+  for (const l of links) {
+    if (activeGroups.has(l.group_id)) groupIdsByItem.set(l.menu_item_id, [...(groupIdsByItem.get(l.menu_item_id) ?? []), l.group_id]);
+  }
 
   return {
     categories,
+    modifierGroups: groups.map((g) => ({
+      id: g.id,
+      name: g.name,
+      minSelect: g.min_select,
+      maxSelect: g.max_select,
+      options: g.modifier_options
+        .filter((o) => o.active)
+        .sort((a, b) => a.sort - b.sort)
+        .map((o) => ({ id: o.id, name: o.name, price: Number(o.price_delta) })),
+    })),
     items: items.map((i) => ({
       menuItemId: i.menu_item_id!,
       categoryId: i.category_id,
@@ -61,6 +80,7 @@ export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> 
       price: Number(i.price),
       stationKey: i.station_key,
       imageUrl: menuItemImage({ image_path: i.image_path, image_url: i.image_url }),
+      modifierGroupIds: groupIdsByItem.get(i.menu_item_id!) ?? [],
     })),
   };
 }

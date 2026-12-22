@@ -1,6 +1,7 @@
 import { computeBill, type BillPolicy, type BillTotals } from './billing';
 import { newId } from './ids';
 import type { Satang } from './money';
+import { modifierKey, modifiersPrice, withModifiers, type ChosenModifier } from './modifiers';
 import type { OrderChannel, SyncOrder } from './offline';
 
 /** A menu item as the POS sees it (from the branch menu). */
@@ -9,18 +10,26 @@ export interface MenuEntry {
   name: string;
   price: Satang;
   stationKey: string | null;
+  /** Chosen options (sweetness, toppings…); their prices add to the line. */
+  modifiers?: ChosenModifier[];
 }
 
 export interface CartLine {
   /** Becomes order_items.id, so a resent order never duplicates its items. */
   id: string;
   menuItemId: string;
+  /** The menu name, without the choices. */
   name: string;
+  modifiers: ChosenModifier[];
+  /** Menu price plus the chosen options' prices. */
   unitPrice: Satang;
   stationKey: string | null;
   qty: number;
   note: string;
 }
+
+/** "ชาไทยเย็น · หวานน้อย": what the cart, the kitchen and the bill show. */
+export const lineLabel = (l: Pick<CartLine, 'name' | 'modifiers'>): string => withModifiers(l.name, l.modifiers);
 
 export interface Cart {
   lines: CartLine[];
@@ -40,11 +49,15 @@ export const MAX_LINE_QTY = 99;
 
 export const emptyCart = (channel: OrderChannel = 'dine_in'): Cart => ({ lines: [], channel, note: '' });
 
-/** Pure reducer: same item without a note stacks onto one line. */
+/** Pure reducer: the same item with the same choices and no note stacks onto one line. */
 export function cartReducer(cart: Cart, action: CartAction, makeId: () => string = newId): Cart {
   switch (action.type) {
     case 'add': {
-      const existing = cart.lines.find((l) => l.menuItemId === action.item.menuItemId && l.note === '');
+      const mods = action.item.modifiers ?? [];
+      const key = modifierKey(mods);
+      const existing = cart.lines.find(
+        (l) => l.menuItemId === action.item.menuItemId && l.note === '' && modifierKey(l.modifiers) === key,
+      );
       if (existing) {
         return cartReducer(cart, { type: 'setQty', lineId: existing.id, qty: existing.qty + 1 }, makeId);
       }
@@ -52,7 +65,8 @@ export function cartReducer(cart: Cart, action: CartAction, makeId: () => string
         id: makeId(),
         menuItemId: action.item.menuItemId,
         name: action.item.name,
-        unitPrice: action.item.price,
+        modifiers: mods,
+        unitPrice: action.item.price + modifiersPrice(mods),
         stationKey: action.item.stationKey,
         qty: 1,
         note: '',
@@ -113,11 +127,13 @@ export function cartToSyncOrder(cart: Cart, ctx: OrderContext, makeId: () => str
     items: cart.lines.map((l) => ({
       id: l.id,
       menu_item_id: l.menuItemId,
-      name: l.name,
+      name: lineLabel(l),
       qty: l.qty,
       unit_price: l.unitPrice / 100,
       station_key: l.stationKey,
       note: l.note || null,
+      // Only ids: the server checks them and decides names and prices.
+      modifiers: l.modifiers.map((m) => m.optionId),
     })),
   };
 }
@@ -129,10 +145,13 @@ export const MAX_QR_LINE_QTY = 20;
  * Lines for a customer (QR) order. Only ids, quantities and notes are sent:
  * the server looks up names and prices itself.
  */
-export function cartToQrItems(cart: Cart): Array<{ id: string; menuItemId: string; qty: number; note: string | null }> {
+export function cartToQrItems(
+  cart: Cart,
+): Array<{ id: string; menuItemId: string; qty: number; note: string | null; modifierIds: string[] }> {
   return cart.lines.map((l) => ({
     id: l.id,
     menuItemId: l.menuItemId,
+    modifierIds: l.modifiers.map((m) => m.optionId),
     qty: Math.min(l.qty, MAX_QR_LINE_QTY),
     note: l.note.trim() || null,
   }));

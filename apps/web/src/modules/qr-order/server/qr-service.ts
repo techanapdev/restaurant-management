@@ -33,7 +33,9 @@ export async function placeQrOrder(db: Db, token: string, body: PlaceQrOrderBody
     await db.rpc("qr_place_order", {
       p_token: token,
       p_order_id: body.orderId,
-      p_items: body.items.map((i) => ({ id: i.id, menu_item_id: i.menuItemId, qty: i.qty, note: i.note ?? null })),
+      p_items: body.items.map((i) => ({
+        id: i.id, menu_item_id: i.menuItemId, qty: i.qty, note: i.note ?? null, modifiers: i.modifierIds,
+      })),
       p_note: body.note ?? undefined,
     }),
   );

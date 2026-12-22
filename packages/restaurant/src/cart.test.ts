@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_POLICY } from './billing';
-import { MAX_QR_LINE_QTY, cartCount, cartReducer, cartToQrItems, cartToSyncOrder, cartTotals, emptyCart, type MenuEntry } from './cart';
+import { MAX_QR_LINE_QTY, lineLabel, cartCount, cartReducer, cartToQrItems, cartToSyncOrder, cartTotals, emptyCart, type MenuEntry } from './cart';
 import { baht } from './money';
 
 let n = 0;
@@ -35,6 +35,27 @@ describe('cartReducer', () => {
   });
 });
 
+describe('modifiers on cart lines', () => {
+  const tea2 = (optionId: string, name: string, price = 0): MenuEntry => ({
+    ...tea, modifiers: [{ groupId: 'g', optionId, name, price: baht(price) }],
+  });
+  it('stacks only identical choices and prices the add-ons', () => {
+    let c = cartReducer(emptyCart(), { type: 'add', item: tea2('a', 'หวานน้อย') }, id);
+    c = cartReducer(c, { type: 'add', item: tea2('a', 'หวานน้อย') }, id);
+    c = cartReducer(c, { type: 'add', item: tea2('b', 'ไข่มุก', 10) }, id);
+    expect(c.lines.map((l) => [lineLabel(l), l.qty, l.unitPrice])).toEqual([
+      ['ชาเย็น · หวานน้อย', 2, baht(45)],
+      ['ชาเย็น · ไข่มุก', 1, baht(55)],
+    ]);
+    const o = cartToSyncOrder(c, { tenantId: 't', branchId: 'b', deviceId: 'd' }, () => 'o');
+    expect(o.items.map((i) => [i.name, i.unit_price, i.modifiers])).toEqual([
+      ['ชาเย็น · หวานน้อย', 45, ['a']],
+      ['ชาเย็น · ไข่มุก', 55, ['b']],
+    ]);
+    expect(cartToQrItems(c).map((i) => i.modifierIds)).toEqual([['a'], ['b']]);
+  });
+});
+
 describe('cartToSyncOrder', () => {
   it('uses line ids as item ids and converts satang to baht', () => {
     const c = cartReducer(cartReducer(emptyCart('takeaway'), { type: 'add', item: padThai }, id), { type: 'add', item: tea }, id);
@@ -53,6 +74,6 @@ describe('cartToQrItems', () => {
     c = cartReducer(c, { type: 'add', item: { menuItemId: 'm1', name: 'A', price: baht(50), stationKey: null } }, () => 'l1');
     c = cartReducer(c, { type: 'setQty', lineId: 'l1', qty: 30 });
     c = cartReducer(c, { type: 'setNote', lineId: 'l1', note: '  ไม่เผ็ด ' });
-    expect(cartToQrItems(c)).toEqual([{ id: 'l1', menuItemId: 'm1', qty: MAX_QR_LINE_QTY, note: 'ไม่เผ็ด' }]);
+    expect(cartToQrItems(c)).toEqual([{ id: 'l1', menuItemId: 'm1', qty: MAX_QR_LINE_QTY, note: 'ไม่เผ็ด', modifierIds: [] }]);
   });
 });

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MAX_QR_LINE_QTY } from "@rm/restaurant";
 import { Id } from "@/lib/schemas";
+import type { ModifierGroupDto } from "@/lib/menu/modifiers";
 
 export const QrParams = z.object({ token: Id });
 
@@ -14,6 +15,8 @@ export const PlaceQrOrderBody = z.object({
         menuItemId: Id,
         qty: z.number().int().min(1).max(MAX_QR_LINE_QTY),
         note: z.string().trim().max(200).nullish(),
+        /** Chosen option ids; the database checks them and sets prices. */
+        modifierIds: z.array(Id).max(20).default([]),
       }),
     )
     .min(1)
@@ -31,6 +34,7 @@ export interface QrMenuItem {
   price: number;
   imageUrl: string | null;
   stationKey: string | null;
+  modifierGroupIds: string[];
 }
 
 export interface QrMenu {
@@ -46,6 +50,8 @@ export interface QrMenu {
   } | null;
   categories: Array<{ id: string; name: string }>;
   items: QrMenuItem[];
+  /** Prices in baht. */
+  modifierGroups: ModifierGroupDto[];
 }
 
 export interface QrOrderLine {

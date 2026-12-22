@@ -16,7 +16,7 @@ call those rules, and render.
 | `qr-order` | customer self-ordering from a table QR (public) — built |
 | `checkout` | bills, split/merge, discounts, payments, receipts — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
-| `menu` | menu photos (upload, replace, remove; shown in POS and QR) — built; brand master, branch overrides, buffet packages |
+| `menu` | option groups (modifiers) editor — built; menu photos (upload, replace, remove; shown in POS and QR) — built; brand master, branch overrides, buffet packages |
 | `access` | shop creation by the setup team, invitation links, owner consent and setup-access renewal — built |
 | `shop` | readiness checklist, opening the shop, branch payout details — built |
 | `notifications` | in-app notifications (bell, list, mark read) — built |

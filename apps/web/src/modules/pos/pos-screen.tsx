@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { baht, cartToSyncOrder, orderRef } from "@rm/restaurant";
+import { baht, cartToSyncOrder, orderRef, type ChosenModifier } from "@rm/restaurant";
+import { ModifierDialog } from "@/components/modifier-dialog";
+import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { ErrorNotice, Skeleton, Toast } from "@/components/ui";
 import { useServiceWorker } from "@/hooks/use-service-worker";
 import { useToast } from "@/hooks/use-toast";
@@ -16,8 +18,9 @@ import { CategoryTabs } from "./ui/category-tabs";
 import { MenuGrid } from "./ui/menu-grid";
 import { SyncStatus } from "./ui/sync-status";
 
-import { BillingSettings, PayTimingSettings, type PosTable } from "./schema";
+import { BillingSettings, PayTimingSettings, type PosMenu, type PosTable } from "./schema";
 
+type MenuItem = PosMenu["items"][number];
 const DEFAULT_BILLING = BillingSettings.parse(undefined);
 
 /** Container: wires POS hooks to presentational components. */
@@ -36,6 +39,8 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
   const printing = useKitchenPrinting(config?.stations ?? []);
   const [category, setCategory] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [picking, setPicking] = useState<MenuItem | null>(null);
+  const modifierGroups = useMemo(() => toModifierGroups(menu?.modifierGroups ?? []), [menu]);
   const toast = useToast();
 
   const items = useMemo(
@@ -50,6 +55,16 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
         <ErrorNotice message="โหลดเมนูไม่ได้ และยังไม่มีเมนูที่บันทึกไว้ในเครื่องนี้" onRetry={reload} />
       </div>
     );
+  }
+
+  /** Items with options open the picker first; others go straight into the cart. */
+  function add(i: MenuItem, modifiers?: ChosenModifier[]) {
+    if (!modifiers && groupsFor(i.modifierGroupIds, modifierGroups).length > 0) {
+      setPicking(i);
+      return;
+    }
+    dispatch({ type: "add", item: { menuItemId: i.menuItemId, name: i.name, price: baht(i.price), stationKey: i.stationKey, modifiers } });
+    setPicking(null);
   }
 
   // Orders taken at the counter follow the branch's policy (a cafe takes payment first).
@@ -120,12 +135,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
         </header>
         <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <MenuGrid
-            items={items}
-            onAdd={(i) =>
-              dispatch({ type: "add", item: { menuItemId: i.menuItemId, name: i.name, price: baht(i.price), stationKey: i.stationKey } })
-            }
-          />
+          <MenuGrid items={items} onAdd={add} />
         </div>
       </section>
       <CartPanel
@@ -139,6 +149,11 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
         onSubmit={() => void submit()}
         onSubmitAndPay={() => void submit(true)}
       />
+      {picking && (
+        <ModifierDialog key={picking.menuItemId} open itemName={picking.name} basePrice={baht(picking.price)}
+          groups={groupsFor(picking.modifierGroupIds, modifierGroups)}
+          onConfirm={(mods) => add(picking, mods)} onClose={() => setPicking(null)} />
+      )}
       <Toast message={toast.message} />
     </div>
   );

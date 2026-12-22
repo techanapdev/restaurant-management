@@ -61,6 +61,11 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   only the owner can change payout details (a trigger guards `branches.settings.payment` on
   every write path), and every change notifies the owners (bell in the header, `/notifications`;
   digits masked). No LINE/email delivery yet.
+- Menu options (modifiers): `/t/<tenant>/menu/modifiers` (`menu.write`). Reusable groups (e.g.
+  sweetness, spice, toppings) with min/max choices and priced options, linked to menu items. The
+  POS and QR menus ask for the choices before adding; devices send only option ids and the
+  database checks them and prices the line (menu price + add-ons). The stored item name carries
+  the choices, so kitchen screens, tickets, bills and receipts show them.
 - Menu photos: `/t/<tenant>/menu` (`menu.write`). Photos are resized in the browser to WebP
   (≤1200px) and uploaded to the public `menu-images` bucket; shown in the POS and QR menus.
 - My profile: `/me`. Name and photo (≤512px, private `avatars` bucket, signed links for
@@ -113,6 +118,8 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | PUT | `/api/v1/branches/:id/payout` | PromptPay / bank account (owner only once open) |
 | GET | `/api/v1/me/notifications` | My notifications |
 | POST | `/api/v1/me/notifications/read` | Mark them read |
+| GET/POST | `/api/v1/tenants/:id/modifier-groups` | Option groups / create one |
+| PUT/DELETE | `/api/v1/modifier-groups/:id` | Save a whole group / stop offering it |
 | PUT/DELETE | `/api/v1/menu-items/:id/image` | Attach an uploaded menu photo / remove it |
 | GET/PATCH | `/api/v1/me` | My profile / change my display name |
 | PUT/DELETE | `/api/v1/me/avatar` | Attach my uploaded photo / remove it |

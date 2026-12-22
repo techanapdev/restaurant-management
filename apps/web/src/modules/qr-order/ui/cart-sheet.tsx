@@ -1,4 +1,4 @@
-import { MAX_QR_LINE_QTY, toBaht, type Cart, type CartAction } from "@rm/restaurant";
+import { MAX_QR_LINE_QTY, lineLabel, toBaht, type Cart, type CartAction } from "@rm/restaurant";
 import { Button, Dialog, Stepper } from "@/components/ui";
 import { thb } from "@/lib/format";
 
@@ -25,18 +25,18 @@ export function CartSheet({ open, cart, subtotal, submitting, error, onAction, o
             {cart.lines.map((line) => (
               <li key={line.id} className="space-y-2 rounded-lg p-3 ring-1 ring-stone-200">
                 <div className="flex justify-between gap-2">
-                  <span className="font-medium">{line.name}</span>
+                  <span className="font-medium">{lineLabel(line)}</span>
                   <span className="tabular-nums">{line.unitPrice === 0 ? "บุฟเฟต์" : thb(toBaht(line.unitPrice * line.qty))}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Stepper
-                    label={line.name}
+                    label={lineLabel(line)}
                     value={line.qty}
                     max={MAX_QR_LINE_QTY}
                     onChange={(qty) => onAction({ type: "setQty", lineId: line.id, qty })}
                   />
                   <input
-                    aria-label={`หมายเหตุ ${line.name}`}
+                    aria-label={`หมายเหตุ ${lineLabel(line)}`}
                     placeholder="หมายเหตุ เช่น ไม่เผ็ด"
                     maxLength={200}
                     value={line.note}

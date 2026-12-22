@@ -677,6 +677,49 @@ export type Database = {
           },
         ]
       }
+      menu_item_modifier_groups: {
+        Row: {
+          group_id: string
+          menu_item_id: string
+          sort: number
+          tenant_id: string
+        }
+        Insert: {
+          group_id: string
+          menu_item_id: string
+          sort?: number
+          tenant_id: string
+        }
+        Update: {
+          group_id?: string
+          menu_item_id?: string
+          sort?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_item_modifier_groups_group_id_tenant_id_fkey"
+            columns: ["group_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "modifier_groups"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "menu_item_modifier_groups_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branch_menu"
+            referencedColumns: ["menu_item_id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "menu_item_modifier_groups_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       menu_items: {
         Row: {
           active: boolean
@@ -740,6 +783,85 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      modifier_groups: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          max_select: number
+          min_select: number
+          name: string
+          sort: number
+          tenant_id: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          max_select?: number
+          min_select?: number
+          name: string
+          sort?: number
+          tenant_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          max_select?: number
+          min_select?: number
+          name?: string
+          sort?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "modifier_groups_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      modifier_options: {
+        Row: {
+          active: boolean
+          group_id: string
+          id: string
+          name: string
+          price_delta: number
+          sort: number
+          tenant_id: string
+        }
+        Insert: {
+          active?: boolean
+          group_id: string
+          id?: string
+          name: string
+          price_delta?: number
+          sort?: number
+          tenant_id: string
+        }
+        Update: {
+          active?: boolean
+          group_id?: string
+          id?: string
+          name?: string
+          price_delta?: number
+          sort?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "modifier_options_group_id_tenant_id_fkey"
+            columns: ["group_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "modifier_groups"
+            referencedColumns: ["id", "tenant_id"]
           },
         ]
       }
@@ -1835,6 +1957,7 @@ export type Database = {
         Args: { p_session: string; p_table_id: string }
         Returns: undefined
       }
+      archive_modifier_group: { Args: { p_group: string }; Returns: undefined }
       branch_floor: { Args: { p_branch: string }; Returns: Json }
       branch_today: { Args: { p_branch: string }; Returns: Json }
       brand_overview: {
@@ -1985,6 +2108,10 @@ export type Database = {
           p_version: number
         }
         Returns: Json
+      }
+      save_modifier_group: {
+        Args: { p_group: Json; p_tenant: string }
+        Returns: string
       }
       session_checkout: { Args: { p_session: string }; Returns: Json }
       session_summary: { Args: { p_session: string }; Returns: Json }

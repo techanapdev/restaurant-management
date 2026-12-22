@@ -32,6 +32,7 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
         <h1 className="text-2xl font-semibold">{name}</h1>
         <nav className="mt-3 flex gap-2 text-sm">
           <Link href={`/t/${tenantId}/menu`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">รูปเมนู</Link>
+          <Link href={`/t/${tenantId}/menu/modifiers`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ตัวเลือกเสริม</Link>
           <Link href={`/t/${tenantId}/members`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ลูกค้า</Link>
           <Link href={`/t/${tenantId}/payout`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">บัญชีรับเงิน</Link>
           {can(scopes, "support.grant", { tenantId }) && (

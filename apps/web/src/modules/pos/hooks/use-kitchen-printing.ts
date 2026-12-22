@@ -1,7 +1,7 @@
 "use client";
 import { useCallback } from "react";
 import { useLocalFlag } from "@/hooks/use-local-flag";
-import { formatKitchenTicket, orderRef, routeTickets, type Cart } from "@rm/restaurant";
+import { formatKitchenTicket, lineLabel, orderRef, routeTickets, type Cart } from "@rm/restaurant";
 import type { PosStation } from "../schema";
 import { printText } from "@/lib/print";
 
@@ -17,7 +17,7 @@ export function useKitchenPrinting(stations: PosStation[]) {
     async (orderId: string, cart: Cart, where: string) => {
       if (!enabled || stations.length === 0) return;
       const { print } = routeTickets(
-        cart.lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty, stationKey: l.stationKey, note: l.note })),
+        cart.lines.map((l) => ({ id: l.id, name: lineLabel(l), qty: l.qty, stationKey: l.stationKey, note: l.note })),
         stations,
       );
       for (const ticket of print) {

@@ -1,5 +1,5 @@
 import type { BillTotals, Cart, CartAction } from "@rm/restaurant";
-import { toBaht } from "@rm/restaurant";
+import { lineLabel, toBaht } from "@rm/restaurant";
 import { Button } from "@/components/ui";
 import { thb } from "@/lib/format";
 import { ChannelSwitch } from "./channel-switch";
@@ -33,15 +33,15 @@ export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, canPa
         {cart.lines.map((line) => (
           <li key={line.id} className="rounded-lg ring-1 ring-stone-200 p-2">
             <div className="flex items-start justify-between gap-2">
-              <span className="font-medium">{line.name}</span>
+              <span className="font-medium">{lineLabel(line)}</span>
               <span className="tabular-nums text-sm">{thb(toBaht(line.unitPrice * line.qty))}</span>
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <QtyButton label={`ลด ${line.name}`} onClick={() => onAction({ type: "setQty", lineId: line.id, qty: line.qty - 1 })}>−</QtyButton>
+              <QtyButton label={`ลด ${lineLabel(line)}`} onClick={() => onAction({ type: "setQty", lineId: line.id, qty: line.qty - 1 })}>−</QtyButton>
               <span className="w-6 text-center tabular-nums" aria-label="จำนวน">{line.qty}</span>
-              <QtyButton label={`เพิ่ม ${line.name}`} onClick={() => onAction({ type: "setQty", lineId: line.id, qty: line.qty + 1 })}>+</QtyButton>
+              <QtyButton label={`เพิ่ม ${lineLabel(line)}`} onClick={() => onAction({ type: "setQty", lineId: line.id, qty: line.qty + 1 })}>+</QtyButton>
               <input
-                aria-label={`หมายเหตุ ${line.name}`}
+                aria-label={`หมายเหตุ ${lineLabel(line)}`}
                 placeholder="หมายเหตุ"
                 maxLength={200}
                 value={line.note}
