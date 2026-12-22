@@ -1,0 +1,13 @@
+{
+  "name": "@rm/restaurant",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "uuid": "14.0.3" },
+  "devDependencies": { "typescript": "^5", "vitest": "5.1.2" }
+}

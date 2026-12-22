@@ -1,0 +1,64 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { can } from "@rm/platform/rbac";
+import { Panel, Skeleton, Stat } from "@/components/stat";
+import { getAccess } from "@/lib/dal";
+import { num, thb } from "@/modules/dashboards/format";
+import { brandOverview, tenantName } from "@/modules/dashboards/queries";
+import { TopItems } from "@/modules/dashboards/top-items";
+
+export default function OwnerPage({ params }: PageProps<"/t/[tenantId]">) {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <Owner params={params} />
+    </Suspense>
+  );
+}
+
+async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] }) {
+  const { tenantId } = await params;
+  // Brand dashboard needs a brand-wide role; branch staff use their branch page.
+  const { scopes } = await getAccess();
+  if (!can(scopes, "report.read", { tenantId })) notFound();
+  const [name, o] = await Promise.all([tenantName(tenantId), brandOverview(tenantId, 7)]);
+  if (!name) notFound();
+  const today = o.branches.reduce((s, b) => s + Number(b.sales_today), 0);
+  const period = o.branches.reduce((s, b) => s + Number(b.sales_period), 0);
+  const maxPeriod = Math.max(1, ...o.branches.map((b) => Number(b.sales_period)));
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">{name}</h1>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <Stat label="ยอดขายวันนี้ (ทุกสาขา)" value={thb(today)} />
+        <Stat label={`ยอดขาย ${o.days} วัน`} value={thb(period)} />
+        <Stat label="บิล 7 วัน" value={num(o.branches.reduce((s, b) => s + b.bills_period, 0))} />
+        {o.quota && (
+          <Stat label="สาขาตามแพ็กเกจ" value={`${o.quota.used} / ${o.quota.limit}`} hint={o.quota.plan}
+            tone={o.quota.used >= o.quota.limit ? "warn" : "default"} />
+        )}
+      </div>
+      <div className="grid gap-6 md:grid-cols-[2fr_1fr]">
+        <Panel title={`เทียบสาขา (${o.days} วัน)`}>
+          <ul className="space-y-3">
+            {o.branches.map((b) => (
+              <li key={b.id} className="text-sm">
+                <div className="flex justify-between">
+                  <Link href={`/t/${tenantId}/b/${b.id}`} className="font-medium hover:underline">{b.name}</Link>
+                  <span className="tabular-nums">{thb(b.sales_period)}
+                    <span className="ml-2 text-stone-400">วันนี้ {thb(b.sales_today)}</span></span>
+                </div>
+                <div className="mt-1 h-2 rounded bg-stone-100">
+                  <div className="h-full rounded bg-amber-600" style={{ width: `${(Number(b.sales_period) / maxPeriod) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+        <Panel title="เมนูขายดี 7 วัน">
+          <TopItems items={o.top_items} />
+        </Panel>
+      </div>
+    </div>
+  );
+}

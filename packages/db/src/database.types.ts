@@ -1,0 +1,1689 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          at: string
+          channel: string | null
+          id: number
+          new_data: Json | null
+          old_data: Json | null
+          row_id: string | null
+          table_name: string
+          tenant_id: string | null
+          via_grant_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          at?: string
+          channel?: string | null
+          id?: never
+          new_data?: Json | null
+          old_data?: Json | null
+          row_id?: string | null
+          table_name: string
+          tenant_id?: string | null
+          via_grant_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          at?: string
+          channel?: string | null
+          id?: never
+          new_data?: Json | null
+          old_data?: Json | null
+          row_id?: string | null
+          table_name?: string
+          tenant_id?: string | null
+          via_grant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_via_grant_id_fkey"
+            columns: ["via_grant_id"]
+            isOneToOne: false
+            referencedRelation: "support_grants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bill_lines: {
+        Row: {
+          amount: number
+          bill_id: string
+          description: string
+          id: string
+          order_item_id: string | null
+          qty: number
+          tenant_id: string
+          unit_price: number
+        }
+        Insert: {
+          amount: number
+          bill_id: string
+          description: string
+          id?: string
+          order_item_id?: string | null
+          qty: number
+          tenant_id: string
+          unit_price: number
+        }
+        Update: {
+          amount?: number
+          bill_id?: string
+          description?: string
+          id?: string
+          order_item_id?: string | null
+          qty?: number
+          tenant_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bill_lines_bill_id_tenant_id_fkey"
+            columns: ["bill_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "bills"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "bill_lines_order_item_id_tenant_id_fkey"
+            columns: ["order_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      bills: {
+        Row: {
+          branch_id: string
+          closed_at: string | null
+          closed_by: string | null
+          discount: number
+          id: string
+          opened_at: string
+          opened_by: string | null
+          service_charge: number
+          session_id: string | null
+          status: Database["public"]["Enums"]["bill_status"]
+          subtotal: number
+          tax_invoice: Json | null
+          tenant_id: string
+          total: number
+          vat: number
+        }
+        Insert: {
+          branch_id: string
+          closed_at?: string | null
+          closed_by?: string | null
+          discount?: number
+          id: string
+          opened_at?: string
+          opened_by?: string | null
+          service_charge?: number
+          session_id?: string | null
+          status?: Database["public"]["Enums"]["bill_status"]
+          subtotal?: number
+          tax_invoice?: Json | null
+          tenant_id: string
+          total?: number
+          vat?: number
+        }
+        Update: {
+          branch_id?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          discount?: number
+          id?: string
+          opened_at?: string
+          opened_by?: string | null
+          service_charge?: number
+          session_id?: string | null
+          status?: Database["public"]["Enums"]["bill_status"]
+          subtotal?: number
+          tax_invoice?: Json | null
+          tenant_id?: string
+          total?: number
+          vat?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bills_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "bills_session_id_tenant_id_fkey"
+            columns: ["session_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "table_sessions"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      branches: {
+        Row: {
+          active: boolean
+          address: string | null
+          code: string
+          created_at: string
+          id: string
+          name: string
+          settings: Json
+          tenant_id: string
+          theme: Json
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          address?: string | null
+          code: string
+          created_at?: string
+          id?: string
+          name: string
+          settings?: Json
+          tenant_id: string
+          theme?: Json
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          address?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          name?: string
+          settings?: Json
+          tenant_id?: string
+          theme?: Json
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branches_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      buffet_package_items: {
+        Row: {
+          menu_item_id: string
+          package_id: string
+          tenant_id: string
+        }
+        Insert: {
+          menu_item_id: string
+          package_id: string
+          tenant_id: string
+        }
+        Update: {
+          menu_item_id?: string
+          package_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buffet_package_items_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branch_menu"
+            referencedColumns: ["menu_item_id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "buffet_package_items_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "buffet_package_items_package_id_tenant_id_fkey"
+            columns: ["package_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "buffet_packages"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      buffet_packages: {
+        Row: {
+          active: boolean
+          created_at: string
+          duration_minutes: number | null
+          id: string
+          name: string
+          price_adult: number
+          price_child: number | null
+          rules: Json
+          tenant_id: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          duration_minutes?: number | null
+          id?: string
+          name: string
+          price_adult: number
+          price_child?: number | null
+          rules?: Json
+          tenant_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          duration_minutes?: number | null
+          id?: string
+          name?: string
+          price_adult?: number
+          price_child?: number | null
+          rules?: Json
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buffet_packages_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dining_tables: {
+        Row: {
+          active: boolean
+          branch_id: string
+          created_at: string
+          id: string
+          label: string
+          layout: Json
+          qr_token: string
+          seats: number
+          tenant_id: string
+          zone: string | null
+        }
+        Insert: {
+          active?: boolean
+          branch_id: string
+          created_at?: string
+          id?: string
+          label: string
+          layout?: Json
+          qr_token?: string
+          seats?: number
+          tenant_id: string
+          zone?: string | null
+        }
+        Update: {
+          active?: boolean
+          branch_id?: string
+          created_at?: string
+          id?: string
+          label?: string
+          layout?: Json
+          qr_token?: string
+          seats?: number
+          tenant_id?: string
+          zone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dining_tables_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      kitchen_stations: {
+        Row: {
+          branch_id: string
+          created_at: string
+          id: string
+          key: string
+          name: string
+          output: Database["public"]["Enums"]["station_output"]
+          printer: Json | null
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          id?: string
+          key: string
+          name: string
+          output?: Database["public"]["Enums"]["station_output"]
+          printer?: Json | null
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          id?: string
+          key?: string
+          name?: string
+          output?: Database["public"]["Enums"]["station_output"]
+          printer?: Json | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kitchen_stations_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      menu_categories: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          sort: number
+          tenant_id: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          sort?: number
+          tenant_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          sort?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_categories_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_item_branch_overrides: {
+        Row: {
+          available: boolean | null
+          branch_id: string
+          menu_item_id: string
+          price: number | null
+          station_key: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          available?: boolean | null
+          branch_id: string
+          menu_item_id: string
+          price?: number | null
+          station_key?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          available?: boolean | null
+          branch_id?: string
+          menu_item_id?: string
+          price?: number | null
+          station_key?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_item_branch_overrides_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "menu_item_branch_overrides_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branch_menu"
+            referencedColumns: ["menu_item_id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "menu_item_branch_overrides_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      menu_items: {
+        Row: {
+          active: boolean
+          attributes: Json
+          category_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          name: string
+          price: number
+          sort: number
+          station_key: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          attributes?: Json
+          category_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name: string
+          price: number
+          sort?: number
+          station_key?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          attributes?: Json
+          category_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string
+          price?: number
+          sort?: number
+          station_key?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_items_category_id_tenant_id_fkey"
+            columns: ["category_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_categories"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "menu_items_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          branch_id: string
+          buffet_included: boolean
+          created_at: string
+          id: string
+          menu_item_id: string | null
+          modifiers: Json
+          name: string
+          note: string | null
+          order_id: string
+          qty: number
+          station_key: string | null
+          status: Database["public"]["Enums"]["order_item_status"]
+          status_at: string
+          tenant_id: string
+          unit_price: number
+          void_reason: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          branch_id: string
+          buffet_included?: boolean
+          created_at?: string
+          id: string
+          menu_item_id?: string | null
+          modifiers?: Json
+          name: string
+          note?: string | null
+          order_id: string
+          qty: number
+          station_key?: string | null
+          status?: Database["public"]["Enums"]["order_item_status"]
+          status_at?: string
+          tenant_id: string
+          unit_price: number
+          void_reason?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          branch_id?: string
+          buffet_included?: boolean
+          created_at?: string
+          id?: string
+          menu_item_id?: string | null
+          modifiers?: Json
+          name?: string
+          note?: string | null
+          order_id?: string
+          qty?: number
+          station_key?: string | null
+          status?: Database["public"]["Enums"]["order_item_status"]
+          status_at?: string
+          tenant_id?: string
+          unit_price?: number
+          void_reason?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "order_items_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branch_menu"
+            referencedColumns: ["menu_item_id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "order_items_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "order_items_order_id_tenant_id_fkey"
+            columns: ["order_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          branch_id: string
+          channel: Database["public"]["Enums"]["order_channel"]
+          client_created_at: string
+          created_at: string
+          customer_ref: string | null
+          device_id: string | null
+          id: string
+          note: string | null
+          pay_timing: Database["public"]["Enums"]["pay_timing"]
+          placed_by: string | null
+          session_id: string | null
+          status: Database["public"]["Enums"]["order_status"]
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          channel: Database["public"]["Enums"]["order_channel"]
+          client_created_at: string
+          created_at?: string
+          customer_ref?: string | null
+          device_id?: string | null
+          id: string
+          note?: string | null
+          pay_timing?: Database["public"]["Enums"]["pay_timing"]
+          placed_by?: string | null
+          session_id?: string | null
+          status?: Database["public"]["Enums"]["order_status"]
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          channel?: Database["public"]["Enums"]["order_channel"]
+          client_created_at?: string
+          created_at?: string
+          customer_ref?: string | null
+          device_id?: string | null
+          id?: string
+          note?: string | null
+          pay_timing?: Database["public"]["Enums"]["pay_timing"]
+          placed_by?: string | null
+          session_id?: string | null
+          status?: Database["public"]["Enums"]["order_status"]
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "orders_session_id_tenant_id_fkey"
+            columns: ["session_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "table_sessions"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      partner_members: {
+        Row: {
+          created_at: string
+          partner_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          partner_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          partner_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_members_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partners: {
+        Row: {
+          active: boolean
+          commission_rate: number
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          active?: boolean
+          commission_rate?: number
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          active?: boolean
+          commission_rate?: number
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount: number
+          bill_id: string
+          branch_id: string
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          received_by: string | null
+          reference: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+          tenant_id: string
+        }
+        Insert: {
+          amount: number
+          bill_id: string
+          branch_id: string
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          received_by?: string | null
+          reference?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          tenant_id: string
+        }
+        Update: {
+          amount?: number
+          bill_id?: string
+          branch_id?: string
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          received_by?: string | null
+          reference?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_bill_id_tenant_id_fkey"
+            columns: ["bill_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "bills"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "payments_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      permissions: {
+        Row: {
+          description: string
+          key: string
+        }
+        Insert: {
+          description: string
+          key: string
+        }
+        Update: {
+          description?: string
+          key?: string
+        }
+        Relationships: []
+      }
+      plans: {
+        Row: {
+          branch_quota: number
+          features: Json
+          key: string
+          monthly_price: number | null
+          name: string
+          yearly_price: number | null
+        }
+        Insert: {
+          branch_quota: number
+          features?: Json
+          key: string
+          monthly_price?: number | null
+          name: string
+          yearly_price?: number | null
+        }
+        Update: {
+          branch_quota?: number
+          features?: Json
+          key?: string
+          monthly_price?: number | null
+          name?: string
+          yearly_price?: number | null
+        }
+        Relationships: []
+      }
+      platform_staff: {
+        Row: {
+          active: boolean
+          created_at: string
+          role: Database["public"]["Enums"]["platform_role"]
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          role: Database["public"]["Enums"]["platform_role"]
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          role?: Database["public"]["Enums"]["platform_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      role_assignments: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          ended_reason: string | null
+          ends_at: string | null
+          id: string
+          kind: Database["public"]["Enums"]["assignment_kind"]
+          role_key: string
+          starts_at: string
+          tenant_id: string
+          transfer_request_id: string | null
+          user_id: string
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ended_reason?: string | null
+          ends_at?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["assignment_kind"]
+          role_key: string
+          starts_at?: string
+          tenant_id: string
+          transfer_request_id?: string | null
+          user_id: string
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ended_reason?: string | null
+          ends_at?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["assignment_kind"]
+          role_key?: string
+          starts_at?: string
+          tenant_id?: string
+          transfer_request_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_assignments_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "role_assignments_role_key_fkey"
+            columns: ["role_key"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "role_assignments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "role_assignments_transfer_request_id_fkey"
+            columns: ["transfer_request_id"]
+            isOneToOne: false
+            referencedRelation: "staff_transfer_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      role_permissions: {
+        Row: {
+          permission_key: string
+          role_key: string
+        }
+        Insert: {
+          permission_key: string
+          role_key: string
+        }
+        Update: {
+          permission_key?: string
+          role_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_permissions_permission_key_fkey"
+            columns: ["permission_key"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "role_permissions_role_key_fkey"
+            columns: ["role_key"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
+      roles: {
+        Row: {
+          key: string
+          name: string
+          rank: number
+          scope: Database["public"]["Enums"]["role_scope"]
+          single_branch: boolean
+        }
+        Insert: {
+          key: string
+          name: string
+          rank: number
+          scope: Database["public"]["Enums"]["role_scope"]
+          single_branch?: boolean
+        }
+        Update: {
+          key?: string
+          name?: string
+          rank?: number
+          scope?: Database["public"]["Enums"]["role_scope"]
+          single_branch?: boolean
+        }
+        Relationships: []
+      }
+      staff_transfer_requests: {
+        Row: {
+          decided_at: string | null
+          decided_by: string | null
+          from_branch_id: string
+          id: string
+          note: string | null
+          requested_at: string
+          requested_by: string
+          role_key: string
+          status: Database["public"]["Enums"]["transfer_status"]
+          tenant_id: string
+          to_branch_id: string
+          user_id: string
+        }
+        Insert: {
+          decided_at?: string | null
+          decided_by?: string | null
+          from_branch_id: string
+          id?: string
+          note?: string | null
+          requested_at?: string
+          requested_by?: string
+          role_key: string
+          status?: Database["public"]["Enums"]["transfer_status"]
+          tenant_id: string
+          to_branch_id: string
+          user_id: string
+        }
+        Update: {
+          decided_at?: string | null
+          decided_by?: string | null
+          from_branch_id?: string
+          id?: string
+          note?: string | null
+          requested_at?: string
+          requested_by?: string
+          role_key?: string
+          status?: Database["public"]["Enums"]["transfer_status"]
+          tenant_id?: string
+          to_branch_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_transfer_requests_from_branch_id_tenant_id_fkey"
+            columns: ["from_branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "staff_transfer_requests_role_key_fkey"
+            columns: ["role_key"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "staff_transfer_requests_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_transfer_requests_to_branch_id_tenant_id_fkey"
+            columns: ["to_branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      support_grants: {
+        Row: {
+          created_at: string
+          expires_at: string
+          granted_by: string | null
+          id: string
+          reason: string
+          revoked_at: string | null
+          revoked_by: string | null
+          role_key: string
+          starts_at: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          granted_by?: string | null
+          id?: string
+          reason: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          role_key: string
+          starts_at?: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          granted_by?: string | null
+          id?: string
+          reason?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          role_key?: string
+          starts_at?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_grants_role_key_fkey"
+            columns: ["role_key"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "support_grants_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      table_session_tables: {
+        Row: {
+          session_id: string
+          table_id: string
+          tenant_id: string
+        }
+        Insert: {
+          session_id: string
+          table_id: string
+          tenant_id: string
+        }
+        Update: {
+          session_id?: string
+          table_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "table_session_tables_session_id_tenant_id_fkey"
+            columns: ["session_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "table_sessions"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "table_session_tables_table_id_tenant_id_fkey"
+            columns: ["table_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "dining_tables"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      table_sessions: {
+        Row: {
+          branch_id: string
+          buffet_package_id: string | null
+          closed_at: string | null
+          due_at: string | null
+          guests_adult: number
+          guests_child: number
+          id: string
+          label: string
+          opened_at: string
+          opened_by: string | null
+          status: Database["public"]["Enums"]["session_status"]
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          buffet_package_id?: string | null
+          closed_at?: string | null
+          due_at?: string | null
+          guests_adult?: number
+          guests_child?: number
+          id?: string
+          label: string
+          opened_at?: string
+          opened_by?: string | null
+          status?: Database["public"]["Enums"]["session_status"]
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          buffet_package_id?: string | null
+          closed_at?: string | null
+          due_at?: string | null
+          guests_adult?: number
+          guests_child?: number
+          id?: string
+          label?: string
+          opened_at?: string
+          opened_by?: string | null
+          status?: Database["public"]["Enums"]["session_status"]
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "table_sessions_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "table_sessions_buffet_package_id_tenant_id_fkey"
+            columns: ["buffet_package_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "buffet_packages"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      tenant_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          branch_id: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          role_key: string
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          branch_id?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role_key: string
+          tenant_id: string
+          token?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          branch_id?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role_key?: string
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_invitations_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "tenant_invitations_role_key_fkey"
+            columns: ["role_key"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "tenant_invitations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenants: {
+        Row: {
+          branch_quota_override: number | null
+          business_type: Database["public"]["Enums"]["business_type"]
+          created_at: string
+          id: string
+          managed_by: Database["public"]["Enums"]["tenant_manager"]
+          name: string
+          owner_user_id: string | null
+          plan_key: string
+          slug: string
+          sold_by_partner_id: string | null
+          status: Database["public"]["Enums"]["tenant_status"]
+          tax_id: string | null
+          theme: Json
+          updated_at: string
+          vat_registered: boolean
+        }
+        Insert: {
+          branch_quota_override?: number | null
+          business_type?: Database["public"]["Enums"]["business_type"]
+          created_at?: string
+          id?: string
+          managed_by?: Database["public"]["Enums"]["tenant_manager"]
+          name: string
+          owner_user_id?: string | null
+          plan_key: string
+          slug: string
+          sold_by_partner_id?: string | null
+          status?: Database["public"]["Enums"]["tenant_status"]
+          tax_id?: string | null
+          theme?: Json
+          updated_at?: string
+          vat_registered?: boolean
+        }
+        Update: {
+          branch_quota_override?: number | null
+          business_type?: Database["public"]["Enums"]["business_type"]
+          created_at?: string
+          id?: string
+          managed_by?: Database["public"]["Enums"]["tenant_manager"]
+          name?: string
+          owner_user_id?: string | null
+          plan_key?: string
+          slug?: string
+          sold_by_partner_id?: string | null
+          status?: Database["public"]["Enums"]["tenant_status"]
+          tax_id?: string | null
+          theme?: Json
+          updated_at?: string
+          vat_registered?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenants_plan_key_fkey"
+            columns: ["plan_key"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "tenants_sold_by_partner_id_fkey"
+            columns: ["sold_by_partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      branch_menu: {
+        Row: {
+          attributes: Json | null
+          available: boolean | null
+          branch_id: string | null
+          category_id: string | null
+          description: string | null
+          image_url: string | null
+          menu_item_id: string | null
+          name: string | null
+          price: number | null
+          sort: number | null
+          station_key: string | null
+          tenant_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_items_category_id_tenant_id_fkey"
+            columns: ["category_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_categories"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "menu_items_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Functions: {
+      accept_invitation: { Args: { p_token: string }; Returns: string }
+      branch_today: { Args: { p_branch: string }; Returns: Json }
+      brand_overview: {
+        Args: { p_days?: number; p_tenant: string }
+        Returns: Json
+      }
+      create_tenant: {
+        Args: {
+          p_business_type?: Database["public"]["Enums"]["business_type"]
+          p_first_branch_name?: string
+          p_name: string
+          p_owner_email: string
+          p_partner_id?: string
+          p_plan_key: string
+          p_slug: string
+        }
+        Returns: string
+      }
+      decide_transfer: {
+        Args: { p_approve: boolean; p_request: string }
+        Returns: undefined
+      }
+      grant_support_access: {
+        Args: {
+          p_expires_at: string
+          p_reason: string
+          p_role_key: string
+          p_tenant: string
+          p_user: string
+        }
+        Returns: string
+      }
+      loan_staff: {
+        Args: {
+          p_ends_at: string
+          p_role_key: string
+          p_to_branch: string
+          p_user: string
+        }
+        Returns: string
+      }
+      my_access: {
+        Args: never
+        Returns: {
+          branch_id: string
+          branch_name: string
+          permissions: string[]
+          role_key: string
+          tenant_id: string
+          tenant_name: string
+          via_grant_id: string
+        }[]
+      }
+      platform_overview: { Args: never; Returns: Json }
+      revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
+      sync_orders: {
+        Args: { p_batch: Json }
+        Returns: {
+          inserted: boolean
+          order_id: string
+        }[]
+      }
+      take_over_tenant: { Args: { p_tenant: string }; Returns: undefined }
+    }
+    Enums: {
+      assignment_kind: "permanent" | "loan"
+      bill_status: "open" | "paid" | "voided"
+      business_type: "cafe" | "made_to_order" | "shabu" | "other"
+      order_channel: "dine_in" | "takeaway" | "qr" | "line" | "delivery"
+      order_item_status:
+        | "pending"
+        | "sent"
+        | "preparing"
+        | "ready"
+        | "served"
+        | "voided"
+      order_status: "open" | "completed" | "voided"
+      pay_timing: "before" | "after"
+      payment_method: "cash" | "promptpay" | "card" | "transfer" | "other"
+      payment_status: "pending" | "confirmed" | "rejected"
+      platform_role: "admin" | "sales" | "setup"
+      role_scope: "tenant" | "branch"
+      session_status: "open" | "billing" | "closed"
+      station_output: "screen" | "printer" | "both"
+      tenant_manager: "platform" | "partner"
+      tenant_status: "trial" | "active" | "suspended" | "closed"
+      transfer_status: "pending" | "approved" | "rejected" | "cancelled"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {
+      assignment_kind: ["permanent", "loan"],
+      bill_status: ["open", "paid", "voided"],
+      business_type: ["cafe", "made_to_order", "shabu", "other"],
+      order_channel: ["dine_in", "takeaway", "qr", "line", "delivery"],
+      order_item_status: [
+        "pending",
+        "sent",
+        "preparing",
+        "ready",
+        "served",
+        "voided",
+      ],
+      order_status: ["open", "completed", "voided"],
+      pay_timing: ["before", "after"],
+      payment_method: ["cash", "promptpay", "card", "transfer", "other"],
+      payment_status: ["pending", "confirmed", "rejected"],
+      platform_role: ["admin", "sales", "setup"],
+      role_scope: ["tenant", "branch"],
+      session_status: ["open", "billing", "closed"],
+      station_output: ["screen", "printer", "both"],
+      tenant_manager: ["platform", "partner"],
+      tenant_status: ["trial", "active", "suspended", "closed"],
+      transfer_status: ["pending", "approved", "rejected", "cancelled"],
+    },
+  },
+} as const
+

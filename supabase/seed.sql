@@ -1,0 +1,124 @@
+-- Local development seed. Every demo user's password is: password123
+-- Never run against production.
+
+-- Demo users ---------------------------------------------------------------
+do $$
+declare
+  u record;
+begin
+  for u in select * from (values
+    ('a0000000-0000-0000-0000-000000000001'::uuid, 'admin@demo.local',   'Platform Admin'),
+    ('a0000000-0000-0000-0000-000000000002'::uuid, 'owner@demo.local',   'คุณเจ้าของ'),
+    ('a0000000-0000-0000-0000-000000000003'::uuid, 'manager@demo.local', 'ผู้จัดการสยาม'),
+    ('a0000000-0000-0000-0000-000000000004'::uuid, 'cashier@demo.local', 'แคชเชียร์สยาม')
+  ) as t(id, email, display_name)
+  loop
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                            raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                            confirmation_token, recovery_token, email_change_token_new, email_change)
+    values ('00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
+            extensions.crypt('password123', extensions.gen_salt('bf')), now(),
+            '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', u.display_name),
+            now(), now(), '', '', '', '');
+    insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (gen_random_uuid(), u.id, u.id::text,
+            jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+            'email', now(), now(), now());
+  end loop;
+end $$;
+
+insert into public.platform_staff (user_id, role) values ('a0000000-0000-0000-0000-000000000001', 'admin');
+
+-- Demo tenant: 2 branches ------------------------------------------------
+insert into public.tenants (id, name, slug, plan_key, business_type, owner_user_id, theme, vat_registered)
+values ('b0000000-0000-0000-0000-000000000001', 'ครัวบ้านสวน', 'baan-suan', 'growth', 'made_to_order',
+        'a0000000-0000-0000-0000-000000000002', '{"preset":"classic"}', true);
+
+insert into public.branches (id, tenant_id, name, code, settings) values
+  ('c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'สาขาสยาม', 'SIAM',
+   '{"billing":{"vatMode":"inclusive","vatRate":0.07,"serviceChargeRate":0},"payTiming":{"dine_in":"after","takeaway":"before"}}'),
+  ('c0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'สาขาอารีย์', 'ARI',
+   '{"billing":{"vatMode":"inclusive","vatRate":0.07,"serviceChargeRate":0.1}}');
+
+insert into public.role_assignments (tenant_id, user_id, role_key, branch_id) values
+  ('b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003', 'branch_manager', 'c0000000-0000-0000-0000-000000000001'),
+  ('b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'cashier',        'c0000000-0000-0000-0000-000000000001');
+
+-- Menu -----------------------------------------------------------------------
+insert into public.menu_categories (id, tenant_id, name, sort) values
+  ('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'อาหารจานเดียว', 1),
+  ('d0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'เครื่องดื่ม', 2);
+
+insert into public.menu_items (id, tenant_id, category_id, name, price, station_key) values
+  ('e0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000001', 'ผัดไทยกุ้งสด', 89, 'hot'),
+  ('e0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000001', 'ข้าวกะเพราหมูกรอบ', 75, 'hot'),
+  ('e0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000001', 'ต้มยำกุ้งน้ำข้น', 159, 'hot'),
+  ('e0000000-0000-0000-0000-000000000004', 'b0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000002', 'ชาไทยเย็น', 45, 'bar'),
+  ('e0000000-0000-0000-0000-000000000005', 'b0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000002', 'น้ำเปล่า', 15, 'bar');
+
+-- Ari charges more for Tom Yum.
+insert into public.menu_item_branch_overrides (tenant_id, branch_id, menu_item_id, price) values
+  ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000003', 179);
+
+insert into public.kitchen_stations (tenant_id, branch_id, key, name, output, printer) values
+  ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'hot', 'ครัวร้อน', 'both', '{"kind":"escpos-network","host":"192.168.1.50","port":9100}'),
+  ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'bar', 'บาร์น้ำ', 'printer', '{"kind":"escpos-network","host":"192.168.1.51","port":9100}'),
+  ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'hot', 'ครัวร้อน', 'screen', null),
+  ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'bar', 'บาร์น้ำ', 'screen', null);
+
+insert into public.dining_tables (tenant_id, branch_id, label, zone, seats)
+select 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'T' || n, case when n <= 6 then 'ในร้าน' else 'ระเบียง' end, 4
+  from generate_series(1, 10) n;
+
+-- Some activity today at Siam: 12 paid bills, 2 open tables, items in the kitchen.
+do $$
+declare
+  i int;
+  v_session uuid; v_order uuid; v_bill uuid;
+  v_tenant constant uuid := 'b0000000-0000-0000-0000-000000000001';
+  v_branch uuid;
+  v_total numeric;
+begin
+  for i in 1..16 loop
+    v_branch := case when i % 4 = 0 then 'c0000000-0000-0000-0000-000000000002'::uuid
+                     else 'c0000000-0000-0000-0000-000000000001'::uuid end;
+    v_session := gen_random_uuid(); v_order := gen_random_uuid(); v_bill := gen_random_uuid();
+    insert into public.table_sessions (id, tenant_id, branch_id, label, guests_adult, status, opened_at, closed_at)
+    values (v_session, v_tenant, v_branch, 'T' || ((i % 10) + 1), 1 + i % 4,
+            case when i > 14 then 'open' else 'closed' end::public.session_status,
+            now() - make_interval(mins => 30 + i * 10),
+            case when i > 14 then null else now() - make_interval(mins => i * 10) end);
+    insert into public.orders (id, tenant_id, branch_id, session_id, channel, client_created_at, created_at)
+    values (v_order, v_tenant, v_branch, v_session, 'dine_in', now() - make_interval(mins => 25 + i * 10),
+            now() - make_interval(mins => 25 + i * 10));
+    insert into public.order_items (id, tenant_id, branch_id, order_id, menu_item_id, name, qty, unit_price, station_key, status, created_at)
+    select gen_random_uuid(), v_tenant, v_branch, v_order, mi.id, mi.name, 1 + (i + k) % 2, mi.price, mi.station_key,
+           case when i > 14 then (array['sent','preparing','ready'])[1 + k % 3] else 'served' end::public.order_item_status,
+           now() - make_interval(mins => 25 + i * 10)
+      from generate_series(0, 2) k
+      join public.menu_items mi on mi.id = ('e0000000-0000-0000-0000-00000000000' || (1 + (i + k) % 5))::uuid;
+    if i <= 14 then
+      select sum(qty * unit_price) into v_total from public.order_items where order_id = v_order;
+      insert into public.bills (id, tenant_id, branch_id, session_id, status, subtotal, vat, total, opened_at, closed_at)
+      values (v_bill, v_tenant, v_branch, v_session, 'paid', v_total, round(v_total * 7 / 107, 2), v_total,
+              now() - make_interval(mins => 20 + i * 10), now() - make_interval(mins => i * 10));
+      insert into public.payments (id, tenant_id, branch_id, bill_id, method, amount, status, confirmed_at)
+      values (gen_random_uuid(), v_tenant, v_branch, v_bill,
+              case when i % 2 = 0 then 'promptpay' else 'cash' end::public.payment_method, v_total, 'confirmed', now());
+    end if;
+  end loop;
+end $$;
+
+-- One PromptPay transfer waiting for the cashier to confirm.
+insert into public.bills (id, tenant_id, branch_id, status, subtotal, total)
+values ('f0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'open', 164, 164);
+insert into public.payments (id, tenant_id, branch_id, bill_id, method, amount)
+values ('f1000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        'f0000000-0000-0000-0000-000000000001', 'promptpay', 164);
+
+-- A second, partner-sold tenant so the platform dashboard has more than one row.
+insert into public.partners (id, name, commission_rate) values ('90000000-0000-0000-0000-000000000001', 'ทีมขายภาคเหนือ', 0.2);
+insert into public.tenants (id, name, slug, plan_key, business_type, sold_by_partner_id, managed_by, status)
+values ('b0000000-0000-0000-0000-000000000002', 'ชาบูนางนวล', 'shabu-nangnuan', 'starter', 'shabu',
+        '90000000-0000-0000-0000-000000000001', 'partner', 'trial');
+insert into public.branches (tenant_id, name, code) values ('b0000000-0000-0000-0000-000000000002', 'สาขาเชียงใหม่', 'CNX');
