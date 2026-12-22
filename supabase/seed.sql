@@ -69,6 +69,9 @@ insert into public.kitchen_stations (tenant_id, branch_id, key, name, output, pr
 insert into public.dining_tables (tenant_id, branch_id, label, zone, seats)
 select 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'T' || n, case when n <= 6 then 'ในร้าน' else 'ระเบียง' end, 4
   from generate_series(1, 10) n;
+insert into public.dining_tables (tenant_id, branch_id, label, zone, seats)
+select 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'T' || n, null, 4
+  from generate_series(1, 8) n;
 
 -- Some activity today at Siam: 12 paid bills, 2 open tables, items in the kitchen.
 do $$
@@ -88,6 +91,12 @@ begin
             case when i > 14 then 'open' else 'closed' end::public.session_status,
             now() - make_interval(mins => 30 + i * 10),
             case when i > 14 then null else now() - make_interval(mins => i * 10) end);
+    -- Seat the still-open parties at their table, as the floor plan would.
+    if i > 14 then
+      insert into public.table_session_tables (tenant_id, session_id, table_id)
+      select v_tenant, v_session, t.id from public.dining_tables t
+       where t.branch_id = v_branch and t.label = 'T' || ((i % 10) + 1);
+    end if;
     insert into public.orders (id, tenant_id, branch_id, session_id, channel, client_created_at, created_at)
     values (v_order, v_tenant, v_branch, v_session, 'dine_in', now() - make_interval(mins => 25 + i * 10),
             now() - make_interval(mins => 25 + i * 10));

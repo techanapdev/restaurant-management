@@ -11,11 +11,14 @@ export interface CartPanelProps {
   /** Ordering for a seated table: channel is fixed to dine-in. */
   tableLabel: string | null;
   submitting: boolean;
+  /** Offer "send and pay" (takeaway at the counter, for staff who take payment). */
+  canPayNow: boolean;
   onAction: (action: CartAction) => void;
   onSubmit: () => void;
+  onSubmitAndPay: () => void;
 }
 
-export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, onAction, onSubmit }: CartPanelProps) {
+export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, canPayNow, onAction, onSubmit, onSubmitAndPay }: CartPanelProps) {
   const empty = cart.lines.length === 0;
   return (
     <aside aria-label="ตะกร้า" className="flex h-full flex-col gap-3 bg-white p-4">
@@ -63,10 +66,15 @@ export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, onAct
         <Button variant="secondary" size="lg" disabled={empty || submitting} onClick={() => onAction({ type: "clear" })}>
           ล้าง
         </Button>
-        <Button size="lg" disabled={empty || submitting} onClick={onSubmit}>
-          {submitting ? "กำลังบันทึก…" : "ส่งออร์เดอร์"}
+        <Button size="lg" variant={canPayNow ? "secondary" : "primary"} disabled={empty || submitting} onClick={onSubmit}>
+          {submitting ? "กำลังบันทึก…" : canPayNow ? "ส่ง (จ่ายทีหลัง)" : "ส่งออร์เดอร์"}
         </Button>
       </div>
+      {canPayNow && (
+        <Button size="lg" className="w-full" disabled={empty || submitting} onClick={onSubmitAndPay}>
+          ส่งและชำระเงิน
+        </Button>
+      )}
     </aside>
   );
 }

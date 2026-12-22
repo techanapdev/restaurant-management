@@ -7,6 +7,7 @@ import { useNow } from "@/hooks/use-now";
 import * as floorApi from "./api-client";
 import { useFloor } from "./hooks/use-floor";
 import type { FloorTable } from "./schema";
+import { CounterStrip } from "./ui/counter-strip";
 import { FloorGrid } from "./ui/floor-grid";
 import { QrDialog } from "./ui/qr-dialog";
 import { SeatDialog } from "./ui/seat-dialog";
@@ -63,7 +64,7 @@ export function FloorScreen({ tenantId, branchId }: { tenantId: string; branchId
           <div className="flex items-center gap-3">
             <span className="text-sm text-stone-500">{floor.tables.filter((t) => t.sessionId).length}/{floor.tables.length} โต๊ะมีลูกค้า</span>
             <LiveBadge state={live} />
-            <Link href={`/t/${tenantId}/b/${branchId}/pos`} className="text-sm text-amber-800 underline">POS (กลับบ้าน)</Link>
+            <Link href={`/t/${tenantId}/b/${branchId}/pos`} className="rounded-lg bg-amber-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-800">POS กลับบ้าน</Link>
           </div>
         </header>
 
@@ -81,7 +82,11 @@ export function FloorScreen({ tenantId, branchId }: { tenantId: string; branchId
           </div>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-4">
+          <CounterStrip
+            sessions={floor.sessions.filter((s) => s.tableIds.length === 0)}
+            checkoutHref={(s) => `/t/${tenantId}/b/${branchId}/checkout/${s.id}?bill=1`}
+          />
           <FloorGrid tables={floor.tables} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} />
         </div>
       </section>

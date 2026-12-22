@@ -86,6 +86,8 @@ export interface Checkout {
     guestsAdult: number;
     guestsChild: number;
     openedAt: string;
+    /** False for counter parties (takeaway / delivery). */
+    atTable: boolean;
   };
   branch: {
     name: string;

@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, EmptyState, ErrorNotice, LiveBadge, Skeleton, Toast } from "@/components/ui";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { useToast } from "@/hooks/use-toast";
 import * as checkoutApi from "./api-client";
 import { useCheckout } from "./hooks/use-checkout";
 import { useLineSelection } from "./hooks/use-line-selection";
-import { printReceipt } from "./lib/receipt";
+import { placeLabel, printReceipt } from "./lib/receipt";
 import { BillCard } from "./ui/bill-card";
 import { DiscountDialog } from "./ui/discount-dialog";
 import { PaymentPanel } from "./ui/payment-panel";
@@ -16,7 +16,13 @@ import { SplitDialog } from "./ui/split-dialog";
 type DialogState = { kind: "split" | "discount"; billId: string } | null;
 
 /** Container for checking out a party: bills, splitting, discounts and payment. */
-export function CheckoutScreen({ tenantId, branchId, sessionId }: { tenantId: string; branchId: string; sessionId: string }) {
+export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false }: {
+  tenantId: string;
+  branchId: string;
+  sessionId: string;
+  /** Bill everything as soon as the party loads (counter "send and pay"). */
+  autoBill?: boolean;
+}) {
   const { checkout, error, live, busy, run, reload, dismissError } = useCheckout(sessionId, branchId);
   const selection = useLineSelection();
   const payKey = useIdempotencyKey();
@@ -26,6 +32,14 @@ export function CheckoutScreen({ tenantId, branchId, sessionId }: { tenantId: st
   // Cash change is only known here; kept per bill for the receipt.
   const [changeByBill, setChangeByBill] = useState<Record<string, number>>({});
   const floorHref = `/t/${tenantId}/b/${branchId}/floor`;
+  const autoBilled = useRef(false);
+
+  const needsBill = !!checkout && checkout.session.status !== "closed" && checkout.bills.length === 0 && checkout.unbilledCount > 0;
+  useEffect(() => {
+    if (!autoBill || !needsBill || autoBilled.current) return;
+    autoBilled.current = true;
+    void run(() => checkoutApi.prepareBill(sessionId));
+  }, [autoBill, needsBill, run, sessionId]);
 
   if (!checkout) {
     return error ? <div className="m-6"><ErrorNotice message={error} onRetry={reload} /></div> : <Skeleton className="m-6 h-[70vh]" />;
@@ -57,7 +71,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId }: { tenantId: st
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link href={floorHref} className="rounded-lg px-2 py-1 text-sm text-amber-800 ring-1 ring-amber-300 hover:bg-amber-50">← ผังโต๊ะ</Link>
-            <h1 className="text-lg font-semibold">เช็กบิล · โต๊ะ {session.label}</h1>
+            <h1 className="text-lg font-semibold">เช็กบิล · {placeLabel(session)}</h1>
           </div>
           <div className="flex items-center gap-3">
             <LiveBadge state={live} />
@@ -73,7 +87,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId }: { tenantId: st
 
         {closed && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 p-4 text-emerald-900">
-            <span className="font-medium">ชำระครบแล้ว ปิดโต๊ะ {session.label} เรียบร้อย</span>
+            <span className="font-medium">ชำระครบแล้ว · {placeLabel(session)} ปิดเรียบร้อย</span>
             <Link href={floorHref} className="font-medium underline">กลับผังโต๊ะ</Link>
           </div>
         )}

@@ -46,6 +46,9 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   buffet package), add tables, merge parties, show/print the table's ordering QR, close the table.
 - Customer QR ordering: `/q/<table-qr-token>`. No login; ordering works only while staff have the
   table open, prices come from the server, and orders are rate limited per table.
+- Takeaway: on the POS, "ส่งและชำระเงิน" sends the order and opens checkout; "ส่ง (จ่ายทีหลัง)"
+  leaves it in the floor plan's "หน้าร้าน · รอชำระ" strip (also where orders taken offline end up).
+  Each takeaway / delivery order without a table gets its own counter party on the server.
 - Checkout: `/t/<tenant>/b/<branch>/checkout/<session>` (from the floor plan's "เช็กบิล"). Bill the
   party (items, buffet per head, overtime), split evenly or by item, merge bills back, discount
   (managers, with a reason), take cash / card / PromptPay QR / transfer, confirm transfers, print a

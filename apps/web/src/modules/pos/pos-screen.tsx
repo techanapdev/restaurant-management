@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { baht, cartToSyncOrder, orderRef } from "@rm/restaurant";
 import { ErrorNotice, Skeleton, Toast } from "@/components/ui";
@@ -20,7 +21,14 @@ import { BillingSettings, type PosTable } from "./schema";
 const DEFAULT_BILLING = BillingSettings.parse(undefined);
 
 /** Container: wires POS hooks to presentational components. */
-export function PosScreen({ tenantId, branchId, table }: { tenantId: string; branchId: string; table: PosTable | null }) {
+export function PosScreen({ tenantId, branchId, table, canSettle }: {
+  tenantId: string;
+  branchId: string;
+  table: PosTable | null;
+  /** The user may take payment (shows "send and pay" for takeaway). */
+  canSettle: boolean;
+}) {
+  const router = useRouter();
   useServiceWorker();
   const { config, menu, source, reload } = usePosData(branchId);
   const queue = useOrderQueue();
@@ -44,7 +52,8 @@ export function PosScreen({ tenantId, branchId, table }: { tenantId: string; bra
     );
   }
 
-  async function submit() {
+  /** Save the order on this device (it uploads in the background); with `payNow`, upload it and open checkout. */
+  async function submit(payNow = false) {
     if (!config) return;
     setSubmitting(true);
     try {
@@ -59,6 +68,13 @@ export function PosScreen({ tenantId, branchId, table }: { tenantId: string; bra
       dispatch({ type: "clear" });
       toast.show(`บันทึกออร์เดอร์ #${orderRef(order.order.id)} แล้ว`);
       await printing.printOrder(order.order.id, cart, table ? `โต๊ะ ${table.label}` : cart.channel === "takeaway" ? "กลับบ้าน" : "ทานที่ร้าน");
+      if (payNow) {
+        // Takeaway orders get a counter party on the server, with the order's id.
+        const upload = await queue.uploadNow(order.order.id);
+        if (upload === "synced") router.push(`/t/${tenantId}/b/${branchId}/checkout/${order.order.id}?bill=1`);
+        else if (upload === "queued") toast.show("ยังส่งออร์เดอร์ไม่ได้ (ออฟไลน์) เก็บเงินได้ที่ผังโต๊ะเมื่อออนไลน์");
+        else toast.show("เซิร์ฟเวอร์ไม่รับออร์เดอร์นี้ ตรวจสอบที่สถานะการส่ง");
+      }
     } catch {
       toast.show("บันทึกออร์เดอร์ไม่สำเร็จ ลองอีกครั้ง");
     } finally {
@@ -112,7 +128,9 @@ export function PosScreen({ tenantId, branchId, table }: { tenantId: string; bra
         tableLabel={table?.label ?? null}
         submitting={submitting}
         onAction={dispatch}
-        onSubmit={submit}
+        canPayNow={canSettle && !table && cart.channel === "takeaway"}
+        onSubmit={() => void submit()}
+        onSubmitAndPay={() => void submit(true)}
       />
       <Toast message={toast.message} />
     </div>

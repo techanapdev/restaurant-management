@@ -10,17 +10,19 @@ export const metadata: Metadata = { title: "เช็กบิล" };
 
 type Props = PageProps<"/t/[tenantId]/b/[branchId]/checkout/[sessionId]">;
 
-export default function CheckoutPage({ params }: Props) {
+export default function CheckoutPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<Skeleton className="m-6 h-[70vh]" />}>
-      <Checkout params={params} />
+      <Checkout params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Checkout({ params }: { params: Props["params"] }) {
+async function Checkout({ params, searchParams }: Pick<Props, "params" | "searchParams">) {
   const { tenantId, branchId, sessionId } = await params;
+  // ?bill=1 (from the POS "send and pay"): bill the order straight away.
+  const autoBill = (await searchParams).bill === "1";
   if (!Id.safeParse(sessionId).success) notFound();
   await requirePermission("bill.settle", { tenantId, branchId });
-  return <CheckoutScreen tenantId={tenantId} branchId={branchId} sessionId={sessionId} />;
+  return <CheckoutScreen tenantId={tenantId} branchId={branchId} sessionId={sessionId} autoBill={autoBill} />;
 }

@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Skeleton } from "@/components/ui";
-import { requirePermission } from "@/lib/dal";
+import { can } from "@rm/platform/rbac";
+import { getAccess, requirePermission } from "@/lib/dal";
 import { PosScreen } from "@/modules/pos/pos-screen";
 import { PosSearch } from "@/modules/pos/schema";
 
@@ -24,5 +25,6 @@ async function Pos({ params, searchParams }: Pick<Props, "params" | "searchParam
   // the server checks the session is open at this branch on every sync.
   const search = PosSearch.safeParse(await searchParams);
   const table = search.success && search.data.session ? { sessionId: search.data.session, label: search.data.table ?? "" } : null;
-  return <PosScreen tenantId={tenantId} branchId={branchId} table={table} />;
+  const canSettle = can((await getAccess()).scopes, "bill.settle", { tenantId, branchId });
+  return <PosScreen tenantId={tenantId} branchId={branchId} table={table} canSettle={canSettle} />;
 }

@@ -51,6 +51,20 @@ export class OrderOutbox {
     void this.flush();
   }
 
+  /**
+   * Try to upload one order right away (e.g. before taking payment for it).
+   * "queued" means it is still waiting on this device (offline, server busy).
+   */
+  async uploadNow(orderId: string): Promise<"synced" | "queued" | "rejected"> {
+    // A run already in progress may have read the queue before this order was
+    // added, so wait for it and then run once more.
+    await this.flush();
+    await this.flush();
+    if ((await this.store.pending(1000)).some((o) => o.order.id === orderId)) return "queued";
+    if ((await this.store.rejectedOrders()).some((r) => r.entry.order.id === orderId)) return "rejected";
+    return "synced";
+  }
+
   flush(): Promise<void> {
     this.running ??= this.run().finally(() => {
       this.running = null;

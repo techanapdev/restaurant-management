@@ -25,6 +25,7 @@ export function useOrderQueue() {
     online,
     enqueue: (order: Parameters<OrderOutbox["enqueue"]>[0]) => getOutbox().enqueue(order),
     flush: () => getOutbox().flush(),
+    uploadNow: (orderId: string) => getOutbox().uploadNow(orderId),
   };
 }
 
