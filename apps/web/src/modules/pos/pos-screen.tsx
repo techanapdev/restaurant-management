@@ -16,7 +16,7 @@ import { CategoryTabs } from "./ui/category-tabs";
 import { MenuGrid } from "./ui/menu-grid";
 import { SyncStatus } from "./ui/sync-status";
 
-import { BillingSettings, type PosTable } from "./schema";
+import { BillingSettings, PayTimingSettings, type PosTable } from "./schema";
 
 const DEFAULT_BILLING = BillingSettings.parse(undefined);
 
@@ -52,24 +52,31 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
     );
   }
 
+  // Orders taken at the counter follow the branch's policy (a cafe takes payment first).
+  // (Parsed again: a config cached offline before this setting existed has none.)
+  const counterPayTiming = table
+    ? null
+    : PayTimingSettings.parse(config.payTiming)[cart.channel === "dine_in" ? "dine_in" : "takeaway"];
+
   /** Save the order on this device (it uploads in the background); with `payNow`, upload it and open checkout. */
   async function submit(payNow = false) {
     if (!config) return;
     setSubmitting(true);
     try {
-      // A table party is always dine-in, whatever the switch last said.
+      // A table party is always dine-in and pays at the end, whatever the switch last said.
       const order = cartToSyncOrder(table ? { ...cart, channel: "dine_in" } : cart, {
         tenantId: config.tenantId,
         branchId: config.branchId,
         deviceId: deviceId(),
         sessionId: table?.sessionId ?? null,
+        payTiming: counterPayTiming ?? "after",
       });
       await queue.enqueue(order); // safe on this device from here on
       dispatch({ type: "clear" });
       toast.show(`บันทึกออร์เดอร์ #${orderRef(order.order.id)} แล้ว`);
       await printing.printOrder(order.order.id, cart, table ? `โต๊ะ ${table.label}` : cart.channel === "takeaway" ? "กลับบ้าน" : "ทานที่ร้าน");
       if (payNow) {
-        // Takeaway orders get a counter party on the server, with the order's id.
+        // Counter orders get a counter party on the server, with the order's id.
         const upload = await queue.uploadNow(order.order.id);
         if (upload === "synced") router.push(`/t/${tenantId}/b/${branchId}/checkout/${order.order.id}?bill=1`);
         else if (upload === "queued") toast.show("ยังส่งออร์เดอร์ไม่ได้ (ออฟไลน์) เก็บเงินได้ที่ผังโต๊ะเมื่อออนไลน์");
@@ -128,7 +135,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
         tableLabel={table?.label ?? null}
         submitting={submitting}
         onAction={dispatch}
-        canPayNow={canSettle && !table && cart.channel === "takeaway"}
+        canPayNow={canSettle && counterPayTiming === "before"}
         onSubmit={() => void submit()}
         onSubmitAndPay={() => void submit(true)}
       />

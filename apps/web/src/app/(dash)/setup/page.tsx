@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui";
 import { requireSetupTeam } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { SetupShopsScreen } from "@/modules/access/setup-shops-screen";
-import { listMySetupShops, listPlans } from "@/modules/access/server/setup-service";
+import { listMySetupShops, listPlans, listShopTemplates } from "@/modules/access/server/setup-service";
 
 export const metadata: Metadata = { title: "ร้านที่เซตอัป" };
 
@@ -22,7 +22,7 @@ export default function SetupPage() {
 async function Setup() {
   const { platformRole, partners } = await requireSetupTeam();
   const db = await createClient();
-  const [shops, plans] = await Promise.all([listMySetupShops(db), listPlans(db)]);
+  const [shops, templates, plans] = await Promise.all([listMySetupShops(db), listShopTemplates(db), listPlans(db)]);
   const sellAs = [...(platformRole ? [{ id: null, name: "ทีมเรา" }] : []), ...partners];
-  return <SetupShopsScreen shops={shops} plans={plans} sellAs={sellAs} />;
+  return <SetupShopsScreen shops={shops} templates={templates} plans={plans} sellAs={sellAs} />;
 }

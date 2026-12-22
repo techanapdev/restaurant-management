@@ -2,7 +2,7 @@ import "server-only";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { rows, unwrap } from "@/lib/api/route";
-import type { CreatedShop, CreateShopBody, SetupShop } from "../schema";
+import type { CreatedShop, CreateShopBody, SetupShop, ShopTemplate } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -17,6 +17,19 @@ export async function listMySetupShops(db: Db): Promise<SetupShop[]> {
     invitationToken: s.invitation_token,
     invitationStatus: s.invitation_status as SetupShop["invitationStatus"],
     accessUntil: s.access_until,
+  }));
+}
+
+/** What each shop type starts with. */
+export async function listShopTemplates(db: Db): Promise<ShopTemplate[]> {
+  return rows(
+    await db.from("shop_templates").select("business_type, name, description, categories, stations").order("sort"),
+  ).map((t) => ({
+    businessType: t.business_type,
+    name: t.name,
+    description: t.description,
+    categories: t.categories,
+    stations: (t.stations as Array<{ name: string }>).map((s) => s.name),
   }));
 }
 

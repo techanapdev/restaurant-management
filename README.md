@@ -50,6 +50,11 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   up or in with the invited email and may tick consent: the person who created the shop then
   works in it as brand manager for 30 days. The owner renews or revokes that on
   `/t/<tenant>/support`. Partners can no longer grant themselves access.
+- Shop-type templates (`shop_templates`): cafe, made-to-order, shabu/buffet, other. Creating a
+  shop lays down its menu categories, kitchen stations, bill policy (VAT, service charge, who
+  pays first per channel, QR on/off) and, for shabu, a buffet package left off until priced.
+  The POS follows the branch's `payTiming`: in a cafe an eat-in order taken at the counter is
+  paid first ("ส่งและชำระเงิน"). Any order without a table gets its own counter party.
 - Menu photos: `/t/<tenant>/menu` (`menu.write`). Photos are resized in the browser to WebP
   (≤1200px) and uploaded to the public `menu-images` bucket; shown in the POS and QR menus.
 - My profile: `/me`. Name and photo (≤512px, private `avatars` bucket, signed links for

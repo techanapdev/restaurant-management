@@ -5,7 +5,7 @@ import { ApiError } from "@/lib/api/errors";
 import { assertBranchAccess } from "@/lib/api/access";
 import { menuItemImage } from "@/lib/images/urls";
 import { rows, unwrap } from "@/lib/api/route";
-import { BillingSettings, type PosConfig, type PosMenu } from "../schema";
+import { BillingSettings, PayTimingSettings, type PosConfig, type PosMenu } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -20,13 +20,15 @@ export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig>
   const stations = rows(
     await db.from("kitchen_stations").select("key, name, output").eq("branch_id", branchId).order("name"),
   );
-  const settings = (branch.settings ?? {}) as { billing?: unknown };
+  const settings = (branch.settings ?? {}) as { billing?: unknown; payTiming?: unknown };
 
   return {
     tenantId: branch.tenant_id,
     branchId: branch.id,
     branchName: branch.name,
     billing: BillingSettings.parse(settings.billing),
+    // A bad value falls back to the defaults rather than breaking the POS.
+    payTiming: PayTimingSettings.catch({ dine_in: "after", takeaway: "before" }).parse(settings.payTiming),
     stations,
   };
 }

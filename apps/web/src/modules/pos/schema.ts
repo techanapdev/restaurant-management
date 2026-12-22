@@ -10,6 +10,15 @@ export const BillingSettings = z
   })
   .default({ vatMode: "inclusive", vatRate: 0.07, serviceChargeRate: 0 });
 
+/** Who pays first, per channel, for orders taken at the counter (no table). */
+export const PayTimingSettings = z
+  .object({
+    dine_in: z.enum(["before", "after"]).default("after"),
+    takeaway: z.enum(["before", "after"]).default("before"),
+  })
+  .default({ dine_in: "after", takeaway: "before" });
+export type PayTimingSettings = z.infer<typeof PayTimingSettings>;
+
 export interface PosStation {
   key: string;
   name: string;
@@ -21,6 +30,7 @@ export interface PosConfig {
   branchId: string;
   branchName: string;
   billing: z.infer<typeof BillingSettings>;
+  payTiming: PayTimingSettings;
   stations: PosStation[];
 }
 

@@ -1223,6 +1223,39 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_templates: {
+        Row: {
+          branch_settings: Json
+          buffet: Json | null
+          business_type: Database["public"]["Enums"]["business_type"]
+          categories: string[]
+          description: string
+          name: string
+          sort: number
+          stations: Json
+        }
+        Insert: {
+          branch_settings?: Json
+          buffet?: Json | null
+          business_type: Database["public"]["Enums"]["business_type"]
+          categories: string[]
+          description: string
+          name: string
+          sort?: number
+          stations: Json
+        }
+        Update: {
+          branch_settings?: Json
+          buffet?: Json | null
+          business_type?: Database["public"]["Enums"]["business_type"]
+          categories?: string[]
+          description?: string
+          name?: string
+          sort?: number
+          stations?: Json
+        }
+        Relationships: []
+      }
       staff_transfer_requests: {
         Row: {
           decided_at: string | null

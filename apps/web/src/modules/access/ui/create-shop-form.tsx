@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import { Button, ErrorNotice } from "@/components/ui";
-import { BUSINESS_TYPE_TH, BUSINESS_TYPES, type BusinessType, type CreatedShop, type CreateShopBody } from "../schema";
+import type { BusinessType, CreatedShop, CreateShopBody, ShopTemplate } from "../schema";
 
 const field = "mt-1 h-11 w-full rounded-lg border border-stone-300 px-3";
 
 /** Shop name, type, plan and the owner's email. Calls `onCreate`; knows nothing of the API. */
-export function CreateShopForm({ plans, sellAs, onCreate }: {
+export function CreateShopForm({ templates, plans, sellAs, onCreate }: {
+  templates: ShopTemplate[];
   plans: Array<{ key: string; name: string }>;
   /** "Sell as" options: our team (no id) and/or the user's partners. */
   sellAs: Array<{ id: string | null; name: string }>;
@@ -14,6 +15,8 @@ export function CreateShopForm({ plans, sellAs, onCreate }: {
 }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [type, setType] = useState<BusinessType>(templates[0]?.businessType ?? "other");
+  const template = templates.find((t) => t.businessType === type);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,7 +31,7 @@ export function CreateShopForm({ plans, sellAs, onCreate }: {
         slug: String(f.get("slug")).toLowerCase(),
         planKey: String(f.get("planKey")),
         ownerEmail: String(f.get("ownerEmail")),
-        businessType: String(f.get("businessType")) as BusinessType,
+        businessType: type,
         firstBranchName: String(f.get("firstBranchName")),
         partnerId: partnerId || undefined,
       });
@@ -48,9 +51,9 @@ export function CreateShopForm({ plans, sellAs, onCreate }: {
         <input name="slug" required pattern="[a-z0-9][a-z0-9\-]{2,39}" className={field} placeholder="baan-suan" />
       </label>
       <label className="text-sm text-stone-600">
-        ประเภทร้าน
-        <select name="businessType" className={field} defaultValue="made_to_order">
-          {BUSINESS_TYPES.map((t) => <option key={t} value={t}>{BUSINESS_TYPE_TH[t]}</option>)}
+        ประเภทร้าน (ตั้งค่าเริ่มต้นให้ตามประเภท)
+        <select name="businessType" className={field} value={type} onChange={(e) => setType(e.target.value as BusinessType)}>
+          {templates.map((t) => <option key={t.businessType} value={t.businessType}>{t.name}</option>)}
         </select>
       </label>
       <label className="text-sm text-stone-600">
@@ -70,6 +73,14 @@ export function CreateShopForm({ plans, sellAs, onCreate }: {
         </label>
       )}
       {sellAs.length === 1 && <input type="hidden" name="sellAs" value={sellAs[0]!.id ?? ""} />}
+      {template && (
+        <div className="rounded-lg bg-stone-50 p-3 text-sm text-stone-600 sm:col-span-2">
+          <p>{template.description}</p>
+          <p className="mt-1 text-xs text-stone-500">
+            หมวดเมนู: {template.categories.join(", ")} · สถานีครัว: {template.stations.join(", ")}
+          </p>
+        </div>
+      )}
       <div className="sm:col-span-2 space-y-2">
         {error && <ErrorNotice message={error} />}
         <Button type="submit" disabled={busy}>{busy ? "กำลังสร้าง…" : "สร้างร้านและคำเชิญเจ้าของ"}</Button>

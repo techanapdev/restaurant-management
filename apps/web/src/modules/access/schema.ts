@@ -13,12 +13,14 @@ export const GrantParams = z.object({ grantId: Id });
 
 export const BUSINESS_TYPES = ["cafe", "made_to_order", "shabu", "other"] as const;
 export type BusinessType = (typeof BUSINESS_TYPES)[number];
-export const BUSINESS_TYPE_TH: Record<BusinessType, string> = {
-  cafe: "คาเฟ่ / ร้านกาแฟ",
-  made_to_order: "อาหารตามสั่ง",
-  shabu: "ชาบู / บุฟเฟต์",
-  other: "อื่น ๆ",
-};
+/** A shop-type template (stored in the database, applied when the shop is created). */
+export interface ShopTemplate {
+  businessType: BusinessType;
+  name: string;
+  description: string;
+  categories: string[];
+  stations: string[];
+}
 
 export const CreateShopBody = z.object({
   name: z.string().trim().min(1).max(80),
