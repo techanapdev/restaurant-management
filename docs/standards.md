@@ -95,6 +95,17 @@ src/modules/<feature>/
 - Money in TS is integer satang (`Satang`); convert at the API boundary only.
 - Comments say *why*, not *what*. Every module has a short header comment or README.
 
+## 6a. Tablets and touch
+
+Staff use iPads as POS, floor and kitchen screens; customers use phones for QR.
+
+- Check every staff screen at 1024×768 (landscape) and 768×1024 (portrait); QR also at 390 wide.
+- Two-pane screens (POS, floor, checkout) go side by side from `md` (portrait iPad) or `lg`; below
+  that the second pane scrolls in its own area (`grid-rows-[minmax(0,1fr)_auto]`), never off-screen.
+- Grids inside a pane size by the pane (`@container`, `@xl:`), not by the window.
+- Touch targets are at least 44 px on touch screens: shared `Button`/`Stepper` grow with
+  `pointer-coarse:`; use the same variant for custom controls. Don't rely on hover.
+
 ## 7. Tests (definition of done)
 
 - Domain rule → vitest in the package.

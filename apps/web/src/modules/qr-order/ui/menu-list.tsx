@@ -38,7 +38,7 @@ export function MenuList({ items, included, inCart, canOrder, onAdd }: MenuListP
                     type="button"
                     onClick={() => onAdd(item)}
                     aria-label={`เพิ่ม ${item.name}`}
-                    className="h-9 min-w-9 rounded-full bg-[var(--brand-primary)] px-3 text-sm font-medium text-[var(--brand-primary-fg)] active:scale-95"
+                    className="h-11 min-w-11 rounded-full bg-[var(--brand-primary)] px-3 text-sm font-medium text-[var(--brand-primary-fg)] active:scale-95"
                   >
                     {qty > 0 ? `+ (${qty})` : "+"}
                   </button>

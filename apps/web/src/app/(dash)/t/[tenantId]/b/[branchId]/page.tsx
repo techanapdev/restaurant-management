@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Panel, Skeleton, Stat } from "@/components/ui";
+import { can } from "@rm/platform/rbac";
+import { getAccess } from "@/lib/dal";
 import { num, thb } from "@/lib/format";
 import { branchName, branchToday } from "@/modules/dashboards/server/queries";
 import { TopItems } from "@/modules/dashboards/ui/top-items";
@@ -18,17 +20,20 @@ export default function BranchPage({ params }: PageProps<"/t/[tenantId]/b/[branc
 
 async function Branch({ params }: { params: Params }) {
   const { tenantId, branchId } = await params;
-  const [name, d] = await Promise.all([branchName(branchId), branchToday(branchId)]);
+  const [name, d, { scopes }] = await Promise.all([branchName(branchId), branchToday(branchId), getAccess()]);
   if (!name || !d) notFound();
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">{name}</h1>
         <p className="text-sm text-stone-500">วันนี้ ตั้งแต่ {new Date(d.since).toLocaleString("th-TH")}</p>
-        <nav className="mt-3 flex gap-2 text-sm">
+        <nav className="mt-3 flex flex-wrap gap-2 text-sm">
           <Link href={`/t/${tenantId}/b/${branchId}/pos`} className="rounded-lg bg-amber-700 px-3 py-1.5 font-medium text-white hover:bg-amber-800">เปิด POS</Link>
           <Link href={`/t/${tenantId}/b/${branchId}/floor`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ผังโต๊ะ</Link>
           <Link href={`/t/${tenantId}/b/${branchId}/kitchen`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">จอครัว</Link>
+          {can(scopes, "staff.manage", { tenantId, branchId }) && (
+            <Link href={`/t/${tenantId}/b/${branchId}/pos-access`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">พนักงาน PIN และเครื่อง</Link>
+          )}
         </nav>
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">

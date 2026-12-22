@@ -23,6 +23,9 @@ describe('media', () => {
   it('makes initials', () => {
     expect(initials('สมชาย ใจดี')).toBe('สใ');
     expect(initials('คุณต้น')).toBe('ต้');
+    expect(initials('น้องมิว')).toBe('มิ');
+    expect(initials('พี่ต้อม')).toBe('ต้');
+    expect(initials('พิมพ์')).toBe('พิ');
     expect(initials('คุณ นิดา')).toBe('นิ'); // the vowel belongs to the grapheme
     expect(initials('คุณ')).toBe('คุ');
     expect(initials('Mr. John Smith')).toBe('JS');

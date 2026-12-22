@@ -85,7 +85,8 @@ export function QrOrderScreen({ token }: { token: string }) {
 
   return (
     <div style={style} className="min-h-dvh bg-[var(--brand-bg)] pb-28 font-[family-name:var(--brand-font)] text-[var(--brand-fg)]">
-      <header className="sticky top-0 z-10 space-y-3 bg-[var(--brand-bg)] px-4 pb-3 pt-4 shadow-sm">
+      <header className="sticky top-0 z-10 bg-[var(--brand-bg)] px-4 pb-3 pt-4 shadow-sm">
+        <div className="mx-auto max-w-2xl space-y-3">
         <div className="flex items-baseline justify-between gap-2">
           <div>
             <h1 className="text-xl font-semibold">{menu.shop.name}</h1>
@@ -103,6 +104,7 @@ export function QrOrderScreen({ token }: { token: string }) {
           value={tab}
           onChange={setTab}
         />
+        </div>
       </header>
 
       <main className="mx-auto max-w-2xl px-4 pt-3">

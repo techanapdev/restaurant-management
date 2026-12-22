@@ -10,8 +10,8 @@ const VARIANTS: Record<Variant, string> = {
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
 const SIZES: Record<Size, string> = {
-  sm: "h-8 px-2.5 text-sm",
-  md: "h-10 px-4",
+  sm: "h-8 px-2.5 text-sm pointer-coarse:h-11 pointer-coarse:px-3.5",
+  md: "h-10 px-4 pointer-coarse:h-12",
   lg: "h-12 px-5 text-lg",
 };
 

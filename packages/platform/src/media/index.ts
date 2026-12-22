@@ -53,7 +53,7 @@ export function imagePath(kind: ImageKind, owner: { tenantId?: string; itemId?: 
 export const IMAGE_BUCKET: Record<ImageKind, string> = { menu: 'menu-images', avatar: 'avatars' };
 
 // Titles that start many names ("คุณต้น"), skipped so initials show the name.
-const HONORIFIC = /^(คุณ|นางสาว|นาง|นาย|น\.ส\.|ด\.ช\.|ด\.ญ\.|mrs?\.?|ms\.?|miss|dr\.?)\s*/i;
+const HONORIFIC = /^(คุณ|น้อง|พี่|นางสาว|นาง|นาย|น\.ส\.|ด\.ช\.|ด\.ญ\.|mrs?\.?|ms\.?|miss|dr\.?)\s*/i;
 
 /** User-perceived characters: a Thai consonant keeps its vowel and tone marks. */
 const graphemes = (s: string): string[] =>

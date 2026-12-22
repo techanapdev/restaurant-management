@@ -11,7 +11,9 @@ begin
     ('a0000000-0000-0000-0000-000000000002'::uuid, 'owner@demo.local',   'คุณเจ้าของ'),
     ('a0000000-0000-0000-0000-000000000003'::uuid, 'manager@demo.local', 'ผู้จัดการสยาม'),
     ('a0000000-0000-0000-0000-000000000004'::uuid, 'cashier@demo.local', 'แคชเชียร์สยาม'),
-    ('a0000000-0000-0000-0000-000000000005'::uuid, 'setup@demo.local',   'ทีมเซตอัป')
+    ('a0000000-0000-0000-0000-000000000005'::uuid, 'setup@demo.local',   'ทีมเซตอัป'),
+    -- PIN-only staff: internal address, signs in on a registered device with PIN 2580.
+    ('a0000000-0000-0000-0000-000000000006'::uuid, 'pin-a0000000-0000-0000-0000-000000000006@pin.local', 'น้องมิว')
   ) as t(id, email, display_name)
   loop
     insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -210,3 +212,10 @@ insert into public.customers (tenant_id, line_user_id, display_name, phone, firs
   ('b0000000-0000-0000-0000-000000000001', 'U' || md5('demo-1'), 'คุณนิดา', '0812345001', now() - interval '40 days', now() - interval '1 day'),
   ('b0000000-0000-0000-0000-000000000001', 'U' || md5('demo-2'), 'คุณต้น', null, now() - interval '12 days', now() - interval '3 hours'),
   ('b0000000-0000-0000-0000-000000000001', null, 'คุณมาลี', '0812345003', now() - interval '90 days', now() - interval '20 days');
+
+-- PIN staff at Siam (PIN 2580). Register a device on /t/<tenant>/b/<branch>/pos-access, then use /pos-login.
+insert into public.role_assignments (tenant_id, user_id, role_key, branch_id)
+values ('b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000006', 'cashier', 'c0000000-0000-0000-0000-000000000001');
+insert into public.staff_pins (user_id, tenant_id, branch_id, pin_hash)
+values ('a0000000-0000-0000-0000-000000000006', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+        extensions.crypt('2580', extensions.gen_salt('bf', 8)));

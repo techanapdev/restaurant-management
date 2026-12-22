@@ -12,7 +12,8 @@
     "./line": "./src/line/index.ts",
     "./notifications": "./src/notifications/index.ts",
     "./membership": "./src/membership/index.ts",
-    "./media": "./src/media/index.ts"
+    "./media": "./src/media/index.ts",
+    "./staff": "./src/staff/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

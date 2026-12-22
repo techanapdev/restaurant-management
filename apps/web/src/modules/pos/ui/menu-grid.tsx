@@ -12,7 +12,7 @@ export interface MenuGridProps {
 export function MenuGrid({ items, onAdd }: MenuGridProps) {
   if (items.length === 0) return <EmptyState title="ไม่มีเมนูในหมวดนี้" />;
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-4">
       {items.map((item) => (
         <li key={item.menuItemId}>
           <button

@@ -29,7 +29,7 @@ export function SessionPanel({ session, posHref, checkoutHref, now, busy, onAddT
   const clock = sessionClock(session.openedAt, session.dueAt, now);
 
   return (
-    <aside aria-label={`โต๊ะ ${session.label}`} className="flex h-full flex-col gap-4 bg-white p-4">
+    <aside aria-label={`โต๊ะ ${session.label}`} className="flex h-full max-h-[50dvh] flex-col gap-4 overflow-y-auto border-t border-stone-200 bg-white p-4 lg:max-h-none lg:border-l lg:border-t-0">
       <header className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-2xl font-semibold">โต๊ะ {session.label}</h2>

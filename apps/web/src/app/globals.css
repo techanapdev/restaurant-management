@@ -7,3 +7,13 @@
 body {
   font-family: var(--font-sans);
 }
+
+/* Tablets and phones: no double-tap zoom delay or grey flash on controls. */
+button,
+a,
+input,
+select,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}

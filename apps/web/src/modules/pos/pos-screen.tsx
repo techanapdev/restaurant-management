@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { baht, cartToSyncOrder, orderRef, type ChosenModifier } from "@rm/restaurant";
+import { signOut } from "@/app/login/actions";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { ErrorNotice, Skeleton, Toast } from "@/components/ui";
@@ -105,7 +106,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
   }
 
   return (
-    <div className="grid h-dvh grid-rows-[auto_1fr] lg:grid-cols-[1fr_380px] lg:grid-rows-1">
+    <div className="grid h-dvh grid-rows-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_320px] md:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_380px]">
       <section className="flex min-h-0 flex-col gap-4 overflow-hidden p-4">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -125,6 +126,11 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
               needsLogin={queue.needsLogin}
               menuSource={source}
             />
+            <form action={signOut}>
+              <button type="submit" className="h-10 rounded-lg px-3 text-sm text-stone-600 ring-1 ring-stone-300 hover:bg-stone-100">
+                สลับผู้ใช้
+              </button>
+            </form>
             {printing.hasPrinters && (
               <label className="flex items-center gap-1.5 text-sm text-stone-600">
                 <input type="checkbox" checked={printing.enabled} onChange={(e) => printing.setEnabled(e.target.checked)} />
@@ -134,7 +140,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
           </div>
         </header>
         <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="@container min-h-0 flex-1 overflow-y-auto">
           <MenuGrid items={items} onAdd={add} />
         </div>
       </section>

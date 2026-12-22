@@ -3,20 +3,10 @@ import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { rows, unwrap } from "@/lib/api/route";
+import { avatarUrls } from "@/lib/avatars";
 import type { MyProfile, ProfileBody } from "../schema";
 
 type Db = SupabaseClient<Database>;
-
-/** Signed links last an hour; pages re-render long before that matters. */
-const SIGNED_SECONDS = 60 * 60;
-
-/** Signed links for staff photos the caller may see (RLS on storage decides). */
-export async function avatarUrls(db: Db, paths: Array<string | null>): Promise<Map<string, string>> {
-  const wanted = [...new Set(paths.filter((p): p is string => !!p))];
-  if (wanted.length === 0) return new Map();
-  const { data } = await db.storage.from("avatars").createSignedUrls(wanted, SIGNED_SECONDS);
-  return new Map((data ?? []).flatMap((d) => (d.path && d.signedUrl ? [[d.path, d.signedUrl] as const] : [])));
-}
 
 export async function getMyProfile(db: Db, user: { id: string; email: string }): Promise<MyProfile> {
   const p = unwrap(await db.from("profiles").select("display_name, avatar_path").eq("user_id", user.id).maybeSingle());

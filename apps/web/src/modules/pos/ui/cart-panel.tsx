@@ -21,7 +21,7 @@ export interface CartPanelProps {
 export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, canPayNow, onAction, onSubmit, onSubmitAndPay }: CartPanelProps) {
   const empty = cart.lines.length === 0;
   return (
-    <aside aria-label="ตะกร้า" className="flex h-full flex-col gap-3 bg-white p-4">
+    <aside aria-label="ตะกร้า" className="flex h-full max-h-[50dvh] flex-col gap-3 border-t border-stone-200 bg-white p-4 md:max-h-none md:border-l md:border-t-0">
       {tableLabel ? (
         <div className="rounded-lg bg-amber-50 px-3 py-2 text-center font-medium text-amber-900">ทานที่ร้าน · โต๊ะ {tableLabel}</div>
       ) : (
@@ -46,7 +46,7 @@ export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, canPa
                 maxLength={200}
                 value={line.note}
                 onChange={(e) => onAction({ type: "setNote", lineId: line.id, note: e.target.value })}
-                className="ml-1 h-8 min-w-0 flex-1 rounded-md border border-stone-200 px-2 text-sm"
+                className="ml-1 h-8 min-w-0 flex-1 rounded-md border border-stone-200 px-2 text-sm pointer-coarse:h-11"
               />
             </div>
           </li>
@@ -91,7 +91,7 @@ function Row({ label, value }: { label: string; value: number }) {
 function QtyButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" aria-label={label} onClick={onClick}
-      className="grid h-8 w-8 place-items-center rounded-md bg-stone-100 text-lg hover:bg-stone-200">
+      className="grid size-8 place-items-center rounded-md bg-stone-100 text-lg hover:bg-stone-200 pointer-coarse:size-11">
       {children}
     </button>
   );

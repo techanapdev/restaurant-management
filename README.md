@@ -61,6 +61,13 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   only the owner can change payout details (a trigger guards `branches.settings.payment` on
   every write path), and every change notifies the owners (bell in the header, `/notifications`;
   digits masked). No LINE/email delivery yet.
+- PIN sign-in for staff without email: the branch manager registers each shared device (iPad,
+  POS terminal) on `/t/<tenant>/b/<branch>/pos-access` (`staff.manage` / `branch.settings`) and
+  adds PIN staff (name, role, 4-6 digit PIN). On that device `/pos-login` lists the branch's PIN
+  staff: tap a name, type the PIN. The device holds a random secret in an httpOnly cookie (the
+  database keeps its SHA-256); PINs are bcrypt-hashed; 5 wrong PINs lock the person for 5
+  minutes. A PIN opens a normal session for an internal account, so RLS applies as usual.
+  "สลับผู้ใช้" on the POS signs out back to the PIN screen. Demo: น้องมิว, PIN in `seed.sql`.
 - Menu options (modifiers): `/t/<tenant>/menu/modifiers` (`menu.write`). Reusable groups (e.g.
   sweetness, spice, toppings) with min/max choices and priced options, linked to menu items. The
   POS and QR menus ask for the choices before adding; devices send only option ids and the
@@ -120,6 +127,12 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | POST | `/api/v1/me/notifications/read` | Mark them read |
 | GET/POST | `/api/v1/tenants/:id/modifier-groups` | Option groups / create one |
 | PUT/DELETE | `/api/v1/modifier-groups/:id` | Save a whole group / stop offering it |
+| GET | `/api/v1/branches/:id/pos-access` | PIN staff and registered devices |
+| POST | `/api/v1/branches/:id/pos-devices` | Register the calling device (sets its cookie) |
+| DELETE | `/api/v1/pos-devices/:id` | Revoke a device |
+| POST | `/api/v1/branches/:id/pin-staff` | Add PIN staff |
+| PUT/DELETE | `/api/v1/pin-staff/:userId[/pin]` | New PIN (unlocks) / remove |
+| POST | `/api/v1/pos-login` | PIN sign-in (public; registered device only) |
 | PUT/DELETE | `/api/v1/menu-items/:id/image` | Attach an uploaded menu photo / remove it |
 | GET/PATCH | `/api/v1/me` | My profile / change my display name |
 | PUT/DELETE | `/api/v1/me/avatar` | Attach my uploaded photo / remove it |

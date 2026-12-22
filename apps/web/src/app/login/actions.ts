@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { readDeviceKey } from "@/lib/pos-device";
 import { createClient } from "@/lib/supabase/server";
 
 export async function signIn(_prev: string | null, form: FormData): Promise<string | null> {
@@ -12,10 +13,14 @@ export async function signIn(_prev: string | null, form: FormData): Promise<stri
   redirect("/");
 }
 
-/** Sign out; an invitation page passes `next` to come back to it. */
+/**
+ * Sign out; an invitation page passes `next` to come back to it. On a shared
+ * branch device the next person goes straight to the PIN screen.
+ */
 export async function signOut(form?: FormData) {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   const next = String(form?.get("next") ?? "");
-  redirect(/^\/invite\/[0-9a-f-]{36}$/.test(next) ? next : "/login");
+  if (/^\/invite\/[0-9a-f-]{36}$/.test(next)) redirect(next);
+  redirect((await readDeviceKey()) ? "/pos-login" : "/login");
 }

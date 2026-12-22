@@ -71,7 +71,7 @@ export function FloorScreen({ tenantId, branchId, canEditLayout }: {
   const seatTables = mode.kind === "seat" ? mode.tableIds.flatMap((id) => tableById.get(id) ?? []) : [];
 
   return (
-    <div className="grid h-dvh lg:grid-cols-[1fr_380px]">
+    <div className="grid h-dvh grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-1">
       <section className="flex min-h-0 flex-col gap-4 overflow-hidden p-4">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-lg font-semibold">{floor.branchName} · ผังโต๊ะ</h1>

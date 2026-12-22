@@ -41,7 +41,7 @@ export function TicketCard({ ticket, now, onBump }: TicketCardProps) {
               </Badge>
               {next && next !== "sent" && (
                 <button type="button" onClick={() => onBump(item)}
-                  className="rounded-md bg-stone-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-stone-700">
+                  className="min-h-9 rounded-md bg-stone-900 px-3 text-sm font-medium text-white hover:bg-stone-700 pointer-coarse:min-h-12 pointer-coarse:px-4">
                   {BUMP_LABEL[next as keyof typeof BUMP_LABEL]}
                 </button>
               )}

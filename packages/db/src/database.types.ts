@@ -1234,6 +1234,53 @@ export type Database = {
         }
         Relationships: []
       }
+      pos_devices: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          last_seen_at: string | null
+          name: string
+          revoked_at: string | null
+          revoked_by: string | null
+          secret_hash: string
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_seen_at?: string | null
+          name: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          secret_hash: string
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_seen_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          secret_hash?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pos_devices_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -1421,6 +1468,47 @@ export type Database = {
           stations?: Json
         }
         Relationships: []
+      }
+      staff_pins: {
+        Row: {
+          branch_id: string
+          created_by: string | null
+          failed_attempts: number
+          locked_until: string | null
+          pin_hash: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          branch_id: string
+          created_by?: string | null
+          failed_attempts?: number
+          locked_until?: string | null
+          pin_hash: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          branch_id?: string
+          created_by?: string | null
+          failed_attempts?: number
+          locked_until?: string | null
+          pin_hash?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_pins_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
       }
       staff_transfer_requests: {
         Row: {
@@ -1953,12 +2041,22 @@ export type Database = {
         Args: { p_setup_consent?: boolean; p_token: string }
         Returns: Json
       }
+      add_pin_staff: {
+        Args: {
+          p_branch: string
+          p_pin: string
+          p_role_key: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       add_table_to_session: {
         Args: { p_session: string; p_table_id: string }
         Returns: undefined
       }
       archive_modifier_group: { Args: { p_group: string }; Returns: undefined }
       branch_floor: { Args: { p_branch: string }; Returns: Json }
+      branch_pos_access: { Args: { p_branch: string }; Returns: Json }
       branch_today: { Args: { p_branch: string }; Returns: Json }
       brand_overview: {
         Args: { p_days?: number; p_tenant: string }
@@ -2072,6 +2170,19 @@ export type Database = {
         Returns: string
       }
       platform_overview: { Args: never; Returns: Json }
+      pos_device_staff: {
+        Args: { p_device: string; p_secret_hash: string }
+        Returns: Json
+      }
+      pos_pin_check: {
+        Args: {
+          p_device: string
+          p_pin: string
+          p_secret_hash: string
+          p_user: string
+        }
+        Returns: Json
+      }
       prepare_session_bill: { Args: { p_session: string }; Returns: string }
       qr_menu: { Args: { p_token: string }; Returns: Json }
       qr_place_order: {
@@ -2095,8 +2206,18 @@ export type Database = {
         }
         Returns: Json
       }
+      register_pos_device: {
+        Args: { p_branch: string; p_name: string; p_secret_hash: string }
+        Returns: string
+      }
+      remove_pin_staff: { Args: { p_user: string }; Returns: undefined }
       renew_support_access: { Args: { p_grant: string }; Returns: string }
       reopen_session: { Args: { p_session: string }; Returns: undefined }
+      reset_staff_pin: {
+        Args: { p_pin: string; p_user: string }
+        Returns: undefined
+      }
+      revoke_pos_device: { Args: { p_device: string }; Returns: undefined }
       revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
       rotate_table_qr: { Args: { p_table: string }; Returns: string }
       save_floor_area: {
