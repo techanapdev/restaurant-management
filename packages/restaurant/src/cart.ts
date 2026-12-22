@@ -3,12 +3,17 @@ import { newId } from './ids';
 import type { Satang } from './money';
 import { modifierKey, modifiersPrice, withModifiers, type ChosenModifier } from './modifiers';
 import type { OrderChannel, SyncOrder } from './offline';
+import { priceFor, type ChannelPrices } from './pricing';
 
 /** A menu item as the POS sees it (from the branch menu). */
 export interface MenuEntry {
   menuItemId: string;
   name: string;
+  /** Dine-in price. */
   price: Satang;
+  /** Takeaway / delivery prices when they differ (null: same as dine-in). */
+  takeawayPrice?: Satang | null;
+  deliveryPrice?: Satang | null;
   stationKey: string | null;
   /** Chosen options (sweetness, toppings…); their prices add to the line. */
   modifiers?: ChosenModifier[];
@@ -21,7 +26,9 @@ export interface CartLine {
   /** The menu name, without the choices. */
   name: string;
   modifiers: ChosenModifier[];
-  /** Menu price plus the chosen options' prices. */
+  /** The item's prices per channel, so switching channel re-prices the line. */
+  prices: ChannelPrices;
+  /** Menu price for the cart's channel plus the chosen options' prices. */
   unitPrice: Satang;
   stationKey: string | null;
   qty: number;
@@ -61,12 +68,18 @@ export function cartReducer(cart: Cart, action: CartAction, makeId: () => string
       if (existing) {
         return cartReducer(cart, { type: 'setQty', lineId: existing.id, qty: existing.qty + 1 }, makeId);
       }
+      const prices: ChannelPrices = {
+        dineIn: action.item.price,
+        takeaway: action.item.takeawayPrice ?? null,
+        delivery: action.item.deliveryPrice ?? null,
+      };
       const line: CartLine = {
         id: makeId(),
         menuItemId: action.item.menuItemId,
         name: action.item.name,
         modifiers: mods,
-        unitPrice: action.item.price + modifiersPrice(mods),
+        prices,
+        unitPrice: priceFor(prices, cart.channel) + modifiersPrice(mods),
         stationKey: action.item.stationKey,
         qty: 1,
         note: '',
@@ -87,7 +100,11 @@ export function cartReducer(cart: Cart, action: CartAction, makeId: () => string
         lines: cart.lines.map((l) => (l.id === action.lineId ? { ...l, note: action.note.slice(0, 200) } : l)),
       };
     case 'setChannel':
-      return { ...cart, channel: action.channel };
+      return {
+        ...cart,
+        channel: action.channel,
+        lines: cart.lines.map((l) => ({ ...l, unitPrice: priceFor(l.prices, action.channel) + modifiersPrice(l.modifiers) })),
+      };
     case 'setOrderNote':
       return { ...cart, note: action.note.slice(0, 500) };
     case 'clear':

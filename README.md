@@ -68,6 +68,13 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   database keeps its SHA-256); PINs are bcrypt-hashed; 5 wrong PINs lock the person for 5
   minutes. A PIN opens a normal session for an internal account, so RLS applies as usual.
   "สลับผู้ใช้" on the POS signs out back to the PIN screen. Demo: น้องมิว, PIN in `seed.sql`.
+- Menu and prices: `/t/<tenant>/menu/items` (`menu.write`): items, categories, kitchen station,
+  on/off sale, and three prices: dine-in (the base), takeaway and delivery (empty = same as
+  dine-in). Branch overrides (`menu_item_branch_overrides`) can change any of the three. The
+  database prices every order line for its channel (`app.channel_price`, mirrored by
+  `priceFor` in `@rm/restaurant`); the POS re-prices the cart when the channel switches between
+  ทานที่ร้าน / กลับบ้าน / เดลิเวอรี. QR and LINE pay the dine-in price. A box fee is an ordinary
+  menu item ("ค่ากล่อง").
 - Menu options (modifiers): `/t/<tenant>/menu/modifiers` (`menu.write`). Reusable groups (e.g.
   sweetness, spice, toppings) with min/max choices and priced options, linked to menu items. The
   POS and QR menus ask for the choices before adding; devices send only option ids and the
@@ -127,6 +134,9 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | POST | `/api/v1/me/notifications/read` | Mark them read |
 | GET/POST | `/api/v1/tenants/:id/modifier-groups` | Option groups / create one |
 | PUT/DELETE | `/api/v1/modifier-groups/:id` | Save a whole group / stop offering it |
+| GET/POST | `/api/v1/tenants/:id/menu-items` | Brand menu with channel prices / add an item |
+| PUT | `/api/v1/menu-items/:id` | Save an item (name, category, prices, station, on sale) |
+| POST | `/api/v1/tenants/:id/menu-categories` | Add a category |
 | GET | `/api/v1/branches/:id/pos-access` | PIN staff and registered devices |
 | POST | `/api/v1/branches/:id/pos-devices` | Register the calling device (sets its cookie) |
 | DELETE | `/api/v1/pos-devices/:id` | Revoke a device |

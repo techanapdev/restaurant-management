@@ -61,6 +61,12 @@ insert into public.menu_items (id, tenant_id, category_id, name, price, station_
   ('e0000000-0000-0000-0000-000000000004', 'b0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000002', 'ชาไทยเย็น', 45, 'bar'),
   ('e0000000-0000-0000-0000-000000000005', 'b0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000002', 'น้ำเปล่า', 15, 'bar');
 
+-- Takeaway / delivery prices (empty = same as dine-in) and the box fee as its own item.
+update public.menu_items set takeaway_price = 80, delivery_price = 95 where id = 'e0000000-0000-0000-0000-000000000002';
+update public.menu_items set delivery_price = 105 where id = 'e0000000-0000-0000-0000-000000000001';
+insert into public.menu_items (id, tenant_id, category_id, name, price, station_key) values
+  ('e0000000-0000-0000-0000-000000000006', 'b0000000-0000-0000-0000-000000000001', null, 'ค่ากล่อง', 5, null);
+
 -- Ari charges more for Tom Yum.
 insert into public.menu_item_branch_overrides (tenant_id, branch_id, menu_item_id, price) values
   ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-000000000003', 179);

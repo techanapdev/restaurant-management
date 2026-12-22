@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { baht, cartToSyncOrder, orderRef, type ChosenModifier } from "@rm/restaurant";
+import { cartToSyncOrder, orderRef, priceFor, type ChosenModifier, type OrderChannel } from "@rm/restaurant";
 import { signOut } from "@/app/login/actions";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
+import { menuItemPrices } from "./lib/menu-prices";
 import { ErrorNotice, Skeleton, Toast } from "@/components/ui";
 import { useServiceWorker } from "@/hooks/use-service-worker";
 import { useToast } from "@/hooks/use-toast";
@@ -22,6 +23,7 @@ import { SyncStatus } from "./ui/sync-status";
 import { BillingSettings, PayTimingSettings, type PosMenu, type PosTable } from "./schema";
 
 type MenuItem = PosMenu["items"][number];
+const CHANNEL_TICKET_LABEL: Partial<Record<OrderChannel, string>> = { takeaway: "กลับบ้าน", delivery: "เดลิเวอรี" };
 const DEFAULT_BILLING = BillingSettings.parse(undefined);
 
 /** Container: wires POS hooks to presentational components. */
@@ -64,7 +66,11 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
       setPicking(i);
       return;
     }
-    dispatch({ type: "add", item: { menuItemId: i.menuItemId, name: i.name, price: baht(i.price), stationKey: i.stationKey, modifiers } });
+    const prices = menuItemPrices(i);
+    dispatch({
+      type: "add",
+      item: { menuItemId: i.menuItemId, name: i.name, price: prices.dineIn, takeawayPrice: prices.takeaway, deliveryPrice: prices.delivery, stationKey: i.stationKey, modifiers },
+    });
     setPicking(null);
   }
 
@@ -90,7 +96,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
       await queue.enqueue(order); // safe on this device from here on
       dispatch({ type: "clear" });
       toast.show(`บันทึกออร์เดอร์ #${orderRef(order.order.id)} แล้ว`);
-      await printing.printOrder(order.order.id, cart, table ? `โต๊ะ ${table.label}` : cart.channel === "takeaway" ? "กลับบ้าน" : "ทานที่ร้าน");
+      await printing.printOrder(order.order.id, cart, table ? `โต๊ะ ${table.label}` : CHANNEL_TICKET_LABEL[cart.channel] ?? "ทานที่ร้าน");
       if (payNow) {
         // Counter orders get a counter party on the server, with the order's id.
         const upload = await queue.uploadNow(order.order.id);
@@ -141,7 +147,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
         </header>
         <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />
         <div className="@container min-h-0 flex-1 overflow-y-auto">
-          <MenuGrid items={items} onAdd={add} />
+          <MenuGrid items={items} onAdd={add} channel={table ? "dine_in" : cart.channel} />
         </div>
       </section>
       <CartPanel
@@ -156,7 +162,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
         onSubmitAndPay={() => void submit(true)}
       />
       {picking && (
-        <ModifierDialog key={picking.menuItemId} open itemName={picking.name} basePrice={baht(picking.price)}
+        <ModifierDialog key={picking.menuItemId} open itemName={picking.name} basePrice={priceFor(menuItemPrices(picking), table ? "dine_in" : cart.channel)}
           groups={groupsFor(picking.modifierGroupIds, modifierGroups)}
           onConfirm={(mods) => add(picking, mods)} onClose={() => setPicking(null)} />
       )}

@@ -13,3 +13,4 @@ export * from './tax-invoice';
 export * from './floor-plan';
 export * from './ids';
 export * from './offline';
+export * from './pricing';

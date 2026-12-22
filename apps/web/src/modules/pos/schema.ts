@@ -44,7 +44,11 @@ export interface PosMenu {
     menuItemId: string;
     categoryId: string | null;
     name: string;
+    /** Dine-in price. */
     price: number;
+    /** Resolved for the branch (same as dine-in when the shop set none). Absent in menus cached before they existed. */
+    takeawayPrice?: number | null;
+    deliveryPrice?: number | null;
     stationKey: string | null;
     imageUrl: string | null;
     /** Groups to choose from before adding (empty: add straight away). */

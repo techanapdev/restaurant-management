@@ -629,27 +629,33 @@ export type Database = {
         Row: {
           available: boolean | null
           branch_id: string
+          delivery_price: number | null
           menu_item_id: string
           price: number | null
           station_key: string | null
+          takeaway_price: number | null
           tenant_id: string
           updated_at: string
         }
         Insert: {
           available?: boolean | null
           branch_id: string
+          delivery_price?: number | null
           menu_item_id: string
           price?: number | null
           station_key?: string | null
+          takeaway_price?: number | null
           tenant_id: string
           updated_at?: string
         }
         Update: {
           available?: boolean | null
           branch_id?: string
+          delivery_price?: number | null
           menu_item_id?: string
           price?: number | null
           station_key?: string | null
+          takeaway_price?: number | null
           tenant_id?: string
           updated_at?: string
         }
@@ -726,6 +732,7 @@ export type Database = {
           attributes: Json
           category_id: string | null
           created_at: string
+          delivery_price: number | null
           description: string | null
           id: string
           image_path: string | null
@@ -734,6 +741,7 @@ export type Database = {
           price: number
           sort: number
           station_key: string | null
+          takeaway_price: number | null
           tenant_id: string
           updated_at: string
         }
@@ -742,6 +750,7 @@ export type Database = {
           attributes?: Json
           category_id?: string | null
           created_at?: string
+          delivery_price?: number | null
           description?: string | null
           id?: string
           image_path?: string | null
@@ -750,6 +759,7 @@ export type Database = {
           price: number
           sort?: number
           station_key?: string | null
+          takeaway_price?: number | null
           tenant_id: string
           updated_at?: string
         }
@@ -758,6 +768,7 @@ export type Database = {
           attributes?: Json
           category_id?: string | null
           created_at?: string
+          delivery_price?: number | null
           description?: string | null
           id?: string
           image_path?: string | null
@@ -766,6 +777,7 @@ export type Database = {
           price?: number
           sort?: number
           station_key?: string | null
+          takeaway_price?: number | null
           tenant_id?: string
           updated_at?: string
         }
@@ -2008,6 +2020,7 @@ export type Database = {
           available: boolean | null
           branch_id: string | null
           category_id: string | null
+          delivery_price: number | null
           description: string | null
           image_path: string | null
           image_url: string | null
@@ -2016,6 +2029,7 @@ export type Database = {
           price: number | null
           sort: number | null
           station_key: string | null
+          takeaway_price: number | null
           tenant_id: string | null
         }
         Relationships: [

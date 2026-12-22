@@ -47,3 +47,32 @@ export interface MenuItemRef {
   name: string;
   category: string | null;
 }
+
+/** Baht, 2 decimals; null means "same as the dine-in price". */
+const Price = z.number().min(0).max(100000).multipleOf(0.01);
+
+export const MenuItemBody = z.object({
+  name: z.string().trim().min(1).max(80),
+  description: z.string().trim().max(300).nullish(),
+  categoryId: Id.nullable(),
+  /** Dine-in (base) price. */
+  price: Price,
+  takeawayPrice: Price.nullable(),
+  deliveryPrice: Price.nullable(),
+  stationKey: z.string().trim().regex(/^[a-z0-9_-]{1,30}$/).nullable(),
+  active: z.boolean(),
+});
+export type MenuItemBody = z.infer<typeof MenuItemBody>;
+
+export const MenuCategoryBody = z.object({ name: z.string().trim().min(1).max(60) });
+
+export interface MenuEditorItem extends MenuItemBody {
+  id: string;
+  description: string | null;
+}
+export interface MenuEditorData {
+  categories: Array<{ id: string; name: string }>;
+  /** Station keys used at any branch (each branch decides where they print). */
+  stations: Array<{ key: string; name: string }>;
+  items: MenuEditorItem[];
+}

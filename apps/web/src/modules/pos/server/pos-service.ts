@@ -39,7 +39,7 @@ export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> 
   const items = rows(
     await db
       .from("branch_menu")
-      .select("menu_item_id, category_id, tenant_id, name, price, station_key, image_url, image_path, sort")
+      .select("menu_item_id, category_id, tenant_id, name, price, takeaway_price, delivery_price, station_key, image_url, image_path, sort")
       .eq("branch_id", branchId)
       .eq("available", true)
       .order("sort")
@@ -78,6 +78,8 @@ export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> 
       categoryId: i.category_id,
       name: i.name!,
       price: Number(i.price),
+      takeawayPrice: i.takeaway_price === null ? null : Number(i.takeaway_price),
+      deliveryPrice: i.delivery_price === null ? null : Number(i.delivery_price),
       stationKey: i.station_key,
       imageUrl: menuItemImage({ image_path: i.image_path, image_url: i.image_url }),
       modifierGroupIds: groupIdsByItem.get(i.menu_item_id!) ?? [],

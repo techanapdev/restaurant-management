@@ -77,3 +77,32 @@ describe('cartToQrItems', () => {
     expect(cartToQrItems(c)).toEqual([{ id: 'l1', menuItemId: 'm1', qty: MAX_QR_LINE_QTY, note: 'ไม่เผ็ด', modifierIds: [] }]);
   });
 });
+
+describe('channel prices', () => {
+  const chicken = { menuItemId: 'm-chicken', name: 'ข้าวมันไก่', price: 5000, takeawayPrice: 5500, deliveryPrice: 6500, stationKey: null };
+  const seq = () => {
+    let n = 0;
+    return () => `id-${++n}`;
+  };
+
+  it('prices a new line for the cart channel', () => {
+    const cart = cartReducer(emptyCart('takeaway'), { type: 'add', item: chicken }, seq());
+    expect(cart.lines[0]!.unitPrice).toBe(5500);
+  });
+
+  it('re-prices every line (with its add-ons) when the channel changes', () => {
+    const egg = { groupId: 'g', optionId: 'o', name: 'ไข่ดาว', price: 1000 };
+    let cart = cartReducer(emptyCart(), { type: 'add', item: { ...chicken, modifiers: [egg] } }, seq());
+    expect(cart.lines[0]!.unitPrice).toBe(6000);
+    cart = cartReducer(cart, { type: 'setChannel', channel: 'delivery' });
+    expect(cart.lines[0]!.unitPrice).toBe(7500);
+    cart = cartReducer(cart, { type: 'setChannel', channel: 'dine_in' });
+    expect(cart.lines[0]!.unitPrice).toBe(6000);
+  });
+
+  it('items without channel prices keep the dine-in price', () => {
+    let cart = cartReducer(emptyCart(), { type: 'add', item: { menuItemId: 'w', name: 'น้ำ', price: 1000, stationKey: null } }, seq());
+    cart = cartReducer(cart, { type: 'setChannel', channel: 'delivery' });
+    expect(cart.lines[0]!.unitPrice).toBe(1000);
+  });
+});
