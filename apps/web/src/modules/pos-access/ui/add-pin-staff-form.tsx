@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { PIN_PROBLEM_TH, pinProblem } from "@rm/platform/staff";
 import { Button, ErrorNotice } from "@/components/ui";
-import { PIN_ROLES, type AddPinStaffBody, type PinRoleKey } from "../schema";
+import type { AddPinStaffBody } from "../schema";
+import { PIN_ROLES, type PinRoleKey } from "../pin-roles";
 
 const field = "h-11 rounded-lg border border-stone-300 px-3";
 

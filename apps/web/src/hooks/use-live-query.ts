@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 
 export type LiveState = "connecting" | "live" | "polling";
 
@@ -61,12 +61,17 @@ export function useLiveQuery<T>(
     const poll = setInterval(refresh, pollMs);
 
     // Realtime must join with the user's token: joined as anon, RLS delivers
-    // nothing. Load the session from cookies before subscribing.
-    const supabase = source ? createClient() : null;
-    let channel: ReturnType<NonNullable<typeof supabase>["channel"]> | null = null;
-    if (supabase && source) {
-      void supabase.auth.getSession().then(({ data: auth }) => {
+    // nothing. Load the session from cookies before subscribing. The Supabase
+    // client is loaded only here, after the first render, so it stays out of
+    // the screens' initial JavaScript; polling covers the moment before.
+    let supabase: SupabaseClient | null = null;
+    let channel: RealtimeChannel | null = null;
+    if (source) {
+      void import("@/lib/supabase/client").then(async ({ createClient }) => {
         if (cancelled) return;
+        supabase = createClient() as unknown as SupabaseClient;
+        const { data: auth } = await supabase.auth.getSession();
+        if (cancelled || !supabase) return;
         if (!auth.session) return setLive("polling");
         void supabase.realtime.setAuth(auth.session.access_token);
         const onChange = () => {

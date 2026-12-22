@@ -1,18 +1,13 @@
 import { z } from "zod";
 import { PIN_MAX, PIN_MIN, PIN_PROBLEM_TH, pinProblem } from "@rm/platform/staff";
 import { Id } from "@/lib/schemas";
+import { PIN_ROLES, type PinRoleKey } from "./pin-roles";
+export { PIN_ROLES, type PinRoleKey };
 
 export const BranchParams = z.object({ branchId: Id });
 export const DeviceParams = z.object({ deviceId: Id });
 export const StaffParams = z.object({ userId: Id });
 
-/** Roles a manager can hand to PIN staff (the database also checks rank). */
-export const PIN_ROLES = [
-  { key: "cashier", name: "แคชเชียร์" },
-  { key: "waiter", name: "พนักงานเสิร์ฟ" },
-  { key: "kitchen", name: "ครัว" },
-] as const;
-export type PinRoleKey = (typeof PIN_ROLES)[number]["key"];
 
 export const Pin = z
   .string()

@@ -1,23 +1,24 @@
 import type { ModifierGroupDto } from "@/lib/menu/modifiers";
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
+import { DEFAULT_BILLING, DEFAULT_PAY_TIMING } from "./settings";
 
 /** branches.settings.billing, with safe defaults when unset. */
 export const BillingSettings = z
   .object({
-    vatMode: z.enum(["none", "inclusive", "exclusive"]).default("inclusive"),
-    vatRate: z.number().min(0).max(0.3).default(0.07),
-    serviceChargeRate: z.number().min(0).max(0.3).default(0),
+    vatMode: z.enum(["none", "inclusive", "exclusive"]).default(DEFAULT_BILLING.vatMode),
+    vatRate: z.number().min(0).max(0.3).default(DEFAULT_BILLING.vatRate),
+    serviceChargeRate: z.number().min(0).max(0.3).default(DEFAULT_BILLING.serviceChargeRate),
   })
-  .default({ vatMode: "inclusive", vatRate: 0.07, serviceChargeRate: 0 });
+  .default(DEFAULT_BILLING);
 
 /** Who pays first, per channel, for orders taken at the counter (no table). */
 export const PayTimingSettings = z
   .object({
-    dine_in: z.enum(["before", "after"]).default("after"),
-    takeaway: z.enum(["before", "after"]).default("before"),
+    dine_in: z.enum(["before", "after"]).default(DEFAULT_PAY_TIMING.dine_in),
+    takeaway: z.enum(["before", "after"]).default(DEFAULT_PAY_TIMING.takeaway),
   })
-  .default({ dine_in: "after", takeaway: "before" });
+  .default(DEFAULT_PAY_TIMING);
 export type PayTimingSettings = z.infer<typeof PayTimingSettings>;
 
 export interface PosStation {

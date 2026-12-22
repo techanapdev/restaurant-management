@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
+import { invitationPath } from "./invitation-path";
+export { invitationPath };
 
 export const InvitationParams = z.object({ token: z.uuid() });
 export const AcceptInvitationBody = z.object({
@@ -84,5 +86,3 @@ export interface CreatedShop {
   invitationToken: string;
 }
 
-/** The link the owner opens (sent by the setup team; no email service yet). */
-export const invitationPath = (token: string) => `/invite/${token}`;

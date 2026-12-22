@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Badge, Button } from "@/components/ui";
-import { BRIDGE_ONLINE_SECONDS, type BranchPrinting } from "../schema";
+import type { BranchPrinting } from "../schema";
+import { BRIDGE_ONLINE_SECONDS } from "../constants";
 
 type Bridge = BranchPrinting["bridges"][number];
 

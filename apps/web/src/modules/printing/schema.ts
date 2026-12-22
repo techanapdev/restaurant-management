@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
+import { BRIDGE_ONLINE_SECONDS } from "./constants";
+export { BRIDGE_ONLINE_SECONDS };
 
 export const BranchParams = z.object({ branchId: Id });
 export const BridgeParams = z.object({ bridgeId: Id });
@@ -45,5 +47,3 @@ export interface BranchPrinting {
   }>;
 }
 
-/** A bridge is "online" if it asked for jobs within this many seconds. */
-export const BRIDGE_ONLINE_SECONDS = 30;

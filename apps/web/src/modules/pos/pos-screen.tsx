@@ -18,11 +18,11 @@ import { CategoryTabs } from "./ui/category-tabs";
 import { MenuGrid } from "./ui/menu-grid";
 import { SyncStatus } from "./ui/sync-status";
 
-import { BillingSettings, PayTimingSettings, type PosMenu, type PosTable } from "./schema";
+import type { PosMenu, PosTable } from "./schema";
+import { counterPayTiming as payTimingFor, DEFAULT_BILLING } from "./settings";
 
 type MenuItem = PosMenu["items"][number];
 const CHANNEL_TICKET_LABEL: Partial<Record<OrderChannel, string>> = { takeaway: "กลับบ้าน", delivery: "เดลิเวอรี" };
-const DEFAULT_BILLING = BillingSettings.parse(undefined);
 
 /** Container: wires POS hooks to presentational components. */
 export function PosScreen({ tenantId, branchId, table, canSettle }: {
@@ -76,7 +76,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
   // (Parsed again: a config cached offline before this setting existed has none.)
   const counterPayTiming = table
     ? null
-    : PayTimingSettings.parse(config.payTiming)[cart.channel === "dine_in" ? "dine_in" : "takeaway"];
+    : payTimingFor(config.payTiming, cart.channel === "dine_in" ? "dine_in" : "takeaway");
 
   /** Save the order on this device (it uploads in the background); with `payNow`, upload it and open checkout. */
   async function submit(payNow = false) {

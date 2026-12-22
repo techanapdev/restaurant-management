@@ -1,6 +1,5 @@
 "use client";
 import { IMAGE_BUCKET, IMAGE_RULES, checkPickedImage, fitWithin, imagePath, type ImageKind } from "@rm/platform/media";
-import { createClient } from "@/lib/supabase/client";
 
 /**
  * Resize a picked photo in the browser to WebP within the kind's limits. The
@@ -39,6 +38,8 @@ export async function uploadImage(
 ): Promise<string> {
   const blob = await resizeImage(file, kind);
   const path = imagePath(kind, owner, crypto.randomUUID());
+  // Loaded on upload only, so screens with a photo picker do not carry the Supabase client.
+  const { createClient } = await import("@/lib/supabase/client");
   const { error } = await createClient()
     .storage.from(IMAGE_BUCKET[kind])
     .upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });

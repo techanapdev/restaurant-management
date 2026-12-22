@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { Badge, EmptyState, Panel } from "@/components/ui";
 import { date } from "@/lib/format";
 import * as accessApi from "./api-client";
-import { invitationPath, type SetupShop, type ShopTemplate } from "./schema";
+import type { SetupShop, ShopTemplate } from "./schema";
+import { invitationPath } from "./invitation-path";
 import { CopyLink } from "./ui/copy-link";
 import { CreateShopForm } from "./ui/create-shop-form";
 

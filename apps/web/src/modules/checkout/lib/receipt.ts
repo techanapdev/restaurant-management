@@ -1,7 +1,8 @@
 import { baht, formatReceipt, formatTaxInvoice, orderRef, paperColumns } from "@rm/restaurant";
 import { printText } from "@/lib/print";
 import { printDocument } from "@/modules/printing/api-client";
-import { PAYMENT_LABELS, type Bill, type Checkout, type TaxInvoice } from "../schema";
+import type { Bill, Checkout, TaxInvoice } from "../schema";
+import { PAYMENT_LABELS } from "../payment-methods";
 
 /** "โต๊ะ T1" for a table party, the counter label (e.g. "กลับบ้าน #1A2B") otherwise. */
 export const placeLabel = (s: Checkout["session"]) => (s.atTable ? `โต๊ะ ${s.label}` : s.label);

@@ -4,7 +4,8 @@ import { baht, cashSuggestions, changeDue, isPromptPayId, promptPayPayload, toBa
 import { Badge, Button, PillTabs } from "@/components/ui";
 import { useQrImage } from "@/hooks/use-qr-image";
 import { thb, time } from "@/lib/format";
-import { PAYMENT_LABELS, PAYMENT_METHODS, type Bill, type BillPayment, type PaymentMethod } from "../schema";
+import type { Bill, BillPayment } from "../schema";
+import { PAYMENT_LABELS, PAYMENT_METHODS, type PaymentMethod } from "../payment-methods";
 
 export interface PaymentPanelProps {
   bill: Bill;
