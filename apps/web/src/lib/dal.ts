@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { redirect } from "next/navigation";
-import type { AccessScope } from "@rm/platform/rbac";
+import { notFound, redirect } from "next/navigation";
+import { can, type AccessScope, type Permission } from "@rm/platform/rbac";
 import { createClient } from "./supabase/server";
 
 /** Data access layer: the only place pages get the user and their access from. */
@@ -22,3 +22,13 @@ export const getAccess = cache(async (): Promise<{ scopes: AccessScope[]; platfo
   if (error) throw error;
   return { scopes: (scopes ?? []) as AccessScope[], platformRole: staff?.role ?? null };
 });
+
+/**
+ * Page guard for UI routes: 404 unless the user holds `perm` here. (The
+ * database enforces the real rule; this avoids rendering screens that would
+ * only show errors.)
+ */
+export async function requirePermission(perm: Permission, where: { tenantId: string; branchId?: string }) {
+  const { scopes } = await getAccess();
+  if (!can(scopes, perm, where)) notFound();
+}

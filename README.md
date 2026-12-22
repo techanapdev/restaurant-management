@@ -5,13 +5,15 @@ stations, bills, stock, staff and dashboards. It sits on a shared platform layer
 (tenancy, RBAC, billing, booking, LINE OA, notifications, membership) that a
 future salon app will reuse.
 
-Architecture decisions: [architecture doc](https://claude.ai/artifact/FQQtBd3yZz5w9xa1YUHtyo) · summary in [docs/architecture.md](docs/architecture.md).
+Coding standards: [docs/standards.md](docs/standards.md). Architecture decisions: [architecture doc](https://claude.ai/artifact/FQQtBd3yZz5w9xa1YUHtyo) · summary in [docs/architecture.md](docs/architecture.md).
 
 ## Layout
 
 ```
-apps/web                 Next.js 16 (App Router) — dashboards now; POS PWA, QR menu, kitchen screens next
-  src/modules/*          UI + data loading per feature (see src/modules/README.md)
+apps/web                 Next.js 16 (App Router): dashboards, offline POS (PWA), kitchen display
+  src/app/api/v1         HTTP API (thin route handlers)
+  src/modules/*          Per feature: schema, server services, hooks, ui, screen (see docs/standards.md)
+  src/components/ui      Reusable UI primitives
 packages/platform        Shared platform modules (no restaurant imports)
 packages/restaurant      Pure restaurant domain logic: money, bills, split, buffet, kitchen routing,
                          offline queue. No framework imports, so heavy endpoints can move to route.go/Go.
@@ -34,6 +36,27 @@ pnpm dev                  # http://localhost:3000
 
 Demo logins come from `supabase/seed.sql` (password is in that file):
 `admin@demo.local` (platform), `owner@demo.local` (brand), `manager@demo.local` and `cashier@demo.local` (Siam branch).
+
+## Device screens
+
+- POS: `/t/<tenant>/b/<branch>/pos`. Works offline: orders queue in IndexedDB and upload when the
+  connection returns; kitchen tickets print straight from the POS (run Chrome with `--kiosk-printing`
+  to skip the print dialog).
+- Kitchen display: `/t/<tenant>/b/<branch>/kitchen?station=hot`. Live over Supabase Realtime, polls
+  every 30 s as a fallback.
+
+## API (v1)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/me/access` | caller's tenants, branches, roles, permissions |
+| GET | `/api/v1/branches/:id/pos-config` | branch, billing policy, kitchen stations |
+| GET | `/api/v1/branches/:id/menu` | available items with branch prices |
+| GET | `/api/v1/branches/:id/kitchen-items?station=` | open kitchen work |
+| POST | `/api/v1/orders/sync` | idempotent upload of queued orders |
+| PATCH | `/api/v1/order-items/:id` | kitchen bump / void |
+
+Responses: `{ "data": … }` or `{ "error": { code, message, requestId } }`.
 
 ## Checks
 

@@ -1,9 +1,11 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { signIn } from "./actions";
 
 export function LoginForm() {
   const [error, action, pending] = useActionState(signIn, null);
+  // Drop pages cached for the previous user.
+  useEffect(() => navigator.serviceWorker?.controller?.postMessage("clear-cache"), []);
   return (
     <form action={action} className="mt-6 space-y-4">
       <label className="block">

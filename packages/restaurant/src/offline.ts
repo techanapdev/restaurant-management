@@ -36,30 +36,66 @@ export interface OrderQueueStore {
   put(entry: SyncOrder): Promise<void>;
   pending(limit: number): Promise<SyncOrder[]>;
   remove(orderIds: readonly string[]): Promise<void>;
+  /** Move an order the server refused out of the queue, keeping it for a person to review. */
+  reject(entry: SyncOrder, reason: string): Promise<void>;
 }
 
 export type SendBatch = (batch: SyncOrder[]) => Promise<Array<{ order_id: string }>>;
 
+export interface SyncResult {
+  acked: number;
+  rejected: number;
+  /** Why syncing stopped early, or null when the queue was drained. */
+  stoppedBy: Exclude<SyncFailure, 'reject'> | null;
+}
+
 /**
- * Push queued orders until the queue is empty or sending fails. The server
- * skips orders it already has, so a batch that timed out after being stored
- * is safe to resend. Returns how many orders were acknowledged.
+ * Push queued orders until the queue is empty or the server can't be reached.
+ * The server skips orders it already has, so resending is always safe.
+ * When a batch is refused, orders are retried one by one so a single bad
+ * order is set aside without blocking the rest.
  */
-export async function flushQueue(store: OrderQueueStore, send: SendBatch, batchSize = 20): Promise<number> {
-  let acked = 0;
+export async function syncQueue(
+  store: OrderQueueStore,
+  send: SendBatch,
+  statusOf: (err: unknown) => number | null,
+  batchSize = 20,
+): Promise<SyncResult> {
+  const result: SyncResult = { acked: 0, rejected: 0, stoppedBy: null };
+
+  const sendAndAck = async (batch: SyncOrder[]) => {
+    const ids = (await send(batch)).map((r) => r.order_id);
+    await store.remove(ids);
+    result.acked += ids.length;
+    return ids.length;
+  };
+
   for (;;) {
     const batch = await store.pending(batchSize);
-    if (batch.length === 0) return acked;
-    const result = await send(batch); // throws when offline: caller retries later
-    const ids = result.map((r) => r.order_id);
-    await store.remove(ids);
-    acked += ids.length;
-    if (ids.length === 0) return acked; // server accepted nothing: stop rather than spin
+    if (batch.length === 0) return result;
+    try {
+      if ((await sendAndAck(batch)) === 0) return result; // nothing accepted: don't spin
+      continue;
+    } catch (err) {
+      const kind = classifySyncFailure(statusOf(err));
+      if (kind !== 'reject') return { ...result, stoppedBy: kind };
+    }
+    for (const entry of batch) {
+      try {
+        await sendAndAck([entry]);
+      } catch (err) {
+        const kind = classifySyncFailure(statusOf(err));
+        if (kind !== 'reject') return { ...result, stoppedBy: kind };
+        await store.reject(entry, err instanceof Error ? err.message : String(err));
+        result.rejected += 1;
+      }
+    }
   }
 }
 
 export class MemoryQueueStore implements OrderQueueStore {
   private entries = new Map<string, SyncOrder>();
+  readonly rejected: Array<{ entry: SyncOrder; reason: string }> = [];
   async put(e: SyncOrder) {
     this.entries.set(e.order.id, e);
   }
@@ -69,7 +105,26 @@ export class MemoryQueueStore implements OrderQueueStore {
   async remove(ids: readonly string[]) {
     for (const id of ids) this.entries.delete(id);
   }
+  async reject(entry: SyncOrder, reason: string) {
+    this.entries.delete(entry.order.id);
+    this.rejected.push({ entry, reason });
+  }
   get size() {
     return this.entries.size;
   }
+}
+
+/**
+ * What to do with queued orders after a failed sync.
+ * - retry:  network down, timeout, rate limit or server error; keep and try later.
+ * - reauth: signed out; keep and ask the user to sign in again.
+ * - reject: the server refused these orders (validation/permission/rule); set
+ *           them aside for a person, never resend forever.
+ */
+export type SyncFailure = 'retry' | 'reauth' | 'reject';
+
+export function classifySyncFailure(status: number | null): SyncFailure {
+  if (status === null || status === 408 || status === 429 || status >= 500) return 'retry';
+  if (status === 401) return 'reauth';
+  return 'reject';
 }

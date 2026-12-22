@@ -1,9 +1,10 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Panel, Skeleton, Stat } from "@/components/stat";
-import { num, thb } from "@/modules/dashboards/format";
-import { branchName, branchToday } from "@/modules/dashboards/queries";
-import { TopItems } from "@/modules/dashboards/top-items";
+import { Panel, Skeleton, Stat } from "@/components/ui";
+import { num, thb } from "@/lib/format";
+import { branchName, branchToday } from "@/modules/dashboards/server/queries";
+import { TopItems } from "@/modules/dashboards/ui/top-items";
 
 type Params = PageProps<"/t/[tenantId]/b/[branchId]">["params"];
 
@@ -16,7 +17,7 @@ export default function BranchPage({ params }: PageProps<"/t/[tenantId]/b/[branc
 }
 
 async function Branch({ params }: { params: Params }) {
-  const { branchId } = await params;
+  const { tenantId, branchId } = await params;
   const [name, d] = await Promise.all([branchName(branchId), branchToday(branchId)]);
   if (!name || !d) notFound();
   return (
@@ -24,6 +25,10 @@ async function Branch({ params }: { params: Params }) {
       <div>
         <h1 className="text-2xl font-semibold">{name}</h1>
         <p className="text-sm text-stone-500">วันนี้ ตั้งแต่ {new Date(d.since).toLocaleString("th-TH")}</p>
+        <nav className="mt-3 flex gap-2 text-sm">
+          <Link href={`/t/${tenantId}/b/${branchId}/pos`} className="rounded-lg bg-amber-700 px-3 py-1.5 font-medium text-white hover:bg-amber-800">เปิด POS</Link>
+          <Link href={`/t/${tenantId}/b/${branchId}/kitchen`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">จอครัว</Link>
+        </nav>
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat label="ยอดขายวันนี้" value={thb(d.sales)} hint={`${num(d.bills_paid)} บิล`} />

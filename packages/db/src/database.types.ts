@@ -1475,6 +1475,10 @@ export type Database = {
         }
         Returns: string
       }
+      has_branch_permission: {
+        Args: { p_branch: string; p_perm: string }
+        Returns: boolean
+      }
       loan_staff: {
         Args: {
           p_ends_at: string

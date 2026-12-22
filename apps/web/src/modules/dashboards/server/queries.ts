@@ -1,4 +1,5 @@
 import "server-only";
+import { unwrap } from "@/lib/api/route";
 import { createClient } from "@/lib/supabase/server";
 
 export interface TopItem { name: string; qty: number }
@@ -39,18 +40,21 @@ export interface PlatformOverview {
   }>;
 }
 
-async function rpc<T>(fn: "branch_today" | "brand_overview" | "platform_overview", args?: Record<string, unknown>): Promise<T> {
+// The RPCs return jsonb; these interfaces describe its shape (see migration 0004).
+export async function branchToday(branchId: string) {
   const supabase = await createClient();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await supabase.rpc(fn, args as any);
-  if (error) throw new Error(`${fn}: ${error.message}`);
-  return data as T;
+  return unwrap(await supabase.rpc("branch_today", { p_branch: branchId })) as unknown as BranchToday | null;
 }
 
-export const branchToday = (branchId: string) => rpc<BranchToday | null>("branch_today", { p_branch: branchId });
-export const brandOverview = (tenantId: string, days = 7) =>
-  rpc<BrandOverview>("brand_overview", { p_tenant: tenantId, p_days: days });
-export const platformOverview = () => rpc<PlatformOverview>("platform_overview");
+export async function brandOverview(tenantId: string, days = 7) {
+  const supabase = await createClient();
+  return unwrap(await supabase.rpc("brand_overview", { p_tenant: tenantId, p_days: days })) as unknown as BrandOverview;
+}
+
+export async function platformOverview() {
+  const supabase = await createClient();
+  return unwrap(await supabase.rpc("platform_overview")) as unknown as PlatformOverview;
+}
 
 export async function tenantName(tenantId: string) {
   const supabase = await createClient();

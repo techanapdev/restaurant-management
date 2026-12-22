@@ -1,0 +1,76 @@
+# Coding standards
+
+Goals, in order: **secure, reliable, readable, easy to change.**
+
+## 1. Layers
+
+```
+packages/restaurant, packages/platform   Domain rules: pure functions, no I/O, unit-tested.
+supabase/migrations                      Data + authorization (RLS). The last line of defence.
+apps/web/src/modules/<feature>/server    Services: the only code that talks to the database.
+apps/web/src/app/api/v1/**/route.ts      HTTP API: thin adapters over services.
+apps/web/src/modules/<feature>/hooks     Client state and side effects.
+apps/web/src/modules/<feature>/ui        Presentational components for the feature.
+apps/web/src/components/ui               Reusable, feature-agnostic UI primitives.
+apps/web/src/app/**/page.tsx             Routing + composition only.
+```
+
+Dependencies point down this list only. UI never imports a service; services never
+import UI; packages never import the app.
+
+## 2. Feature module layout
+
+```
+src/modules/<feature>/
+  schema.ts        zod schemas + types for the feature's API contract (shared by route and client)
+  api-client.ts    typed calls to this feature's endpoints (client side)
+  server/*.ts      services ("server-only"), called by route handlers and Server Components
+  hooks/use-*.ts   client logic: state, effects, calling api-client. No JSX.
+  ui/*.tsx         presentational: props in, callbacks out. No fetching, no business rules.
+  <feature>-screen.tsx   container: wires hooks to ui. The only client file that knows both.
+```
+
+## 3. API layer (`/api/v1`)
+
+- Every handler is built with `route()` from `src/lib/api/route.ts`. It authenticates,
+  checks same-origin for writes, enforces JSON + a body size limit, validates
+  params/query/body with zod, maps errors, and sets `Cache-Control: no-store` + `X-Request-Id`.
+- Response envelope: `{ "data": ... }` on success, `{ "error": { code, message, requestId, issues? } }` on failure.
+- Status codes: 400 validation, 401 signed out, 403 not allowed, 404 not found, 409 conflict,
+  422 business rule, 500 unexpected (generic message; details only in server logs).
+- Handlers are a few lines: parse → call a service → return. No SQL, no business rules.
+- Server Components call services directly (no HTTP hop); client code calls the API.
+- Version in the path (`/v1`). A breaking change gets `/v2`; never change a v1 contract in place.
+
+## 4. Security
+
+- Authorization lives in Postgres (RLS + `SECURITY DEFINER` functions with explicit checks).
+  TypeScript permission checks are for showing/hiding UI only.
+- Services use the request-scoped Supabase client (acts as the user). There is no
+  service-role key in the web app.
+- Never trust the device for money: prices, buffet inclusion and `placed_by` are decided by
+  the database (`sync_orders`).
+- Validate every input at the boundary (zod). Cap lengths and batch sizes.
+- No secrets in client code or the repo. Only `NEXT_PUBLIC_*` values reach the browser.
+- Errors returned to clients never include SQL, stack traces or other tenants' data.
+
+## 5. Reliability
+
+- Writes that can be retried are idempotent (client-generated UUIDv7 ids, `on conflict do nothing`).
+- The POS keeps working offline: queued orders in IndexedDB, cached menu, service worker for the shell.
+- Retry only what can succeed later (network, 5xx, 429). A 4xx is set aside for a person to look at,
+  never retried forever.
+- Realtime is an optimisation: screens also poll, so a dropped socket can't freeze the kitchen.
+
+## 6. Readability
+
+- Name things by domain terms (order, bill, station, branch); Thai in UI copy, English in code.
+- Small files with one job. Prefer plain functions over classes; no clever abstractions.
+- Money in TS is integer satang (`Satang`); convert at the API boundary only.
+- Comments say *why*, not *what*. Every module has a short header comment or README.
+
+## 7. Tests (definition of done)
+
+- Domain rule → vitest in the package.
+- Table, policy or SQL function → pgTAP in `supabase/tests/database`.
+- `pnpm typecheck && pnpm lint && pnpm test && supabase test db` all pass before pushing.

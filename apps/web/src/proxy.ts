@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login"];
+// Pages anyone may load. API routes answer 401 themselves (JSON, not a redirect).
+const PUBLIC_PATHS = ["/login", "/sw.js", "/manifest.webmanifest", "/api/"];
 
 /** Refreshes the Supabase session cookie and sends signed-out users to /login. */
 export async function proxy(request: NextRequest) {

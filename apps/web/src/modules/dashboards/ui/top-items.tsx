@@ -1,5 +1,5 @@
-import type { TopItem } from "./queries";
-import { num } from "./format";
+import type { TopItem } from "../server/queries";
+import { num } from "@/lib/format";
 
 export function TopItems({ items }: { items: TopItem[] }) {
   if (items.length === 0) return <p className="text-sm text-stone-500">ยังไม่มีออร์เดอร์</p>;

@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Panel, Skeleton, Stat } from "@/components/stat";
+import { Panel, Skeleton, Stat } from "@/components/ui";
 import { getAccess } from "@/lib/dal";
-import { num } from "@/modules/dashboards/format";
-import { platformOverview } from "@/modules/dashboards/queries";
+import { num } from "@/lib/format";
+import { platformOverview } from "@/modules/dashboards/server/queries";
 
 const STATUS_TH: Record<string, string> = { trial: "ทดลอง", active: "ใช้งาน", suspended: "ระงับ", closed: "ปิด" };
 

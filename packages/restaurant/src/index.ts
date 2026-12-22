@@ -3,5 +3,7 @@ export * from './billing';
 export * from './split';
 export * from './buffet';
 export * from './kitchen';
+export * from './ticket';
+export * from './cart';
 export * from './ids';
 export * from './offline';

@@ -1,0 +1,110 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { baht, cartToSyncOrder, orderRef } from "@rm/restaurant";
+import { ErrorNotice, Skeleton } from "@/components/ui";
+import { useServiceWorker } from "@/hooks/use-service-worker";
+import { useCart } from "./hooks/use-cart";
+import { useKitchenPrinting } from "./hooks/use-kitchen-printing";
+import { useOrderQueue } from "./hooks/use-order-queue";
+import { usePosData } from "./hooks/use-pos-data";
+import { deviceId } from "./lib/device";
+import { CartPanel } from "./ui/cart-panel";
+import { CategoryTabs } from "./ui/category-tabs";
+import { MenuGrid } from "./ui/menu-grid";
+import { SyncStatus } from "./ui/sync-status";
+import { Toast } from "./ui/toast";
+import { BillingSettings } from "./schema";
+
+const DEFAULT_BILLING = BillingSettings.parse(undefined);
+
+/** Container: wires POS hooks to presentational components. */
+export function PosScreen({ branchId }: { branchId: string }) {
+  useServiceWorker();
+  const { config, menu, source, reload } = usePosData(branchId);
+  const queue = useOrderQueue();
+  const { cart, dispatch, totals } = useCart(config?.billing ?? DEFAULT_BILLING);
+  const printing = useKitchenPrinting(config?.stations ?? []);
+  const [category, setCategory] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const items = useMemo(
+    () => (menu?.items ?? []).filter((i) => category === null || i.categoryId === category),
+    [menu, category],
+  );
+
+  if (source === "loading") return <Skeleton className="m-6 h-[70vh]" />;
+  if (!config || !menu) {
+    return (
+      <div className="m-6">
+        <ErrorNotice message="โหลดเมนูไม่ได้ และยังไม่มีเมนูที่บันทึกไว้ในเครื่องนี้" onRetry={reload} />
+      </div>
+    );
+  }
+
+  async function submit() {
+    if (!config) return;
+    setSubmitting(true);
+    try {
+      const order = cartToSyncOrder(cart, { tenantId: config.tenantId, branchId: config.branchId, deviceId: deviceId() });
+      await queue.enqueue(order); // safe on this device from here on
+      dispatch({ type: "clear" });
+      setToast(`บันทึกออร์เดอร์ #${orderRef(order.order.id)} แล้ว`);
+      await printing.printOrder(order.order.id, cart, cart.channel === "takeaway" ? "กลับบ้าน" : "ทานที่ร้าน");
+    } catch {
+      setToast("บันทึกออร์เดอร์ไม่สำเร็จ ลองอีกครั้ง");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="grid h-dvh grid-rows-[auto_1fr] lg:grid-cols-[1fr_380px] lg:grid-rows-1">
+      <section className="flex min-h-0 flex-col gap-4 overflow-hidden p-4">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-lg font-semibold">{config.branchName} · POS</h1>
+          <div className="flex items-center gap-3">
+            <SyncStatus
+              online={queue.online}
+              pending={queue.pending}
+              rejected={queue.rejected}
+              syncing={queue.syncing}
+              needsLogin={queue.needsLogin}
+              menuSource={source}
+            />
+            {printing.hasPrinters && (
+              <label className="flex items-center gap-1.5 text-sm text-stone-600">
+                <input type="checkbox" checked={printing.enabled} onChange={(e) => printing.setEnabled(e.target.checked)} />
+                พิมพ์ใบครัว
+              </label>
+            )}
+          </div>
+        </header>
+        <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <MenuGrid
+            items={items}
+            onAdd={(i) =>
+              dispatch({ type: "add", item: { menuItemId: i.menuItemId, name: i.name, price: baht(i.price), stationKey: i.stationKey } })
+            }
+          />
+        </div>
+      </section>
+      <CartPanel
+        cart={cart}
+        totals={totals}
+        vatMode={config.billing.vatMode}
+        submitting={submitting}
+        onAction={dispatch}
+        onSubmit={submit}
+      />
+      <Toast message={toast} />
+    </div>
+  );
+}

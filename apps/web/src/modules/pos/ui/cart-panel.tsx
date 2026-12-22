@@ -1,0 +1,84 @@
+import type { BillTotals, Cart, CartAction } from "@rm/restaurant";
+import { toBaht } from "@rm/restaurant";
+import { Button } from "@/components/ui";
+import { thb } from "@/lib/format";
+import { ChannelSwitch } from "./channel-switch";
+
+export interface CartPanelProps {
+  cart: Cart;
+  totals: BillTotals;
+  vatMode: "none" | "inclusive" | "exclusive";
+  submitting: boolean;
+  onAction: (action: CartAction) => void;
+  onSubmit: () => void;
+}
+
+export function CartPanel({ cart, totals, vatMode, submitting, onAction, onSubmit }: CartPanelProps) {
+  const empty = cart.lines.length === 0;
+  return (
+    <aside aria-label="ตะกร้า" className="flex h-full flex-col gap-3 bg-white p-4">
+      <ChannelSwitch value={cart.channel} onChange={(channel) => onAction({ type: "setChannel", channel })} />
+
+      <ul className="-mx-1 flex-1 space-y-2 overflow-y-auto px-1">
+        {empty && <li className="py-12 text-center text-sm text-stone-400">แตะเมนูเพื่อเพิ่มรายการ</li>}
+        {cart.lines.map((line) => (
+          <li key={line.id} className="rounded-lg ring-1 ring-stone-200 p-2">
+            <div className="flex items-start justify-between gap-2">
+              <span className="font-medium">{line.name}</span>
+              <span className="tabular-nums text-sm">{thb(toBaht(line.unitPrice * line.qty))}</span>
+            </div>
+            <div className="mt-2 flex items-center gap-2">
+              <QtyButton label={`ลด ${line.name}`} onClick={() => onAction({ type: "setQty", lineId: line.id, qty: line.qty - 1 })}>−</QtyButton>
+              <span className="w-6 text-center tabular-nums" aria-label="จำนวน">{line.qty}</span>
+              <QtyButton label={`เพิ่ม ${line.name}`} onClick={() => onAction({ type: "setQty", lineId: line.id, qty: line.qty + 1 })}>+</QtyButton>
+              <input
+                aria-label={`หมายเหตุ ${line.name}`}
+                placeholder="หมายเหตุ"
+                maxLength={200}
+                value={line.note}
+                onChange={(e) => onAction({ type: "setNote", lineId: line.id, note: e.target.value })}
+                className="ml-1 h-8 min-w-0 flex-1 rounded-md border border-stone-200 px-2 text-sm"
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <dl className="space-y-1 border-t border-stone-200 pt-3 text-sm">
+        {totals.serviceCharge > 0 && <Row label="ค่าบริการ" value={totals.serviceCharge} />}
+        {vatMode !== "none" && <Row label={vatMode === "inclusive" ? "VAT (รวมในราคา)" : "VAT"} value={totals.vat} />}
+        <div className="flex justify-between text-lg font-semibold">
+          <dt>รวม</dt>
+          <dd className="tabular-nums">{thb(toBaht(totals.total))}</dd>
+        </div>
+      </dl>
+
+      <div className="grid grid-cols-[auto_1fr] gap-2">
+        <Button variant="secondary" size="lg" disabled={empty || submitting} onClick={() => onAction({ type: "clear" })}>
+          ล้าง
+        </Button>
+        <Button size="lg" disabled={empty || submitting} onClick={onSubmit}>
+          {submitting ? "กำลังบันทึก…" : "ส่งออร์เดอร์"}
+        </Button>
+      </div>
+    </aside>
+  );
+}
+
+function Row({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex justify-between text-stone-600">
+      <dt>{label}</dt>
+      <dd className="tabular-nums">{thb(toBaht(value))}</dd>
+    </div>
+  );
+}
+
+function QtyButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" aria-label={label} onClick={onClick}
+      className="grid h-8 w-8 place-items-center rounded-md bg-stone-100 text-lg hover:bg-stone-200">
+      {children}
+    </button>
+  );
+}

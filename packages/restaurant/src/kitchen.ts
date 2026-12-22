@@ -1,5 +1,34 @@
 export type StationOutput = 'screen' | 'printer' | 'both';
 
+export type ItemStatus = 'pending' | 'sent' | 'preparing' | 'ready' | 'served' | 'voided';
+
+/** Kitchen lifecycle. Mirrors app.check_order_item_void() in migration 0005. */
+export const ITEM_TRANSITIONS: Readonly<Record<ItemStatus, readonly ItemStatus[]>> = {
+  pending: ['sent', 'preparing', 'voided'],
+  sent: ['preparing', 'ready', 'voided'],
+  preparing: ['ready', 'voided'],
+  ready: ['served', 'preparing', 'voided'],
+  served: [],
+  voided: [],
+};
+
+export const canTransition = (from: ItemStatus, to: ItemStatus): boolean => ITEM_TRANSITIONS[from].includes(to);
+
+/** The one-tap "bump" a kitchen screen offers for an item. */
+export function nextKitchenStatus(status: ItemStatus): ItemStatus | null {
+  switch (status) {
+    case 'pending':
+    case 'sent':
+      return 'preparing';
+    case 'preparing':
+      return 'ready';
+    case 'ready':
+      return 'served';
+    default:
+      return null;
+  }
+}
+
 export interface KitchenStation {
   key: string;
   name: string;

@@ -1,12 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { can } from "@rm/platform/rbac";
-import { Panel, Skeleton, Stat } from "@/components/stat";
-import { getAccess } from "@/lib/dal";
-import { num, thb } from "@/modules/dashboards/format";
-import { brandOverview, tenantName } from "@/modules/dashboards/queries";
-import { TopItems } from "@/modules/dashboards/top-items";
+import { Panel, Skeleton, Stat } from "@/components/ui";
+import { requirePermission } from "@/lib/dal";
+import { num, thb } from "@/lib/format";
+import { brandOverview, tenantName } from "@/modules/dashboards/server/queries";
+import { TopItems } from "@/modules/dashboards/ui/top-items";
 
 export default function OwnerPage({ params }: PageProps<"/t/[tenantId]">) {
   return (
@@ -19,8 +18,7 @@ export default function OwnerPage({ params }: PageProps<"/t/[tenantId]">) {
 async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] }) {
   const { tenantId } = await params;
   // Brand dashboard needs a brand-wide role; branch staff use their branch page.
-  const { scopes } = await getAccess();
-  if (!can(scopes, "report.read", { tenantId })) notFound();
+  await requirePermission("report.read", { tenantId });
   const [name, o] = await Promise.all([tenantName(tenantId), brandOverview(tenantId, 7)]);
   if (!name) notFound();
   const today = o.branches.reduce((s, b) => s + Number(b.sales_today), 0);

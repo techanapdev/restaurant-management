@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_POLICY } from './billing';
+import { cartCount, cartReducer, cartToSyncOrder, cartTotals, emptyCart, type MenuEntry } from './cart';
+import { baht } from './money';
+
+let n = 0;
+const id = () => `id-${++n}`;
+const padThai: MenuEntry = { menuItemId: 'm1', name: 'ผัดไทย', price: baht(89), stationKey: 'hot' };
+const tea: MenuEntry = { menuItemId: 'm2', name: 'ชาเย็น', price: baht(45), stationKey: 'bar' };
+
+describe('cartReducer', () => {
+  it('stacks the same item and computes totals', () => {
+    let c = emptyCart();
+    c = cartReducer(c, { type: 'add', item: padThai }, id);
+    c = cartReducer(c, { type: 'add', item: padThai }, id);
+    c = cartReducer(c, { type: 'add', item: tea }, id);
+    expect(c.lines).toHaveLength(2);
+    expect(cartCount(c)).toBe(3);
+    expect(cartTotals(c, DEFAULT_POLICY).total).toBe(baht(223));
+  });
+
+  it('a line with a note does not absorb new adds', () => {
+    let c = cartReducer(emptyCart(), { type: 'add', item: padThai }, id);
+    c = cartReducer(c, { type: 'setNote', lineId: c.lines[0]!.id, note: 'ไม่ใส่ถั่ว' }, id);
+    c = cartReducer(c, { type: 'add', item: padThai }, id);
+    expect(c.lines.map((l) => [l.qty, l.note])).toEqual([[1, 'ไม่ใส่ถั่ว'], [1, '']]);
+  });
+
+  it('qty 0 removes, qty is clamped', () => {
+    let c = cartReducer(emptyCart(), { type: 'add', item: tea }, id);
+    const lineId = c.lines[0]!.id;
+    expect(cartReducer(c, { type: 'setQty', lineId, qty: 500 }, id).lines[0]!.qty).toBe(99);
+    c = cartReducer(c, { type: 'setQty', lineId, qty: 0 }, id);
+    expect(c.lines).toEqual([]);
+  });
+});
+
+describe('cartToSyncOrder', () => {
+  it('uses line ids as item ids and converts satang to baht', () => {
+    const c = cartReducer(cartReducer(emptyCart('takeaway'), { type: 'add', item: padThai }, id), { type: 'add', item: tea }, id);
+    const o = cartToSyncOrder(c, { tenantId: 't', branchId: 'b', deviceId: 'pos-1', now: new Date(0) }, () => 'order-1');
+    expect(o.order).toMatchObject({ id: 'order-1', channel: 'takeaway', pay_timing: 'before', device_id: 'pos-1' });
+    expect(o.items.map((i) => [i.id, i.unit_price])).toEqual([[c.lines[0]!.id, 89], [c.lines[1]!.id, 45]]);
+  });
+  it('refuses an empty cart', () => {
+    expect(() => cartToSyncOrder(emptyCart(), { tenantId: 't', branchId: 'b', deviceId: 'd' })).toThrow();
+  });
+});
