@@ -17,6 +17,7 @@ call those rules, and render.
 | `checkout` | bills, split/merge, discounts, payments, receipts — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
 | `buffet` | packages (weekday/weekend, rules, included dishes), branch prices — built |
+| `discounts` | preset discount buttons and the points program (brand settings) — built |
 | `printing` | print bridges, station and receipt printers, print queue — built (the bridge itself is `apps/print-bridge`) |
 | `pos-access` | PIN staff, registered branch devices, PIN sign-in screen — built |
 | `menu` | menu items and prices per channel (dine-in / takeaway / delivery) — built; option groups (modifiers) editor — built; menu photos (upload, replace, remove; shown in POS and QR) — built; branch override editor |
@@ -24,7 +25,7 @@ call those rules, and render.
 | `shop` | readiness checklist, opening the shop, branch payout details — built |
 | `notifications` | in-app notifications (bell, list, mark read) — built |
 | `profile` | the signed-in user's name and photo — built |
-| `members` | customers (LINE login verified server-side, LINE picture) — list built |
+| `members` | customers (LINE login verified server-side, LINE picture), phone lookup at checkout, points balances and corrections — built |
 | `stock` | recipes, per-branch stock, suppliers, waste |
 | `staff` | invitations, assignments, transfers, loans, shifts |
 | `reports` | sales reports, daily close |

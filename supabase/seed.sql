@@ -230,3 +230,16 @@ values ('b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-0000000
 insert into public.staff_pins (user_id, tenant_id, branch_id, pin_hash)
 values ('a0000000-0000-0000-0000-000000000006', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
         extensions.crypt('2580', extensions.gen_salt('bf', 8)));
+
+-- Preset discount buttons, points (25 baht = 1 point, 1 point = 1 baht, from 10 points)
+-- and one member with an opening balance (recorded in the ledger so it adds up).
+insert into public.discount_presets (tenant_id, name, kind, value, sort) values
+  ('b0000000-0000-0000-0000-000000000001', 'ลด 10%', 'percent', 10, 0),
+  ('b0000000-0000-0000-0000-000000000001', 'ลด 50 บาท', 'amount', 50, 1),
+  ('b0000000-0000-0000-0000-000000000001', 'พนักงาน 20%', 'percent', 20, 2);
+insert into public.loyalty_programs (tenant_id, baht_per_point, point_value, min_redeem)
+values ('b0000000-0000-0000-0000-000000000001', 25, 1, 10);
+insert into public.customers (id, tenant_id, phone, display_name, points)
+values ('f3000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', '0800000001', 'คุณเดโม', 120);
+insert into public.points_ledger (tenant_id, customer_id, delta, kind, note)
+values ('b0000000-0000-0000-0000-000000000001', 'f3000000-0000-0000-0000-000000000001', 120, 'adjust', 'แต้มตั้งต้น (ข้อมูลเดโม)');

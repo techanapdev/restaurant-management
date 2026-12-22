@@ -35,3 +35,10 @@ export const issueTaxInvoice = (billId: string, buyer: TaxInvoiceBody) =>
   api<TaxInvoice>(`/bills/${billId}/tax-invoice`, { method: "POST", body: buyer });
 
 export const fetchTaxInvoice = (billId: string) => api<TaxInvoice>(`/bills/${billId}/tax-invoice`);
+
+export const applyPreset = (billId: string, presetId: string | null) =>
+  api<{ id: string }>(`/bills/${billId}/preset`, { method: "PUT", body: { presetId } });
+export const setBillMember = (billId: string, customerId: string | null) =>
+  api<{ id: string }>(`/bills/${billId}/member`, { method: "PUT", body: { customerId } });
+export const redeemPoints = (billId: string, points: number) =>
+  api<{ id: string }>(`/bills/${billId}/points`, { method: "PUT", body: { points } });

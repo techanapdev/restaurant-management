@@ -7,6 +7,44 @@ import type { Checkout, DiscountBody, MoveBody, PaymentBody, PaymentResult, TaxI
 
 type Db = SupabaseClient<Database>;
 
+type BillExtras = "presetId" | "member" | "pointsRedeemed" | "pointsDiscount" | "pointsEarned";
+const NO_EXTRAS: Pick<Checkout["bills"][number], BillExtras> = {
+  presetId: null, member: null, pointsRedeemed: 0, pointsDiscount: 0, pointsEarned: 0,
+};
+
+/** Presets, the points program, and each bill's preset / member / points (RLS reads). */
+async function discountsAndMembers(db: Db, sessionId: string, branchId: string) {
+  const branch = unwrap(await db.from("branches").select("tenant_id").eq("id", branchId).maybeSingle());
+  if (!branch) throw ApiError.notFound("ไม่พบสาขา");
+  const [bills, presets, program] = await Promise.all([
+    db.from("bills")
+      .select("id, discount_preset_id, points_redeemed, points_discount, points_earned, customers(id, display_name, phone, points)")
+      .eq("session_id", sessionId),
+    db.from("discount_presets").select("id, name, kind, value").eq("tenant_id", branch.tenant_id).eq("active", true)
+      .order("sort").order("name"),
+    db.from("loyalty_programs").select("baht_per_point, point_value, min_redeem").eq("tenant_id", branch.tenant_id)
+      .eq("enabled", true).maybeSingle(),
+  ]);
+  const byBill = new Map((unwrap(bills) ?? []).map((b) => [b.id, {
+    presetId: b.discount_preset_id,
+    member: b.customers
+      ? { id: b.customers.id, name: b.customers.display_name, phone: b.customers.phone, points: b.customers.points }
+      : null,
+    pointsRedeemed: b.points_redeemed,
+    pointsDiscount: Number(b.points_discount),
+    pointsEarned: b.points_earned,
+  }]));
+  const p = unwrap(program);
+  return {
+    byBill,
+    shop: {
+      tenantId: branch.tenant_id,
+      presets: (unwrap(presets) ?? []).map((x) => ({ id: x.id, name: x.name, kind: x.kind as "percent" | "amount", value: Number(x.value) })),
+      loyalty: p ? { bahtPerPoint: Number(p.baht_per_point), pointValue: Number(p.point_value), minRedeem: p.min_redeem } : null,
+    },
+  };
+}
+
 /*
  * Bills and payments are written only by database functions, which check
  * permissions, lock rows and recompute totals from the lines. These services
@@ -18,11 +56,18 @@ export async function getCheckout(db: Db, sessionId: string): Promise<Checkout> 
     db.rpc("session_checkout", { p_session: sessionId }),
     db.from("table_sessions").select("leftover_grams, buffet_packages(rules)").eq("id", sessionId).maybeSingle(),
   ]);
-  const data = unwrap(res) as unknown as Omit<Checkout, "leftover" | "receiptPrinter"> | null;
+  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty">;
+  const data = unwrap(res) as unknown as (Omit<Core, "bills"> & { bills: Array<Omit<Checkout["bills"][number], BillExtras>> }) | null;
   if (!data) throw ApiError.notFound("ไม่พบโต๊ะ");
+  const extras = await discountsAndMembers(db, sessionId, data.session.branchId);
   const receiptPrinter = unwrap(await db.rpc("branch_receipt_printer", { p_branch: data.session.branchId })) as Checkout["receiptPrinter"];
   const fee = Number((party.data?.buffet_packages?.rules as { leftover_fee_per_100g?: number } | null)?.leftover_fee_per_100g ?? 0);
-  return { ...data, receiptPrinter, leftover: fee > 0 ? { feePer100g: fee, grams: party.data?.leftover_grams ?? 0 } : null };
+  return {
+    ...data,
+    ...extras.shop,
+    bills: data.bills.map((b) => ({ ...b, ...(extras.byBill.get(b.id) ?? NO_EXTRAS) })),
+    receiptPrinter,
+    leftover: fee > 0 ? { feePer100g: fee, grams: party.data?.leftover_grams ?? 0 } : null };
 }
 
 /** Weighed leftovers (0 clears); the database rebuilds the unpaid bill. */
@@ -85,4 +130,22 @@ export async function getTaxInvoice(db: Db, billId: string): Promise<TaxInvoice>
   const row = unwrap(await db.from("tax_invoices").select("*").eq("bill_id", billId).maybeSingle());
   if (!row) throw ApiError.notFound("บิลนี้ยังไม่มีใบกำกับภาษี");
   return row as unknown as TaxInvoice;
+}
+
+/** A preset discount button (null takes it off). Cashiers: bill.settle. */
+export async function applyPreset(db: Db, billId: string, presetId: string | null) {
+  unwrap(await db.rpc("apply_discount_preset", { p_bill: billId, p_preset: presetId as string } /* null is allowed: generated types mark it required */));
+  return { id: billId };
+}
+
+/** Attach a member to a bill (null detaches; any points on it come off). */
+export async function setBillMember(db: Db, billId: string, customerId: string | null) {
+  unwrap(await db.rpc("set_bill_member", { p_bill: billId, p_customer: customerId as string } /* null detaches */));
+  return { id: billId };
+}
+
+/** Use the member's points on a bill (0 takes them off); they are taken when the bill is paid. */
+export async function redeemPoints(db: Db, billId: string, points: number) {
+  unwrap(await db.rpc("redeem_points", { p_bill: billId, p_points: points }));
+  return { id: billId };
 }

@@ -10,6 +10,8 @@ import { useLineSelection } from "./hooks/use-line-selection";
 import { placeLabel, printReceipt, printTaxInvoice } from "./lib/receipt";
 import { LeftoverStrip } from "./ui/leftover-strip";
 import { BillCard } from "./ui/bill-card";
+import { BillDiscounts } from "./ui/bill-discounts";
+import { lookupMember } from "@/modules/members/api-client";
 import { DiscountDialog } from "./ui/discount-dialog";
 import { PaymentPanel } from "./ui/payment-panel";
 import { SplitDialog } from "./ui/split-dialog";
@@ -165,6 +167,15 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
       </section>
 
       <aside className="border-t border-stone-200 bg-white p-4 lg:border-l lg:border-t-0 lg:overflow-y-auto">
+        {active && (
+          <div className="mb-4">
+            <BillDiscounts key={active.id} bill={active} presets={checkout.presets} loyalty={checkout.loyalty} busy={busy}
+              onPreset={(presetId) => void run(() => checkoutApi.applyPreset(active.id, presetId))}
+              onFindMember={(phone, name) => lookupMember(checkout.tenantId, { phone, name })}
+              onMember={(customerId) => void run(() => checkoutApi.setBillMember(active.id, customerId))}
+              onRedeem={(points) => void run(() => checkoutApi.redeemPoints(active.id, points))} />
+          </div>
+        )}
         {active ? (
           <PaymentPanel
             key={active.id}

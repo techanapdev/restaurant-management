@@ -35,6 +35,7 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
           <Link href={`/t/${tenantId}/menu/items`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">เมนูและราคา</Link>
           <Link href={`/t/${tenantId}/menu/buffets`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">บุฟเฟต์</Link>
           <Link href={`/t/${tenantId}/menu/modifiers`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ตัวเลือกเสริม</Link>
+          <Link href={`/t/${tenantId}/discounts`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ส่วนลดและแต้ม</Link>
           <Link href={`/t/${tenantId}/members`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ลูกค้า</Link>
           <Link href={`/t/${tenantId}/payout`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">บัญชีรับเงิน</Link>
           {can(scopes, "support.grant", { tenantId }) && (

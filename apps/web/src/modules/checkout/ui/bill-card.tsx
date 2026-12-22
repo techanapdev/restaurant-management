@@ -65,7 +65,10 @@ export function BillCard({ bill, title, vatMode, active, picking, busy, canMerge
 
       <dl className="space-y-0.5 border-t border-stone-200 pt-2 text-sm">
         <Row label="รวม" value={bill.subtotal} />
-        {bill.discount > 0 && <Row label={`ส่วนลด${bill.discountReason ? ` (${bill.discountReason})` : ""}`} value={-bill.discount} />}
+        {bill.discount - bill.pointsDiscount > 0 && (
+          <Row label={`ส่วนลด${bill.discountReason ? ` (${bill.discountReason})` : ""}`} value={-(bill.discount - bill.pointsDiscount)} />
+        )}
+        {bill.pointsDiscount > 0 && <Row label={`ใช้แต้ม ${bill.pointsRedeemed.toLocaleString("th-TH")} แต้ม`} value={-bill.pointsDiscount} />}
         {bill.serviceCharge > 0 && <Row label="ค่าบริการ" value={bill.serviceCharge} />}
         {bill.vat > 0 && <Row label={vatMode === "inclusive" ? "VAT (รวมในราคาแล้ว)" : "VAT"} value={bill.vat} muted={vatMode === "inclusive"} />}
         <div className="flex justify-between text-lg font-semibold">

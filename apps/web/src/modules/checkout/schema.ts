@@ -75,7 +75,17 @@ export interface Bill {
   lines: BillLine[];
   payments: BillPayment[];
   taxInvoice: { id: string; number: string; issuedAt: string; buyerName: string } | null;
+  /** The preset button in use (a percent preset follows the bill's lines). */
+  presetId: string | null;
+  member: BillMember | null;
+  /** Points used on this bill and the baht they take off (part of `discount`). */
+  pointsRedeemed: number;
+  pointsDiscount: number;
+  /** Points the member got when the bill was paid. */
+  pointsEarned: number;
 }
+
+export interface BillMember { id: string; name: string | null; phone: string | null; points: number }
 
 /** All amounts are baht as stored (numeric); convert to satang at the edge. */
 export interface Checkout {
@@ -104,7 +114,16 @@ export interface Checkout {
   leftover: { feePer100g: number; grams: number } | null;
   /** The branch prints receipts through its print bridge (null: on this device). */
   receiptPrinter: { width: 58 | 80 } | null;
+  tenantId: string;
+  /** The brand's preset discount buttons (amounts in baht). */
+  presets: Array<{ id: string; name: string; kind: "percent" | "amount"; value: number }>;
+  /** Points program (baht), null when the brand has none. */
+  loyalty: { bahtPerPoint: number; pointValue: number; minRedeem: number } | null;
 }
+
+export const PresetBody = z.object({ presetId: Id.nullable() });
+export const BillMemberBody = z.object({ customerId: Id.nullable() });
+export const RedeemBody = z.object({ points: z.number().int().min(0).max(10_000_000) });
 
 export const LeftoverBody = z.object({ grams: z.number().int().min(0).max(100000) });
 

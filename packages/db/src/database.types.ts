@@ -140,11 +140,16 @@ export type Database = {
           branch_id: string
           closed_at: string | null
           closed_by: string | null
+          customer_id: string | null
           discount: number
+          discount_preset_id: string | null
           discount_reason: string | null
           id: string
           opened_at: string
           opened_by: string | null
+          points_discount: number
+          points_earned: number
+          points_redeemed: number
           service_charge: number
           session_id: string | null
           status: Database["public"]["Enums"]["bill_status"]
@@ -158,11 +163,16 @@ export type Database = {
           branch_id: string
           closed_at?: string | null
           closed_by?: string | null
+          customer_id?: string | null
           discount?: number
+          discount_preset_id?: string | null
           discount_reason?: string | null
           id: string
           opened_at?: string
           opened_by?: string | null
+          points_discount?: number
+          points_earned?: number
+          points_redeemed?: number
           service_charge?: number
           session_id?: string | null
           status?: Database["public"]["Enums"]["bill_status"]
@@ -176,11 +186,16 @@ export type Database = {
           branch_id?: string
           closed_at?: string | null
           closed_by?: string | null
+          customer_id?: string | null
           discount?: number
+          discount_preset_id?: string | null
           discount_reason?: string | null
           id?: string
           opened_at?: string
           opened_by?: string | null
+          points_discount?: number
+          points_earned?: number
+          points_redeemed?: number
           service_charge?: number
           session_id?: string | null
           status?: Database["public"]["Enums"]["bill_status"]
@@ -197,6 +212,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "branches"
             referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "bills_customer_id_tenant_id_fkey"
+            columns: ["customer_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "bills_discount_preset_id_fkey"
+            columns: ["discount_preset_id"]
+            isOneToOne: false
+            referencedRelation: "discount_presets"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "bills_session_id_tenant_id_fkey"
@@ -410,6 +439,7 @@ export type Database = {
           line_user_id: string | null
           phone: string | null
           picture_url: string | null
+          points: number
           tenant_id: string
         }
         Insert: {
@@ -420,6 +450,7 @@ export type Database = {
           line_user_id?: string | null
           phone?: string | null
           picture_url?: string | null
+          points?: number
           tenant_id: string
         }
         Update: {
@@ -430,6 +461,7 @@ export type Database = {
           line_user_id?: string | null
           phone?: string | null
           picture_url?: string | null
+          points?: number
           tenant_id?: string
         }
         Relationships: [
@@ -496,6 +528,47 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "branches"
             referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      discount_presets: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          sort: number
+          tenant_id: string
+          value: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+          sort?: number
+          tenant_id: string
+          value: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          sort?: number
+          tenant_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discount_presets_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -647,6 +720,41 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "branches"
             referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      loyalty_programs: {
+        Row: {
+          baht_per_point: number
+          enabled: boolean
+          min_redeem: number
+          point_value: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          baht_per_point?: number
+          enabled?: boolean
+          min_redeem?: number
+          point_value?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          baht_per_point?: number
+          enabled?: boolean
+          min_redeem?: number
+          point_value?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_programs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1305,6 +1413,57 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      points_ledger: {
+        Row: {
+          bill_id: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          delta: number
+          id: string
+          kind: string
+          note: string | null
+          tenant_id: string
+        }
+        Insert: {
+          bill_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          delta: number
+          id?: string
+          kind: string
+          note?: string | null
+          tenant_id: string
+        }
+        Update: {
+          bill_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          delta?: number
+          id?: string
+          kind?: string
+          note?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "points_ledger_bill_id_fkey"
+            columns: ["bill_id"]
+            isOneToOne: false
+            referencedRelation: "bills"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "points_ledger_customer_id_tenant_id_fkey"
+            columns: ["customer_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
       }
       pos_devices: {
         Row: {
@@ -2234,6 +2393,14 @@ export type Database = {
         Args: { p_session: string; p_table_id: string }
         Returns: undefined
       }
+      adjust_points: {
+        Args: { p_customer: string; p_delta: number; p_note: string }
+        Returns: number
+      }
+      apply_discount_preset: {
+        Args: { p_bill: string; p_preset: string }
+        Returns: undefined
+      }
       archive_modifier_group: { Args: { p_group: string }; Returns: undefined }
       branch_floor: { Args: { p_branch: string }; Returns: Json }
       branch_pos_access: { Args: { p_branch: string }; Returns: Json }
@@ -2320,6 +2487,10 @@ export type Database = {
           p_user: string
         }
         Returns: string
+      }
+      member_by_phone: {
+        Args: { p_name?: string; p_phone: string; p_tenant: string }
+        Returns: Json
       }
       merge_bills: {
         Args: { p_source: string; p_target: string }
@@ -2414,6 +2585,10 @@ export type Database = {
         }
         Returns: Json
       }
+      redeem_points: {
+        Args: { p_bill: string; p_points: number }
+        Returns: undefined
+      }
       register_pos_device: {
         Args: { p_branch: string; p_name: string; p_secret_hash: string }
         Returns: string
@@ -2451,6 +2626,10 @@ export type Database = {
       session_summary: { Args: { p_session: string }; Returns: Json }
       set_bill_discount: {
         Args: { p_amount: number; p_bill: string; p_reason: string }
+        Returns: undefined
+      }
+      set_bill_member: {
+        Args: { p_bill: string; p_customer: string }
         Returns: undefined
       }
       set_branch_payout: {

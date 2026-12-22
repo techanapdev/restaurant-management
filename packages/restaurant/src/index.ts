@@ -14,3 +14,4 @@ export * from './floor-plan';
 export * from './ids';
 export * from './offline';
 export * from './pricing';
+export * from './loyalty';

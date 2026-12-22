@@ -116,6 +116,19 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   party (items, buffet per head, overtime), split evenly or by item, merge bills back, discount
   (managers, with a reason), take cash / card / PromptPay QR / transfer, confirm transfers, print a
   receipt. The table closes itself when the last bill is paid.
+- Discounts and points: `/t/<tenant>/discounts`.
+  - Preset buttons (`promo.manage`): percent or baht. Cashiers (`bill.settle`) apply them at
+    checkout; free-form amounts stay with managers (`order.void`). A percent preset is
+    recomputed whenever the bill's lines change.
+  - Points program (`member.manage`): baht per point, value of a point, minimum redemption.
+  - At checkout the cashier finds a member by phone (`0812345678`, `081-234-5678` and
+    `+66 81 234 5678` are the same) or adds one with a name, and can use points as a discount.
+  - Points move only when the bill is paid, in the same transaction: redeemed points are taken
+    and earned ones (on the net total, whole points) added, so a balance can't be spent twice.
+    `points_ledger` records every change.
+  - A bill with points applied can't be split or merged until the points are taken off.
+  - Members (`/t/<tenant>/members`) show balances; `member.manage` can correct them with a reason.
+  - No automatic promotions (by design).
 - Printers: `/t/<tenant>/b/<branch>/printers` (`branch.settings`). Browsers and iPads can't reach
   LAN printers (port 9100), so a print bridge runs on any always-on computer in the shop (Node 22):
   `pnpm --filter @rm/print-bridge build`, copy `apps/print-bridge/dist/print-bridge.mjs` there, add a
@@ -174,6 +187,14 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | POST | `/api/v1/bills/:id/print` | Queue a formatted receipt / tax invoice for the receipt printer |
 | POST | `/api/v1/print-bridge/claim` | Bridge (Bearer token): take waiting jobs |
 | POST | `/api/v1/print-bridge/jobs/:id` | Bridge: report a job printed or failed |
+| PUT | `/api/v1/bills/:id/preset` | Apply a preset discount (null removes it) |
+| PUT | `/api/v1/bills/:id/member` | Member on the bill (null detaches; points come off) |
+| PUT | `/api/v1/bills/:id/points` | Points to use on the bill (0 removes them) |
+| POST | `/api/v1/tenants/:id/members/lookup` | Find a member by phone (body), or add one with a name |
+| POST | `/api/v1/customers/:id/points` | Correct a member's points with a reason |
+| POST | `/api/v1/tenants/:id/discount-presets` | New preset button |
+| PUT/DELETE | `/api/v1/discount-presets/:id` | Edit, hide or delete a preset |
+| PUT | `/api/v1/tenants/:id/loyalty` | Points program settings |
 | GET | `/api/v1/branches/:id/pos-access` | PIN staff and registered devices |
 | POST | `/api/v1/branches/:id/pos-devices` | Register the calling device (sets its cookie) |
 | DELETE | `/api/v1/pos-devices/:id` | Revoke a device |
