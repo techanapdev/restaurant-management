@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Skeleton } from "@/components/ui";
+import { Skeleton, PageHeader } from "@/components/ui";
 import { requireSetupTeam } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { SetupShopsScreen } from "@/modules/access/setup-shops-screen";
@@ -10,13 +10,13 @@ export const metadata: Metadata = { title: "ร้านที่เซตอั
 
 export default function SetupPage() {
   return (
-    <>
-      <h1 className="mb-4 text-xl font-semibold">ร้านที่เซตอัป</h1>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <PageHeader title="ร้านที่เซตอัป" />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Setup />
       </Suspense>
-    </>
-  );
+    </div>
+ );
 }
 
 async function Setup() {

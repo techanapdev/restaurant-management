@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Skeleton } from "@/components/ui";
+import { Skeleton, PageHeader } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { PrintersScreen } from "@/modules/printing/printers-screen";
@@ -13,7 +13,7 @@ type Props = PageProps<"/t/[tenantId]/b/[branchId]/printers">;
 export default function PrintersPage({ params }: Props) {
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">เครื่องพิมพ์</h1>
+      <PageHeader title="เครื่องพิมพ์" />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Printers params={params} />
       </Suspense>

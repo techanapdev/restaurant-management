@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
-import { can, type AccessScope, type Permission } from "@rm/platform/rbac";
+import { can, tenantsOf, type AccessScope, type Permission } from "@rm/platform/rbac";
 import { createClient } from "./supabase/server";
 
 /** Data access layer: the only place pages get the user and their access from. */
@@ -51,3 +51,26 @@ export async function requirePermission(perm: Permission, where: { tenantId: str
   const { scopes } = await getAccess();
   if (!can(scopes, perm, where)) notFound();
 }
+
+export interface ReachableTenant {
+  id: string;
+  name: string;
+  brandWide: boolean;
+  branches: Array<{ id: string; name: string }>;
+}
+
+/**
+ * Shops and branches the user can open, for navigation. A brand-wide role reaches every
+ * branch, so those come from the branches table (RLS limits them to this user's shops).
+ */
+export const getReachableTenants = cache(async (): Promise<ReachableTenant[]> => {
+  const { scopes } = await getAccess();
+  const tenants = tenantsOf(scopes);
+  const brandIds = tenants.filter((t) => t.brandWide).map((t) => t.id);
+  if (brandIds.length === 0) return tenants;
+  const supabase = await createClient();
+  const { data } = await supabase.from("branches").select("id, name, tenant_id").in("tenant_id", brandIds).order("created_at");
+  return tenants.map((t) =>
+    t.brandWide ? { ...t, branches: (data ?? []).filter((b) => b.tenant_id === t.id).map(({ id, name }) => ({ id, name })) } : t,
+  );
+});

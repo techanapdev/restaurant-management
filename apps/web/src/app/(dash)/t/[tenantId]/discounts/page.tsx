@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { can } from "@rm/platform/rbac";
-import { Skeleton } from "@/components/ui";
+import { Skeleton, PageHeader } from "@/components/ui";
 import { getAccess, requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { DiscountSettingsScreen } from "@/modules/discounts/discount-settings-screen";
@@ -14,7 +14,7 @@ type Props = PageProps<"/t/[tenantId]/discounts">;
 export default function DiscountsPage({ params }: Props) {
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">ส่วนลดและแต้มสะสม</h1>
+      <PageHeader title="ส่วนลดและแต้มสะสม" />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Discounts params={params} />
       </Suspense>

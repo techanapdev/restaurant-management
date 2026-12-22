@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Skeleton } from "@/components/ui";
+import { Skeleton, PageHeader } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { PosAccessScreen } from "@/modules/pos-access/pos-access-screen";
@@ -13,10 +13,7 @@ type Props = PageProps<"/t/[tenantId]/b/[branchId]/pos-access">;
 export default function PosAccessPage({ params }: Props) {
   return (
     <>
-      <h1 className="text-xl font-semibold">พนักงาน PIN และเครื่อง</h1>
-      <p className="mb-4 mt-1 text-sm text-stone-600">
-        พนักงานที่ไม่มีอีเมลเข้า POS ด้วย PIN บนเครื่องของสาขา ใส่ PIN ผิด 5 ครั้งจะล็อก 5 นาที
-      </p>
+      <PageHeader title="พนักงาน PIN และเครื่อง" description="พนักงานที่ไม่มีอีเมลเข้า POS ด้วย PIN บนเครื่องของสาขา ใส่ PIN ผิด 5 ครั้งจะล็อก 5 นาที" />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Access params={params} />
       </Suspense>

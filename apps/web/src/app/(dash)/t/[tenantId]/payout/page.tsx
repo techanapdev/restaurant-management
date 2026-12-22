@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { can } from "@rm/platform/rbac";
-import { Skeleton } from "@/components/ui";
+import { Skeleton, PageHeader } from "@/components/ui";
 import { getAccess, requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { PayoutScreen } from "@/modules/shop/payout-screen";
@@ -14,7 +14,7 @@ type Props = PageProps<"/t/[tenantId]/payout">;
 export default function PayoutPage({ params }: Props) {
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">บัญชีรับเงินและการเปิดร้าน</h1>
+      <PageHeader title="บัญชีรับเงินและการเปิดร้าน" />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Payout params={params} />
       </Suspense>

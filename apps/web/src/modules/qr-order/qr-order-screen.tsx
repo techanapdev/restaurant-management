@@ -4,10 +4,9 @@ import { baht, sessionClock, toBaht, type ChosenModifier } from "@rm/restaurant"
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { resolveTheme, themeToCssVars } from "@rm/platform/tenancy";
-import { ErrorNotice, PillTabs, Skeleton, Toast } from "@/components/ui";
+import { ErrorNotice, PillTabs, Skeleton, useToast } from "@/components/ui";
 import { useLiveQuery } from "@/hooks/use-live-query";
 import { useNow } from "@/hooks/use-now";
-import { useToast } from "@/hooks/use-toast";
 import { thb } from "@/lib/format";
 import { fetchQrMenu, fetchQrOrders } from "./api-client";
 import type { QrMenuItem } from "./schema";
@@ -24,7 +23,7 @@ export function QrOrderScreen({ token }: { token: string }) {
   const menuQuery = useLiveQuery(`menu:${token}`, (s) => fetchQrMenu(token, s), null, 30_000);
   const ordersQuery = useLiveQuery(`orders:${token}`, (s) => fetchQrOrders(token, s), null, 15_000);
   const { cart, dispatch, count, submitting, submit } = useQrCart(token);
-  const toast = useToast(4000);
+  const toast = useToast();
   const now = useNow(30_000);
   const [tab, setTab] = useState<Tab>("menu");
   const [category, setCategory] = useState<string | null>(null);
@@ -63,7 +62,7 @@ export function QrOrderScreen({ token }: { token: string }) {
   /** Items with options open the picker first. Buffet-included items cost nothing, add-ons still do. */
   function add(i: QrMenuItem, modifiers?: ChosenModifier[]) {
     if (round && included.has(i.menuItemId) && includedInCart >= round.remaining) {
-      toast.show(`รอบนี้สั่งบุฟเฟต์ครบ ${round.max} จานแล้ว · รอบใหม่ ${round.endsAtLocal} น.`);
+      toast.info(`รอบนี้สั่งครบ ${round.max} จานแล้ว`, `สั่งรอบใหม่ได้ ${round.endsAtLocal} น.`);
       return;
     }
     if (!modifiers && groupsFor(i.modifierGroupIds, modifierGroups).length > 0) {
@@ -80,7 +79,7 @@ export function QrOrderScreen({ token }: { token: string }) {
     if (result.ok) {
       setCartOpen(false);
       setSubmitError(null);
-      toast.show("ส่งรายการเข้าครัวแล้ว");
+      toast.success("ส่งรายการเข้าครัวแล้ว");
       setTab("orders");
       ordersQuery.reload();
     } else {
@@ -177,7 +176,6 @@ export function QrOrderScreen({ token }: { token: string }) {
           groups={groupsFor(picking.modifierGroupIds, modifierGroups)}
           onConfirm={(mods) => add(picking, mods)} onClose={() => setPicking(null)} />
       )}
-      <Toast message={toast.message} />
     </div>
   );
 }

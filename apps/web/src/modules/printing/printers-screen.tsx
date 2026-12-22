@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button, ErrorNotice, Panel, Toast } from "@/components/ui";
-import { useToast } from "@/hooks/use-toast";
+import { Button, ErrorNotice, Panel, useToast } from "@/components/ui";
 import * as printingApi from "./api-client";
 import type { BranchPrinting } from "./schema";
 import { BridgeSetup } from "./ui/bridge-setup";
@@ -34,7 +33,7 @@ export function PrintersScreen({ branchId, initial }: { branchId: string; initia
     try {
       const result = await action();
       setData(await printingApi.getPrinting(branchId)); // the clock catches up on the next refresh
-      if (done) toast.show(done);
+      if (done) toast.success(done);
       return result;
     } catch (err) {
       setError(err instanceof Error ? err.message : "ทำรายการไม่สำเร็จ");
@@ -85,7 +84,6 @@ export function PrintersScreen({ branchId, initial }: { branchId: string; initia
       <Panel title="งานพิมพ์ล่าสุด" className="lg:col-span-2">
         <JobList jobs={data.jobs} />
       </Panel>
-      <Toast message={toast.message} />
     </div>
   );
 }

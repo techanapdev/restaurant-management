@@ -2,7 +2,8 @@ import "server-only";
 import { unwrap } from "@/lib/api/route";
 import { createClient } from "@/lib/supabase/server";
 
-export interface TopItem { name: string; qty: number }
+export interface TopItem { name: string; qty: number; sales: number }
+export interface PaymentShare { method: "cash" | "promptpay" | "card" | "transfer" | "other"; amount: number }
 
 export interface BranchToday {
   since: string;
@@ -17,12 +18,18 @@ export interface BranchToday {
   voided_items: number;
   staff_assigned: number;
   top_items: TopItem[];
+  sales_same_time_yesterday: number;
+  hourly: Array<{ hour: number; sales: number }>;
+  payment_mix: PaymentShare[];
 }
 
 export interface BrandOverview {
   days: number;
   branches: Array<{ id: string; name: string; code: string; active: boolean; sales_today: number; sales_period: number; bills_period: number }>;
   top_items: TopItem[];
+  daily: Array<{ date: string; sales: number; bills: number }>;
+  previous_sales: number;
+  payment_mix: PaymentShare[];
   quota: { used: number; limit: number; plan: string } | null;
 }
 
@@ -40,7 +47,7 @@ export interface PlatformOverview {
   }>;
 }
 
-// The RPCs return jsonb; these interfaces describe its shape (see migration 0004).
+// The RPCs return jsonb; these interfaces describe its shape (migrations 0004 and 0025).
 export async function branchToday(branchId: string) {
   const supabase = await createClient();
   return unwrap(await supabase.rpc("branch_today", { p_branch: branchId })) as unknown as BranchToday | null;

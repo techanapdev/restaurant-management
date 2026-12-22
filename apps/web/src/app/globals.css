@@ -1,11 +1,129 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. One accent (brand, a deep amber) on warm neutrals; status colours are
+ * reserved for status. Components use these names, not raw palette steps, so the look
+ * can be tuned here.
+ */
 @theme inline {
   --font-sans: var(--font-thai), ui-sans-serif, system-ui, sans-serif;
+
+  /* Amber is retuned to a muted ochre (Tailwind's default reads as "template"); brand aliases it. */
+  --color-amber-50: #fbf7f0;
+  --color-amber-100: #f5e9d5;
+  --color-amber-200: #ebd1a8;
+  --color-amber-300: #ddb274;
+  --color-amber-400: #cf964b;
+  --color-amber-500: #c17f31;
+  --color-amber-600: #a86823;
+  --color-amber-700: #8c531c;
+  --color-amber-800: #71431a;
+  --color-amber-900: #573417;
+  --color-brand-50: var(--color-amber-50);
+  --color-brand-100: var(--color-amber-100);
+  --color-brand-200: var(--color-amber-200);
+  --color-brand-500: var(--color-amber-500);
+  --color-brand-600: var(--color-amber-600);
+  --color-brand-700: var(--color-amber-700);
+  --color-brand-800: var(--color-amber-800);
+  --color-brand-900: var(--color-amber-900);
+
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 1px 1px rgb(28 25 23 / 0.03);
+  --shadow-pop: 0 12px 32px -8px rgb(28 25 23 / 0.18), 0 2px 6px rgb(28 25 23 / 0.08);
+  --shadow-modal: 0 24px 64px -12px rgb(28 25 23 / 0.32);
+
+  --animate-pop-in: pop-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-toast-in: toast-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-fade-in: fade-in 160ms ease-out;
 }
 
-body {
-  font-family: var(--font-sans);
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum" 0;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* One look for every form control, so screens that write their own classes still match. */
+  input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])),
+  select,
+  textarea {
+    border-color: var(--color-stone-300);
+    background-color: white;
+    transition: border-color 120ms, box-shadow 120ms;
+  }
+  input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])):hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--color-stone-400);
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-brand-600);
+    box-shadow: 0 0 0 3px rgb(193 127 49 / 0.25);
+  }
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    background-color: var(--color-stone-100);
+    color: var(--color-stone-500);
+    cursor: not-allowed;
+  }
+  input[aria-invalid="true"],
+  select[aria-invalid="true"] {
+    border-color: var(--color-red-500);
+  }
+  ::placeholder {
+    color: var(--color-stone-400);
+  }
+
+  /* Native selects keep the platform picker (best on iPad) with our own chevron. */
+  select:not([multiple]) {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2378716c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    background-size: 1.1rem;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-brand-600);
+  }
+
+  /* Native <dialog> modals: soft backdrop and an entrance. */
+  dialog[open] {
+    animation: var(--animate-pop-in);
+  }
+  dialog::backdrop {
+    background: rgb(28 25 23 / 0.45);
+    backdrop-filter: blur(2px);
+    animation: var(--animate-fade-in);
+  }
+
+  :focus-visible {
+    outline-color: var(--color-brand-600);
+  }
 }
 
 /* Tablets and phones: no double-tap zoom delay or grey flash on controls. */
@@ -16,4 +134,11 @@ select,
 label {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
 }

@@ -7,9 +7,8 @@ import { signOut } from "@/app/login/actions";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { menuItemPrices } from "./lib/menu-prices";
-import { ErrorNotice, Skeleton, Toast } from "@/components/ui";
+import { ErrorNotice, Skeleton, useToast } from "@/components/ui";
 import { useServiceWorker } from "@/hooks/use-service-worker";
-import { useToast } from "@/hooks/use-toast";
 import { useCart } from "./hooks/use-cart";
 import { useKitchenPrinting } from "./hooks/use-kitchen-printing";
 import { useOrderQueue } from "./hooks/use-order-queue";
@@ -95,17 +94,17 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
       });
       await queue.enqueue(order); // safe on this device from here on
       dispatch({ type: "clear" });
-      toast.show(`บันทึกออร์เดอร์ #${orderRef(order.order.id)} แล้ว`);
+      toast.success(`บันทึกออร์เดอร์ #${orderRef(order.order.id)} แล้ว`);
       await printing.printOrder(order.order.id, cart, table ? `โต๊ะ ${table.label}` : CHANNEL_TICKET_LABEL[cart.channel] ?? "ทานที่ร้าน");
       if (payNow) {
         // Counter orders get a counter party on the server, with the order's id.
         const upload = await queue.uploadNow(order.order.id);
         if (upload === "synced") router.push(`/t/${tenantId}/b/${branchId}/checkout/${order.order.id}?bill=1`);
-        else if (upload === "queued") toast.show("ยังส่งออร์เดอร์ไม่ได้ (ออฟไลน์) เก็บเงินได้ที่ผังโต๊ะเมื่อออนไลน์");
-        else toast.show("เซิร์ฟเวอร์ไม่รับออร์เดอร์นี้ ตรวจสอบที่สถานะการส่ง");
+        else if (upload === "queued") toast.info("ออฟไลน์ ยังส่งออร์เดอร์ไม่ได้", "ระบบจะส่งให้เมื่อกลับมาออนไลน์ เก็บเงินได้ที่ผังโต๊ะ");
+        else toast.error("เซิร์ฟเวอร์ไม่รับออร์เดอร์นี้", "ตรวจสอบที่สถานะการส่ง");
       }
     } catch {
-      toast.show("บันทึกออร์เดอร์ไม่สำเร็จ ลองอีกครั้ง");
+      toast.error("บันทึกออร์เดอร์ไม่สำเร็จ", "ลองอีกครั้ง");
     } finally {
       setSubmitting(false);
     }
@@ -166,7 +165,6 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
           groups={groupsFor(picking.modifierGroupIds, modifierGroups)}
           onConfirm={(mods) => add(picking, mods)} onClose={() => setPicking(null)} />
       )}
-      <Toast message={toast.message} />
     </div>
   );
 }

@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Button, ErrorNotice, Panel, Toast } from "@/components/ui";
-import { useToast } from "@/hooks/use-toast";
+import { Badge, Button, ErrorNotice, Panel, useToast } from "@/components/ui";
 import { thb } from "@/lib/format";
 import * as discountsApi from "./api-client";
 import type { DiscountSettings, Preset } from "./schema";
@@ -25,7 +24,7 @@ export function DiscountSettingsScreen({ tenantId, data }: { tenantId: string; d
     try {
       await action();
       setEditing(null);
-      toast.show(done);
+      toast.success(done);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "บันทึกไม่สำเร็จ");
@@ -82,7 +81,6 @@ export function DiscountSettingsScreen({ tenantId, data }: { tenantId: string; d
         <LoyaltyForm initial={data.loyalty} busy={busy} disabled={!data.canEditLoyalty}
           onSave={(body) => void run(() => discountsApi.saveLoyalty(tenantId, body), "บันทึกแล้ว")} />
       </Panel>
-      <Toast message={toast.message} />
     </div>
   );
 }

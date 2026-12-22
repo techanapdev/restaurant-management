@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PIN_PROBLEM_TH, pinProblem } from "@rm/platform/staff";
-import { Badge, Button, EmptyState, ErrorNotice, Panel } from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorNotice, Panel, useConfirm, useToast } from "@/components/ui";
 import { date } from "@/lib/format";
 import * as posAccessApi from "./api-client";
 import type { BranchPosAccess, PinStaff } from "./schema";
@@ -11,6 +11,8 @@ import { AddPinStaffForm } from "./ui/add-pin-staff-form";
 /** Branch manager: which devices may show the PIN screen, and who can sign in on them. */
 export function PosAccessScreen({ branchId, access }: { branchId: string; access: BranchPosAccess }) {
   const router = useRouter();
+  const confirm = useConfirm();
+  const toast = useToast();
   const [error, setError] = useState<string | null>(null);
   const [deviceName, setDeviceName] = useState("iPad หน้าร้าน");
   const [resetting, setResetting] = useState<string | null>(null);
@@ -28,12 +30,24 @@ export function PosAccessScreen({ branchId, access }: { branchId: string; access
       return false;
     }
   };
-  const revoke = (d: { id: string; name: string }) => {
-    if (window.confirm(`ยกเลิก ${d.name}? เครื่องนี้จะเข้าด้วย PIN ไม่ได้อีก`)) void run(() => posAccessApi.revokeDevice(d.id));
+  const revoke = async (d: { id: string; name: string }) => {
+    const ok = await confirm({
+      title: `ยกเลิกเครื่อง ${d.name}?`,
+      description: "พนักงานจะเข้าด้วย PIN บนเครื่องนี้ไม่ได้อีก ต้องลงทะเบียนใหม่ถ้าจะใช้",
+      confirmLabel: "ยกเลิกเครื่อง",
+      tone: "danger",
+    });
+    if (ok && (await run(() => posAccessApi.revokeDevice(d.id)))) toast.success(`ยกเลิก ${d.name} แล้ว`);
   };
 
-  const remove = (s: PinStaff) => {
-    if (window.confirm(`ลบ ${s.name} ออกจากสาขา? PIN จะใช้ไม่ได้อีก`)) void run(() => posAccessApi.removePinStaff(s.userId));
+  const remove = async (s: PinStaff) => {
+    const ok = await confirm({
+      title: `ลบ ${s.name} ออกจากสาขา?`,
+      description: "PIN ของพนักงานคนนี้จะใช้ไม่ได้อีก",
+      confirmLabel: "ลบพนักงาน",
+      tone: "danger",
+    });
+    if (ok && (await run(() => posAccessApi.removePinStaff(s.userId)))) toast.success(`ลบ ${s.name} แล้ว`);
   };
 
   return (
@@ -56,7 +70,7 @@ export function PosAccessScreen({ branchId, access }: { branchId: string; access
                 </p>
               </div>
               <Button size="sm" variant="ghost" className="text-red-700"
-                onClick={() => revoke(d)}>
+                onClick={() => void revoke(d)}>
                 ยกเลิกเครื่อง
               </Button>
             </li>
@@ -104,7 +118,7 @@ export function PosAccessScreen({ branchId, access }: { branchId: string; access
                 ) : (
                   <div className="flex gap-1">
                     <Button size="sm" variant="secondary" onClick={() => { setResetting(s.userId); setNewPin(""); }}>ตั้ง PIN ใหม่</Button>
-                    <Button size="sm" variant="ghost" className="text-red-700" onClick={() => remove(s)}>ลบ</Button>
+                    <Button size="sm" variant="ghost" className="text-red-700" onClick={() => void remove(s)}>ลบ</Button>
                   </div>
                 )}
               </li>

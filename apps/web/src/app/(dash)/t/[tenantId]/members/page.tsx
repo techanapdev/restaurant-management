@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { can } from "@rm/platform/rbac";
-import { Skeleton } from "@/components/ui";
+import { Skeleton, PageHeader } from "@/components/ui";
 import { getAccess, requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { listCustomers } from "@/modules/members/server/members-service";
@@ -14,7 +14,7 @@ type Props = PageProps<"/t/[tenantId]/members">;
 export default function MembersPage({ params }: Props) {
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">ลูกค้า</h1>
+      <PageHeader title="ลูกค้า" />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Members params={params} />
       </Suspense>

@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Button, EmptyState, ErrorNotice, LiveBadge, Skeleton, Toast } from "@/components/ui";
+import { Button, EmptyState, ErrorNotice, LiveBadge, Skeleton, useToast } from "@/components/ui";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
-import { useToast } from "@/hooks/use-toast";
 import * as checkoutApi from "./api-client";
 import { useCheckout } from "./hooks/use-checkout";
 import { useLineSelection } from "./hooks/use-line-selection";
@@ -67,7 +66,8 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
     if (!result) return; // error is shown; the id is kept for a retry
     payKey.settle();
     if (p.method === "cash") setChangeByBill((m) => ({ ...m, [billId]: (m[billId] ?? 0) + p.change }));
-    toast.show(result.status === "pending" ? "บันทึกแล้ว รอยืนยันว่าได้รับเงิน" : result.billStatus === "paid" ? "ชำระครบแล้ว" : "รับชำระแล้ว");
+    if (result.status === "pending") toast.info("บันทึกแล้ว", "รอยืนยันว่าได้รับเงิน");
+    else toast.success(result.billStatus === "paid" ? "ชำระครบแล้ว" : "รับชำระแล้ว");
   }
 
   /** Issue the tax invoice (or fetch the issued one, for a reprint) and print it. */
@@ -80,8 +80,8 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
 
   /** Report where a document went (the bridge queue can refuse, e.g. no printer set). */
   function print(job: Promise<"bridge" | "device">) {
-    job.then((where) => where === "bridge" && toast.show("ส่งไปเครื่องพิมพ์ใบเสร็จแล้ว"))
-      .catch((err: unknown) => toast.show(err instanceof Error ? err.message : "พิมพ์ไม่สำเร็จ"));
+    job.then((where) => where === "bridge" && toast.success("ส่งไปเครื่องพิมพ์ใบเสร็จแล้ว"))
+      .catch((err: unknown) => toast.error("พิมพ์ไม่สำเร็จ", err instanceof Error ? err.message : undefined));
   }
 
   return (
@@ -206,7 +206,6 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
         <TaxInvoiceDialog busy={busy} onClose={() => setDialog(null)}
           onIssue={(buyer) => { setDialog(null); void taxInvoice(dialogBill, buyer); }} />
       )}
-      <Toast message={toast.message} />
     </div>
   );
 }

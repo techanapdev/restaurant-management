@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Panel, Skeleton, Stat } from "@/components/ui";
+import { Panel, Skeleton, Stat, PageHeader } from "@/components/ui";
 import { getAccess } from "@/lib/dal";
 import { num } from "@/lib/format";
 import { platformOverview } from "@/modules/dashboards/server/queries";
@@ -9,13 +9,13 @@ const STATUS_TH: Record<string, string> = { trial: "ทดลอง", active: "�
 
 export default function AdminPage() {
   return (
-    <>
-      <h1 className="mb-6 text-2xl font-semibold">ภาพรวมแพลตฟอร์ม</h1>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <PageHeader title="ภาพรวมแพลตฟอร์ม" />
       <Suspense fallback={<Skeleton />}>
         <Overview />
       </Suspense>
-    </>
-  );
+    </div>
+ );
 }
 
 async function Overview() {

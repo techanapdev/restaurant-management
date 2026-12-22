@@ -1,49 +1,47 @@
 import Link from "next/link";
-import { tenantsOf } from "@rm/platform/rbac";
-import { getAccess, getUser } from "@/lib/dal";
+import { getAccess, getReachableTenants, getUser } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { countUnread } from "@/modules/notifications/server/notification-service";
 import { getMyProfile } from "@/modules/profile/server/profile-service";
-import { Avatar } from "./ui/avatar";
-import { signOut } from "@/app/login/actions";
+import { AccountMenu } from "./account-menu";
+import { ContextSwitcher } from "./context-switcher";
+import { Icon } from "./ui";
 
 export async function Header() {
-  const [user, { scopes, platformRole, isSetupTeam }] = await Promise.all([getUser(), getAccess()]);
+  const [user, { platformRole, isSetupTeam }, tenants] = await Promise.all([getUser(), getAccess(), getReachableTenants()]);
   const db = await createClient();
   const [profile, unread] = await Promise.all([getMyProfile(db, user), countUnread(db)]);
-  const tenants = tenantsOf(scopes);
+  const navLink = "rounded-lg px-2.5 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900";
   return (
-    <header className="border-b border-stone-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-3 text-sm">
-        <Link href="/" className="font-semibold">Restaurant Management</Link>
-        <nav className="flex flex-wrap gap-3 text-stone-600">
-          {platformRole === "admin" && <Link href="/admin" className="hover:text-stone-900">แพลตฟอร์ม</Link>}
-          {isSetupTeam && <Link href="/setup" className="hover:text-stone-900">ร้านที่เซตอัป</Link>}
-          {tenants.map((t) => (
-            <span key={t.id} className="flex gap-2">
-              {t.brandWide ? <Link href={`/t/${t.id}`} className="hover:text-stone-900">{t.name}</Link> : <span>{t.name}</span>}
-              {t.branches.map((b) => (
-                <Link key={b.id} href={`/t/${t.id}/b/${b.id}`} className="hover:text-stone-900">· {b.name}</Link>
-              ))}
-            </span>
-          ))}
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6 pointer-coarse:h-16">
+        <Link href="/" className="mr-1 flex items-center gap-2 rounded-lg pr-1" aria-label="หน้าแรก">
+          <span className="grid size-8 place-items-center rounded-lg bg-stone-900 text-white">
+            <Icon name="utensils" size={16} />
+          </span>
+          <span className="hidden text-[0.95rem] font-semibold tracking-tight text-stone-900 lg:inline">Restaurant</span>
+        </Link>
+        <span aria-hidden className="hidden h-5 w-px bg-stone-200 sm:block" />
+        <ContextSwitcher tenants={tenants} />
+        <nav className="hidden items-center gap-0.5 md:flex">
+          {platformRole === "admin" && <Link href="/admin" className={navLink}>แพลตฟอร์ม</Link>}
+          {isSetupTeam && <Link href="/setup" className={navLink}>ร้านที่เซตอัป</Link>}
         </nav>
-        <form action={signOut} className="ml-auto flex items-center gap-3">
-          <Link href="/notifications" className="relative rounded-md px-2 py-1 text-stone-600 hover:bg-stone-100"
-            aria-label={unread > 0 ? `การแจ้งเตือน ${unread} รายการใหม่` : "การแจ้งเตือน"}>
-            <span aria-hidden>🔔</span>
+        <div className="ml-auto flex items-center gap-1">
+          <Link
+            href="/notifications"
+            className="relative grid size-9 place-items-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900 pointer-coarse:size-11"
+            aria-label={unread > 0 ? `การแจ้งเตือน ${unread} รายการใหม่` : "การแจ้งเตือน"}
+          >
+            <Icon name="bell" size={19} />
             {unread > 0 && (
-              <span aria-hidden className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs font-medium text-white">
+              <span aria-hidden className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-red-600 px-1 text-center text-[0.65rem] font-semibold leading-4 text-white ring-2 ring-white">
                 {unread > 99 ? "99+" : unread}
               </span>
             )}
           </Link>
-          <Link href="/me" className="flex items-center gap-2 text-stone-600 hover:text-stone-900" title="โปรไฟล์ของฉัน">
-            <Avatar src={profile.avatarUrl} name={profile.displayName ?? user.email} size="sm" decorative />
-            <span>{profile.displayName ?? user.email}</span>
-          </Link>
-          <button className="rounded-md border border-stone-300 px-2 py-1 hover:bg-stone-100">ออกจากระบบ</button>
-        </form>
+          <AccountMenu name={profile.displayName ?? user.email} email={user.email} avatarUrl={profile.avatarUrl} />
+        </div>
       </div>
     </header>
   );

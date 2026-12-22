@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Skeleton } from "@/components/ui";
+import { Skeleton, PageHeader } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { SupportAccessScreen } from "@/modules/access/support-access-screen";
@@ -13,8 +13,7 @@ type Props = PageProps<"/t/[tenantId]/support">;
 export default function SupportAccessPage({ params }: Props) {
   return (
     <>
-      <h1 className="text-xl font-semibold">สิทธิ์ทีมเซตอัป</h1>
-      <p className="mb-4 mt-1 text-sm text-stone-600">คนนอกร้านที่คุณให้เข้ามาช่วยตั้งค่า แต่ละครั้งใช้ได้ไม่เกิน 30 วัน</p>
+      <PageHeader title="สิทธิ์ทีมเซตอัป" description="คนนอกร้านที่คุณให้เข้ามาช่วยตั้งค่า แต่ละครั้งใช้ได้ไม่เกิน 30 วัน" />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <Access params={params} />
       </Suspense>

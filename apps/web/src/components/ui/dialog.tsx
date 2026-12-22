@@ -1,19 +1,28 @@
 "use client";
 import { useEffect, useId, useRef } from "react";
 import { cn } from "@/lib/cn";
+import { Icon } from "./icon";
+
+const SIZES = { sm: "w-[min(24rem,calc(100vw-2rem))]", md: "w-[min(32rem,calc(100vw-2rem))]", lg: "w-[min(44rem,calc(100vw-2rem))]" };
 
 export interface DialogProps {
   open: boolean;
   title: string;
+  /** One line under the title: what this dialog is for. */
+  description?: React.ReactNode;
   onClose: () => void;
-  children: React.ReactNode;
+  children?: React.ReactNode;
+  /** Action buttons, right-aligned in a footer bar (primary last). */
+  footer?: React.ReactNode;
+  size?: keyof typeof SIZES;
   className?: string;
 }
 
 /** Modal built on the native <dialog>: focus trapping, Esc and backdrop come for free. */
-export function Dialog({ open, title, onClose, children, className }: DialogProps) {
+export function Dialog({ open, title, description, onClose, children, footer, size = "md", className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const descId = useId();
 
   useEffect(() => {
     const el = ref.current;
@@ -28,17 +37,34 @@ export function Dialog({ open, title, onClose, children, className }: DialogProp
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
       className={cn(
-        "m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl bg-white p-0 text-stone-900 shadow-xl backdrop:bg-black/40",
+        "m-auto max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl border border-stone-200 bg-white p-0 text-stone-900 shadow-modal",
+        SIZES[size],
         className,
       )}
     >
-      <div className="p-5">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="ปิด" className="rounded-md px-2 text-2xl leading-none text-stone-500 hover:bg-stone-100">×</button>
+      <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+        <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-5">
+          <div className="min-w-0">
+            <h2 id={titleId} className="text-lg font-semibold leading-snug">{title}</h2>
+            {description && <p id={descId} className="mt-1 text-sm text-stone-500">{description}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="ปิด"
+            className="-mr-1.5 -mt-1 grid size-9 shrink-0 place-items-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700 pointer-coarse:size-11"
+          >
+            <Icon name="x" size={18} />
+          </button>
         </div>
-        {children}
+        {children && <div className="min-h-0 overflow-y-auto px-5 pb-5">{children}</div>}
+        {footer && (
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 bg-stone-50/70 px-5 py-3">
+            {footer}
+          </div>
+        )}
       </div>
     </dialog>
   );

@@ -1,18 +1,28 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Panel, Skeleton, Stat } from "@/components/ui";
-import { can } from "@rm/platform/rbac";
-import { getAccess, requirePermission } from "@/lib/dal";
+import { AreaChart, BarList, SegmentedBar, Sparkline } from "@/components/charts";
+import { Icon, PageHeader, Panel, Skeleton, Stat } from "@/components/ui";
+import { requirePermission } from "@/lib/dal";
 import { num, thb } from "@/lib/format";
 import { brandOverview, tenantHeader } from "@/modules/dashboards/server/queries";
-import { TopItems } from "@/modules/dashboards/ui/top-items";
+import { PAYMENT_LABEL, change, longDay, shortDay } from "@/modules/dashboards/ui/format";
 
 export default function OwnerPage({ params }: PageProps<"/t/[tenantId]">) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<DashboardSkeleton />}>
       <Owner params={params} />
     </Suspense>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-6">
+      <Skeleton className="h-12 w-64" />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}</div>
+      <Skeleton className="h-80" />
+    </div>
   );
 }
 
@@ -20,63 +30,80 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
   const { tenantId } = await params;
   // Brand dashboard needs a brand-wide role; branch staff use their branch page.
   await requirePermission("report.read", { tenantId });
-  const [header, o, { scopes }] = await Promise.all([tenantHeader(tenantId), brandOverview(tenantId, 7), getAccess()]);
+  const [header, o] = await Promise.all([tenantHeader(tenantId), brandOverview(tenantId, 7)]);
   if (!header) notFound();
-  const name = header.name;
+
   const today = o.branches.reduce((s, b) => s + Number(b.sales_today), 0);
   const period = o.branches.reduce((s, b) => s + Number(b.sales_period), 0);
-  const maxPeriod = Math.max(1, ...o.branches.map((b) => Number(b.sales_period)));
+  const bills = o.branches.reduce((s, b) => s + b.bills_period, 0);
+  const daily = o.daily.map((d, i) => ({
+    label: shortDay(d.date),
+    // The last day is today and still running.
+    title: i === o.daily.length - 1 ? `วันนี้ (ถึงตอนนี้)` : longDay(d.date),
+    value: Number(d.sales),
+  }));
+  const thbRound = (n: number) => thb(Math.round(n));
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{name}</h1>
-        <nav className="mt-3 flex gap-2 text-sm">
-          <Link href={`/t/${tenantId}/menu`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">รูปเมนู</Link>
-          <Link href={`/t/${tenantId}/menu/items`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">เมนูและราคา</Link>
-          <Link href={`/t/${tenantId}/menu/buffets`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">บุฟเฟต์</Link>
-          <Link href={`/t/${tenantId}/menu/modifiers`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ตัวเลือกเสริม</Link>
-          <Link href={`/t/${tenantId}/discounts`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ส่วนลดและแต้ม</Link>
-          <Link href={`/t/${tenantId}/members`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ลูกค้า</Link>
-          <Link href={`/t/${tenantId}/payout`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">บัญชีรับเงิน</Link>
-          {can(scopes, "support.grant", { tenantId }) && (
-            <Link href={`/t/${tenantId}/support`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">สิทธิ์ทีมเซตอัป</Link>
-          )}
-        </nav>
-      </div>
+      <PageHeader eyebrow="ภาพรวมร้าน" title={header.name} description={`ทุกสาขารวมกัน ${o.days} วันล่าสุด`} />
+
       {!header.openedAt && (
         <Link href={`/t/${tenantId}/payout`}
-          className="block rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100">
-          ร้านยังไม่เปิดใช้งาน ตรวจข้อมูลภาษีและบัญชีรับเงิน แล้วให้เจ้าของร้านกด “เปิดร้าน” →
+          className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100">
+          <Icon name="alert" className="text-amber-600" />
+          <span className="flex-1">ร้านยังไม่เปิดใช้งาน ตรวจข้อมูลภาษีและบัญชีรับเงิน แล้วให้เจ้าของร้านกด “เปิดร้าน”</span>
+          <Icon name="chevron-right" className="text-amber-700" />
         </Link>
       )}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Stat label="ยอดขายวันนี้ (ทุกสาขา)" value={thb(today)} />
-        <Stat label={`ยอดขาย ${o.days} วัน`} value={thb(period)} />
-        <Stat label="บิล 7 วัน" value={num(o.branches.reduce((s, b) => s + b.bills_period, 0))} />
-        {o.quota && (
-          <Stat label="สาขาตามแพ็กเกจ" value={`${o.quota.used} / ${o.quota.limit}`} hint={o.quota.plan}
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label="ยอดขายวันนี้" value={thb(today)}>
+          <Sparkline values={daily.map((d) => d.value)} label={`แนวโน้มยอดขาย ${o.days} วัน`} />
+        </Stat>
+        <Stat label={`ยอดขาย ${o.days} วัน`} value={thb(period)}
+          delta={(() => { const c = change(period, Number(o.previous_sales)); return c === null ? null : { value: c, label: `จาก ${o.days} วันก่อนหน้า` }; })()} />
+        <Stat label="ยอดเฉลี่ยต่อบิล" value={bills ? thbRound(period / bills) : "—"} hint={`${num(bills)} บิลใน ${o.days} วัน`} />
+        {o.quota ? (
+          <Stat label="สาขาตามแพ็กเกจ" value={`${o.quota.used} / ${o.quota.limit}`} hint={`แพ็กเกจ ${o.quota.plan}`}
             tone={o.quota.used >= o.quota.limit ? "warn" : "default"} />
+        ) : (
+          <Stat label="สาขาที่เปิดอยู่" value={num(o.branches.filter((b) => b.active).length)} />
         )}
       </div>
-      <div className="grid gap-6 md:grid-cols-[2fr_1fr]">
-        <Panel title={`เทียบสาขา (${o.days} วัน)`}>
-          <ul className="space-y-3">
-            {o.branches.map((b) => (
-              <li key={b.id} className="text-sm">
-                <div className="flex justify-between">
-                  <Link href={`/t/${tenantId}/b/${b.id}`} className="font-medium hover:underline">{b.name}</Link>
-                  <span className="tabular-nums">{thb(b.sales_period)}
-                    <span className="ml-2 text-stone-400">วันนี้ {thb(b.sales_today)}</span></span>
-                </div>
-                <div className="mt-1 h-2 rounded bg-stone-100">
-                  <div className="h-full rounded bg-amber-600" style={{ width: `${(Number(b.sales_period) / maxPeriod) * 100}%` }} />
-                </div>
-              </li>
-            ))}
-          </ul>
+
+      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <Panel title="ยอดขายรายวัน" description="บิลที่ชำระแล้ว ทุกสาขา">
+          <AreaChart data={daily} unit="thb" label={`ยอดขายรายวัน ${o.days} วันล่าสุด`} />
         </Panel>
-        <Panel title="เมนูขายดี 7 วัน">
-          <TopItems items={o.top_items} />
+        <Panel title="ช่องทางชำระเงิน" description={`${o.days} วันล่าสุด`}>
+          <SegmentedBar
+            label="สัดส่วนช่องทางชำระเงิน"
+            format={thbRound}
+            parts={o.payment_mix.map((p) => ({ key: p.method, label: PAYMENT_LABEL[p.method], value: Number(p.amount) }))}
+          />
+        </Panel>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="เทียบสาขา" description={`ยอดขาย ${o.days} วัน`}>
+          <BarList
+            format={thbRound}
+            emptyText="ยังไม่มีสาขา"
+            items={[...o.branches].sort((a, b) => Number(b.sales_period) - Number(a.sales_period)).map((b) => ({
+              key: b.id,
+              label: <Link href={`/t/${tenantId}/b/${b.id}`} className="font-medium hover:underline">{b.name}</Link>,
+              detail: `วันนี้ ${thb(b.sales_today)} · ${num(b.bills_period)} บิล`,
+              value: Number(b.sales_period),
+            }))}
+          />
+        </Panel>
+        <Panel title="เมนูขายดี" description={`จำนวนที่ขายได้ ${o.days} วัน`}>
+          <BarList
+            format={(n) => `${num(n)} ที่`}
+            emptyText="ยังไม่มีออร์เดอร์"
+            items={o.top_items.map((i) => ({ key: i.name, label: i.name, detail: thbRound(Number(i.sales)), value: i.qty }))}
+          />
         </Panel>
       </div>
     </div>

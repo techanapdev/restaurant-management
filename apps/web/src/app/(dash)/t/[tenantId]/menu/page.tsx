@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Skeleton } from "@/components/ui";
+import { Skeleton, PageHeader } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { MenuPhotosScreen } from "@/modules/menu/menu-photos-screen";
@@ -13,7 +13,7 @@ type Props = PageProps<"/t/[tenantId]/menu">;
 export default function MenuPage({ params }: Props) {
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">รูปเมนู</h1>
+      <PageHeader title="รูปเมนู" />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Menu params={params} />
       </Suspense>

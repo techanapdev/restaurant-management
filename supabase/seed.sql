@@ -182,6 +182,51 @@ begin
   end loop;
 end $$;
 
+-- Two weeks of history for the dashboards' trend charts: lunch and dinner peaks, busier
+-- weekends, Ari smaller than Siam, payments by cash, PromptPay, card and transfer.
+do $$
+declare
+  d int; n int; b int; h int;
+  v_session uuid; v_order uuid; v_bill uuid;
+  v_tenant constant uuid := 'b0000000-0000-0000-0000-000000000001';
+  v_branch uuid;
+  v_day timestamptz; v_at timestamptz;
+  v_total numeric;
+  v_hours constant int[] := array[11, 12, 12, 13, 13, 14, 17, 18, 18, 19, 19, 20, 21];
+begin
+  for d in 1..13 loop
+    v_day := (date_trunc('day', now() at time zone 'Asia/Bangkok') - make_interval(days => d)) at time zone 'Asia/Bangkok';
+    for b in 1..2 loop
+      v_branch := ('c0000000-0000-0000-0000-00000000000' || b)::uuid;
+      n := case when b = 1 then 14 else 7 end
+           + case when extract(isodow from v_day at time zone 'Asia/Bangkok') >= 6 then 6 else 0 end
+           + (d * 7 + b * 3) % 5;
+      for i in 1..n loop
+        h := v_hours[1 + (d * 5 + i * 3 + b) % array_length(v_hours, 1)];
+        v_at := v_day + make_interval(hours => h, mins => (i * 17 + d * 7) % 60);
+        v_session := gen_random_uuid(); v_order := gen_random_uuid(); v_bill := gen_random_uuid();
+        insert into public.table_sessions (id, tenant_id, branch_id, label, guests_adult, status, opened_at, closed_at)
+        values (v_session, v_tenant, v_branch, 'T' || (1 + i % 8), 1 + (i + d) % 4, 'closed', v_at - interval '50 minutes', v_at);
+        insert into public.orders (id, tenant_id, branch_id, session_id, channel, client_created_at, created_at)
+        values (v_order, v_tenant, v_branch, v_session, 'dine_in', v_at - interval '45 minutes', v_at - interval '45 minutes');
+        insert into public.order_items (id, tenant_id, branch_id, order_id, menu_item_id, name, qty, unit_price, station_key, status, created_at)
+        select gen_random_uuid(), v_tenant, v_branch, v_order, mi.id, mi.name, 1 + (i + k + d) % 2, mi.price, mi.station_key,
+               'served', v_at - interval '45 minutes'
+          from generate_series(0, 1 + (i + d) % 3) k
+          join public.menu_items mi on mi.id = ('e0000000-0000-0000-0000-00000000000' || (1 + (i * 2 + k + d) % 5))::uuid;
+        select sum(qty * unit_price) into v_total from public.order_items where order_id = v_order;
+        insert into public.bills (id, tenant_id, branch_id, session_id, status, subtotal, vat, total, opened_at, closed_at)
+        values (v_bill, v_tenant, v_branch, v_session, 'paid', v_total, round(v_total * 7 / 107, 2), v_total,
+                v_at - interval '50 minutes', v_at);
+        insert into public.payments (id, tenant_id, branch_id, bill_id, method, amount, status, confirmed_at, created_at)
+        values (gen_random_uuid(), v_tenant, v_branch, v_bill,
+                (array['promptpay','cash','promptpay','card','cash','promptpay','transfer'])[1 + (i + d) % 7]::public.payment_method,
+                v_total, 'confirmed', v_at, v_at);
+      end loop;
+    end loop;
+  end loop;
+end $$;
+
 -- Tax details for full tax invoices (demo values; the tax id passes the check digit).
 update public.tenants set legal_name = 'บริษัท ครัวบ้านสวน จำกัด', tax_id = '0105555123450'
  where id = 'b0000000-0000-0000-0000-000000000001';

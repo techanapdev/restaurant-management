@@ -21,7 +21,9 @@ describe('media', () => {
     expect(() => imagePath('menu', { tenantId: 't' }, 'x')).toThrow();
   });
   it('makes initials', () => {
-    expect(initials('สมชาย ใจดี')).toBe('สใ');
+    expect(initials('สมชาย ใจดี')).toBe('สจ'); // leading vowels (เ แ โ ใ ไ) are skipped
+    expect(initials('คุณเจ้าของ')).toBe('จ้');
+    expect(initials('ไก่')).toBe('ก่');
     expect(initials('คุณต้น')).toBe('ต้');
     expect(initials('น้องมิว')).toBe('มิ');
     expect(initials('พี่ต้อม')).toBe('ต้');

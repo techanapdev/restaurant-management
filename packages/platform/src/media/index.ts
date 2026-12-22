@@ -65,12 +65,17 @@ const graphemes = (s: string): string[] =>
  * Initials for an avatar without a photo: "สมชาย ใจดี" → "สใ", "คุณต้น" → "ต้",
  * "manager" → "MA".
  */
+/** Thai vowels written before their consonant; an initial uses the consonant instead. */
+const LEADING_VOWEL = /^[เแโใไ]$/;
+const skipLeadingVowel = (g: string[]) => (g.length > 1 && LEADING_VOWEL.test(g[0]!) ? g.slice(1) : g);
+const lead = (word: string) => skipLeadingVowel(graphemes(word))[0]!;
+
 export function initials(name: string | null | undefined): string {
   const raw = (name ?? '').trim();
   const stripped = raw.replace(HONORIFIC, '').trim();
   const words = (stripped || raw).split(/\s+/).filter(Boolean);
   if (words.length === 0) return '?';
-  if (words.length > 1) return (graphemes(words[0]!)[0]! + graphemes(words.at(-1)!)[0]!).toUpperCase();
-  const g = graphemes(words[0]!);
+  if (words.length > 1) return (lead(words[0]!) + lead(words.at(-1)!)).toUpperCase();
+  const g = skipLeadingVowel(graphemes(words[0]!));
   return (/^[a-z]/i.test(words[0]!) ? g.slice(0, 2).join('') : g[0]!).toUpperCase();
 }
