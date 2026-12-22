@@ -1,0 +1,159 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { Button, EmptyState, ErrorNotice, LiveBadge, Skeleton, Toast } from "@/components/ui";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import { useToast } from "@/hooks/use-toast";
+import * as checkoutApi from "./api-client";
+import { useCheckout } from "./hooks/use-checkout";
+import { useLineSelection } from "./hooks/use-line-selection";
+import { printReceipt } from "./lib/receipt";
+import { BillCard } from "./ui/bill-card";
+import { DiscountDialog } from "./ui/discount-dialog";
+import { PaymentPanel } from "./ui/payment-panel";
+import { SplitDialog } from "./ui/split-dialog";
+
+type DialogState = { kind: "split" | "discount"; billId: string } | null;
+
+/** Container for checking out a party: bills, splitting, discounts and payment. */
+export function CheckoutScreen({ tenantId, branchId, sessionId }: { tenantId: string; branchId: string; sessionId: string }) {
+  const { checkout, error, live, busy, run, reload, dismissError } = useCheckout(sessionId, branchId);
+  const selection = useLineSelection();
+  const payKey = useIdempotencyKey();
+  const toast = useToast();
+  const [activeBillId, setActiveBillId] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<DialogState>(null);
+  // Cash change is only known here; kept per bill for the receipt.
+  const [changeByBill, setChangeByBill] = useState<Record<string, number>>({});
+  const floorHref = `/t/${tenantId}/b/${branchId}/floor`;
+
+  if (!checkout) {
+    return error ? <div className="m-6"><ErrorNotice message={error} onRetry={reload} /></div> : <Skeleton className="m-6 h-[70vh]" />;
+  }
+
+  const { session, bills } = checkout;
+  const vatMode = checkout.branch.billing.vatMode ?? "inclusive";
+  const openBills = bills.filter((b) => b.status === "open");
+  const active = openBills.find((b) => b.id === activeBillId) ?? openBills[0];
+  const titleOf = (id: string) => (bills.length > 1 ? `บิล ${bills.findIndex((b) => b.id === id) + 1}/${bills.length}` : "บิล");
+  const dialogBill = dialog ? bills.find((b) => b.id === dialog.billId) : undefined;
+  const closed = session.status === "closed";
+
+  const prepare = () => void run(() => checkoutApi.prepareBill(sessionId));
+
+  async function pay(billId: string, p: { method: "cash" | "promptpay" | "card" | "transfer"; amount: number; reference: string | null; change: number }) {
+    // Same bill, method and amount → same id: a retry after a timeout can't charge twice.
+    const id = payKey.keyFor(`${billId}|${p.method}|${p.amount}`);
+    const result = await run(() => checkoutApi.recordPayment(billId, { id, method: p.method, amount: p.amount, reference: p.reference }));
+    if (!result) return; // error is shown; the id is kept for a retry
+    payKey.settle();
+    if (p.method === "cash") setChangeByBill((m) => ({ ...m, [billId]: (m[billId] ?? 0) + p.change }));
+    toast.show(result.status === "pending" ? "บันทึกแล้ว รอยืนยันว่าได้รับเงิน" : result.billStatus === "paid" ? "ชำระครบแล้ว" : "รับชำระแล้ว");
+  }
+
+  return (
+    <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[1fr_420px]">
+      <section className="flex min-h-0 flex-col gap-4 overflow-hidden p-4">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link href={floorHref} className="rounded-lg px-2 py-1 text-sm text-amber-800 ring-1 ring-amber-300 hover:bg-amber-50">← ผังโต๊ะ</Link>
+            <h1 className="text-lg font-semibold">เช็กบิล · โต๊ะ {session.label}</h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <LiveBadge state={live} />
+            {session.status === "billing" && (
+              <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => checkoutApi.reopenSession(sessionId))}>
+                กลับไปสั่งเพิ่ม
+              </Button>
+            )}
+          </div>
+        </header>
+
+        {error && <ErrorNotice message={error} onRetry={dismissError} />}
+
+        {closed && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 p-4 text-emerald-900">
+            <span className="font-medium">ชำระครบแล้ว ปิดโต๊ะ {session.label} เรียบร้อย</span>
+            <Link href={floorHref} className="font-medium underline">กลับผังโต๊ะ</Link>
+          </div>
+        )}
+
+        {!closed && checkout.unbilledCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-900 p-4 text-white">
+            <span>{bills.length === 0 ? "ยังไม่ได้ออกบิล" : `มี ${checkout.unbilledCount} รายการใหม่ที่ยังไม่อยู่ในบิล`}</span>
+            <Button variant="secondary" disabled={busy} onClick={prepare}>{bills.length === 0 ? "ออกบิล" : "เพิ่มเข้าบิล"}</Button>
+          </div>
+        )}
+
+        {selection.billId && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-100 p-3 text-amber-900">
+            <span>เลือกรายการที่จะแยกไปบิลใหม่ ({selection.picked.size})</span>
+            <span className="flex gap-2">
+              <Button size="sm" variant="secondary" onClick={selection.cancel}>ยกเลิก</Button>
+              <Button size="sm" disabled={busy || selection.picked.size === 0} onClick={() => {
+                const billId = selection.billId!;
+                const lines = [...selection.picked].map(([lineId, qty]) => ({ lineId, qty }));
+                selection.cancel();
+                void run(() => checkoutApi.moveLines(billId, lines)).then((r) => r && setActiveBillId(r.id));
+              }}>แยกเป็นบิลใหม่</Button>
+            </span>
+          </div>
+        )}
+
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-4">
+          {bills.length === 0 && !checkout.unbilledCount && <EmptyState title="ยังไม่มีรายการให้เช็กบิล" />}
+          <div className="grid gap-4 xl:grid-cols-2">
+            {bills.map((bill) => (
+              <BillCard
+                key={bill.id}
+                bill={bill}
+                title={titleOf(bill.id)}
+                vatMode={vatMode}
+                active={bill.id === active?.id}
+                picking={selection.billId === bill.id ? selection.picked : null}
+                busy={busy}
+                canMerge={openBills.length > 1 && bill.id !== openBills[0]?.id}
+                onPick={(line, qty) => selection.set(line.id, qty)}
+                onSelect={() => setActiveBillId(bill.id)}
+                onSplit={() => setDialog({ kind: "split", billId: bill.id })}
+                onStartMove={() => selection.start(bill.id)}
+                onMerge={() => void run(() => checkoutApi.mergeBills(openBills[0]!.id, bill.id))}
+                onDiscount={() => setDialog({ kind: "discount", billId: bill.id })}
+                onPrint={() => void printReceipt(checkout, bill, changeByBill[bill.id])}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <aside className="border-t border-stone-200 bg-white p-4 lg:border-l lg:border-t-0 lg:overflow-y-auto">
+        {active ? (
+          <PaymentPanel
+            key={active.id}
+            bill={active}
+            title={titleOf(active.id)}
+            promptPayId={checkout.branch.promptPayId}
+            busy={busy}
+            onPay={(p) => void pay(active.id, p)}
+            onConfirm={(payment, accept) => void run(() => checkoutApi.confirmPayment(payment.id, accept))}
+          />
+        ) : (
+          <p className="grid h-full place-items-center text-center text-stone-400">
+            {closed ? "ไม่มียอดค้างชำระ" : "ออกบิลเพื่อเริ่มรับชำระ"}
+          </p>
+        )}
+      </aside>
+
+      {dialog?.kind === "split" && dialogBill && (
+        <SplitDialog total={dialogBill.total} busy={busy} onClose={() => setDialog(null)}
+          onSplit={(parts) => { setDialog(null); void run(() => checkoutApi.splitEvenly(dialogBill.id, parts)); }} />
+      )}
+      {dialog?.kind === "discount" && dialogBill && (
+        <DiscountDialog subtotal={dialogBill.subtotal} current={{ amount: dialogBill.discount, reason: dialogBill.discountReason }}
+          busy={busy} onClose={() => setDialog(null)}
+          onSave={(body) => { setDialog(null); void run(() => checkoutApi.setDiscount(dialogBill.id, body)); }} />
+      )}
+      <Toast message={toast.message} />
+    </div>
+  );
+}

@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { useLocalFlag } from "@/hooks/use-local-flag";
 import { formatKitchenTicket, orderRef, routeTickets, type Cart } from "@rm/restaurant";
 import type { PosStation } from "../schema";
-import { printText } from "../lib/print";
+import { printText } from "@/lib/print";
 
 const KEY = "rm-pos:print-tickets";
 

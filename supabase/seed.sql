@@ -36,7 +36,7 @@ values ('b0000000-0000-0000-0000-000000000001', 'ครัวบ้านสว�
 
 insert into public.branches (id, tenant_id, name, code, settings) values
   ('c0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'สาขาสยาม', 'SIAM',
-   '{"billing":{"vatMode":"inclusive","vatRate":0.07,"serviceChargeRate":0},"payTiming":{"dine_in":"after","takeaway":"before"}}'),
+   '{"billing":{"vatMode":"inclusive","vatRate":0.07,"serviceChargeRate":0},"payTiming":{"dine_in":"after","takeaway":"before"},"payment":{"promptPayId":"0812345678"}}'),
   ('c0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'สาขาอารีย์', 'ARI',
    '{"billing":{"vatMode":"inclusive","vatRate":0.07,"serviceChargeRate":0.1}}');
 
@@ -108,6 +108,15 @@ begin
     end if;
   end loop;
 end $$;
+
+-- Buffet: 2 hours, 50 baht per started 15 min overtime after 10 min grace.
+insert into public.buffet_packages (id, tenant_id, name, price_adult, price_child, duration_minutes, rules)
+values ('f2000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'บุฟเฟต์อาหารจานเดียว',
+        299, 159, 120, '{"overtime_fee_per_15min":50,"grace_minutes":10}');
+insert into public.buffet_package_items (tenant_id, package_id, menu_item_id)
+select 'b0000000-0000-0000-0000-000000000001', 'f2000000-0000-0000-0000-000000000001', id
+  from public.menu_items where id in ('e0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000002',
+                                      'e0000000-0000-0000-0000-000000000005');
 
 -- One PromptPay transfer waiting for the cashier to confirm.
 insert into public.bills (id, tenant_id, branch_id, status, subtotal, total)

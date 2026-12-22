@@ -36,12 +36,13 @@ export function formatKitchenTicket(ticket: Ticket, header: TicketHeader, width 
 const COMBINING = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g;
 export const displayWidth = (s: string): number => s.replace(COMBINING, '').length;
 
-function pad(left: string, right: string, width: number): string {
+/** Left and right text on one line of `width` columns. */
+export function pad(left: string, right: string, width: number): string {
   const gap = Math.max(1, width - displayWidth(left) - displayWidth(right));
   return left + ' '.repeat(gap) + right;
 }
 
-function center(s: string, width: number): string {
+export function center(s: string, width: number): string {
   const left = Math.max(0, Math.floor((width - displayWidth(s)) / 2));
   return ' '.repeat(left) + s;
 }

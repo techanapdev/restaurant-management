@@ -14,4 +14,5 @@
 - Local Supabase uses ports 553xx to avoid clashing with other local projects.
 - New HTTP endpoints: `apps/web/src/app/api/v1/**/route.ts` built with `route()` from `src/lib/api/route.ts`,
   calling a service in `src/modules/<feature>/server`. Client code calls them through the module's `api-client.ts`.
-- Orders are written only through `sync_orders` (SECURITY DEFINER); clients have no INSERT on orders/order_items.
+- Orders, table sessions, bills and payments are written only through SECURITY DEFINER functions;
+  clients have no direct writes on those tables. Bill totals mirror `computeBill` (pgTAP checks parity).

@@ -14,6 +14,7 @@ call those rules, and render.
 | `orders` | order sync API for staff devices — built |
 | `floor` | floor plan: seat, add table, merge, close, table QR codes — built |
 | `qr-order` | customer self-ordering from a table QR (public) — built |
+| `checkout` | bills, split/merge, discounts, payments, receipts — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
 | `menu` | brand master, branch overrides, buffet packages |
 | `stock` | recipes, per-branch stock, suppliers, waste |

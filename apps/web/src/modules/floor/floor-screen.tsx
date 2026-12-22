@@ -91,6 +91,7 @@ export function FloorScreen({ tenantId, branchId }: { tenantId: string; branchId
           key={selected.id}
           session={selected}
           posHref={posHref(selected)}
+          checkoutHref={`/t/${tenantId}/b/${branchId}/checkout/${selected.id}`}
           now={now}
           busy={busy}
           onAddTable={() => setMode({ kind: "add", sessionId: selected.id })}

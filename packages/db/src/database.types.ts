@@ -90,6 +90,7 @@ export type Database = {
           bill_id: string
           description: string
           id: string
+          kind: string
           order_item_id: string | null
           qty: number
           tenant_id: string
@@ -100,6 +101,7 @@ export type Database = {
           bill_id: string
           description: string
           id?: string
+          kind?: string
           order_item_id?: string | null
           qty: number
           tenant_id: string
@@ -110,6 +112,7 @@ export type Database = {
           bill_id?: string
           description?: string
           id?: string
+          kind?: string
           order_item_id?: string | null
           qty?: number
           tenant_id?: string
@@ -138,6 +141,7 @@ export type Database = {
           closed_at: string | null
           closed_by: string | null
           discount: number
+          discount_reason: string | null
           id: string
           opened_at: string
           opened_by: string | null
@@ -155,6 +159,7 @@ export type Database = {
           closed_at?: string | null
           closed_by?: string | null
           discount?: number
+          discount_reason?: string | null
           id: string
           opened_at?: string
           opened_by?: string | null
@@ -172,6 +177,7 @@ export type Database = {
           closed_at?: string | null
           closed_by?: string | null
           discount?: number
+          discount_reason?: string | null
           id?: string
           opened_at?: string
           opened_by?: string | null
@@ -1455,6 +1461,10 @@ export type Database = {
         Returns: Json
       }
       close_table_session: { Args: { p_session: string }; Returns: undefined }
+      confirm_payment: {
+        Args: { p_accept: boolean; p_payment: string }
+        Returns: Json
+      }
       create_tenant: {
         Args: {
           p_business_type?: Database["public"]["Enums"]["business_type"]
@@ -1494,9 +1504,17 @@ export type Database = {
         }
         Returns: string
       }
+      merge_bills: {
+        Args: { p_source: string; p_target: string }
+        Returns: undefined
+      }
       merge_table_sessions: {
         Args: { p_source: string; p_target: string }
         Returns: undefined
+      }
+      move_bill_lines: {
+        Args: { p_bill: string; p_moves: Json }
+        Returns: string
       }
       my_access: {
         Args: never
@@ -1521,6 +1539,7 @@ export type Database = {
         Returns: string
       }
       platform_overview: { Args: never; Returns: Json }
+      prepare_session_bill: { Args: { p_session: string }; Returns: string }
       qr_menu: { Args: { p_token: string }; Returns: Json }
       qr_place_order: {
         Args: {
@@ -1533,9 +1552,29 @@ export type Database = {
         Returns: Json
       }
       qr_session_orders: { Args: { p_token: string }; Returns: Json }
+      record_payment: {
+        Args: {
+          p_amount: number
+          p_bill: string
+          p_id: string
+          p_method: Database["public"]["Enums"]["payment_method"]
+          p_reference?: string
+        }
+        Returns: Json
+      }
+      reopen_session: { Args: { p_session: string }; Returns: undefined }
       revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
       rotate_table_qr: { Args: { p_table: string }; Returns: string }
+      session_checkout: { Args: { p_session: string }; Returns: Json }
       session_summary: { Args: { p_session: string }; Returns: Json }
+      set_bill_discount: {
+        Args: { p_amount: number; p_bill: string; p_reason: string }
+        Returns: undefined
+      }
+      split_bill_evenly: {
+        Args: { p_bill: string; p_parts: number }
+        Returns: string[]
+      }
       sync_orders: {
         Args: { p_batch: Json }
         Returns: {

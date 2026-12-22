@@ -46,6 +46,10 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   buffet package), add tables, merge parties, show/print the table's ordering QR, close the table.
 - Customer QR ordering: `/q/<table-qr-token>`. No login; ordering works only while staff have the
   table open, prices come from the server, and orders are rate limited per table.
+- Checkout: `/t/<tenant>/b/<branch>/checkout/<session>` (from the floor plan's "เช็กบิล"). Bill the
+  party (items, buffet per head, overtime), split evenly or by item, merge bills back, discount
+  (managers, with a reason), take cash / card / PromptPay QR / transfer, confirm transfers, print a
+  receipt. The table closes itself when the last bill is paid.
 - Kitchen display: `/t/<tenant>/b/<branch>/kitchen?station=hot`. Live over Supabase Realtime, polls
   every 30 s as a fallback.
 
@@ -66,6 +70,15 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | POST | `/api/v1/table-sessions/:id/merge` | merge another party in |
 | POST | `/api/v1/table-sessions/:id/close` | free the tables |
 | POST | `/api/v1/dining-tables/:id/rotate-qr` | new QR code (old stickers stop working) |
+| GET | `/api/v1/table-sessions/:id/checkout` | the party's bills, lines, payments |
+| POST | `/api/v1/table-sessions/:id/bills` | bill everything not yet billed |
+| POST | `/api/v1/table-sessions/:id/reopen` | back to ordering (drops unpaid bills) |
+| POST | `/api/v1/bills/:id/split` | split evenly into N bills |
+| POST | `/api/v1/bills/:id/move` | move lines (or part of them) to a new bill |
+| POST | `/api/v1/bills/:id/merge` | merge another unpaid bill back in |
+| PUT | `/api/v1/bills/:id/discount` | discount with reason (managers) |
+| POST | `/api/v1/bills/:id/payments` | record a payment (idempotent by id) |
+| POST | `/api/v1/payments/:id/confirm` | confirm / reject a transfer |
 | GET | `/api/v1/qr/:token/menu` | public: menu for the table |
 | GET/POST | `/api/v1/qr/:token/orders` | public: table's orders / place an order |
 

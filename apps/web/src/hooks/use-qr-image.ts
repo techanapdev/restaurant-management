@@ -2,9 +2,6 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
-/** Customer ordering link printed on a table's QR sticker. */
-export const qrOrderUrl = (origin: string, token: string) => `${origin}/q/${token}`;
-
 /** SVG data URL of a QR code for `text`, generated on the device (no third-party service). */
 export function useQrImage(text: string | null) {
   const [image, setImage] = useState<{ text: string; src: string } | null>(null);

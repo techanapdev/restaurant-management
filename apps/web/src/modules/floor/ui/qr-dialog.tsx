@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Button, Dialog } from "@/components/ui";
-import { qrOrderUrl, useQrImage } from "../hooks/use-qr-image";
+import { useQrImage } from "@/hooks/use-qr-image";
+import { qrOrderUrl } from "../lib/qr-url";
 import { printQrSticker } from "../lib/print-qr";
 import type { FloorTable } from "../schema";
 

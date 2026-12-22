@@ -1,0 +1,26 @@
+import { baht, formatReceipt, orderRef } from "@rm/restaurant";
+import { printText } from "@/lib/print";
+import { PAYMENT_LABELS, type Bill, type Checkout } from "../schema";
+
+/** Print a bill's receipt on the device printer (cash change is only known on this device). */
+export function printReceipt(checkout: Checkout, bill: Bill, change?: number) {
+  const text = formatReceipt({
+    shopName: checkout.shopName,
+    branchName: checkout.branch.name,
+    where: `โต๊ะ ${checkout.session.label}`,
+    billRef: orderRef(bill.id),
+    at: new Date(bill.closedAt ?? Date.now()),
+    lines: bill.lines.map((l) => ({ description: l.description, qty: Number(l.qty), amount: baht(l.amount) })),
+    subtotal: baht(bill.subtotal),
+    discount: baht(bill.discount),
+    serviceCharge: baht(bill.serviceCharge),
+    vat: baht(bill.vat),
+    vatMode: checkout.branch.billing.vatMode ?? "inclusive",
+    total: baht(bill.total),
+    payments: bill.payments
+      .filter((p) => p.status === "confirmed")
+      .map((p) => ({ method: PAYMENT_LABELS[p.method], amount: baht(p.amount) })),
+    change: change === undefined ? undefined : baht(change),
+  });
+  return printText(text);
+}

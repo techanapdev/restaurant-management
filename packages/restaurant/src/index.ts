@@ -6,5 +6,7 @@ export * from './kitchen';
 export * from './ticket';
 export * from './cart';
 export * from './tables';
+export * from './checkout';
+export * from './promptpay';
 export * from './ids';
 export * from './offline';

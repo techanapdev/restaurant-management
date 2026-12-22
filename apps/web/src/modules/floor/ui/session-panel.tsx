@@ -10,6 +10,7 @@ import { GuestFields } from "./guest-fields";
 export interface SessionPanelProps {
   session: FloorSession;
   posHref: string;
+  checkoutHref: string;
   now: Date;
   busy: boolean;
   onAddTable: () => void;
@@ -21,7 +22,7 @@ export interface SessionPanelProps {
 }
 
 /** Details and actions for the selected party. */
-export function SessionPanel({ session, posHref, now, busy, onAddTable, onMerge, onShowQr, onSaveGuests, onClose, onDismiss }: SessionPanelProps) {
+export function SessionPanel({ session, posHref, checkoutHref, now, busy, onAddTable, onMerge, onShowQr, onSaveGuests, onClose, onDismiss }: SessionPanelProps) {
   const [editing, setEditing] = useState(false);
   const [guests, setGuests] = useState({ guestsAdult: session.guestsAdult, guestsChild: session.guestsChild });
   const [confirmClose, setConfirmClose] = useState(false);
@@ -46,9 +47,14 @@ export function SessionPanel({ session, posHref, now, busy, onAddTable, onMerge,
         <Fact label="ยอด" value={thb(session.amount)} />
       </dl>
 
-      <Link href={posHref} className="inline-flex h-12 items-center justify-center rounded-lg bg-amber-700 text-lg font-medium text-white hover:bg-amber-800">
-        สั่งอาหาร
-      </Link>
+      <div className="grid grid-cols-2 gap-2">
+        <Link href={posHref} className="inline-flex h-12 items-center justify-center rounded-lg bg-amber-700 text-lg font-medium text-white hover:bg-amber-800">
+          สั่งอาหาร
+        </Link>
+        <Link href={checkoutHref} className="inline-flex h-12 items-center justify-center rounded-lg bg-stone-900 text-lg font-medium text-white hover:bg-stone-800">
+          เช็กบิล
+        </Link>
+      </div>
 
       {editing ? (
         <div className="space-y-3 rounded-lg p-3 ring-1 ring-stone-200">
@@ -78,14 +84,14 @@ export function SessionPanel({ session, posHref, now, busy, onAddTable, onMerge,
       <div className="mt-auto">
         {confirmClose ? (
           <div className="space-y-2 rounded-lg bg-red-50 p-3 text-sm">
-            <p>ปิดโต๊ะ {session.label}? ลูกค้าจะสั่งผ่าน QR ไม่ได้อีก</p>
+            <p>ปิดโต๊ะ {session.label} โดยไม่เก็บเงิน? ใช้เมื่อลูกค้าไม่ได้สั่งอะไร (ถ้ามีรายการ ระบบจะให้เช็กบิลก่อน)</p>
             <div className="flex gap-2">
               <Button variant="secondary" onClick={() => setConfirmClose(false)}>ยกเลิก</Button>
               <Button variant="danger" disabled={busy} onClick={onClose}>ยืนยันปิดโต๊ะ</Button>
             </div>
           </div>
         ) : (
-          <Button variant="ghost" className="w-full text-red-700" onClick={() => setConfirmClose(true)}>ปิดโต๊ะ</Button>
+          <Button variant="ghost" className="w-full text-red-700" onClick={() => setConfirmClose(true)}>ปิดโต๊ะ (ไม่มีรายการ)</Button>
         )}
       </div>
     </aside>

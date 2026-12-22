@@ -52,7 +52,11 @@ src/modules/<feature>/
 - Authorization lives in Postgres (RLS + `SECURITY DEFINER` functions with explicit checks).
   TypeScript permission checks are for showing/hiding UI only.
 - Shared building blocks: `src/hooks/use-live-query.ts` (load + Realtime + polling),
-  `src/lib/api/access.ts` (`assertBranchAccess`). Modules never import another module's
+  `use-action-runner.ts` (one change at a time, errors, reload), `use-idempotency-key.ts`
+  (same id for a retried write), `src/lib/api/access.ts` (`assertBranchAccess`), `src/lib/print.ts`.
+- Money writes (orders, bills, payments) go only through database functions that recompute
+  amounts server-side; clients have no INSERT/UPDATE on those tables. Every money write carries a
+  client-generated id so retries are no-ops. Modules never import another module's
   `server/` or `ui/` internals; shared pieces move to `lib/`, `hooks/` or `components/ui`.
 - Services use the request-scoped Supabase client (acts as the user). There is no
   service-role key in the web app.
