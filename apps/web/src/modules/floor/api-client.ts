@@ -1,5 +1,5 @@
 import { api } from "@/lib/api/client";
-import type { Floor, OpenSessionBody, UpdateGuestsBody } from "./schema";
+import type { CreateAreaBody, Floor, OpenSessionBody, SaveAreaBody, UpdateGuestsBody } from "./schema";
 
 type Ref = { id: string };
 
@@ -21,3 +21,11 @@ export const closeSession = (sessionId: string) => api<Ref>(`/table-sessions/${s
 
 export const rotateTableQr = (tableId: string) =>
   api<{ qrToken: string }>(`/dining-tables/${tableId}/rotate-qr`, { method: "POST" });
+
+export const createArea = (branchId: string, body: CreateAreaBody) =>
+  api<Ref>(`/branches/${branchId}/floor-areas`, { method: "POST", body });
+
+export const saveArea = (areaId: string, body: SaveAreaBody) =>
+  api<{ id: string; version: number }>(`/floor-areas/${areaId}`, { method: "PUT", body });
+
+export const deleteArea = (areaId: string) => api<Ref>(`/floor-areas/${areaId}`, { method: "DELETE" });

@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Skeleton } from "@/components/ui";
-import { requirePermission } from "@/lib/dal";
+import { can } from "@rm/platform/rbac";
+import { getAccess, requirePermission } from "@/lib/dal";
 import { FloorScreen } from "@/modules/floor/floor-screen";
 
 export const metadata: Metadata = { title: "ผังโต๊ะ" };
@@ -19,5 +20,6 @@ export default function FloorPage({ params }: Props) {
 async function Floor({ params }: { params: Props["params"] }) {
   const { tenantId, branchId } = await params;
   await requirePermission("table.read", { tenantId, branchId });
-  return <FloorScreen tenantId={tenantId} branchId={branchId} />;
+  const canEditLayout = can((await getAccess()).scopes, "table.manage", { tenantId, branchId });
+  return <FloorScreen tenantId={tenantId} branchId={branchId} canEditLayout={canEditLayout} />;
 }

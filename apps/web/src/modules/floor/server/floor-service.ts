@@ -3,7 +3,7 @@ import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unwrap } from "@/lib/api/route";
 import { assertBranchAccess } from "@/lib/api/access";
-import type { Floor, OpenSessionBody, UpdateGuestsBody } from "../schema";
+import type { CreateAreaBody, Floor, OpenSessionBody, SaveAreaBody, UpdateGuestsBody } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -60,4 +60,30 @@ export async function closeSession(db: Db, sessionId: string) {
 export async function rotateTableQr(db: Db, tableId: string) {
   const qrToken = unwrap(await db.rpc("rotate_table_qr", { p_table: tableId }));
   return { qrToken };
+}
+
+// --- Floor plan ---------------------------------------------------------------
+
+export async function createArea(db: Db, branchId: string, body: CreateAreaBody) {
+  return unwrap(
+    await db.rpc("create_floor_area", { p_branch: branchId, p_name: body.name, p_width: body.width, p_height: body.height }),
+  ) as unknown as { id: string };
+}
+
+/** Replace an area's drawing; 409 when someone saved it since `body.version`. */
+export async function saveArea(db: Db, areaId: string, body: SaveAreaBody) {
+  const { version, elements, tables, ...area } = body;
+  return unwrap(
+    await db.rpc("save_floor_area", {
+      p_area: areaId,
+      p_version: version,
+      p_area_data: area,
+      p_elements: elements,
+      p_tables: tables,
+    }),
+  ) as unknown as { id: string; version: number };
+}
+
+export async function deleteArea(db: Db, areaId: string) {
+  return unwrap(await db.rpc("delete_floor_area", { p_area: areaId })) as unknown as { id: string };
 }

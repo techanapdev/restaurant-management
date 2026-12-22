@@ -69,6 +69,38 @@ insert into public.kitchen_stations (tenant_id, branch_id, key, name, output, pr
 insert into public.dining_tables (tenant_id, branch_id, label, zone, seats)
 select 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'T' || n, case when n <= 6 then 'ในร้าน' else 'ระเบียง' end, 4
   from generate_series(1, 10) n;
+-- Siam's floor plan, drawn to scale in cm: dining room on the left, terrace on the right.
+insert into public.floor_areas (id, tenant_id, branch_id, name, width_cm, height_cm)
+values ('f3000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001',
+        'c0000000-0000-0000-0000-000000000001', 'ชั้น 1', 1600, 1000);
+insert into public.floor_elements (tenant_id, branch_id, area_id, kind, label, color, x, y, w, h, rotation, sort)
+select 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
+       'f3000000-0000-0000-0000-000000000001', kind::public.floor_element_kind, label, color, x, y, w, h, rotation,
+       row_number() over ()
+  from (values
+    ('zone',     'ในร้าน',     '#fef3c7',  550,  500, 1100, 1000, 0),
+    ('zone',     'ระเบียง',    '#dcfce7', 1350,  500,  500, 1000, 0),
+    ('kitchen',  'ครัว',        null,      250,  120,  500,  240, 0),
+    ('bar',      'บาร์น้ำ',     null,      680,   80,  220,  120, 0),
+    ('restroom', 'ห้องน้ำ',     null,      980,  120,  200,  240, 0),
+    ('counter',  'แคชเชียร์',  null,      850,  900,  260,   80, 0),
+    ('door',     'ทางเข้า',    null,      500,  995,  160,   10, 0),
+    ('window',   null,          null,     1100,  450,   12,  700, 0),
+    ('door',     null,          null,     1100,  880,   12,  120, 0),
+    ('plant',    null,          null,     1560,   40,   60,   60, 0),
+    ('plant',    null,          null,     1560,  960,   60,   60, 0)
+  ) as v(kind, label, color, x, y, w, h, rotation);
+update public.dining_tables t
+   set area_id = 'f3000000-0000-0000-0000-000000000001',
+       layout = case when n <= 6
+         then jsonb_build_object('shape', 'rect', 'x', 200 + ((n - 1) % 3) * 260, 'y', 450 + ((n - 1) / 3) * 250,
+                                 'w', 120, 'h', 80, 'rotation', 0)
+         else jsonb_build_object('shape', 'round', 'x', 1240 + ((n - 7) % 2) * 220, 'y', 250 + ((n - 7) / 2) * 350,
+                                 'w', 90, 'h', 90, 'rotation', 0) end
+  from (select id, substr(label, 2)::int as n from public.dining_tables
+         where branch_id = 'c0000000-0000-0000-0000-000000000001') x
+ where t.id = x.id;
+
 insert into public.dining_tables (tenant_id, branch_id, label, zone, seats)
 select 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'T' || n, null, 4
   from generate_series(1, 8) n;

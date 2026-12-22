@@ -2,13 +2,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { IDLE, floorTap, type FloorMode } from "@rm/restaurant";
-import { Button, ErrorNotice, LiveBadge, Skeleton } from "@/components/ui";
+import { Button, ErrorNotice, LiveBadge, PillTabs, Skeleton } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
 import * as floorApi from "./api-client";
 import { useFloor } from "./hooks/use-floor";
 import type { FloorTable } from "./schema";
 import { CounterStrip } from "./ui/counter-strip";
 import { FloorGrid } from "./ui/floor-grid";
+import { LiveFloorPlan } from "./ui/plan/live-floor-plan";
+import { placedTable } from "./lib/plan";
 import { QrDialog } from "./ui/qr-dialog";
 import { SeatDialog } from "./ui/seat-dialog";
 import { SessionPanel } from "./ui/session-panel";
@@ -20,12 +22,19 @@ const HINTS: Record<Exclude<FloorMode["kind"], "idle">, string> = {
 };
 
 /** Container for the floor plan: who sits where, seat / merge / add / close. */
-export function FloorScreen({ tenantId, branchId }: { tenantId: string; branchId: string }) {
+export function FloorScreen({ tenantId, branchId, canEditLayout }: {
+  tenantId: string;
+  branchId: string;
+  /** Show the link to the floor plan editor (table.manage). */
+  canEditLayout: boolean;
+}) {
   const { floor, sessions, error, live, busy, run, reload, dismissError } = useFloor(branchId);
   const now = new Date(useNow());
   const [mode, setMode] = useState<FloorMode>(IDLE);
   const [seating, setSeating] = useState(false);
   const [qrFor, setQrFor] = useState<string | null>(null);
+  // Which area's plan to show; "list" = the plain grid of all tables.
+  const [view, setView] = useState<string | null>(null);
 
   if (!floor) {
     return error ? <div className="m-6"><ErrorNotice message={error} onRetry={reload} /></div> : <Skeleton className="m-6 h-[70vh]" />;
@@ -54,6 +63,11 @@ export function FloorScreen({ tenantId, branchId }: { tenantId: string; branchId
     : mode.kind === "merge" ? t.sessionId === null || t.sessionId === mode.targetId
     : false;
 
+  const areas = floor.areas;
+  const currentView = view ?? areas[0]?.id ?? "list";
+  const area = areas.find((a) => a.id === currentView);
+  const unplaced = floor.tables.filter((t) => !placedTable(t));
+
   const seatTables = mode.kind === "seat" ? mode.tableIds.flatMap((id) => tableById.get(id) ?? []) : [];
 
   return (
@@ -64,6 +78,9 @@ export function FloorScreen({ tenantId, branchId }: { tenantId: string; branchId
           <div className="flex items-center gap-3">
             <span className="text-sm text-stone-500">{floor.tables.filter((t) => t.sessionId).length}/{floor.tables.length} โต๊ะมีลูกค้า</span>
             <LiveBadge state={live} />
+            {canEditLayout && (
+              <Link href={`/t/${tenantId}/b/${branchId}/floor/layout`} className="rounded-lg px-3 py-1.5 text-sm text-stone-700 ring-1 ring-stone-300 hover:bg-stone-100">แก้ผังร้าน</Link>
+            )}
             <Link href={`/t/${tenantId}/b/${branchId}/pos`} className="rounded-lg bg-amber-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-800">POS กลับบ้าน</Link>
           </div>
         </header>
@@ -82,12 +99,36 @@ export function FloorScreen({ tenantId, branchId }: { tenantId: string; branchId
           </div>
         )}
 
+        {areas.length > 0 && (
+          <PillTabs
+            label="พื้นที่"
+            options={[...areas.map((a) => ({ value: a.id, label: a.name })), { value: "list", label: "รายการโต๊ะ" }]}
+            value={currentView}
+            onChange={setView}
+          />
+        )}
+
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-4">
           <CounterStrip
             sessions={floor.sessions.filter((s) => s.tableIds.length === 0)}
             checkoutHref={(s) => `/t/${tenantId}/b/${branchId}/checkout/${s.id}?bill=1`}
           />
-          <FloorGrid tables={floor.tables} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} />
+          {area ? (
+            <>
+              <div className="h-[min(70vh,calc(100dvh-14rem))] rounded-xl bg-white p-2 ring-1 ring-stone-200">
+                <LiveFloorPlan area={area} tables={floor.tables} sessions={sessions} now={now}
+                  isSelected={isSelected} isDisabled={isDisabled} onTap={tap} />
+              </div>
+              {unplaced.length > 0 && (
+                <section aria-label="ยังไม่ได้วางในผัง">
+                  <h2 className="mb-2 text-sm font-medium text-stone-500">ยังไม่ได้วางในผัง</h2>
+                  <FloorGrid tables={unplaced} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} />
+                </section>
+              )}
+            </>
+          ) : (
+            <FloorGrid tables={floor.tables} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} />
+          )}
         </div>
       </section>
 

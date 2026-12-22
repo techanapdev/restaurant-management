@@ -9,5 +9,6 @@ export * from './tables';
 export * from './checkout';
 export * from './promptpay';
 export * from './tax-invoice';
+export * from './floor-plan';
 export * from './ids';
 export * from './offline';

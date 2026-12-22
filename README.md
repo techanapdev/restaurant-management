@@ -44,6 +44,12 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   to skip the print dialog).
 - Floor plan: `/t/<tenant>/b/<branch>/floor`. Seat a party at one or more tables (optionally a
   buffet package), add tables, merge parties, show/print the table's ordering QR, close the table.
+- Floor plan editor: `/t/<tenant>/b/<branch>/floor/layout` ("แก้ผังร้าน", needs `table.manage`).
+  Draw each area (floor, terrace) to scale in cm; place tables (rect / round / booth, any rotation),
+  coloured zones and fixtures (walls, doors, kitchen, bar, counter, ...). Drag to move, corner handle
+  to resize; arrows nudge 10 cm, R rotates, ⌘Z undo, ⌘D duplicate. Saving sends the version it
+  started from (someone else saved first → 409, reload). A table's zone is derived from where it
+  stands. The floor plan shows the drawing with live table status; unplaced tables stay listed.
 - Customer QR ordering: `/q/<table-qr-token>`. No login; ordering works only while staff have the
   table open, prices come from the server, and orders are rate limited per table.
 - Takeaway: on the POS, "ส่งและชำระเงิน" sends the order and opens checkout; "ส่ง (จ่ายทีหลัง)"
@@ -70,7 +76,9 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | GET | `/api/v1/branches/:id/kitchen-items?station=` | open kitchen work |
 | POST | `/api/v1/orders/sync` | idempotent upload of queued orders |
 | PATCH | `/api/v1/order-items/:id` | kitchen bump / void |
-| GET | `/api/v1/branches/:id/floor` | tables, open parties, buffet packages |
+| GET | `/api/v1/branches/:id/floor` | tables, open parties, buffet packages, floor areas |
+| POST | `/api/v1/branches/:id/floor-areas` | Add an area to the floor plan |
+| PUT/DELETE | `/api/v1/floor-areas/:id` | Save an area's whole drawing (with version) / delete it |
 | POST | `/api/v1/branches/:id/table-sessions` | seat a party |
 | PATCH | `/api/v1/table-sessions/:id` | guest counts |
 | POST | `/api/v1/table-sessions/:id/tables` | add a table to the party |

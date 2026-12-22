@@ -344,6 +344,7 @@ export type Database = {
       dining_tables: {
         Row: {
           active: boolean
+          area_id: string | null
           branch_id: string
           created_at: string
           id: string
@@ -356,6 +357,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          area_id?: string | null
           branch_id: string
           created_at?: string
           id?: string
@@ -368,6 +370,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          area_id?: string | null
           branch_id?: string
           created_at?: string
           id?: string
@@ -380,7 +383,124 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "dining_tables_area_id_branch_id_fkey"
+            columns: ["area_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "floor_areas"
+            referencedColumns: ["id", "branch_id"]
+          },
+          {
             foreignKeyName: "dining_tables_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      floor_areas: {
+        Row: {
+          branch_id: string
+          created_at: string
+          height_cm: number
+          id: string
+          name: string
+          sort: number
+          tenant_id: string
+          updated_at: string
+          version: number
+          width_cm: number
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          height_cm: number
+          id?: string
+          name: string
+          sort?: number
+          tenant_id: string
+          updated_at?: string
+          version?: number
+          width_cm: number
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          height_cm?: number
+          id?: string
+          name?: string
+          sort?: number
+          tenant_id?: string
+          updated_at?: string
+          version?: number
+          width_cm?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "floor_areas_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      floor_elements: {
+        Row: {
+          area_id: string
+          branch_id: string
+          color: string | null
+          h: number
+          id: string
+          kind: Database["public"]["Enums"]["floor_element_kind"]
+          label: string | null
+          rotation: number
+          sort: number
+          tenant_id: string
+          w: number
+          x: number
+          y: number
+        }
+        Insert: {
+          area_id: string
+          branch_id: string
+          color?: string | null
+          h: number
+          id?: string
+          kind: Database["public"]["Enums"]["floor_element_kind"]
+          label?: string | null
+          rotation?: number
+          sort?: number
+          tenant_id: string
+          w: number
+          x: number
+          y: number
+        }
+        Update: {
+          area_id?: string
+          branch_id?: string
+          color?: string | null
+          h?: number
+          id?: string
+          kind?: Database["public"]["Enums"]["floor_element_kind"]
+          label?: string | null
+          rotation?: number
+          sort?: number
+          tenant_id?: string
+          w?: number
+          x?: number
+          y?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "floor_elements_area_id_branch_id_fkey"
+            columns: ["area_id", "branch_id"]
+            isOneToOne: false
+            referencedRelation: "floor_areas"
+            referencedColumns: ["id", "branch_id"]
+          },
+          {
+            foreignKeyName: "floor_elements_branch_id_tenant_id_fkey"
             columns: ["branch_id", "tenant_id"]
             isOneToOne: false
             referencedRelation: "branches"
@@ -1566,6 +1686,15 @@ export type Database = {
         Args: { p_accept: boolean; p_payment: string }
         Returns: Json
       }
+      create_floor_area: {
+        Args: {
+          p_branch: string
+          p_height: number
+          p_name: string
+          p_width: number
+        }
+        Returns: Json
+      }
       create_tenant: {
         Args: {
           p_business_type?: Database["public"]["Enums"]["business_type"]
@@ -1582,6 +1711,7 @@ export type Database = {
         Args: { p_approve: boolean; p_request: string }
         Returns: undefined
       }
+      delete_floor_area: { Args: { p_area: string }; Returns: Json }
       grant_support_access: {
         Args: {
           p_expires_at: string
@@ -1670,6 +1800,16 @@ export type Database = {
       reopen_session: { Args: { p_session: string }; Returns: undefined }
       revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
       rotate_table_qr: { Args: { p_table: string }; Returns: string }
+      save_floor_area: {
+        Args: {
+          p_area: string
+          p_area_data: Json
+          p_elements: Json
+          p_tables: Json
+          p_version: number
+        }
+        Returns: Json
+      }
       session_checkout: { Args: { p_session: string }; Returns: Json }
       session_summary: { Args: { p_session: string }; Returns: Json }
       set_bill_discount: {
@@ -1701,6 +1841,18 @@ export type Database = {
       assignment_kind: "permanent" | "loan"
       bill_status: "open" | "paid" | "voided"
       business_type: "cafe" | "made_to_order" | "shabu" | "other"
+      floor_element_kind:
+        | "zone"
+        | "wall"
+        | "door"
+        | "window"
+        | "counter"
+        | "kitchen"
+        | "bar"
+        | "restroom"
+        | "stairs"
+        | "plant"
+        | "label"
       order_channel: "dine_in" | "takeaway" | "qr" | "line" | "delivery"
       order_item_status:
         | "pending"
@@ -1853,6 +2005,19 @@ export const Constants = {
       assignment_kind: ["permanent", "loan"],
       bill_status: ["open", "paid", "voided"],
       business_type: ["cafe", "made_to_order", "shabu", "other"],
+      floor_element_kind: [
+        "zone",
+        "wall",
+        "door",
+        "window",
+        "counter",
+        "kitchen",
+        "bar",
+        "restroom",
+        "stairs",
+        "plant",
+        "label",
+      ],
       order_channel: ["dine_in", "takeaway", "qr", "line", "delivery"],
       order_item_status: [
         "pending",

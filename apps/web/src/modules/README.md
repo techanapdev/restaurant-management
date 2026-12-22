@@ -12,7 +12,7 @@ call those rules, and render.
 | `qr-order` | customer self-order by table QR / LIFF |
 | `kitchen` | station screens over Supabase Realtime — built |
 | `orders` | order sync API for staff devices — built |
-| `floor` | floor plan: seat, add table, merge, close, table QR codes — built |
+| `floor` | floor plan: seat, add table, merge, close, table QR codes; to-scale layout editor (areas, zones, fixtures) — built |
 | `qr-order` | customer self-ordering from a table QR (public) — built |
 | `checkout` | bills, split/merge, discounts, payments, receipts — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
