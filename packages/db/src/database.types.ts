@@ -341,6 +341,47 @@ export type Database = {
           },
         ]
       }
+      customers: {
+        Row: {
+          display_name: string | null
+          first_seen_at: string
+          id: string
+          last_seen_at: string
+          line_user_id: string | null
+          phone: string | null
+          picture_url: string | null
+          tenant_id: string
+        }
+        Insert: {
+          display_name?: string | null
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          line_user_id?: string | null
+          phone?: string | null
+          picture_url?: string | null
+          tenant_id: string
+        }
+        Update: {
+          display_name?: string | null
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          line_user_id?: string | null
+          phone?: string | null
+          picture_url?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dining_tables: {
         Row: {
           active: boolean
@@ -644,6 +685,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          image_path: string | null
           image_url: string | null
           name: string
           price: number
@@ -659,6 +701,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          image_path?: string | null
           image_url?: string | null
           name: string
           price: number
@@ -674,6 +717,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          image_path?: string | null
           image_url?: string | null
           name?: string
           price?: number
@@ -1026,6 +1070,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_path: string | null
           created_at: string
           display_name: string | null
           phone: string | null
@@ -1033,6 +1078,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          avatar_path?: string | null
           created_at?: string
           display_name?: string | null
           phone?: string | null
@@ -1040,6 +1086,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          avatar_path?: string | null
           created_at?: string
           display_name?: string | null
           phone?: string | null
@@ -1569,6 +1616,7 @@ export type Database = {
           created_at: string
           id: string
           legal_name: string | null
+          line_login_channel_id: string | null
           managed_by: Database["public"]["Enums"]["tenant_manager"]
           name: string
           owner_user_id: string | null
@@ -1587,6 +1635,7 @@ export type Database = {
           created_at?: string
           id?: string
           legal_name?: string | null
+          line_login_channel_id?: string | null
           managed_by?: Database["public"]["Enums"]["tenant_manager"]
           name: string
           owner_user_id?: string | null
@@ -1605,6 +1654,7 @@ export type Database = {
           created_at?: string
           id?: string
           legal_name?: string | null
+          line_login_channel_id?: string | null
           managed_by?: Database["public"]["Enums"]["tenant_manager"]
           name?: string
           owner_user_id?: string | null
@@ -1643,6 +1693,7 @@ export type Database = {
           branch_id: string | null
           category_id: string | null
           description: string | null
+          image_path: string | null
           image_url: string | null
           menu_item_id: string | null
           name: string | null
@@ -1835,6 +1886,15 @@ export type Database = {
           p_session: string
         }
         Returns: undefined
+      }
+      upsert_line_customer: {
+        Args: {
+          p_line_user_id: string
+          p_name: string
+          p_picture_url?: string
+          p_tenant: string
+        }
+        Returns: Json
       }
     }
     Enums: {

@@ -18,10 +18,16 @@ export function MenuGrid({ items, onAdd }: MenuGridProps) {
           <button
             type="button"
             onClick={() => onAdd(item)}
-            className="flex h-24 w-full flex-col justify-between rounded-xl bg-white p-3 text-left ring-1 ring-stone-200 transition hover:ring-amber-500 active:scale-[0.98]"
+            className="flex h-24 w-full items-stretch gap-3 overflow-hidden rounded-xl bg-white text-left ring-1 ring-stone-200 transition hover:ring-amber-500 active:scale-[0.98]"
           >
-            <span className="line-clamp-2 font-medium">{item.name}</span>
-            <span className="text-sm tabular-nums text-stone-600">{thb(item.price)}</span>
+            {item.imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- resized WebP from Storage (or the shop's own link)
+              <img src={item.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-24 shrink-0 object-cover" />
+            )}
+            <span className="flex min-w-0 flex-1 flex-col justify-between py-3 pr-3 first:pl-3">
+              <span className="line-clamp-2 font-medium">{item.name}</span>
+              <span className="text-sm tabular-nums text-stone-600">{thb(item.price)}</span>
+            </span>
           </button>
         </li>
       ))}

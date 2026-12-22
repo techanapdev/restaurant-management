@@ -2,6 +2,7 @@ import "server-only";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unwrap } from "@/lib/api/route";
+import { menuItemImage } from "@/lib/images/urls";
 import type { PlaceQrOrderBody, QrMenu, QrOrderLine } from "../schema";
 
 type Db = SupabaseClient<Database>;
@@ -13,7 +14,14 @@ type Db = SupabaseClient<Database>;
  */
 
 export async function getQrMenu(db: Db, token: string): Promise<QrMenu> {
-  return unwrap(await db.rpc("qr_menu", { p_token: token })) as unknown as QrMenu;
+  const menu = unwrap(await db.rpc("qr_menu", { p_token: token })) as unknown as Omit<QrMenu, "items"> & {
+    items: Array<QrMenu["items"][number] & { imagePath: string | null }>;
+  };
+  // Uploaded photos are stored as paths; customers get a link.
+  return {
+    ...menu,
+    items: menu.items.map(({ imagePath, ...i }) => ({ ...i, imageUrl: menuItemImage({ image_path: imagePath, image_url: i.imageUrl }) })),
+  };
 }
 
 export async function getQrOrders(db: Db, token: string): Promise<QrOrderLine[]> {

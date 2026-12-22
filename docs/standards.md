@@ -58,8 +58,16 @@ src/modules/<feature>/
   amounts server-side; clients have no INSERT/UPDATE on those tables. Every money write carries a
   client-generated id so retries are no-ops. Modules never import another module's
   `server/` or `ui/` internals; shared pieces move to `lib/`, `hooks/` or `components/ui`.
-- Services use the request-scoped Supabase client (acts as the user). There is no
-  service-role key in the web app.
+- Services use the request-scoped Supabase client (acts as the user). The service-role
+  client (`src/lib/supabase/admin.ts`, `SUPABASE_SECRET_KEY`) is only for writes that follow
+  a verification done outside Supabase Auth, and every use is listed here:
+  `modules/members/server/line-login.ts` (after LINE has verified the customer's ID token).
+- Images: resized in the browser to WebP (`lib/images/upload.ts`, limits in
+  `@rm/platform/media`) and uploaded straight to Storage, where bucket policies check the
+  owner folder (`<tenant>/<item>/…`, `<user>/…`). Tables store the storage path, never a
+  URL; services turn paths into links (public bucket) or signed links (private bucket).
+  Every upload gets a new file name; the replaced file is deleted. External images are
+  accepted only from known hosts (LINE's CDN for customer pictures).
 - Never trust the device for money: prices, buffet inclusion and `placed_by` are decided by
   the database (`sync_orders`).
 - Validate every input at the boundary (zod). Cap lengths and batch sizes.

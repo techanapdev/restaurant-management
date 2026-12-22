@@ -16,7 +16,9 @@ call those rules, and render.
 | `qr-order` | customer self-ordering from a table QR (public) — built |
 | `checkout` | bills, split/merge, discounts, payments, receipts — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
-| `menu` | brand master, branch overrides, buffet packages |
+| `menu` | menu photos (upload, replace, remove; shown in POS and QR) — built; brand master, branch overrides, buffet packages |
+| `profile` | the signed-in user's name and photo — built |
+| `members` | customers (LINE login verified server-side, LINE picture) — list built |
 | `stock` | recipes, per-branch stock, suppliers, waste |
 | `staff` | invitations, assignments, transfers, loans, shifts |
 | `reports` | sales reports, daily close |

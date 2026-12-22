@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { tenantsOf } from "@rm/platform/rbac";
 import { getAccess, getUser } from "@/lib/dal";
+import { createClient } from "@/lib/supabase/server";
+import { getMyProfile } from "@/modules/profile/server/profile-service";
+import { Avatar } from "./ui/avatar";
 import { signOut } from "@/app/login/actions";
 
 export async function Header() {
   const [user, { scopes, platformRole }] = await Promise.all([getUser(), getAccess()]);
+  const profile = await getMyProfile(await createClient(), user);
   const tenants = tenantsOf(scopes);
   return (
     <header className="border-b border-stone-200 bg-white">
@@ -22,7 +26,10 @@ export async function Header() {
           ))}
         </nav>
         <form action={signOut} className="ml-auto flex items-center gap-3">
-          <span className="text-stone-500">{user.email}</span>
+          <Link href="/me" className="flex items-center gap-2 text-stone-600 hover:text-stone-900" title="โปรไฟล์ของฉัน">
+            <Avatar src={profile.avatarUrl} name={profile.displayName ?? user.email} size="sm" decorative />
+            <span>{profile.displayName ?? user.email}</span>
+          </Link>
           <button className="rounded-md border border-stone-300 px-2 py-1 hover:bg-stone-100">ออกจากระบบ</button>
         </form>
       </div>

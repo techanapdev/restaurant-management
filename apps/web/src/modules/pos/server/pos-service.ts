@@ -3,6 +3,7 @@ import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { assertBranchAccess } from "@/lib/api/access";
+import { menuItemImage } from "@/lib/images/urls";
 import { rows, unwrap } from "@/lib/api/route";
 import { BillingSettings, type PosConfig, type PosMenu } from "../schema";
 
@@ -36,7 +37,7 @@ export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> 
   const items = rows(
     await db
       .from("branch_menu")
-      .select("menu_item_id, category_id, tenant_id, name, price, station_key, image_url, sort")
+      .select("menu_item_id, category_id, tenant_id, name, price, station_key, image_url, image_path, sort")
       .eq("branch_id", branchId)
       .eq("available", true)
       .order("sort")
@@ -57,7 +58,7 @@ export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> 
       name: i.name!,
       price: Number(i.price),
       stationKey: i.station_key,
-      imageUrl: i.image_url,
+      imageUrl: menuItemImage({ image_path: i.image_path, image_url: i.image_url }),
     })),
   };
 }

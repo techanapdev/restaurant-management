@@ -26,7 +26,13 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
   const maxPeriod = Math.max(1, ...o.branches.map((b) => Number(b.sales_period)));
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{name}</h1>
+      <div>
+        <h1 className="text-2xl font-semibold">{name}</h1>
+        <nav className="mt-3 flex gap-2 text-sm">
+          <Link href={`/t/${tenantId}/menu`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">รูปเมนู</Link>
+          <Link href={`/t/${tenantId}/members`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ลูกค้า</Link>
+        </nav>
+      </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat label="ยอดขายวันนี้ (ทุกสาขา)" value={thb(today)} />
         <Stat label={`ยอดขาย ${o.days} วัน`} value={thb(period)} />

@@ -8,3 +8,4 @@ export { PillTabs, type PillTabsProps } from "./pill-tabs";
 export { Stepper, type StepperProps } from "./stepper";
 export { LiveBadge } from "./live-badge";
 export { Toast } from "./toast";
+export { Avatar } from "./avatar";

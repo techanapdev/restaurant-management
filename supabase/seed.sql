@@ -176,3 +176,9 @@ insert into public.tenants (id, name, slug, plan_key, business_type, sold_by_par
 values ('b0000000-0000-0000-0000-000000000002', 'ชาบูนางนวล', 'shabu-nangnuan', 'starter', 'shabu',
         '90000000-0000-0000-0000-000000000001', 'partner', 'trial');
 insert into public.branches (tenant_id, name, code) values ('b0000000-0000-0000-0000-000000000002', 'สาขาเชียงใหม่', 'CNX');
+
+-- A few customers (as if they had come in through LINE; no pictures in the demo).
+insert into public.customers (tenant_id, line_user_id, display_name, phone, first_seen_at, last_seen_at) values
+  ('b0000000-0000-0000-0000-000000000001', 'U' || md5('demo-1'), 'คุณนิดา', '0812345001', now() - interval '40 days', now() - interval '1 day'),
+  ('b0000000-0000-0000-0000-000000000001', 'U' || md5('demo-2'), 'คุณต้น', null, now() - interval '12 days', now() - interval '3 hours'),
+  ('b0000000-0000-0000-0000-000000000001', null, 'คุณมาลี', '0812345003', now() - interval '90 days', now() - interval '20 days');

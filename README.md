@@ -44,6 +44,14 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   to skip the print dialog).
 - Floor plan: `/t/<tenant>/b/<branch>/floor`. Seat a party at one or more tables (optionally a
   buffet package), add tables, merge parties, show/print the table's ordering QR, close the table.
+- Menu photos: `/t/<tenant>/menu` (`menu.write`). Photos are resized in the browser to WebP
+  (≤1200px) and uploaded to the public `menu-images` bucket; shown in the POS and QR menus.
+- My profile: `/me`. Name and photo (≤512px, private `avatars` bucket, signed links for
+  colleagues); shown in the header.
+- Customers: `/t/<tenant>/members` (`member.read`). Customers come in through the shop's LINE
+  (LIFF) login: `POST /api/v1/tenants/:id/line-login` verifies the ID token with LINE for the
+  tenant's `line_login_channel_id`, then records the name and LINE picture link. Needs
+  `SUPABASE_SECRET_KEY` on the server (see `.env.example`).
 - Floor plan editor: `/t/<tenant>/b/<branch>/floor/layout` ("แก้ผังร้าน", needs `table.manage`).
   Draw each area (floor, terrace) to scale in cm; place tables (rect / round / booth, any rotation),
   coloured zones and fixtures (walls, doors, kitchen, bar, counter, ...). Drag to move, corner handle
@@ -77,6 +85,10 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | POST | `/api/v1/orders/sync` | idempotent upload of queued orders |
 | PATCH | `/api/v1/order-items/:id` | kitchen bump / void |
 | GET | `/api/v1/branches/:id/floor` | tables, open parties, buffet packages, floor areas |
+| PUT/DELETE | `/api/v1/menu-items/:id/image` | Attach an uploaded menu photo / remove it |
+| GET/PATCH | `/api/v1/me` | My profile / change my display name |
+| PUT/DELETE | `/api/v1/me/avatar` | Attach my uploaded photo / remove it |
+| POST | `/api/v1/tenants/:id/line-login` | Public: LIFF login, verified with LINE, records the customer |
 | POST | `/api/v1/branches/:id/floor-areas` | Add an area to the floor plan |
 | PUT/DELETE | `/api/v1/floor-areas/:id` | Save an area's whole drawing (with version) / delete it |
 | POST | `/api/v1/branches/:id/table-sessions` | seat a party |

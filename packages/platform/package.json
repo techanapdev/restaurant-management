@@ -11,8 +11,16 @@
     "./booking": "./src/booking/index.ts",
     "./line": "./src/line/index.ts",
     "./notifications": "./src/notifications/index.ts",
-    "./membership": "./src/membership/index.ts"
+    "./membership": "./src/membership/index.ts",
+    "./media": "./src/media/index.ts"
   },
-  "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run" },
-  "devDependencies": { "typescript": "^5", "vitest": "5.1.2", "@types/node": "^22" }
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vitest": "5.1.2",
+    "@types/node": "^22"
+  }
 }

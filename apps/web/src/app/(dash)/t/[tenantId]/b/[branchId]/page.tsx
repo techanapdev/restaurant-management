@@ -27,6 +27,7 @@ async function Branch({ params }: { params: Params }) {
         <p className="text-sm text-stone-500">วันนี้ ตั้งแต่ {new Date(d.since).toLocaleString("th-TH")}</p>
         <nav className="mt-3 flex gap-2 text-sm">
           <Link href={`/t/${tenantId}/b/${branchId}/pos`} className="rounded-lg bg-amber-700 px-3 py-1.5 font-medium text-white hover:bg-amber-800">เปิด POS</Link>
+          <Link href={`/t/${tenantId}/b/${branchId}/floor`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ผังโต๊ะ</Link>
           <Link href={`/t/${tenantId}/b/${branchId}/kitchen`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">จอครัว</Link>
         </nav>
       </div>
