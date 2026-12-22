@@ -65,10 +65,9 @@ export function PosAccessScreen({ branchId, access }: { branchId: string; access
         {!access.thisDeviceId && (
           <form className="mt-3 flex flex-wrap items-end gap-2"
             onSubmit={(e) => {
-                      e.preventDefault();
-                      const problem = pinProblem(newPin);
-                      if (problem) return setError(PIN_PROBLEM_TH[problem]);
-                      void run(() => posAccessApi.registerThisDevice(branchId, deviceName)); }}>
+              e.preventDefault();
+              void run(() => posAccessApi.registerThisDevice(branchId, deviceName));
+            }}>
             <label className="text-sm text-stone-600">ชื่อเครื่อง
               <input required maxLength={60} value={deviceName} onChange={(e) => setDeviceName(e.target.value)}
                 className="mt-1 block h-11 w-56 rounded-lg border border-stone-300 px-3" />
