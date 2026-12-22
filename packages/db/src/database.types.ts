@@ -743,6 +743,50 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          link: string | null
+          read_at: string | null
+          tenant_id: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind: string
+          link?: string | null
+          read_at?: string | null
+          tenant_id?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          read_at?: string | null
+          tenant_id?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           branch_id: string
@@ -1675,6 +1719,8 @@ export type Database = {
           line_login_channel_id: string | null
           managed_by: Database["public"]["Enums"]["tenant_manager"]
           name: string
+          opened_at: string | null
+          opened_by: string | null
           owner_user_id: string | null
           plan_key: string
           slug: string
@@ -1694,6 +1740,8 @@ export type Database = {
           line_login_channel_id?: string | null
           managed_by?: Database["public"]["Enums"]["tenant_manager"]
           name: string
+          opened_at?: string | null
+          opened_by?: string | null
           owner_user_id?: string | null
           plan_key: string
           slug: string
@@ -1713,6 +1761,8 @@ export type Database = {
           line_login_channel_id?: string | null
           managed_by?: Database["public"]["Enums"]["tenant_manager"]
           name?: string
+          opened_at?: string | null
+          opened_by?: string | null
           owner_user_id?: string | null
           plan_key?: string
           slug?: string
@@ -1887,6 +1937,7 @@ export type Database = {
           tenant_name: string
         }[]
       }
+      open_shop: { Args: { p_tenant: string }; Returns: Json }
       open_table_session: {
         Args: {
           p_branch: string
@@ -1941,6 +1992,11 @@ export type Database = {
         Args: { p_amount: number; p_bill: string; p_reason: string }
         Returns: undefined
       }
+      set_branch_payout: {
+        Args: { p_branch: string; p_payment: Json }
+        Returns: Json
+      }
+      shop_readiness: { Args: { p_tenant: string }; Returns: Json }
       split_bill_evenly: {
         Args: { p_bill: string; p_parts: number }
         Returns: string[]

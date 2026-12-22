@@ -66,6 +66,8 @@ export function fromDatabaseError(err: PostgresLikeError): ApiError {
       return ApiError.notFound();
     case "PT409": // raised on purpose: someone else changed it first
       return new ApiError(409, "conflict", err.message ?? "ข้อมูลถูกแก้ไปแล้ว");
+    case "PT403": // refused on purpose, with a user-facing reason
+      return ApiError.forbidden(err.message);
     case "PT404": // raised on purpose with a user-facing message (PostgREST answers 404)
       return ApiError.notFound(err.message);
     default:

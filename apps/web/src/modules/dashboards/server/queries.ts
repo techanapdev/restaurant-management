@@ -57,9 +57,14 @@ export async function platformOverview() {
 }
 
 export async function tenantName(tenantId: string) {
+  return (await tenantHeader(tenantId))?.name ?? null;
+}
+
+/** Name and whether the owner has opened the shop yet. */
+export async function tenantHeader(tenantId: string) {
   const supabase = await createClient();
-  const { data } = await supabase.from("tenants").select("name").eq("id", tenantId).maybeSingle();
-  return data?.name ?? null;
+  const { data } = await supabase.from("tenants").select("name, opened_at").eq("id", tenantId).maybeSingle();
+  return data ? { name: data.name, openedAt: data.opened_at } : null;
 }
 
 export async function branchName(branchId: string) {

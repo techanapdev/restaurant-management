@@ -71,6 +71,9 @@ src/modules/<feature>/
 - People outside the shop (our staff, partners) reach its data only through a support grant
   the owner gave (consent on accepting the invitation, or a renewal), at most 30 days each.
   Platform staff may see the shop directory (names, branches) but not its data.
+- Where money goes (branch payout details) is guarded by a trigger, not only by the API: after
+  the shop opens only the owner may change it, and every change notifies the owners. Refusals
+  meant for the user use SQLSTATE `PT403` (message shown); plain `42501` gets a generic text.
 - Never trust the device for money: prices, buffet inclusion and `placed_by` are decided by
   the database (`sync_orders`).
 - Validate every input at the boundary (zod). Cap lengths and batch sizes.

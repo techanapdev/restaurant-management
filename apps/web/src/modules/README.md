@@ -18,6 +18,8 @@ call those rules, and render.
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
 | `menu` | menu photos (upload, replace, remove; shown in POS and QR) — built; brand master, branch overrides, buffet packages |
 | `access` | shop creation by the setup team, invitation links, owner consent and setup-access renewal — built |
+| `shop` | readiness checklist, opening the shop, branch payout details — built |
+| `notifications` | in-app notifications (bell, list, mark read) — built |
 | `profile` | the signed-in user's name and photo — built |
 | `members` | customers (LINE login verified server-side, LINE picture) — list built |
 | `stock` | recipes, per-branch stock, suppliers, waste |

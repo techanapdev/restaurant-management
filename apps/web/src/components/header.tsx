@@ -2,13 +2,15 @@ import Link from "next/link";
 import { tenantsOf } from "@rm/platform/rbac";
 import { getAccess, getUser } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
+import { countUnread } from "@/modules/notifications/server/notification-service";
 import { getMyProfile } from "@/modules/profile/server/profile-service";
 import { Avatar } from "./ui/avatar";
 import { signOut } from "@/app/login/actions";
 
 export async function Header() {
   const [user, { scopes, platformRole, isSetupTeam }] = await Promise.all([getUser(), getAccess()]);
-  const profile = await getMyProfile(await createClient(), user);
+  const db = await createClient();
+  const [profile, unread] = await Promise.all([getMyProfile(db, user), countUnread(db)]);
   const tenants = tenantsOf(scopes);
   return (
     <header className="border-b border-stone-200 bg-white">
@@ -27,6 +29,15 @@ export async function Header() {
           ))}
         </nav>
         <form action={signOut} className="ml-auto flex items-center gap-3">
+          <Link href="/notifications" className="relative rounded-md px-2 py-1 text-stone-600 hover:bg-stone-100"
+            aria-label={unread > 0 ? `การแจ้งเตือน ${unread} รายการใหม่` : "การแจ้งเตือน"}>
+            <span aria-hidden>🔔</span>
+            {unread > 0 && (
+              <span aria-hidden className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs font-medium text-white">
+                {unread > 99 ? "99+" : unread}
+              </span>
+            )}
+          </Link>
           <Link href="/me" className="flex items-center gap-2 text-stone-600 hover:text-stone-900" title="โปรไฟล์ของฉัน">
             <Avatar src={profile.avatarUrl} name={profile.displayName ?? user.email} size="sm" decorative />
             <span>{profile.displayName ?? user.email}</span>

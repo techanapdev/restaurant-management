@@ -173,6 +173,10 @@ insert into public.payments (id, tenant_id, branch_id, bill_id, method, amount)
 values ('f1000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
         'f0000000-0000-0000-0000-000000000001', 'promptpay', 164);
 
+-- The demo shop has been open for a month: payout details are now the owner's alone.
+update public.tenants set opened_at = now() - interval '30 days', opened_by = 'a0000000-0000-0000-0000-000000000002', status = 'active'
+ where id = 'b0000000-0000-0000-0000-000000000001';
+
 -- A second, partner-sold tenant so the platform dashboard has more than one row.
 insert into public.partners (id, name, commission_rate) values ('90000000-0000-0000-0000-000000000001', 'ทีมขายภาคเหนือ', 0.2);
 insert into public.tenants (id, name, slug, plan_key, business_type, sold_by_partner_id, managed_by, status)

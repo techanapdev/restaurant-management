@@ -55,6 +55,12 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   pays first per channel, QR on/off) and, for shabu, a buffet package left off until priced.
   The POS follows the branch's `payTiming`: in a cafe an eat-in order taken at the counter is
   paid first ("ส่งและชำระเงิน"). Any order without a table gets its own counter party.
+- Opening the shop and payout: `/t/<tenant>/payout`. The setup team fills in each branch's
+  PromptPay / bank account; the page lists what is still missing (tax details, payout per
+  branch, a priced menu, priced buffet packages) and the owner presses "เปิดร้าน". After that
+  only the owner can change payout details (a trigger guards `branches.settings.payment` on
+  every write path), and every change notifies the owners (bell in the header, `/notifications`;
+  digits masked). No LINE/email delivery yet.
 - Menu photos: `/t/<tenant>/menu` (`menu.write`). Photos are resized in the browser to WebP
   (≤1200px) and uploaded to the public `menu-images` bucket; shown in the POS and QR menus.
 - My profile: `/me`. Name and photo (≤512px, private `avatars` bucket, signed links for
@@ -102,6 +108,11 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | GET | `/api/v1/tenants/:id/support-access` | Owner: who has had setup access |
 | POST | `/api/v1/support-access/:id/renew` | Owner: another 30 days |
 | DELETE | `/api/v1/support-access/:id` | End the access now |
+| GET | `/api/v1/tenants/:id/readiness` | What is left before the shop can open |
+| POST | `/api/v1/tenants/:id/open` | Owner opens the shop |
+| PUT | `/api/v1/branches/:id/payout` | PromptPay / bank account (owner only once open) |
+| GET | `/api/v1/me/notifications` | My notifications |
+| POST | `/api/v1/me/notifications/read` | Mark them read |
 | PUT/DELETE | `/api/v1/menu-items/:id/image` | Attach an uploaded menu photo / remove it |
 | GET/PATCH | `/api/v1/me` | My profile / change my display name |
 | PUT/DELETE | `/api/v1/me/avatar` | Attach my uploaded photo / remove it |
