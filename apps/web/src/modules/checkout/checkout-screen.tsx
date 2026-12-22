@@ -8,6 +8,7 @@ import * as checkoutApi from "./api-client";
 import { useCheckout } from "./hooks/use-checkout";
 import { useLineSelection } from "./hooks/use-line-selection";
 import { placeLabel, printReceipt, printTaxInvoice } from "./lib/receipt";
+import { LeftoverStrip } from "./ui/leftover-strip";
 import { BillCard } from "./ui/bill-card";
 import { DiscountDialog } from "./ui/discount-dialog";
 import { PaymentPanel } from "./ui/payment-panel";
@@ -107,6 +108,11 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
             <span>{bills.length === 0 ? "ยังไม่ได้ออกบิล" : `มี ${checkout.unbilledCount} รายการใหม่ที่ยังไม่อยู่ในบิล`}</span>
             <Button variant="secondary" disabled={busy} onClick={prepare}>{bills.length === 0 ? "ออกบิล" : "เพิ่มเข้าบิล"}</Button>
           </div>
+        )}
+
+        {!closed && checkout.leftover && (
+          <LeftoverStrip key={checkout.leftover.grams} feePer100g={checkout.leftover.feePer100g} grams={checkout.leftover.grams}
+            disabled={busy} onSave={(grams) => void run(() => checkoutApi.setLeftover(sessionId, grams))} />
         )}
 
         {selection.billId && (

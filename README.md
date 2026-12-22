@@ -75,6 +75,14 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   `priceFor` in `@rm/restaurant`); the POS re-prices the cart when the channel switches between
   ทานที่ร้าน / กลับบ้าน / เดลิเวอรี. QR and LINE pay the dine-in price. A box fee is an ordinary
   menu item ("ค่ากล่อง").
+- Buffet: packages on `/t/<tenant>/menu/buffets` (`menu.write`): adult/child prices for weekdays
+  and Sat-Sun (branch time zone, by when the party sat down), time limit, included dishes, and
+  rules: dishes per round for QR, overtime fee, leftover fee per started 100 g. Each branch can
+  set its own prices (`/t/<tenant>/b/<branch>/buffet-prices`, `branch.settings`; empty = the
+  brand's). Customers ordering by QR see how many buffet dishes are left this round and the
+  database refuses more (`qr_place_order`); staff ordering from the POS are not limited — that is
+  the staff override. At checkout the cashier enters the weight of leftovers and the charge is
+  added to the bill (`set_leftover`).
 - Menu options (modifiers): `/t/<tenant>/menu/modifiers` (`menu.write`). Reusable groups (e.g.
   sweetness, spice, toppings) with min/max choices and priced options, linked to menu items. The
   POS and QR menus ask for the choices before adding; devices send only option ids and the
@@ -137,6 +145,10 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | GET/POST | `/api/v1/tenants/:id/menu-items` | Brand menu with channel prices / add an item |
 | PUT | `/api/v1/menu-items/:id` | Save an item (name, category, prices, station, on sale) |
 | POST | `/api/v1/tenants/:id/menu-categories` | Add a category |
+| GET/POST | `/api/v1/tenants/:id/buffet-packages` | Packages with items and branch prices / new package |
+| PUT | `/api/v1/buffet-packages/:id` | Save prices, rules and included dishes |
+| PUT | `/api/v1/branches/:id/buffet-packages/:pkg/prices` | A branch's own buffet prices (empty: the brand's) |
+| PUT | `/api/v1/table-sessions/:id/leftover` | Weighed leftovers in grams (0 clears); rebuilds the bill |
 | GET | `/api/v1/branches/:id/pos-access` | PIN staff and registered devices |
 | POST | `/api/v1/branches/:id/pos-devices` | Register the calling device (sets its cookie) |
 | DELETE | `/api/v1/pos-devices/:id` | Revoke a device |

@@ -39,7 +39,7 @@ export function SeatDialog({ open, tableLabels, packages, busy, onClose, onSeat 
               {[{ id: null, name: "สั่งตามเมนู (À la carte)", detail: "" }, ...packages.map((p) => ({
                 id: p.id,
                 name: p.name,
-                detail: `${thb(p.priceAdult)}/ผู้ใหญ่${p.priceChild ? ` · ${thb(p.priceChild)}/เด็ก` : ""}${p.durationMinutes ? ` · ${p.durationMinutes} นาที` : ""}`,
+                detail: `${p.weekend ? "ราคา ส-อา " : ""}${thb(p.priceAdult)}/ผู้ใหญ่${p.priceChild ? ` · ${thb(p.priceChild)}/เด็ก` : ""}${p.durationMinutes ? ` · ${p.durationMinutes} นาที` : ""}`,
               }))].map((o) => (
                 <label
                   key={o.id ?? "alacarte"}

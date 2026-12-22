@@ -8,6 +8,9 @@ export const fetchCheckout = (sessionId: string, signal?: AbortSignal) =>
 
 export const prepareBill = (sessionId: string) => api<Ref>(`/table-sessions/${sessionId}/bills`, { method: "POST" });
 
+export const setLeftover = (sessionId: string, grams: number) =>
+  api<Ref>(`/table-sessions/${sessionId}/leftover`, { method: "PUT", body: { grams } });
+
 export const reopenSession = (sessionId: string) => api<Ref>(`/table-sessions/${sessionId}/reopen`, { method: "POST" });
 
 export const splitEvenly = (billId: string, parts: number) =>

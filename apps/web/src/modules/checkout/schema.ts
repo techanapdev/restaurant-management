@@ -47,7 +47,7 @@ export interface BillLine {
   qty: number;
   unitPrice: number;
   amount: number;
-  kind: "item" | "buffet" | "overtime";
+  kind: "item" | "buffet" | "overtime" | "leftover";
 }
 
 export interface BillPayment {
@@ -100,7 +100,11 @@ export interface Checkout {
   taxInvoices: boolean;
   unbilledCount: number;
   bills: Bill[];
+  /** Buffet parties whose package charges for leftovers (null otherwise). */
+  leftover: { feePer100g: number; grams: number } | null;
 }
+
+export const LeftoverBody = z.object({ grams: z.number().int().min(0).max(100000) });
 
 export interface PaymentResult {
   paymentId: string;

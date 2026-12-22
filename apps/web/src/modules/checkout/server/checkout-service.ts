@@ -14,9 +14,19 @@ type Db = SupabaseClient<Database>;
  */
 
 export async function getCheckout(db: Db, sessionId: string): Promise<Checkout> {
-  const data = unwrap(await db.rpc("session_checkout", { p_session: sessionId })) as unknown as Checkout | null;
+  const [res, party] = await Promise.all([
+    db.rpc("session_checkout", { p_session: sessionId }),
+    db.from("table_sessions").select("leftover_grams, buffet_packages(rules)").eq("id", sessionId).maybeSingle(),
+  ]);
+  const data = unwrap(res) as unknown as Omit<Checkout, "leftover"> | null;
   if (!data) throw ApiError.notFound("ไม่พบโต๊ะ");
-  return data;
+  const fee = Number((party.data?.buffet_packages?.rules as { leftover_fee_per_100g?: number } | null)?.leftover_fee_per_100g ?? 0);
+  return { ...data, leftover: fee > 0 ? { feePer100g: fee, grams: party.data?.leftover_grams ?? 0 } : null };
+}
+
+/** Weighed leftovers (0 clears); the database rebuilds the unpaid bill. */
+export async function setLeftover(db: Db, sessionId: string, grams: number) {
+  return { id: unwrap(await db.rpc("set_leftover", { p_session: sessionId, p_grams: grams })) };
 }
 
 export async function prepareBill(db: Db, sessionId: string) {

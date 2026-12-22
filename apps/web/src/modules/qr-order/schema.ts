@@ -46,7 +46,12 @@ export interface QrMenu {
   session: {
     label: string;
     dueAt: string | null;
-    buffet: { name: string; includedItemIds: string[] } | null;
+    buffet: {
+      name: string;
+      includedItemIds: string[];
+      /** Dish limit for customers this round (null: unlimited). */
+      round: { max: number; used: number; remaining: number; endsAt: string; endsAtLocal: string } | null;
+    } | null;
   } | null;
   categories: Array<{ id: string; name: string }>;
   items: QrMenuItem[];

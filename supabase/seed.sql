@@ -186,10 +186,15 @@ end $$;
 update public.tenants set legal_name = 'บริษัท ครัวบ้านสวน จำกัด', tax_id = '0105555123450'
  where id = 'b0000000-0000-0000-0000-000000000001';
 
--- Buffet: 2 hours, 50 baht per started 15 min overtime after 10 min grace.
-insert into public.buffet_packages (id, tenant_id, name, price_adult, price_child, duration_minutes, rules)
+-- Buffet: 2 hours, 349 at weekends, 50 baht per started 15 min overtime after 10 min grace,
+-- customers order up to 6 dishes per 15-minute round by QR, leftovers 50 baht per 100 g.
+-- Ari charges 279 on weekdays.
+insert into public.buffet_packages (id, tenant_id, name, price_adult, price_child, weekend_price_adult, duration_minutes, rules)
 values ('f2000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'บุฟเฟต์อาหารจานเดียว',
-        299, 159, 120, '{"overtime_fee_per_15min":50,"grace_minutes":10}');
+        299, 159, 349, 120,
+        '{"overtime_fee_per_15min":50,"grace_minutes":10,"round_minutes":15,"max_items_per_round":6,"leftover_fee_per_100g":50}');
+insert into public.buffet_package_branch_prices (tenant_id, branch_id, package_id, price_adult)
+values ('b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'f2000000-0000-0000-0000-000000000001', 279);
 insert into public.buffet_package_items (tenant_id, package_id, menu_item_id)
 select 'b0000000-0000-0000-0000-000000000001', 'f2000000-0000-0000-0000-000000000001', id
   from public.menu_items where id in ('e0000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000002',

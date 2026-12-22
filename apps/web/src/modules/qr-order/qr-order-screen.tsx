@@ -54,12 +54,18 @@ export function QrOrderScreen({ token }: { token: string }) {
     );
   }
 
+  const round = menu.session?.buffet?.round ?? null;
+  const includedInCart = cart.lines.filter((l) => included.has(l.menuItemId)).reduce((n, l) => n + l.qty, 0);
   const items = menu.items.filter((i) => category === null || i.categoryId === category);
   // Customers only see the buffet countdown, so the seated time is irrelevant here.
   const clock = menu.session?.dueAt ? sessionClock(new Date(now), menu.session.dueAt, new Date(now)) : null;
 
   /** Items with options open the picker first. Buffet-included items cost nothing, add-ons still do. */
   function add(i: QrMenuItem, modifiers?: ChosenModifier[]) {
+    if (round && included.has(i.menuItemId) && includedInCart >= round.remaining) {
+      toast.show(`รอบนี้สั่งบุฟเฟต์ครบ ${round.max} จานแล้ว · รอบใหม่ ${round.endsAtLocal} น.`);
+      return;
+    }
     if (!modifiers && groupsFor(i.modifierGroupIds, modifierGroups).length > 0) {
       setPicking(i);
       return;
@@ -98,6 +104,12 @@ export function QrOrderScreen({ token }: { token: string }) {
             </span>
           )}
         </div>
+        {round && (
+          <p className="rounded-lg bg-[var(--brand-accent)]/30 px-3 py-2 text-sm">
+            บุฟเฟต์รอบนี้สั่งได้อีก <span className="font-semibold tabular-nums">{Math.max(0, round.remaining - includedInCart)}</span> จาน
+            {" "}(รอบละ {round.max} จาน · รอบใหม่ {round.endsAtLocal} น.)
+          </p>
+        )}
         <PillTabs<Tab>
           label="หน้า"
           options={[{ value: "menu", label: "เมนู" }, { value: "orders", label: "รายการที่สั่ง" }]}

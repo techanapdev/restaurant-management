@@ -77,6 +77,8 @@ export interface BuffetPackage {
   name: string;
   priceAdult: number;
   priceChild: number;
+  /** Prices above are the weekend ones (for today, at this branch). */
+  weekend?: boolean;
   durationMinutes: number | null;
 }
 

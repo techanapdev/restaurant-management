@@ -31,6 +31,9 @@ async function Branch({ params }: { params: Params }) {
           <Link href={`/t/${tenantId}/b/${branchId}/pos`} className="rounded-lg bg-amber-700 px-3 py-1.5 font-medium text-white hover:bg-amber-800">เปิด POS</Link>
           <Link href={`/t/${tenantId}/b/${branchId}/floor`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ผังโต๊ะ</Link>
           <Link href={`/t/${tenantId}/b/${branchId}/kitchen`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">จอครัว</Link>
+          {can(scopes, "branch.settings", { tenantId, branchId }) && (
+            <Link href={`/t/${tenantId}/b/${branchId}/buffet-prices`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ราคาบุฟเฟต์</Link>
+          )}
           {can(scopes, "staff.manage", { tenantId, branchId }) && (
             <Link href={`/t/${tenantId}/b/${branchId}/pos-access`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">พนักงาน PIN และเครื่อง</Link>
           )}

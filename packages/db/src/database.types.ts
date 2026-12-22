@@ -257,6 +257,57 @@ export type Database = {
           },
         ]
       }
+      buffet_package_branch_prices: {
+        Row: {
+          branch_id: string
+          package_id: string
+          price_adult: number | null
+          price_child: number | null
+          tenant_id: string
+          updated_at: string
+          updated_by: string | null
+          weekend_price_adult: number | null
+          weekend_price_child: number | null
+        }
+        Insert: {
+          branch_id: string
+          package_id: string
+          price_adult?: number | null
+          price_child?: number | null
+          tenant_id: string
+          updated_at?: string
+          updated_by?: string | null
+          weekend_price_adult?: number | null
+          weekend_price_child?: number | null
+        }
+        Update: {
+          branch_id?: string
+          package_id?: string
+          price_adult?: number | null
+          price_child?: number | null
+          tenant_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          weekend_price_adult?: number | null
+          weekend_price_child?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buffet_package_branch_prices_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "buffet_package_branch_prices_package_id_tenant_id_fkey"
+            columns: ["package_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "buffet_packages"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       buffet_package_items: {
         Row: {
           menu_item_id: string
@@ -308,6 +359,8 @@ export type Database = {
           price_child: number | null
           rules: Json
           tenant_id: string
+          weekend_price_adult: number | null
+          weekend_price_child: number | null
         }
         Insert: {
           active?: boolean
@@ -319,6 +372,8 @@ export type Database = {
           price_child?: number | null
           rules?: Json
           tenant_id: string
+          weekend_price_adult?: number | null
+          weekend_price_child?: number | null
         }
         Update: {
           active?: boolean
@@ -330,6 +385,8 @@ export type Database = {
           price_child?: number | null
           rules?: Json
           tenant_id?: string
+          weekend_price_adult?: number | null
+          weekend_price_child?: number | null
         }
         Relationships: [
           {
@@ -1716,6 +1773,7 @@ export type Database = {
           guests_child: number
           id: string
           label: string
+          leftover_grams: number | null
           opened_at: string
           opened_by: string | null
           status: Database["public"]["Enums"]["session_status"]
@@ -1730,6 +1788,7 @@ export type Database = {
           guests_child?: number
           id?: string
           label: string
+          leftover_grams?: number | null
           opened_at?: string
           opened_by?: string | null
           status?: Database["public"]["Enums"]["session_status"]
@@ -1744,6 +1803,7 @@ export type Database = {
           guests_child?: number
           id?: string
           label?: string
+          leftover_grams?: number | null
           opened_at?: string
           opened_by?: string | null
           status?: Database["public"]["Enums"]["session_status"]
@@ -2234,6 +2294,10 @@ export type Database = {
       revoke_pos_device: { Args: { p_device: string }; Returns: undefined }
       revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
       rotate_table_qr: { Args: { p_table: string }; Returns: string }
+      save_buffet_package: {
+        Args: { p_pkg: Json; p_tenant: string }
+        Returns: string
+      }
       save_floor_area: {
         Args: {
           p_area: string
@@ -2257,6 +2321,14 @@ export type Database = {
       set_branch_payout: {
         Args: { p_branch: string; p_payment: Json }
         Returns: Json
+      }
+      set_buffet_branch_price: {
+        Args: { p_branch: string; p_package: string; p_prices: Json }
+        Returns: undefined
+      }
+      set_leftover: {
+        Args: { p_grams: number; p_session: string }
+        Returns: string
       }
       shop_readiness: { Args: { p_tenant: string }; Returns: Json }
       split_bill_evenly: {
