@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Skeleton, PageHeader } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +29,6 @@ async function Modifiers({ params }: { params: Props["params"] }) {
   return (
     <>
       <ModifiersScreen tenantId={tenantId} groups={groups} items={items} />
-      <p className="mt-6 text-sm"><Link href={`/t/${tenantId}/menu`} className="text-amber-800 hover:underline">← รูปเมนู</Link></p>
     </>
   );
 }

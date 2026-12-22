@@ -1,7 +1,7 @@
 "use client";
 import { useId, useRef, useState } from "react";
 import { ACCEPTED_IMAGE_TYPES } from "@rm/platform/media";
-import { Button } from "@/components/ui";
+import { Button, useConfirm } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 export interface ImagePickerProps {
@@ -21,6 +21,7 @@ export function ImagePicker({ imageUrl, label, shape = "square", onPick, onRemov
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   const [busy, setBusy] = useState(false);
+  const confirm = useConfirm();
   const [error, setError] = useState<string | null>(null);
 
   async function act(fn: () => Promise<void>) {
@@ -65,7 +66,9 @@ export function ImagePicker({ imageUrl, label, shape = "square", onPick, onRemov
             {imageUrl ? "เปลี่ยนรูป" : "เพิ่มรูป"}
           </Button>
           {imageUrl && onRemove && (
-            <Button size="sm" variant="ghost" disabled={busy} onClick={() => void act(onRemove)}>ลบรูป</Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={async () => {
+              if (await confirm({ title: "ลบรูปนี้?", description: label, confirmLabel: "ลบรูป", tone: "danger" })) void act(onRemove);
+            }}>ลบรูป</Button>
           )}
         </div>
         {error && <p role="alert" className="text-xs text-red-700">{error}</p>}

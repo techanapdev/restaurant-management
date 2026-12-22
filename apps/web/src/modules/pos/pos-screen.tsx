@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { cartToSyncOrder, orderRef, priceFor, type ChosenModifier, type OrderChannel } from "@rm/restaurant";
@@ -7,7 +6,7 @@ import { signOut } from "@/app/login/actions";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { menuItemPrices } from "./lib/menu-prices";
-import { ErrorNotice, Skeleton, useToast } from "@/components/ui";
+import { Button, ErrorNotice, Icon, LinkButton, Skeleton, Switch, useToast } from "@/components/ui";
 import { useServiceWorker } from "@/hooks/use-service-worker";
 import { useCart } from "./hooks/use-cart";
 import { useKitchenPrinting } from "./hooks/use-kitchen-printing";
@@ -115,14 +114,14 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
       <section className="flex min-h-0 flex-col gap-4 overflow-hidden p-4">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link href={`/t/${tenantId}/b/${branchId}/floor`} className="rounded-lg px-2 py-1 text-sm text-amber-800 ring-1 ring-amber-300 hover:bg-amber-50">
-              ← ผังโต๊ะ
-            </Link>
+            <LinkButton href={`/t/${tenantId}/b/${branchId}/floor`} size="sm" variant="secondary">
+              <Icon name="chevron-left" size={16} />ผังโต๊ะ
+            </LinkButton>
             <h1 className="text-lg font-semibold">
               {config.branchName} · {table ? `โต๊ะ ${table.label}` : "POS"}
             </h1>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <SyncStatus
               online={queue.online}
               pending={queue.pending}
@@ -131,17 +130,12 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
               needsLogin={queue.needsLogin}
               menuSource={source}
             />
-            <form action={signOut}>
-              <button type="submit" className="h-10 rounded-lg px-3 text-sm text-stone-600 ring-1 ring-stone-300 hover:bg-stone-100">
-                สลับผู้ใช้
-              </button>
-            </form>
             {printing.hasPrinters && (
-              <label className="flex items-center gap-1.5 text-sm text-stone-600">
-                <input type="checkbox" checked={printing.enabled} onChange={(e) => printing.setEnabled(e.target.checked)} />
-                พิมพ์ใบครัว
-              </label>
+              <Switch label="พิมพ์ใบครัว" checked={printing.enabled} onChange={printing.setEnabled} />
             )}
+            <form action={signOut}>
+              <Button type="submit" size="sm" variant="ghost"><Icon name="users" size={16} />สลับผู้ใช้</Button>
+            </form>
           </div>
         </header>
         <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />

@@ -36,7 +36,7 @@ export function BridgeSetup({ bridges, now, busy, onAdd, onRevoke }: {
               <span className="font-medium">{b.name}</span>
               {isOnline(b, now) ? <Badge tone="success">ออนไลน์</Badge> : <Badge tone="warn">ออฟไลน์</Badge>}
               <span className="text-xs text-stone-500">{b.lastSeenAt ? `ติดต่อล่าสุด ${time(b.lastSeenAt)}` : "ยังไม่เคยเชื่อมต่อ"}</span>
-              <Button size="sm" variant="ghost" className="ml-auto" disabled={busy} onClick={() => onRevoke(b)}>ยกเลิก</Button>
+              <Button size="sm" variant="ghost" className="ml-auto" disabled={busy} onClick={() => onRevoke(b)}>ยกเลิกตัวเชื่อม</Button>
             </li>
           ))}
         </ul>

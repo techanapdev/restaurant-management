@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button, ErrorNotice, Panel, useToast } from "@/components/ui";
+import { Button, ErrorNotice, Panel, useConfirm, useToast } from "@/components/ui";
 import * as printingApi from "./api-client";
 import type { BranchPrinting } from "./schema";
 import { BridgeSetup } from "./ui/bridge-setup";
@@ -17,6 +17,7 @@ export function PrintersScreen({ branchId, initial }: { branchId: string; initia
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
+  const confirm = useConfirm();
 
   // Job status and bridge heartbeat change on their own: refresh while the page is open.
   useEffect(() => {
@@ -50,7 +51,15 @@ export function PrintersScreen({ branchId, initial }: { branchId: string; initia
       <Panel title="ตัวเชื่อมเครื่องพิมพ์" className="lg:col-span-2">
         <BridgeSetup bridges={data.bridges} now={now} busy={busy}
           onAdd={async (name) => (await run(() => printingApi.addBridge(branchId, name)))?.token ?? null}
-          onRevoke={(b) => void run(() => printingApi.revokeBridge(b.id), `ยกเลิก ${b.name} แล้ว`)} />
+          onRevoke={async (b) => {
+            const ok = await confirm({
+              title: `ยกเลิกตัวเชื่อม ${b.name}?`,
+              description: "เครื่องพิมพ์ในร้านจะไม่ได้รับใบครัวผ่านตัวเชื่อมนี้อีก ต้องตั้งค่าใหม่ถ้าจะใช้",
+              confirmLabel: "ยกเลิกตัวเชื่อม",
+              tone: "danger",
+            });
+            if (ok) void run(() => printingApi.revokeBridge(b.id), `ยกเลิก ${b.name} แล้ว`);
+          }} />
       </Panel>
 
       <Panel title="ใบครัว (แต่ละสถานี)">

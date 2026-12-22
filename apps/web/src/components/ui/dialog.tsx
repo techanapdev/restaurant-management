@@ -15,11 +15,13 @@ export interface DialogProps {
   /** Action buttons, right-aligned in a footer bar (primary last). */
   footer?: React.ReactNode;
   size?: keyof typeof SIZES;
+  /** On phones, slide up from the bottom edge (carts, pickers); a centred modal elsewhere. */
+  sheet?: boolean;
   className?: string;
 }
 
 /** Modal built on the native <dialog>: focus trapping, Esc and backdrop come for free. */
-export function Dialog({ open, title, description, onClose, children, footer, size = "md", className }: DialogProps) {
+export function Dialog({ open, title, description, onClose, children, footer, size = "md", sheet = false, className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
@@ -41,6 +43,7 @@ export function Dialog({ open, title, description, onClose, children, footer, si
       className={cn(
         "m-auto max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl border border-stone-200 bg-white p-0 text-stone-900 shadow-modal",
         SIZES[size],
+        sheet && "max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)]",
         className,
       )}
     >

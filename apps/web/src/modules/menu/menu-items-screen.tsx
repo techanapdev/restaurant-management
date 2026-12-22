@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Button, Dialog, EmptyState, ErrorNotice, Panel } from "@/components/ui";
+import { Badge, Button, Dialog, EmptyState, ErrorNotice, Panel, Icon } from "@/components/ui";
 import { thb } from "@/lib/format";
 import * as menuApi from "./api-client";
 import type { MenuEditorData, MenuEditorItem, MenuItemBody } from "./schema";
@@ -41,15 +41,14 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <Button onClick={() => setEditing({ kind: "new" })}>+ เพิ่มเมนู</Button>
-        <form onSubmit={addCategory} className="flex items-end gap-2">
-          <label className="text-sm text-stone-600">หมวดใหม่
-            <input required maxLength={60} value={category} onChange={(e) => setCategory(e.target.value)}
-              className="mt-1 block h-10 w-44 rounded-lg border border-stone-300 px-3 pointer-coarse:h-12" />
-          </label>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <form onSubmit={addCategory} className="flex items-center gap-2">
+          <input required maxLength={60} value={category} onChange={(e) => setCategory(e.target.value)}
+            aria-label="ชื่อหมวดใหม่" placeholder="ชื่อหมวดใหม่ เช่น ของหวาน"
+            className="h-10 w-56 rounded-lg border px-3 pointer-coarse:h-12" />
           <Button type="submit" variant="secondary">เพิ่มหมวด</Button>
         </form>
+        <Button onClick={() => setEditing({ kind: "new" })}><Icon name="plus" size={16} />เพิ่มเมนู</Button>
       </div>
       {error && <ErrorNotice message={error} />}
 
@@ -63,14 +62,15 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
               {g.items.map((i) => (
                 <li key={i.id}>
                   <button type="button" onClick={() => setEditing({ kind: "edit", item: i })}
-                    className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-left hover:bg-stone-50">
-                    <span className="font-medium">
+                    className="group -mx-5 flex w-[calc(100%+2.5rem)] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-left hover:bg-stone-50">
+                    <span className="flex items-center gap-2 font-medium">
                       {i.name} {!i.active && <Badge tone="neutral">ปิดขาย</Badge>}
                     </span>
-                    <span className="flex gap-3 text-sm tabular-nums text-stone-600">
-                      <span>{thb(i.price)}</span>
-                      {i.takeawayPrice !== null && <span>กลับบ้าน {thb(i.takeawayPrice)}</span>}
-                      {i.deliveryPrice !== null && <span>เดลิเวอรี {thb(i.deliveryPrice)}</span>}
+                    <span className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
+                      {i.takeawayPrice !== null && <Badge tone="neutral">กลับบ้าน {thb(i.takeawayPrice)}</Badge>}
+                      {i.deliveryPrice !== null && <Badge tone="neutral">เดลิเวอรี {thb(i.deliveryPrice)}</Badge>}
+                      <span className="w-24 text-right font-semibold text-stone-900">{thb(i.price)}</span>
+                      <Icon name="chevron-right" size={16} className="text-stone-300 group-hover:text-stone-500" />
                     </span>
                   </button>
                 </li>

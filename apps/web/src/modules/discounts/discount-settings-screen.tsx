@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Button, ErrorNotice, Panel, useToast } from "@/components/ui";
+import { Badge, Button, DropdownMenu, ErrorNotice, Icon, Panel, useConfirm, useToast } from "@/components/ui";
 import { thb } from "@/lib/format";
 import * as discountsApi from "./api-client";
 import type { DiscountSettings, Preset } from "./schema";
@@ -14,6 +14,7 @@ const valueText = (p: Preset) => (p.kind === "percent" ? `${p.value}%` : thb(p.v
 export function DiscountSettingsScreen({ tenantId, data }: { tenantId: string; data: DiscountSettings }) {
   const router = useRouter();
   const toast = useToast();
+  const confirm = useConfirm();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -55,14 +56,38 @@ export function DiscountSettingsScreen({ tenantId, data }: { tenantId: string; d
                   <span className="text-sm tabular-nums text-stone-600">{valueText(p)}</span>
                   {!p.active && <Badge>ซ่อน</Badge>}
                   {data.canEditPresets && (
-                    <span className="ml-auto flex gap-1">
-                      <Button size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(p.id)}>แก้ไข</Button>
-                      <Button size="sm" variant="ghost" disabled={busy}
-                        onClick={() => void run(() => discountsApi.updatePreset(p.id, { ...p, active: !p.active }), p.active ? "ซ่อนแล้ว" : "แสดงแล้ว")}>
-                        {p.active ? "ซ่อน" : "แสดง"}
+                    <span className="ml-auto flex items-center gap-1">
+                      <Button size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(p.id)}>
+                        <Icon name="edit" size={15} />แก้ไข
                       </Button>
-                      <Button size="sm" variant="ghost" disabled={busy}
-                        onClick={() => void run(() => discountsApi.deletePreset(p.id), "ลบแล้ว")}>ลบ</Button>
+                      <DropdownMenu
+                        label={`ตัวเลือกเพิ่มเติม ${p.name}`}
+                        triggerClassName="grid size-8 place-items-center rounded-lg text-stone-500 hover:bg-stone-100 aria-expanded:bg-stone-100 pointer-coarse:size-11"
+                        trigger={<Icon name="more" size={18} />}
+                        items={[
+                          {
+                            label: p.active ? "ซ่อนจากหน้าเช็กบิล" : "แสดงที่หน้าเช็กบิล",
+                            disabled: busy,
+                            onSelect: () => void run(() => discountsApi.updatePreset(p.id, { ...p, active: !p.active }), p.active ? "ซ่อนแล้ว" : "แสดงแล้ว"),
+                          },
+                          { kind: "separator" },
+                          {
+                            label: "ลบปุ่มนี้",
+                            icon: "trash",
+                            tone: "danger",
+                            disabled: busy,
+                            onSelect: async () => {
+                              const ok = await confirm({
+                                title: `ลบปุ่ม “${p.name}”?`,
+                                description: "แคชเชียร์จะไม่เห็นปุ่มนี้อีก บิลที่ใช้ไปแล้วไม่เปลี่ยน ถ้าแค่พักไว้ให้ใช้ “ซ่อน” แทน",
+                                confirmLabel: "ลบปุ่ม",
+                                tone: "danger",
+                              });
+                              if (ok) void run(() => discountsApi.deletePreset(p.id), "ลบแล้ว");
+                            },
+                          },
+                        ]}
+                      />
                     </span>
                   )}
                 </div>

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { sessionClock } from "@rm/restaurant";
-import { Button } from "@/components/ui";
+import { Button, Icon } from "@/components/ui";
 import { thb, time } from "@/lib/format";
 import type { FloorSession, UpdateGuestsBody } from "../schema";
 import { GuestFields } from "./guest-fields";
@@ -38,7 +38,7 @@ export function SessionPanel({ session, posHref, checkoutHref, now, busy, onAddT
             {session.buffetName ? ` · ${session.buffetName}` : ""}
           </p>
         </div>
-        <button type="button" onClick={onDismiss} aria-label="ปิดแผง" className="rounded-md px-2 text-2xl leading-none text-stone-500 hover:bg-stone-100">×</button>
+        <button type="button" onClick={onDismiss} aria-label="ปิดแผง" className="grid size-9 place-items-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700 pointer-coarse:size-11"><Icon name="x" size={18} /></button>
       </header>
 
       <dl className="grid grid-cols-3 gap-2 text-center">

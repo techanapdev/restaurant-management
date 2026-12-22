@@ -1,7 +1,7 @@
 import { priceFor, toBaht, type OrderChannel } from "@rm/restaurant";
 import { thb } from "@/lib/format";
 import { menuItemPrices } from "../lib/menu-prices";
-import { EmptyState } from "@/components/ui";
+import { EmptyState, Icon } from "@/components/ui";
 import type { PosMenu } from "../schema";
 
 type Item = PosMenu["items"][number];
@@ -22,15 +22,20 @@ export function MenuGrid({ items, onAdd, channel }: MenuGridProps) {
           <button
             type="button"
             onClick={() => onAdd(item)}
-            className="flex h-24 w-full items-stretch gap-3 overflow-hidden rounded-xl bg-white text-left ring-1 ring-stone-200 transition hover:ring-amber-500 active:scale-[0.98]"
+            className="group flex h-28 w-full items-stretch overflow-hidden rounded-xl border border-stone-200 bg-white text-left shadow-card transition-[border-color,box-shadow,transform] duration-100 hover:border-brand-500 hover:shadow-pop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:scale-[0.98] pointer-coarse:h-32"
           >
             {item.imageUrl && (
               // eslint-disable-next-line @next/next/no-img-element -- resized WebP from Storage (or the shop's own link)
-              <img src={item.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-24 shrink-0 object-cover" />
+              <img src={item.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-28 shrink-0 bg-stone-100 object-cover" />
             )}
-            <span className="flex min-w-0 flex-1 flex-col justify-between py-3 pr-3 first:pl-3">
-              <span className="line-clamp-2 font-medium">{item.name}</span>
-              <span className="text-sm tabular-nums text-stone-600">{thb(toBaht(priceFor(menuItemPrices(item), channel)))}</span>
+            <span className="flex min-w-0 flex-1 flex-col justify-between p-3.5">
+              <span className="line-clamp-2 font-medium leading-snug text-stone-900">{item.name}</span>
+              <span className="flex items-center justify-between gap-2">
+                <span className="font-semibold tabular-nums text-brand-800">{thb(toBaht(priceFor(menuItemPrices(item), channel)))}</span>
+                <span aria-hidden className="grid size-7 place-items-center rounded-full bg-stone-100 text-stone-500 transition-colors group-hover:bg-brand-700 group-hover:text-white">
+                  <Icon name="plus" size={16} />
+                </span>
+              </span>
             </span>
           </button>
         </li>

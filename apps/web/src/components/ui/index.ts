@@ -14,3 +14,4 @@ export { Icon, type IconName } from "./icon";
 export { Field, Input, Textarea, Select, type SelectOption } from "./field";
 export { DropdownMenu, type MenuItem } from "./dropdown-menu";
 export { PageHeader } from "./page-header";
+export { Switch } from "./switch";

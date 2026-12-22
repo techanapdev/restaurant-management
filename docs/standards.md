@@ -106,6 +106,27 @@ Staff use iPads as POS, floor and kitchen screens; customers use phones for QR.
 - Touch targets are at least 44 px on touch screens: shared `Button`/`Stepper` grow with
   `pointer-coarse:`; use the same variant for custom controls. Don't rely on hover.
 
+## 6b. Look and feedback
+
+One visual language, from `src/app/globals.css` (tokens) and `src/components/ui`:
+
+- Colour: warm stone neutrals and one accent (`brand-*`, a muted ochre). Status colours
+  (emerald, amber, red, sky) mean status only. No gradients, no emoji or text glyphs as
+  icons: use `<Icon>`.
+- Page tops use `PageHeader`; sections use `Panel`; numbers use `Stat`.
+- Feedback has one home per kind:
+  - a transient result ("saved", "sent to kitchen") → `useToast().success/info/error`;
+  - a form or load error the user must act on → inline `ErrorNotice`;
+  - anything destructive or hard to undo → `await useConfirm()({ tone: "danger", ... })`,
+    never `window.confirm`;
+  - nothing yet → `EmptyState` with an icon and the next step.
+- Inputs: `Field` + `Input`/`Select`/`Textarea`. Selects stay native (the iPad picker is
+  the best one); row and account actions go in `DropdownMenu`; instant on/off is `Switch`.
+- Charts live in `src/components/charts` (SVG, no library): `AreaChart` for a value over
+  time, `ColumnChart` per hour/category, `BarList` for rankings, `SegmentedBar` for parts
+  of a whole, `Sparkline` in a stat. Each has a hover/keyboard readout and a table view.
+  Server Components pass `unit`, not a formatter function.
+
 ## 7. Tests (definition of done)
 
 - Domain rule → vitest in the package.

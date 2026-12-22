@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Button, EmptyState, ErrorNotice, LiveBadge, Skeleton, useToast } from "@/components/ui";
+import { Button, EmptyState, ErrorNotice, Icon, LinkButton, LiveBadge, Skeleton, useToast } from "@/components/ui";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import * as checkoutApi from "./api-client";
 import { useCheckout } from "./hooks/use-checkout";
@@ -89,7 +89,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
       <section className="flex min-h-0 flex-col gap-4 overflow-hidden p-4">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link href={floorHref} className="rounded-lg px-2 py-1 text-sm text-amber-800 ring-1 ring-amber-300 hover:bg-amber-50">← ผังโต๊ะ</Link>
+            <LinkButton href={floorHref} size="sm"><Icon name="chevron-left" size={16} />ผังโต๊ะ</LinkButton>
             <h1 className="text-lg font-semibold">เช็กบิล · {placeLabel(session)}</h1>
           </div>
           <div className="flex items-center gap-3">
@@ -112,10 +112,18 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
         )}
 
         {!closed && checkout.unbilledCount > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-900 p-4 text-white">
-            <span>{bills.length === 0 ? "ยังไม่ได้ออกบิล" : `มี ${checkout.unbilledCount} รายการใหม่ที่ยังไม่อยู่ในบิล`}</span>
-            <Button variant="secondary" disabled={busy} onClick={prepare}>{bills.length === 0 ? "ออกบิล" : "เพิ่มเข้าบิล"}</Button>
-          </div>
+          bills.length === 0 ? (
+            <EmptyState icon="receipt" title="ยังไม่ได้ออกบิล"
+              action={<Button size="lg" loading={busy} onClick={prepare}><Icon name="receipt" size={18} />ออกบิล</Button>}>
+              มี {checkout.unbilledCount} รายการรอออกบิล ตรวจรายการและส่วนลดได้หลังออกบิล
+            </EmptyState>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <Icon name="info" className="text-amber-600" />
+              <span className="flex-1">มี {checkout.unbilledCount} รายการใหม่ที่ยังไม่อยู่ในบิล</span>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={prepare}>เพิ่มเข้าบิล</Button>
+            </div>
+          )
         )}
 
         {!closed && checkout.leftover && (
@@ -187,9 +195,15 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
             onConfirm={(payment, accept) => void run(() => checkoutApi.confirmPayment(payment.id, accept))}
           />
         ) : (
-          <p className="grid h-full place-items-center text-center text-stone-400">
-            {closed ? "ไม่มียอดค้างชำระ" : "ออกบิลเพื่อเริ่มรับชำระ"}
-          </p>
+          <div className="grid h-full place-items-center text-center">
+            <div className="flex flex-col items-center">
+              <span className="mb-3 grid size-11 place-items-center rounded-full bg-stone-100 text-stone-400">
+                <Icon name={closed ? "check-circle" : "receipt"} size={20} />
+              </span>
+              <p className="text-sm font-medium text-stone-600">{closed ? "ไม่มียอดค้างชำระ" : "ยังไม่มีบิลให้ชำระ"}</p>
+              {!closed && <p className="text-sm text-stone-400">ออกบิลก่อน แล้วรับชำระที่นี่</p>}
+            </div>
+          </div>
         )}
       </aside>
 

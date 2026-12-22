@@ -90,11 +90,11 @@ export function QrOrderScreen({ token }: { token: string }) {
 
   return (
     <div style={style} className="min-h-dvh bg-[var(--brand-bg)] pb-28 font-[family-name:var(--brand-font)] text-[var(--brand-fg)]">
-      <header className="sticky top-0 z-10 bg-[var(--brand-bg)] px-4 pb-3 pt-4 shadow-sm">
+      <header className="sticky top-0 z-10 border-b border-black/5 bg-[var(--brand-bg)]/95 px-4 pb-3 pt-4 backdrop-blur">
         <div className="mx-auto max-w-2xl space-y-3">
         <div className="flex items-baseline justify-between gap-2">
           <div>
-            <h1 className="text-xl font-semibold">{menu.shop.name}</h1>
+            <h1 className="text-xl font-semibold tracking-tight">{menu.shop.name}</h1>
             <p className="text-sm opacity-70">{menu.branch.name} · โต๊ะ {menu.session?.label ?? menu.table}</p>
           </div>
           {clock?.remainingMinutes != null && (
@@ -120,7 +120,7 @@ export function QrOrderScreen({ token }: { token: string }) {
 
       <main className="mx-auto max-w-2xl px-4 pt-3">
         {!menu.orderingOpen && (
-          <p role="status" className="mb-3 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
+          <p role="status" className="mb-3 rounded-[var(--brand-radius)] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             โต๊ะนี้ยังไม่เปิดรับออร์เดอร์ ดูเมนูได้ก่อน หรือเรียกพนักงานเพื่อเปิดโต๊ะ
           </p>
         )}
@@ -132,6 +132,7 @@ export function QrOrderScreen({ token }: { token: string }) {
               value={category}
               onChange={setCategory}
             />
+            <div className="h-3" aria-hidden />
             <MenuList
               items={items}
               included={included}

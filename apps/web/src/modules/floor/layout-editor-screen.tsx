@@ -1,8 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { nextTableLabel, overlappingTables, zoneAt } from "@rm/restaurant";
-import { Button, Dialog, ErrorNotice, PillTabs, Skeleton } from "@/components/ui";
+import { Button, Dialog, ErrorNotice, Icon, LinkButton, PillTabs, Skeleton } from "@/components/ui";
 import { useLayoutEditor } from "./hooks/use-layout-editor";
 import { EditorCanvas } from "./ui/plan/editor-canvas";
 import { EditorInspector } from "./ui/plan/editor-inspector";
@@ -56,7 +55,7 @@ export function LayoutEditorScreen({ tenantId, branchId }: { tenantId: string; b
   return (
     <div className="grid h-dvh grid-rows-[auto_1fr]">
       <header className="flex flex-wrap items-center gap-3 border-b border-stone-200 bg-white px-4 py-3">
-        <Link href={floorHref} className="rounded-lg px-2 py-1 text-sm text-amber-800 ring-1 ring-amber-300 hover:bg-amber-50">← ผังโต๊ะ</Link>
+        <LinkButton href={floorHref} size="sm"><Icon name="chevron-left" size={16} />ผังโต๊ะ</LinkButton>
         <h1 className="text-lg font-semibold">{ed.floor.branchName} · แก้ผังร้าน</h1>
         <div className="min-w-0 flex-1">
           {ed.floor.areas.length > 0 && (
