@@ -3,7 +3,7 @@ import { Id } from "@/lib/schemas";
 
 const SyncItem = z.object({
   id: Id,
-  menu_item_id: Id.nullish(),
+  menu_item_id: Id,
   name: z.string().trim().min(1).max(120),
   qty: z.number().int().min(1).max(99),
   unit_price: z.number().min(0).max(1_000_000),

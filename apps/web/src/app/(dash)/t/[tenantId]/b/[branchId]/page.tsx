@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BarList, ColumnChart, SegmentedBar } from "@/components/charts";
 import { Icon, LinkButton, PageHeader, Panel, Skeleton, Stat } from "@/components/ui";
+import { requirePermission } from "@/lib/dal";
 import { num, thb, time } from "@/lib/format";
 import { branchName, branchToday } from "@/modules/dashboards/server/queries";
 import { PAYMENT_LABEL, change } from "@/modules/dashboards/ui/format";
@@ -19,6 +20,8 @@ export default function BranchPage({ params }: PageProps<"/t/[tenantId]/b/[branc
 
 async function Branch({ params }: { params: Params }) {
   const { tenantId, branchId } = await params;
+  // Every role at a branch has branch.read; anyone else (another branch's staff, a mismatched URL) gets a 404.
+  await requirePermission("branch.read", { tenantId, branchId });
   const [name, d] = await Promise.all([branchName(branchId), branchToday(branchId)]);
   if (!name || !d) notFound();
   const base = `/t/${tenantId}/b/${branchId}`;

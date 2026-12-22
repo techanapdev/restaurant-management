@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SegmentedBar } from "@/components/charts";
-import { Badge, EmptyState, PageHeader, Panel, Stat } from "@/components/ui";
+import { Badge, EmptyState, LinkButton, PageHeader, Panel, Stat } from "@/components/ui";
 import { getAccess } from "@/lib/dal";
 import { num } from "@/lib/format";
 import { platformAttention, platformOverview, type PlatformAttention, type PlatformOverview } from "@/modules/dashboards/server/queries";
@@ -18,7 +18,11 @@ const byCount = (m: Record<string, number>, label: (k: string) => string) =>
 export default function AdminPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <PageHeader title="ภาพรวมแพลตฟอร์ม" description="ร้านที่ต้องดูแล ยอดขาย และการใช้งานทั้งระบบ" />
+      <PageHeader
+        title="ภาพรวมแพลตฟอร์ม"
+        description="ร้านที่ต้องดูแล ยอดขาย และการใช้งานทั้งระบบ"
+        actions={<LinkButton href="/admin/leads" variant="secondary" size="sm">ร้านที่ขอให้ติดต่อ</LinkButton>}
+      />
       <Suspense fallback={<AdminSkeleton />}>
         <Overview />
       </Suspense>

@@ -29,3 +29,6 @@ call those rules, and render.
 | `stock` | recipes, per-branch stock, suppliers, waste |
 | `staff` | invitations, assignments, transfers, loans, shifts |
 | `reports` | sales reports, daily close |
+| `landing` | public landing page at `/`: features, screenshots, plans, FAQ, SEO — built |
+| `signup` | self sign-up at `/signup`: account + 14-day trial shop (`start_trial`), email-confirmation callback, trial banner and `/t/<id>/plan` — built (no online payment yet) |
+| `leads` | landing contact form (PDPA consent, rate limit, honeypot), admin lead list at `/admin/leads` — built |

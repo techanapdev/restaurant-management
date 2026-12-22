@@ -11,10 +11,9 @@
 เปิด Supabase → โปรเจกต์ production → **Authentication**
 
 - ☐ **รหัสผ่าน** (Sign In / Providers → Email)
-  - Minimum password length: **10** (แนะนำ 12 สำหรับบัญชีเจ้าของร้านและทีมเรา)
-  - Password requirements: **Lowercase, uppercase letters and digits**
+  - Minimum password length: **12** (ตรงกับ `supabase/config.toml` และฟอร์มสมัคร ตาม NIST SP 800-63B / OWASP: เน้นความยาว ไม่บังคับผสมตัวอักษร)
+  - Password requirements: **ไม่ต้องเลือก** (ปล่อยว่าง)
   - เปิด **Prevent use of leaked passwords** (ต้องเป็นแผน Pro ขึ้นไป)
-  - ⚠️ หน้าเว็บตอนนี้บอกผู้ใช้ว่า "อย่างน้อย 8 ตัว" ต้องแก้ข้อความให้ตรงก่อน (ดูข้อ 7)
 - ☐ **ยืนยันอีเมล**: เปิด **Confirm email**
   - ⚠️ ก่อนเปิด ต้องแก้หน้าเชิญให้รับลิงก์ยืนยันได้ (ดูข้อ 7) ไม่งั้นคนที่สมัครผ่านลิงก์เชิญจะกดลิงก์ในอีเมลแล้วกลับมาเจอฟอร์มเดิม
   - บัญชี PIN ของพนักงานหน้าร้านไม่โดนผลกระทบ (ระบบสร้างแบบยืนยันแล้ว)
@@ -56,6 +55,7 @@ Vercel → Project → Settings → Environment Variables → เลือก **
 | ชื่อ | ค่า | ลับ? |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` (Supabase → Project Settings → API) | ไม่ลับ |
+| `NEXT_PUBLIC_SITE_URL` | โดเมนจริง เช่น `https://<โดเมน>` ไม่มี `/` ปิดท้าย ใช้ใน canonical, sitemap และลิงก์พรีวิวของหน้า landing | ไม่ลับ |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ค่า `sb_publishable_…` | ไม่ลับ |
 | `SUPABASE_SECRET_KEY` | ค่า `sb_secret_…` | **ลับ** ติ๊ก Sensitive |
 | `SENTRY_DSN` | ว่างไว้ก่อน (ดูข้อ 5) | **ลับ** |
@@ -108,7 +108,6 @@ method, เส้นทาง (ไม่มี query string, ลิงก์ QR/
 
 | ก่อนเปิด | ต้องแก้ | ไฟล์ |
 |---|---|---|
-| รหัสผ่านขั้นต่ำ 10–12 ตัว | ข้อความ "อย่างน้อย 8 ตัว", `minLength`, และ zod `min(8)` ให้ตรงกับค่าใหม่; แสดงข้อความชัดเมื่อ Supabase ตอบ `weak_password` | `apps/web/src/modules/access/ui/invite-auth-form.tsx`, `apps/web/src/app/invite/[token]/actions.ts` |
 | Confirm email | หน้าเชิญต้องแลก `?code=` จากลิงก์ในอีเมลเป็น session (`exchangeCodeForSession`) หรือใช้แบบ `token_hash` + `verifyOtp`; หน้าเข้าสู่ระบบควรบอก "ยังไม่ได้ยืนยันอีเมล" แทน "รหัสผ่านไม่ถูกต้อง" | `apps/web/src/app/invite/[token]/`, `apps/web/src/app/login/actions.ts` |
 | ปิดการสมัครเอง | ให้เซิร์ฟเวอร์สร้างบัญชีตอนรับคำเชิญ (หลังตรวจโทเค็นคำเชิญแล้ว) แทน `signUp` ของผู้ใช้ | `apps/web/src/modules/access/server/invitation-service.ts` + หน้าเชิญ |
 | MFA ผู้ดูแลแพลตฟอร์ม | หน้าลงทะเบียน TOTP + หน้าใส่รหัส + ให้ `app.is_platform_admin()` ต้องการ `aal2` | migration ใหม่ + `apps/web/src/app/login/` |
@@ -120,3 +119,10 @@ method, เส้นทาง (ไม่มี query string, ลิงก์ QR/
 3. บังคับ MFA กับใครบ้าง: เฉพาะ platform admin / ทีมเซตอัป / เจ้าของร้านด้วย
 4. ใช้ Sentry, webhook หรือทั้งสองอย่าง
 5. ผู้ให้บริการ SMTP และโดเมนผู้ส่ง
+
+## สมัครเอง (self sign-up)
+
+- [ ] เปิด **Confirm email** ใน Supabase Auth ของ production (ในเครื่องปิดไว้ `enable_confirmations = false` เพื่อทดสอบ) ไม่อย่างนั้นใครก็สมัครด้วยอีเมลคนอื่นได้ `start_trial` ปฏิเสธบัญชีที่ยังไม่ยืนยันอีเมลอยู่แล้ว
+- [ ] ใส่ `<NEXT_PUBLIC_SITE_URL>/auth/callback` ใน Redirect URLs ของ Supabase Auth
+- [ ] ตั้ง SMTP ของเราเองใน Supabase Auth (ตัวส่งอีเมลที่มากับ Supabase จำกัดจำนวนต่อชั่วโมงและไม่เหมาะกับลูกค้าจริง)
+- [ ] แก้ข้อความอีเมลยืนยันเป็นภาษาไทยและใช้ชื่อสินค้าจริง

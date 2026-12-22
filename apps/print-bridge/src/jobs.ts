@@ -65,3 +65,21 @@ export function isPrivateIPv4(host: string): boolean {
   if ([a, b, c, d].some((n) => n > 255)) return false;
   return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
 }
+
+/**
+ * The bridge sends its token on every request, so the server must be HTTPS.
+ * Plain HTTP is allowed only to this computer (local development).
+ * Returns the problem to show, or null when the URL is fine.
+ */
+export function serverUrlProblem(raw: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return "RM_URL ไม่ใช่ URL ที่ถูกต้อง";
+  }
+  if (u.protocol === "https:") return null;
+  const local = u.hostname === "localhost" || u.hostname === "127.0.0.1" || u.hostname === "[::1]";
+  if (u.protocol === "http:" && local) return null;
+  return "RM_URL ต้องขึ้นต้นด้วย https:// (รหัสของตัวเชื่อมจะถูกส่งไปกับทุกคำขอ)";
+}

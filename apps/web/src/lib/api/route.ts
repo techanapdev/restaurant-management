@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { after, connection, NextResponse } from "next/server";
 import { z } from "zod";
+import { isSameOriginWrite } from "@rm/platform/http";
 import { reportError } from "@/lib/observability/report-error";
 import { createClient } from "@/lib/supabase/server";
 import { ApiError, fromDatabaseError, type ApiErrorBody } from "./errors";
@@ -90,12 +91,7 @@ function build<P, Q, B>(
 }
 
 function assertSameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  const site = request.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin" && site !== "none") {
-    throw new ApiError(403, "forbidden", "cross-site request refused");
-  }
-  if (origin && new URL(origin).host !== (request.headers.get("x-forwarded-host") ?? request.headers.get("host"))) {
+  if (!isSameOriginWrite((name) => request.headers.get(name))) {
     throw new ApiError(403, "forbidden", "cross-site request refused");
   }
 }
@@ -103,6 +99,10 @@ function assertSameOrigin(request: Request) {
 async function readJson(request: Request, maxBytes: number): Promise<unknown> {
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
     throw new ApiError(415, "unsupported_media_type", "ต้องส่งข้อมูลเป็น JSON");
+  }
+  // Refuse a declared oversize body before reading it; the byte count below covers chunked bodies.
+  if (Number(request.headers.get("content-length") ?? 0) > maxBytes) {
+    throw new ApiError(413, "payload_too_large", "ข้อมูลใหญ่เกินกำหนด");
   }
   const text = await request.text();
   if (new TextEncoder().encode(text).byteLength > maxBytes) {

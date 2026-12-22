@@ -38,6 +38,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
           { href: `${base}/discounts`, label: "ส่วนลดและแต้ม" },
           { href: `${base}/members`, label: "ลูกค้า" },
           { href: `${base}/payout`, label: "บัญชีรับเงิน" },
+          ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/plan`, label: "แพ็กเกจ" }] : []),
           ...(can(scopes, "branch.manage", { tenantId }) ? [{ href: `${base}/branches`, label: "สาขา" }] : []),
           ...(can(scopes, "staff.manage", { tenantId }) ? [{ href: `${base}/staff`, label: "พนักงาน" }] : []),
           ...(transfers ? [{ href: `${base}/staff-transfers`, label: "ย้าย / ยืมตัวพนักงาน" }] : []),

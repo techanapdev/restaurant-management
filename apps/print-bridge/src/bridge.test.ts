@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { printWaitingJobs } from "./bridge";
-import { columns, isPrivateIPv4, jobText, type PrintJob } from "./jobs";
+import { columns, isPrivateIPv4, jobText, serverUrlProblem, type PrintJob } from "./jobs";
 
 const kitchen = (host = "192.168.1.50", width: 58 | 80 = 80): PrintJob => ({
   id: "j1",
@@ -55,5 +55,19 @@ describe("printWaitingJobs", () => {
     await printWaitingJobs({ claim: async () => [kitchen("8.8.8.8")], finish, send, codePage: 26 });
     expect(send).not.toHaveBeenCalled();
     expect(finish).toHaveBeenCalledWith("j1", false, expect.stringContaining("ไม่ใช่ IP ในร้าน"));
+  });
+});
+
+describe("serverUrlProblem", () => {
+  it.each([
+    ["https://pos.example.com", true],
+    ["http://localhost:3000", true],
+    ["http://127.0.0.1:3000", true],
+    ["http://pos.example.com", false],
+    ["http://192.168.1.10:3000", false],
+    ["ftp://pos.example.com", false],
+    ["not a url", false],
+  ])("%s ok=%s", (url, ok) => {
+    expect(serverUrlProblem(url) === null).toBe(ok);
   });
 });

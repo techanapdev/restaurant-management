@@ -14,12 +14,17 @@
  */
 import { Socket } from "node:net";
 import { printWaitingJobs } from "./bridge";
-import type { PrintJob } from "./jobs";
+import { serverUrlProblem, type PrintJob } from "./jobs";
 
 const url = process.env.RM_URL?.replace(/\/$/, "");
 const token = process.env.RM_TOKEN;
 if (!url || !token) {
   console.error("ตั้งค่า RM_URL และ RM_TOKEN ก่อน (ดูหน้า เครื่องพิมพ์ ของสาขา)");
+  process.exit(1);
+}
+const urlProblem = serverUrlProblem(url);
+if (urlProblem) {
+  console.error(urlProblem);
   process.exit(1);
 }
 const codePage = Number(process.env.PRINTER_CODEPAGE ?? 26);

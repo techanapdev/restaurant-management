@@ -21,7 +21,7 @@ export async function signIn(_prev: string | null, form: FormData): Promise<stri
     password: String(form.get("password") ?? ""),
   });
   if (error) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
-  redirect("/");
+  redirect("/home");
 }
 
 /**

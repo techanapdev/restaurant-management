@@ -2104,6 +2104,62 @@ export type Database = {
         }
         Relationships: []
       }
+      sales_leads: {
+        Row: {
+          branch_count: number
+          consented_at: string
+          contact_name: string
+          created_at: string
+          email: string | null
+          id: string
+          message: string | null
+          phone: string
+          plan_key: string | null
+          privacy_notice_version: string
+          shop_name: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          branch_count: number
+          consented_at?: string
+          contact_name: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          message?: string | null
+          phone: string
+          plan_key?: string | null
+          privacy_notice_version: string
+          shop_name: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          branch_count?: number
+          consented_at?: string
+          contact_name?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          message?: string | null
+          phone?: string
+          plan_key?: string | null
+          privacy_notice_version?: string
+          shop_name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_leads_plan_key_fkey"
+            columns: ["plan_key"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
       shop_templates: {
         Row: {
           branch_settings: Json
@@ -2616,11 +2672,13 @@ export type Database = {
           opened_by: string | null
           owner_user_id: string | null
           plan_key: string
+          self_signup: boolean
           slug: string
           sold_by_partner_id: string | null
           status: Database["public"]["Enums"]["tenant_status"]
           tax_id: string | null
           theme: Json
+          trial_ends_at: string | null
           updated_at: string
           vat_registered: boolean
         }
@@ -2637,11 +2695,13 @@ export type Database = {
           opened_by?: string | null
           owner_user_id?: string | null
           plan_key: string
+          self_signup?: boolean
           slug: string
           sold_by_partner_id?: string | null
           status?: Database["public"]["Enums"]["tenant_status"]
           tax_id?: string | null
           theme?: Json
+          trial_ends_at?: string | null
           updated_at?: string
           vat_registered?: boolean
         }
@@ -2658,11 +2718,13 @@ export type Database = {
           opened_by?: string | null
           owner_user_id?: string | null
           plan_key?: string
+          self_signup?: boolean
           slug?: string
           sold_by_partner_id?: string | null
           status?: Database["public"]["Enums"]["tenant_status"]
           tax_id?: string | null
           theme?: Json
+          trial_ends_at?: string | null
           updated_at?: string
           vat_registered?: boolean
         }
@@ -2988,6 +3050,7 @@ export type Database = {
         Returns: string
       }
       privacy_notice_info: { Args: { p_slug: string }; Returns: Json }
+      purge_sales_leads: { Args: never; Returns: number }
       qr_menu: { Args: { p_token: string }; Returns: Json }
       qr_place_order: {
         Args: {
@@ -3117,6 +3180,10 @@ export type Database = {
         Args: { p_branch: string; p_printer: Json }
         Returns: undefined
       }
+      set_sales_lead_status: {
+        Args: { p_lead: string; p_status: string }
+        Returns: undefined
+      }
       set_station_printer: {
         Args: {
           p_output: Database["public"]["Enums"]["station_output"]
@@ -3158,6 +3225,28 @@ export type Database = {
         }[]
       }
       staff_transfer_options: { Args: { p_tenant: string }; Returns: Json }
+      start_trial: {
+        Args: {
+          p_business_type: Database["public"]["Enums"]["business_type"]
+          p_first_branch_name?: string
+          p_name: string
+          p_plan_key: string
+        }
+        Returns: Json
+      }
+      submit_sales_lead: {
+        Args: {
+          p_branch_count: number
+          p_contact_name: string
+          p_email?: string
+          p_message?: string
+          p_phone: string
+          p_plan_key?: string
+          p_privacy_notice_version: string
+          p_shop_name: string
+        }
+        Returns: string
+      }
       support_access_list: {
         Args: { p_tenant: string }
         Returns: {

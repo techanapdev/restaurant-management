@@ -10,8 +10,23 @@ export const RATE_LIMITS = {
   login_email: { limit: 5, windowSeconds: 60 },
   /** PIN sign-in on a branch device, per client IP. */
   pos_login_ip: { limit: 20, windowSeconds: 60 },
-  /** Customer QR menu and ordering, per client IP. */
-  qr_ip: { limit: 60, windowSeconds: 60 },
+  /**
+   * Customer QR menu and ordering, per client IP and table. Phones at one table share
+   * the shop's Wi-Fi IP; each polls about 6 times a minute, so a full table stays well
+   * under this while a script hammering one table is cut off.
+   */
+  qr_table: { limit: 90, windowSeconds: 60 },
+  /**
+   * Backstop per client IP across all tables (OWASP: limit per client without punishing
+   * users behind one shared address): roughly 100 phones on one restaurant network.
+   */
+  qr_ip: { limit: 600, windowSeconds: 60 },
+  /** Customer sign-in with LINE from a shop's LIFF page, per client IP (public, calls LINE). */
+  line_login_ip: { limit: 20, windowSeconds: 60 },
+  /** Landing-page contact form, per client IP: a person sends a few, a bot many. */
+  lead_ip: { limit: 5, windowSeconds: 3600 },
+  /** Self sign-up (new account and trial shop), per client IP. */
+  signup_ip: { limit: 5, windowSeconds: 3600 },
   /** Print bridge polling, per bridge token. */
   print_bridge: { limit: 120, windowSeconds: 60 },
 } as const satisfies Record<string, { limit: number; windowSeconds: number }>;
@@ -50,4 +65,19 @@ export const longestWait = (waits: readonly number[]) => Math.max(0, ...waits.ma
 export function tooManyMessage(retryAfterSeconds: number): string {
   const s = Math.max(1, Math.ceil(retryAfterSeconds));
   return s < 60 ? `ลองบ่อยเกินไป กรุณารอ ${s} วินาทีแล้วลองใหม่` : `ลองบ่อยเกินไป กรุณารอ ${Math.ceil(s / 60)} นาทีแล้วลองใหม่`;
+}
+
+/** The QR table token in /api/v1/qr/<token>/..., or null. */
+export function qrTokenFromPath(pathname: string): string | null {
+  const m = /^\/api\/v1\/qr\/([^/?#]{1,200})(?:\/|$)/.exec(pathname);
+  return m ? decodeURIComponent(m[1]!) : null;
+}
+
+/** Rate checks for a customer QR request: per IP and table, plus a per-IP backstop. */
+export function qrChecks(ip: string, pathname: string): RateCheck[] {
+  const token = qrTokenFromPath(pathname) ?? 'none';
+  return [
+    { bucket: 'qr_table', key: `${ip}|${token}` },
+    { bucket: 'qr_ip', key: ip },
+  ];
 }

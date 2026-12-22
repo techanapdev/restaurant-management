@@ -149,7 +149,7 @@ export function QrOrderScreen({ token }: { token: string }) {
       </main>
 
       {count > 0 && (
-        <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-[var(--brand-bg)] p-4">
+        <div className="fixed inset-x-0 bottom-0 bg-[var(--brand-bg)]/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={() => setCartOpen(true)}

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 
 export type LiveState = "connecting" | "live" | "polling";
@@ -26,7 +26,19 @@ export function useLiveQuery<T>(
   source: LiveSource | null,
   pollMs = 30_000,
 ) {
-  const [data, setData] = useState<T | null>(null);
+  // Data is stored with the key it was loaded for: after the key changes (another
+  // station, branch or table) the old rows are never shown as the new query's.
+  const [loaded, setLoaded] = useState<{ key: string; data: T } | null>(null);
+  const data = loaded?.key === key ? loaded.data : null;
+  const setData = useCallback(
+    (next: SetStateAction<T | null>) =>
+      setLoaded((prev) => {
+        const current = prev?.key === key ? prev.data : null;
+        const value = typeof next === "function" ? (next as (p: T | null) => T | null)(current) : next;
+        return value === null ? null : { key, data: value };
+      }),
+    [key],
+  );
   const [error, setError] = useState<string | null>(null);
   const [live, setLive] = useState<LiveState>(source ? "connecting" : "polling");
   const loadRef = useRef(load);
@@ -47,7 +59,7 @@ export function useLiveQuery<T>(
       loadRef.current(ctrl.signal).then(
         (next) => {
           if (cancelled) return;
-          setData(next);
+          setLoaded({ key, data: next });
           setError(null);
         },
         (err: unknown) => {

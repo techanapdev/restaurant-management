@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bearerToken, clientIp, emailKey, longestWait, RATE_LIMITS, tooManyMessage } from './index';
+import { bearerToken, clientIp, emailKey, longestWait, qrChecks, qrTokenFromPath, RATE_LIMITS, tooManyMessage } from './index';
 
 const headers = (h: Record<string, string>) => (name: string) => h[name] ?? null;
 
@@ -41,8 +41,28 @@ describe('limits', () => {
     expect(RATE_LIMITS.login_ip.limit).toBe(10);
     expect(RATE_LIMITS.login_email.limit).toBe(5);
     expect(RATE_LIMITS.pos_login_ip.limit).toBe(20);
-    expect(RATE_LIMITS.qr_ip.limit).toBe(60);
+    expect(RATE_LIMITS.qr_table.limit).toBe(90);
+    expect(RATE_LIMITS.qr_ip.limit).toBe(600);
     expect(RATE_LIMITS.print_bridge.limit).toBe(120);
+    expect(RATE_LIMITS.line_login_ip.limit).toBe(20);
+    expect(RATE_LIMITS.lead_ip).toEqual({ limit: 5, windowSeconds: 3600 });
+    expect(RATE_LIMITS.signup_ip).toEqual({ limit: 5, windowSeconds: 3600 });
     for (const b of Object.keys(RATE_LIMITS)) expect(b).toMatch(/^[a-z_]{1,40}$/); // what the database accepts
+  });
+});
+
+describe('qr checks', () => {
+  it('reads the table token from the path', () => {
+    expect(qrTokenFromPath('/api/v1/qr/abc123/menu')).toBe('abc123');
+    expect(qrTokenFromPath('/api/v1/qr/abc123')).toBe('abc123');
+    expect(qrTokenFromPath('/api/v1/orders')).toBeNull();
+  });
+  it('counts per IP and table, with a per-IP backstop', () => {
+    const a = qrChecks('1.2.3.4', '/api/v1/qr/t1/menu');
+    const b = qrChecks('1.2.3.4', '/api/v1/qr/t2/orders');
+    expect(a[0]).toEqual({ bucket: 'qr_table', key: '1.2.3.4|t1' });
+    expect(b[0]!.key).not.toBe(a[0]!.key); // two tables on one Wi-Fi do not share a counter
+    expect(a[1]).toEqual({ bucket: 'qr_ip', key: '1.2.3.4' });
+    expect(b[1]!.key).toBe(a[1]!.key); // the backstop does
   });
 });

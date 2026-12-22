@@ -3,11 +3,12 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { PASSWORD_MAX, PASSWORD_MIN } from "@/modules/access/password-policy";
 
 const Form = z.object({
   token: z.uuid(),
   email: z.email().max(200),
-  password: z.string().min(8, "รหัสผ่านอย่างน้อย 8 ตัว").max(72),
+  password: z.string().min(1, "กรอกรหัสผ่าน").max(PASSWORD_MAX, `รหัสผ่านยาวได้ไม่เกิน ${PASSWORD_MAX} ตัว`),
   mode: z.enum(["signin", "signup"]),
 });
 
@@ -28,6 +29,9 @@ export async function authForInvite(_prev: string | null, form: FormData): Promi
     redirect(back);
   }
 
+  // Only new passwords meet the length rule; existing ones still sign in above.
+  if (password.length < PASSWORD_MIN) return `ตั้งรหัสผ่านอย่างน้อย ${PASSWORD_MIN} ตัว ใช้เป็นวลีที่จำง่ายก็ได้`;
+
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
   const { data, error } = await supabase.auth.signUp({
@@ -35,7 +39,11 @@ export async function authForInvite(_prev: string | null, form: FormData): Promi
     password,
     options: { emailRedirectTo: `${origin}${back}` },
   });
-  if (error) return error.code === "user_already_exists" ? "อีเมลนี้มีบัญชีแล้ว เลือก “มีบัญชีแล้ว”" : "สร้างบัญชีไม่สำเร็จ";
+  if (error) {
+    if (error.code === "user_already_exists") return "อีเมลนี้มีบัญชีแล้ว เลือก “มีบัญชีแล้ว”";
+    if (error.code === "weak_password") return `รหัสผ่านนี้ใช้ไม่ได้ ตั้งอย่างน้อย ${PASSWORD_MIN} ตัว และไม่ใช่รหัสที่เดาง่าย`;
+    return "สร้างบัญชีไม่สำเร็จ ลองใหม่อีกครั้ง";
+  }
   if (!data.session) return "ส่งอีเมลยืนยันแล้ว กดลิงก์ในอีเมลเพื่อกลับมารับคำเชิญ";
   redirect(back);
 }

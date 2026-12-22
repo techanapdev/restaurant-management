@@ -15,7 +15,7 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6 pointer-coarse:h-16">
-        <Link href="/" className="mr-1 flex items-center gap-2 rounded-lg pr-1" aria-label="หน้าแรก">
+        <Link href="/home" className="mr-1 flex items-center gap-2 rounded-lg pr-1" aria-label="หน้าแรก">
           <span className="grid size-8 place-items-center rounded-lg bg-stone-900 text-white">
             <Icon name="utensils" size={16} />
           </span>

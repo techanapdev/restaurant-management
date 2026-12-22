@@ -17,7 +17,8 @@
     "./staff": "./src/staff/index.ts",
     "./rate-limit": "./src/rate-limit/index.ts",
     "./staff-transfers": "./src/staff-transfers/index.ts",
-    "./privacy": "./src/privacy/index.ts"
+    "./privacy": "./src/privacy/index.ts",
+    "./http": "./src/http/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -16,6 +16,8 @@ export async function loginWithLine(tenantId: string, idToken: string) {
     await admin.from("tenants").select("id, line_login_channel_id, status").eq("id", tenantId).maybeSingle(),
   );
   if (!tenant?.line_login_channel_id) throw ApiError.notFound("ร้านนี้ยังไม่ได้เชื่อม LINE");
+  // A suspended or closed shop takes no new members.
+  if (tenant.status !== "active" && tenant.status !== "trial") throw ApiError.notFound("ร้านนี้ไม่ได้เปิดรับสมาชิกตอนนี้");
 
   const res = await fetch(LINE_VERIFY_URL, {
     method: "POST",

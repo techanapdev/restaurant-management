@@ -233,7 +233,8 @@ create temp table batch as select $j$[{
   "items": [
     {"id": "51000000-0000-0000-0000-000000000001", "menu_item_id": "30000000-0000-0000-0000-0000000000a1",
      "name": "Pad Thai", "qty": 2, "unit_price": 90},
-    {"id": "51000000-0000-0000-0000-000000000002", "name": "Water", "qty": 1, "unit_price": 15}
+    {"id": "51000000-0000-0000-0000-000000000002", "menu_item_id": "30000000-0000-0000-0000-0000000000a1",
+     "name": "Pad Thai", "qty": 1, "unit_price": 15}
   ]}]$j$::jsonb as b;
 grant select on batch to authenticated;
 select pg_temp.login('00000000-0000-0000-0000-0000000000b5');  -- cashier, now at A2

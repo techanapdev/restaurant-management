@@ -25,12 +25,13 @@ export function printText(text: string, paperWidthMm = 58): Promise<void> {
     doc.body.appendChild(pre);
 
     const done = () => {
+      clearTimeout(timer);
       frame.remove();
       resolve();
     };
     frame.contentWindow!.addEventListener("afterprint", done, { once: true });
+    const timer = setTimeout(done, 60_000); // some browsers never fire afterprint
     frame.contentWindow!.focus();
     frame.contentWindow!.print();
-    setTimeout(done, 60_000); // some browsers never fire afterprint
   });
 }

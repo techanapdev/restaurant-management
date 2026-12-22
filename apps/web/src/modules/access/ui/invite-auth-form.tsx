@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { authForInvite } from "@/app/invite/[token]/actions";
 import { Button } from "@/components/ui";
+import { PASSWORD_MAX, PASSWORD_MIN } from "../password-policy";
 
 /** Sign in or create an account with the invited email (the email is fixed). */
 export function InviteAuthForm({ token, email }: { token: string; email: string }) {
@@ -25,8 +26,8 @@ export function InviteAuthForm({ token, email }: { token: string; email: string 
           className="mt-1 h-11 w-full rounded-lg border border-stone-200 bg-stone-50 px-3 text-stone-700" />
       </label>
       <label className="block text-sm text-stone-600">
-        {mode === "signup" ? "ตั้งรหัสผ่าน (อย่างน้อย 8 ตัว)" : "รหัสผ่าน"}
-        <input name="password" type="password" required minLength={8}
+        {mode === "signup" ? `ตั้งรหัสผ่าน (อย่างน้อย ${PASSWORD_MIN} ตัว)` : "รหัสผ่าน"}
+        <input name="password" type="password" required minLength={mode === "signup" ? PASSWORD_MIN : undefined} maxLength={PASSWORD_MAX}
           autoComplete={mode === "signup" ? "new-password" : "current-password"}
           className="mt-1 h-11 w-full rounded-lg border border-stone-300 px-3" />
       </label>
