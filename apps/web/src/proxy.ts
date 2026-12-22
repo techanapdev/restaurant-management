@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Pages anyone may load (/q/ is customer QR ordering). API routes answer 401 themselves.
-const PUBLIC_PATHS = ["/login", "/q/", "/sw.js", "/manifest.webmanifest", "/api/"];
+// Pages anyone may load (/q/ is customer QR ordering, /invite/ an invitation link). API routes answer 401 themselves.
+const PUBLIC_PATHS = ["/login", "/invite/", "/q/", "/sw.js", "/manifest.webmanifest", "/api/"];
 
 /** Refreshes the Supabase session cookie and sends signed-out users to /login. */
 export async function proxy(request: NextRequest) {

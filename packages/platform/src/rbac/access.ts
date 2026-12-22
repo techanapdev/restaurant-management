@@ -40,19 +40,30 @@ export type Home =
   | { kind: 'platform' }
   | { kind: 'brand'; tenantId: string }
   | { kind: 'branch'; tenantId: string; branchId: string }
+  | { kind: 'setup' }
   | { kind: 'none' };
 
+export interface HomeContext {
+  isPlatformAdmin: boolean;
+  /** Platform staff or a partner member: creates shops and sets them up. */
+  isSetupTeam: boolean;
+}
+
 /**
- * Where to land after sign-in. Platform admins go to the platform dashboard;
- * otherwise the highest-ranked scope wins: brand-wide roles to the owner
- * dashboard, branch roles to that branch's dashboard.
+ * Where to land after sign-in. Platform admins go to the platform dashboard.
+ * Otherwise the highest-ranked role the user holds themselves wins: brand-wide
+ * roles to the owner dashboard, branch roles to that branch's dashboard. The
+ * setup team, whose access to shops is only borrowed (support grants), lands on
+ * its list of shops to set up.
  */
-export function homeFor(access: readonly AccessScope[], isPlatformAdmin: boolean): Home {
-  if (isPlatformAdmin) return { kind: 'platform' };
-  const best = [...access].sort(
+export function homeFor(access: readonly AccessScope[], ctx: HomeContext): Home {
+  if (ctx.isPlatformAdmin) return { kind: 'platform' };
+  const own = access.filter((s) => s.via_grant_id === null);
+  const pool = own.length > 0 || !ctx.isSetupTeam ? (own.length > 0 ? own : access) : [];
+  const best = [...pool].sort(
     (a, b) => (ROLES[b.role_key as RoleKey]?.rank ?? 0) - (ROLES[a.role_key as RoleKey]?.rank ?? 0),
   )[0];
-  if (!best) return { kind: 'none' };
+  if (!best) return ctx.isSetupTeam ? { kind: 'setup' } : { kind: 'none' };
   return best.branch_id === null
     ? { kind: 'brand', tenantId: best.tenant_id }
     : { kind: 'branch', tenantId: best.tenant_id, branchId: best.branch_id };

@@ -1303,7 +1303,9 @@ export type Database = {
           expires_at: string
           granted_by: string | null
           id: string
+          invitation_id: string | null
           reason: string
+          renewed_from: string | null
           revoked_at: string | null
           revoked_by: string | null
           role_key: string
@@ -1316,7 +1318,9 @@ export type Database = {
           expires_at: string
           granted_by?: string | null
           id?: string
+          invitation_id?: string | null
           reason: string
+          renewed_from?: string | null
           revoked_at?: string | null
           revoked_by?: string | null
           role_key: string
@@ -1329,7 +1333,9 @@ export type Database = {
           expires_at?: string
           granted_by?: string | null
           id?: string
+          invitation_id?: string | null
           reason?: string
+          renewed_from?: string | null
           revoked_at?: string | null
           revoked_by?: string | null
           role_key?: string
@@ -1338,6 +1344,20 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "support_grants_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_invitations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_grants_renewed_from_fkey"
+            columns: ["renewed_from"]
+            isOneToOne: false
+            referencedRelation: "support_grants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "support_grants_role_key_fkey"
             columns: ["role_key"]
@@ -1556,6 +1576,7 @@ export type Database = {
           id: string
           invited_by: string | null
           role_key: string
+          setup_user_id: string | null
           tenant_id: string
           token: string
         }
@@ -1569,6 +1590,7 @@ export type Database = {
           id?: string
           invited_by?: string | null
           role_key: string
+          setup_user_id?: string | null
           tenant_id: string
           token?: string
         }
@@ -1582,6 +1604,7 @@ export type Database = {
           id?: string
           invited_by?: string | null
           role_key?: string
+          setup_user_id?: string | null
           tenant_id?: string
           token?: string
         }
@@ -1721,7 +1744,10 @@ export type Database = {
       }
     }
     Functions: {
-      accept_invitation: { Args: { p_token: string }; Returns: string }
+      accept_invitation: {
+        Args: { p_setup_consent?: boolean; p_token: string }
+        Returns: Json
+      }
       add_table_to_session: {
         Args: { p_session: string; p_table_id: string }
         Returns: undefined
@@ -1756,7 +1782,7 @@ export type Database = {
           p_plan_key: string
           p_slug: string
         }
-        Returns: string
+        Returns: Json
       }
       decide_transfer: {
         Args: { p_approve: boolean; p_request: string }
@@ -1777,6 +1803,7 @@ export type Database = {
         Args: { p_branch: string; p_perm: string }
         Returns: boolean
       }
+      invitation_preview: { Args: { p_token: string }; Returns: Json }
       issue_tax_invoice: {
         Args: { p_bill: string; p_buyer: Json }
         Returns: Json
@@ -1814,6 +1841,19 @@ export type Database = {
           via_grant_id: string
         }[]
       }
+      my_setup_shops: {
+        Args: never
+        Returns: {
+          access_until: string
+          business_type: Database["public"]["Enums"]["business_type"]
+          invitation_status: string
+          invitation_token: string
+          owner_email: string
+          status: Database["public"]["Enums"]["tenant_status"]
+          tenant_id: string
+          tenant_name: string
+        }[]
+      }
       open_table_session: {
         Args: {
           p_branch: string
@@ -1848,6 +1888,7 @@ export type Database = {
         }
         Returns: Json
       }
+      renew_support_access: { Args: { p_grant: string }; Returns: string }
       reopen_session: { Args: { p_session: string }; Returns: undefined }
       revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
       rotate_table_qr: { Args: { p_table: string }; Returns: string }
@@ -1870,6 +1911,23 @@ export type Database = {
       split_bill_evenly: {
         Args: { p_bill: string; p_parts: number }
         Returns: string[]
+      }
+      support_access_list: {
+        Args: { p_tenant: string }
+        Returns: {
+          active: boolean
+          changes: number
+          expires_at: string
+          id: string
+          organisation: string
+          reason: string
+          renewable: boolean
+          revoked_at: string
+          role_name: string
+          starts_at: string
+          user_name: string
+          via_consent: boolean
+        }[]
       }
       sync_orders: {
         Args: { p_batch: Json }

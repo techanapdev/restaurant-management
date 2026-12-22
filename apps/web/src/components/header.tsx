@@ -7,7 +7,7 @@ import { Avatar } from "./ui/avatar";
 import { signOut } from "@/app/login/actions";
 
 export async function Header() {
-  const [user, { scopes, platformRole }] = await Promise.all([getUser(), getAccess()]);
+  const [user, { scopes, platformRole, isSetupTeam }] = await Promise.all([getUser(), getAccess()]);
   const profile = await getMyProfile(await createClient(), user);
   const tenants = tenantsOf(scopes);
   return (
@@ -16,6 +16,7 @@ export async function Header() {
         <Link href="/" className="font-semibold">Restaurant Management</Link>
         <nav className="flex flex-wrap gap-3 text-stone-600">
           {platformRole === "admin" && <Link href="/admin" className="hover:text-stone-900">แพลตฟอร์ม</Link>}
+          {isSetupTeam && <Link href="/setup" className="hover:text-stone-900">ร้านที่เซตอัป</Link>}
           {tenants.map((t) => (
             <span key={t.id} className="flex gap-2">
               {t.brandWide ? <Link href={`/t/${t.id}`} className="hover:text-stone-900">{t.name}</Link> : <span>{t.name}</span>}

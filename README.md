@@ -44,6 +44,12 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   to skip the print dialog).
 - Floor plan: `/t/<tenant>/b/<branch>/floor`. Seat a party at one or more tables (optionally a
   buffet package), add tables, merge parties, show/print the table's ordering QR, close the table.
+- Setting up a new shop: our staff or a partner member signs in (`setup@demo.local` in the seed)
+  and lands on `/setup`. Creating a shop makes its first branch and an owner invitation link
+  (`/invite/<token>`, 14 days; no email is sent yet, so copy the link to the owner). The owner signs
+  up or in with the invited email and may tick consent: the person who created the shop then
+  works in it as brand manager for 30 days. The owner renews or revokes that on
+  `/t/<tenant>/support`. Partners can no longer grant themselves access.
 - Menu photos: `/t/<tenant>/menu` (`menu.write`). Photos are resized in the browser to WebP
   (≤1200px) and uploaded to the public `menu-images` bucket; shown in the POS and QR menus.
 - My profile: `/me`. Name and photo (≤512px, private `avatars` bucket, signed links for
@@ -85,6 +91,12 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | POST | `/api/v1/orders/sync` | idempotent upload of queued orders |
 | PATCH | `/api/v1/order-items/:id` | kitchen bump / void |
 | GET | `/api/v1/branches/:id/floor` | tables, open parties, buffet packages, floor areas |
+| POST | `/api/v1/shops` | Setup team creates a shop, first branch and owner invitation |
+| GET | `/api/v1/invitations/:token` | Public: what an invitation is for |
+| POST | `/api/v1/invitations/:token/accept` | Join; an owner may consent to the setup team (30 days) |
+| GET | `/api/v1/tenants/:id/support-access` | Owner: who has had setup access |
+| POST | `/api/v1/support-access/:id/renew` | Owner: another 30 days |
+| DELETE | `/api/v1/support-access/:id` | End the access now |
 | PUT/DELETE | `/api/v1/menu-items/:id/image` | Attach an uploaded menu photo / remove it |
 | GET/PATCH | `/api/v1/me` | My profile / change my display name |
 | PUT/DELETE | `/api/v1/me/avatar` | Attach my uploaded photo / remove it |

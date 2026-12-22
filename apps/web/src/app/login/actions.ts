@@ -12,8 +12,10 @@ export async function signIn(_prev: string | null, form: FormData): Promise<stri
   redirect("/");
 }
 
-export async function signOut() {
+/** Sign out; an invitation page passes `next` to come back to it. */
+export async function signOut(form?: FormData) {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  const next = String(form?.get("next") ?? "");
+  redirect(/^\/invite\/[0-9a-f-]{36}$/.test(next) ? next : "/login");
 }

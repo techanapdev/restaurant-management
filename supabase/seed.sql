@@ -10,7 +10,8 @@ begin
     ('a0000000-0000-0000-0000-000000000001'::uuid, 'admin@demo.local',   'Platform Admin'),
     ('a0000000-0000-0000-0000-000000000002'::uuid, 'owner@demo.local',   'คุณเจ้าของ'),
     ('a0000000-0000-0000-0000-000000000003'::uuid, 'manager@demo.local', 'ผู้จัดการสยาม'),
-    ('a0000000-0000-0000-0000-000000000004'::uuid, 'cashier@demo.local', 'แคชเชียร์สยาม')
+    ('a0000000-0000-0000-0000-000000000004'::uuid, 'cashier@demo.local', 'แคชเชียร์สยาม'),
+    ('a0000000-0000-0000-0000-000000000005'::uuid, 'setup@demo.local',   'ทีมเซตอัป')
   ) as t(id, email, display_name)
   loop
     insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -27,7 +28,9 @@ begin
   end loop;
 end $$;
 
-insert into public.platform_staff (user_id, role) values ('a0000000-0000-0000-0000-000000000001', 'admin');
+insert into public.platform_staff (user_id, role) values
+  ('a0000000-0000-0000-0000-000000000001', 'admin'),
+  ('a0000000-0000-0000-0000-000000000005', 'setup');
 
 -- Demo tenant: 2 branches ------------------------------------------------
 insert into public.tenants (id, name, slug, plan_key, business_type, owner_user_id, theme, vat_registered)

@@ -12,16 +12,35 @@ export const getUser = cache(async () => {
   return { id: data.claims.sub, email: (data.claims.email as string | undefined) ?? "" };
 });
 
-export const getAccess = cache(async (): Promise<{ scopes: AccessScope[]; platformRole: string | null }> => {
+export interface Access {
+  scopes: AccessScope[];
+  platformRole: string | null;
+  /** Partners the user sells and sets up shops for. */
+  partners: Array<{ id: string; name: string }>;
+  /** Platform staff or a partner member: creates shops and sets them up. */
+  isSetupTeam: boolean;
+}
+
+export const getAccess = cache(async (): Promise<Access> => {
   const user = await getUser();
   const supabase = await createClient();
-  const [{ data: scopes, error }, { data: staff }] = await Promise.all([
+  const [{ data: scopes, error }, { data: staff }, { data: memberships }] = await Promise.all([
     supabase.rpc("my_access"),
     supabase.from("platform_staff").select("role").eq("user_id", user.id).eq("active", true).maybeSingle(),
+    supabase.from("partner_members").select("partners!inner(id, name, active)").eq("user_id", user.id),
   ]);
   if (error) throw error;
-  return { scopes: (scopes ?? []) as AccessScope[], platformRole: staff?.role ?? null };
+  const partners = (memberships ?? []).map((m) => m.partners).filter((p) => p.active).map(({ id, name }) => ({ id, name }));
+  const platformRole = staff?.role ?? null;
+  return { scopes: (scopes ?? []) as AccessScope[], platformRole, partners, isSetupTeam: platformRole !== null || partners.length > 0 };
 });
+
+/** 404 unless the user is on the setup team (platform staff or partner member). */
+export async function requireSetupTeam() {
+  const access = await getAccess();
+  if (!access.isSetupTeam) notFound();
+  return access;
+}
 
 /**
  * Page guard for UI routes: 404 unless the user holds `perm` here. (The

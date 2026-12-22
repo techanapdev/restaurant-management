@@ -22,11 +22,19 @@ describe('can', () => {
 
 describe('homeFor', () => {
   it('routes by highest rank', () => {
-    expect(homeFor([], true)).toEqual({ kind: 'platform' });
-    expect(homeFor([], false)).toEqual({ kind: 'none' });
+    expect(homeFor([], { isPlatformAdmin: true, isSetupTeam: true })).toEqual({ kind: 'platform' });
+    expect(homeFor([], { isPlatformAdmin: false, isSetupTeam: false })).toEqual({ kind: 'none' });
     expect(
-      homeFor([scope({ role_key: 'cashier', branch_id: 'b1' }), scope({ role_key: 'branch_manager', branch_id: 'b2' })], false),
+      homeFor([scope({ role_key: 'cashier', branch_id: 'b1' }), scope({ role_key: 'branch_manager', branch_id: 'b2' })], { isPlatformAdmin: false, isSetupTeam: false }),
     ).toEqual({ kind: 'branch', tenantId: 't1', branchId: 'b2' });
-    expect(homeFor([scope({ role_key: 'owner' })], false)).toEqual({ kind: 'brand', tenantId: 't1' });
+    expect(homeFor([scope({ role_key: 'owner' })], { isPlatformAdmin: false, isSetupTeam: false })).toEqual({ kind: 'brand', tenantId: 't1' });
+  });
+  it("sends the setup team to its shop list, not a shop it only borrows", () => {
+    // The setup team's borrowed access doesn't make a shop its home.
+    const viaGrant = scope({ role_key: 'brand_manager', via_grant_id: 'g1' });
+    expect(homeFor([viaGrant], { isPlatformAdmin: false, isSetupTeam: true })).toEqual({ kind: 'setup' });
+    expect(homeFor([], { isPlatformAdmin: false, isSetupTeam: true })).toEqual({ kind: 'setup' });
+    expect(homeFor([viaGrant, scope({ role_key: 'cashier', branch_id: 'b9' })], { isPlatformAdmin: false, isSetupTeam: true }))
+      .toEqual({ kind: 'branch', tenantId: 't1', branchId: 'b9' });
   });
 });

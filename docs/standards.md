@@ -68,6 +68,9 @@ src/modules/<feature>/
   URL; services turn paths into links (public bucket) or signed links (private bucket).
   Every upload gets a new file name; the replaced file is deleted. External images are
   accepted only from known hosts (LINE's CDN for customer pictures).
+- People outside the shop (our staff, partners) reach its data only through a support grant
+  the owner gave (consent on accepting the invitation, or a renewal), at most 30 days each.
+  Platform staff may see the shop directory (names, branches) but not its data.
 - Never trust the device for money: prices, buffet inclusion and `placed_by` are decided by
   the database (`sync_orders`).
 - Validate every input at the boundary (zod). Cap lengths and batch sizes.

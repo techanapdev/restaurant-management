@@ -12,11 +12,13 @@ export default function Home() {
 }
 
 async function RouteToHome() {
-  const { scopes, platformRole } = await getAccess();
-  const home = homeFor(scopes, platformRole === "admin");
+  const { scopes, platformRole, isSetupTeam } = await getAccess();
+  const home = homeFor(scopes, { isPlatformAdmin: platformRole === "admin", isSetupTeam });
   switch (home.kind) {
     case "platform":
       redirect("/admin");
+    case "setup":
+      redirect("/setup");
     case "brand":
       redirect(`/t/${home.tenantId}`);
     case "branch":

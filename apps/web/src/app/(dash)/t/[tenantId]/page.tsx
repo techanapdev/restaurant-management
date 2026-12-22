@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Panel, Skeleton, Stat } from "@/components/ui";
-import { requirePermission } from "@/lib/dal";
+import { can } from "@rm/platform/rbac";
+import { getAccess, requirePermission } from "@/lib/dal";
 import { num, thb } from "@/lib/format";
 import { brandOverview, tenantName } from "@/modules/dashboards/server/queries";
 import { TopItems } from "@/modules/dashboards/ui/top-items";
@@ -19,7 +20,7 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
   const { tenantId } = await params;
   // Brand dashboard needs a brand-wide role; branch staff use their branch page.
   await requirePermission("report.read", { tenantId });
-  const [name, o] = await Promise.all([tenantName(tenantId), brandOverview(tenantId, 7)]);
+  const [name, o, { scopes }] = await Promise.all([tenantName(tenantId), brandOverview(tenantId, 7), getAccess()]);
   if (!name) notFound();
   const today = o.branches.reduce((s, b) => s + Number(b.sales_today), 0);
   const period = o.branches.reduce((s, b) => s + Number(b.sales_period), 0);
@@ -31,6 +32,9 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
         <nav className="mt-3 flex gap-2 text-sm">
           <Link href={`/t/${tenantId}/menu`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">รูปเมนู</Link>
           <Link href={`/t/${tenantId}/members`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">ลูกค้า</Link>
+          {can(scopes, "support.grant", { tenantId }) && (
+            <Link href={`/t/${tenantId}/support`} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-medium hover:bg-stone-100">สิทธิ์ทีมเซตอัป</Link>
+          )}
         </nav>
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
