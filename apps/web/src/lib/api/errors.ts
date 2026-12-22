@@ -9,7 +9,8 @@ export type ApiErrorCode =
   | "payload_too_large"
   | "unsupported_media_type"
   | "rate_limited"
-  | "internal_error";
+  | "internal_error"
+  | "unavailable";
 
 export interface ApiErrorBody {
   code: ApiErrorCode;

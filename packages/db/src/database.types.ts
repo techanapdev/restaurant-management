@@ -2474,6 +2474,7 @@ export type Database = {
         Args: { p_branch: string; p_perm: string }
         Returns: boolean
       }
+      health_check: { Args: never; Returns: boolean }
       invitation_preview: { Args: { p_token: string }; Returns: Json }
       issue_tax_invoice: {
         Args: { p_bill: string; p_buyer: Json }
