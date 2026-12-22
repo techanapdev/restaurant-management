@@ -51,6 +51,11 @@
 }
 
 @layer base {
+  /* The app has no dark theme: keep native controls, scrollbars and Next's fallbacks light. */
+  html {
+    color-scheme: light;
+  }
+
   body {
     font-family: var(--font-sans);
     font-feature-settings: "tnum" 0;

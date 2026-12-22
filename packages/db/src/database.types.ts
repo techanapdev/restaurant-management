@@ -2689,6 +2689,7 @@ export type Database = {
         }
         Returns: string
       }
+      platform_attention: { Args: never; Returns: Json }
       platform_overview: { Args: never; Returns: Json }
       pos_device_staff: {
         Args: { p_device: string; p_secret_hash: string }

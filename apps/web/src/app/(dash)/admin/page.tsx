@@ -1,10 +1,14 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SegmentedBar } from "@/components/charts";
-import { Badge, PageHeader, Panel, Skeleton, Stat } from "@/components/ui";
+import { Badge, EmptyState, PageHeader, Panel, Stat } from "@/components/ui";
 import { getAccess } from "@/lib/dal";
 import { num } from "@/lib/format";
-import { platformOverview } from "@/modules/dashboards/server/queries";
+import { platformAttention, platformOverview, type PlatformAttention, type PlatformOverview } from "@/modules/dashboards/server/queries";
+import { LoadFailed } from "@/modules/dashboards/ui/load-failed";
+import {
+  AdminSkeleton, DeviceHealth, LiveSupport, OpenImports, PartnerSales, PlatformSales, QuietShops, SetupPipeline,
+} from "@/modules/dashboards/ui/platform-attention";
 
 const STATUS_TH: Record<string, string> = { trial: "ทดลอง", active: "ใช้งาน", suspended: "ระงับ", closed: "ปิด" };
 const STATUS_TONE: Record<string, "success" | "info" | "warn" | "neutral"> = { active: "success", trial: "info", suspended: "warn", closed: "neutral" };
@@ -14,28 +18,74 @@ const byCount = (m: Record<string, number>, label: (k: string) => string) =>
 export default function AdminPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <PageHeader title="ภาพรวมแพลตฟอร์ม" description="ร้านค้า สาขา และการใช้งานทั้งระบบ" />
-      <Suspense fallback={<Skeleton />}>
+      <PageHeader title="ภาพรวมแพลตฟอร์ม" description="ร้านที่ต้องดูแล ยอดขาย และการใช้งานทั้งระบบ" />
+      <Suspense fallback={<AdminSkeleton />}>
         <Overview />
       </Suspense>
     </div>
- );
+  );
 }
+
+const settled = <T,>(r: PromiseSettledResult<T>, what: string) => {
+  if (r.status === "fulfilled") return r.value;
+  console.error(`admin dashboard: ${what} failed`, r.reason);
+  return null;
+};
 
 async function Overview() {
   const { platformRole } = await getAccess();
   if (platformRole !== "admin") notFound();
-  const o = await platformOverview();
-  const total = Object.values(o.tenants_by_status).reduce((a, b) => a + b, 0);
+  // Two reads; if one fails the other still shows, with a retry where the missing part would be.
+  const [oR, aR] = await Promise.allSettled([platformOverview(), platformAttention()]);
+  const o = settled(oR, "platform_overview");
+  const a = settled(aR, "platform_attention");
+  const total = o ? Object.values(o.tenants_by_status).reduce((x, y) => x + y, 0) : 0;
   return (
     <div className="space-y-6">
+      {a ? <Attention a={a} o={o} total={total} /> : <LoadFailed what="รายการที่ต้องดูแล" />}
+      {o ? <Counts o={o} total={total} /> : <LoadFailed what="ข้อมูลร้านทั้งหมด" />}
+    </div>
+  );
+}
+
+function Attention({ a, o, total }: { a: PlatformAttention; o: PlatformOverview | null; total: number }) {
+  const now = Date.parse(a.now);
+  return (
+    <>
+      {/* What needs us first; the counts that are fine stay calm. */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Stat label="ร้านทั้งหมด" value={num(total)} hint={`ใหม่ 30 วัน: ${num(o.new_tenants_30d)}`} />
-        <Stat label="สาขาที่เปิดอยู่" value={num(o.branches_active)} />
-        <Stat label="ออร์เดอร์ 24 ชม." value={num(o.orders_24h)} />
-        <Stat label="สิทธิ์ซัพพอร์ตที่ยังใช้ได้" value={num(o.active_support_grants)}
-          hint={`ร้านที่พาร์ตเนอร์ดูแล: ${num(o.partner_managed)}`} />
+        <Stat label="ร้านที่ยังไม่เปิด" value={num(a.setup.length)} tone={a.setup.length ? "warn" : "default"}
+          hint={o ? `จากทั้งหมด ${num(total)} ร้าน · ใหม่ 30 วัน ${num(o.new_tenants_30d)}` : undefined} />
+        <Stat label="สาขาที่เครื่องมีปัญหา" value={num(a.devices.length)} tone={a.devices.length ? "warn" : "default"}
+          hint={o ? `สาขาที่เปิดอยู่ ${num(o.branches_active)}` : undefined} />
+        <Stat label="ร้านที่เงียบลง" value={num(a.quiet.length)} tone={a.quiet.length ? "warn" : "default"}
+          hint={o ? `ออร์เดอร์ 24 ชม. ${num(o.orders_24h)}` : undefined} />
+        <Stat label="สิทธิ์ทีมเซตอัปที่ใช้อยู่" value={num(a.support.length)}
+          hint={o ? `ร้านที่พาร์ตเนอร์ดูแล ${num(o.partner_managed)}` : undefined} />
       </div>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <SetupPipeline rows={a.setup} now={now} />
+        <DeviceHealth rows={a.devices} now={now} />
+      </div>
+      <PlatformSales a={a} />
+      <div className="grid gap-6 xl:grid-cols-2">
+        <QuietShops rows={a.quiet} />
+        <OpenImports rows={a.imports} />
+      </div>
+      <div className="grid gap-6 xl:grid-cols-3">
+        <div className="xl:col-span-2"><LiveSupport rows={a.support} now={now} /></div>
+        <PartnerSales rows={a.partners} />
+      </div>
+    </>
+  );
+}
+
+function Counts({ o, total }: { o: PlatformOverview; total: number }) {
+  if (total === 0) {
+    return <EmptyState icon="store" title="ยังไม่มีร้านในระบบ">ร้านที่สร้างจากหน้าร้านที่เซตอัปจะขึ้นที่นี่</EmptyState>;
+  }
+  return (
+    <>
       <div className="grid gap-6 md:grid-cols-2">
         <Panel title="ร้านตามสถานะ">
           <SegmentedBar label="ร้านตามสถานะ" format={(n) => `${num(n)} ร้าน`} parts={byCount(o.tenants_by_status, (k) => STATUS_TH[k] ?? k)} />
@@ -74,6 +124,6 @@ async function Overview() {
           </table>
         </div>
       </Panel>
-    </div>
+    </>
   );
 }

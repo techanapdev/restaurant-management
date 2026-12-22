@@ -47,6 +47,31 @@ export interface PlatformOverview {
   }>;
 }
 
+/** What the platform admin has to act on (migration 0028). Money is baht as numeric. */
+export interface PlatformAttention {
+  /** Database time the lists were read at; ages are measured from it. */
+  now: string;
+  setup: Array<{
+    id: string; name: string; slug: string; status: string; created_at: string; days_waiting: number;
+    owner_joined: boolean; invite_expires_at: string | null; branches: number; menu_items: number;
+  }>;
+  devices: Array<{
+    branch_id: string; branch_name: string; tenant_id: string; tenant_name: string;
+    bridges: number; bridge_seen_at: string | null; pos_devices: number; pos_seen_at: string | null; failed_prints_24h: number;
+  }>;
+  quiet: Array<{ id: string; name: string; slug: string; last_7d: number; prev_7d: number }>;
+  sales_daily: Array<{ date: string; sales: number; bills: number }>;
+  top_shops: Array<{ id: string; name: string; sales: number; bills: number }>;
+  imports: Array<{
+    id: string; tenant_id: string; tenant_name: string; source_system: string; created_at: string;
+    approved: boolean; entities_applied: number; entities_total: number;
+  }>;
+  support: Array<{
+    id: string; tenant_id: string; tenant_name: string; staff_name: string; role_key: string; reason: string;
+    starts_at: string; expires_at: string; changes: number; last_change_at: string | null;
+  }>;  partners: Array<{ id: string; name: string; commission_rate: number; shops: number; sales: number }>;
+}
+
 // The RPCs return jsonb; these interfaces describe its shape (migrations 0004 and 0025).
 export async function branchToday(branchId: string) {
   const supabase = await createClient();
@@ -61,6 +86,11 @@ export async function brandOverview(tenantId: string, days = 7) {
 export async function platformOverview() {
   const supabase = await createClient();
   return unwrap(await supabase.rpc("platform_overview")) as unknown as PlatformOverview;
+}
+
+export async function platformAttention() {
+  const supabase = await createClient();
+  return unwrap(await supabase.rpc("platform_attention")) as unknown as PlatformAttention;
 }
 
 export async function tenantName(tenantId: string) {
