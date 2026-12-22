@@ -215,6 +215,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          receipt_printer: Json | null
           settings: Json
           tenant_id: string
           theme: Json
@@ -228,6 +229,7 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          receipt_printer?: Json | null
           settings?: Json
           tenant_id: string
           theme?: Json
@@ -241,6 +243,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          receipt_printer?: Json | null
           settings?: Json
           tenant_id?: string
           theme?: Json
@@ -1350,6 +1353,109 @@ export type Database = {
           },
         ]
       }
+      print_bridges: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          last_seen_at: string | null
+          name: string
+          revoked_at: string | null
+          tenant_id: string
+          token_hash: string
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_seen_at?: string | null
+          name: string
+          revoked_at?: string | null
+          tenant_id: string
+          token_hash: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_seen_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          tenant_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "print_bridges_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      print_jobs: {
+        Row: {
+          attempts: number
+          bill_id: string | null
+          branch_id: string
+          claimed_at: string | null
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          order_id: string | null
+          payload: Json
+          printed_at: string | null
+          status: Database["public"]["Enums"]["print_job_status"]
+          target: Json
+          tenant_id: string
+        }
+        Insert: {
+          attempts?: number
+          bill_id?: string | null
+          branch_id: string
+          claimed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          order_id?: string | null
+          payload: Json
+          printed_at?: string | null
+          status?: Database["public"]["Enums"]["print_job_status"]
+          target: Json
+          tenant_id: string
+        }
+        Update: {
+          attempts?: number
+          bill_id?: string | null
+          branch_id?: string
+          claimed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          order_id?: string | null
+          payload?: Json
+          printed_at?: string | null
+          status?: Database["public"]["Enums"]["print_job_status"]
+          target?: Json
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "print_jobs_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -2131,10 +2237,26 @@ export type Database = {
       archive_modifier_group: { Args: { p_group: string }; Returns: undefined }
       branch_floor: { Args: { p_branch: string }; Returns: Json }
       branch_pos_access: { Args: { p_branch: string }; Returns: Json }
+      branch_printing: { Args: { p_branch: string }; Returns: Json }
+      branch_prints_tickets: { Args: { p_branch: string }; Returns: boolean }
+      branch_receipt_printer: { Args: { p_branch: string }; Returns: Json }
       branch_today: { Args: { p_branch: string }; Returns: Json }
       brand_overview: {
         Args: { p_days?: number; p_tenant: string }
         Returns: Json
+      }
+      bridge_claim_jobs: {
+        Args: { p_limit?: number; p_token: string }
+        Returns: Json
+      }
+      bridge_finish_job: {
+        Args: {
+          p_error?: string
+          p_job: string
+          p_ok: boolean
+          p_token: string
+        }
+        Returns: undefined
       }
       close_table_session: { Args: { p_session: string }; Returns: undefined }
       confirm_payment: {
@@ -2149,6 +2271,10 @@ export type Database = {
           p_width: number
         }
         Returns: Json
+      }
+      create_print_bridge: {
+        Args: { p_branch: string; p_name: string; p_token_hash: string }
+        Returns: string
       }
       create_tenant: {
         Args: {
@@ -2258,6 +2384,14 @@ export type Database = {
         Returns: Json
       }
       prepare_session_bill: { Args: { p_session: string }; Returns: string }
+      print_document: {
+        Args: { p_bill: string; p_text: string }
+        Returns: string
+      }
+      print_test_page: {
+        Args: { p_branch: string; p_station?: string }
+        Returns: string
+      }
       qr_menu: { Args: { p_token: string }; Returns: Json }
       qr_place_order: {
         Args: {
@@ -2292,6 +2426,7 @@ export type Database = {
         Returns: undefined
       }
       revoke_pos_device: { Args: { p_device: string }; Returns: undefined }
+      revoke_print_bridge: { Args: { p_bridge: string }; Returns: undefined }
       revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
       rotate_table_qr: { Args: { p_table: string }; Returns: string }
       save_buffet_package: {
@@ -2329,6 +2464,18 @@ export type Database = {
       set_leftover: {
         Args: { p_grams: number; p_session: string }
         Returns: string
+      }
+      set_receipt_printer: {
+        Args: { p_branch: string; p_printer: Json }
+        Returns: undefined
+      }
+      set_station_printer: {
+        Args: {
+          p_output: Database["public"]["Enums"]["station_output"]
+          p_printer: Json
+          p_station: string
+        }
+        Returns: undefined
       }
       shop_readiness: { Args: { p_tenant: string }; Returns: Json }
       split_bill_evenly: {
@@ -2407,6 +2554,7 @@ export type Database = {
       payment_method: "cash" | "promptpay" | "card" | "transfer" | "other"
       payment_status: "pending" | "confirmed" | "rejected"
       platform_role: "admin" | "sales" | "setup"
+      print_job_status: "queued" | "printing" | "done" | "failed"
       role_scope: "tenant" | "branch"
       session_status: "open" | "billing" | "closed"
       station_output: "screen" | "printer" | "both"
@@ -2573,6 +2721,7 @@ export const Constants = {
       payment_method: ["cash", "promptpay", "card", "transfer", "other"],
       payment_status: ["pending", "confirmed", "rejected"],
       platform_role: ["admin", "sales", "setup"],
+      print_job_status: ["queued", "printing", "done", "failed"],
       role_scope: ["tenant", "branch"],
       session_status: ["open", "billing", "closed"],
       station_output: ["screen", "printer", "both"],

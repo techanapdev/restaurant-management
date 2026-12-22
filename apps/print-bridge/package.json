@@ -1,0 +1,21 @@
+{
+  "name": "@rm/print-bridge",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs on a computer in the shop: collects print jobs and sends ESC/POS to LAN printers.",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/print-bridge.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rm/restaurant": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "esbuild": "~0.27.7",
+    "typescript": "^5",
+    "vitest": "5.1.2"
+  }
+}

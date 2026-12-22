@@ -33,6 +33,8 @@ export interface PosConfig {
   billing: z.infer<typeof BillingSettings>;
   payTiming: PayTimingSettings;
   stations: PosStation[];
+  /** The shop's print bridge prints kitchen tickets for printer stations: the POS must not print them too. */
+  ticketsByBridge: boolean;
 }
 
 export interface PosMenu {

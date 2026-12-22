@@ -102,6 +102,8 @@ export interface Checkout {
   bills: Bill[];
   /** Buffet parties whose package charges for leftovers (null otherwise). */
   leftover: { feePer100g: number; grams: number } | null;
+  /** The branch prints receipts through its print bridge (null: on this device). */
+  receiptPrinter: { width: 58 | 80 } | null;
 }
 
 export const LeftoverBody = z.object({ grams: z.number().int().min(0).max(100000) });

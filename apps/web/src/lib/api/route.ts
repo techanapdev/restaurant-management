@@ -14,6 +14,8 @@ export interface RouteContext<P, Q, B, U = { id: string; email: string }> {
   user: U;
   supabase: Supabase;
   requestId: string;
+  /** Request headers, e.g. a device's bearer token (cookies go through `supabase`). */
+  headers: Headers;
 }
 
 interface RouteOptions<P, Q, B> {
@@ -77,7 +79,7 @@ function build<P, Q, B>(
         ? (parse(options.body, await readJson(request, options.maxBodyBytes ?? 256 * 1024), "body") as B)
         : (undefined as B);
 
-      const data = await handler({ params, query, body, user, supabase, requestId });
+      const data = await handler({ params, query, body, user, supabase, requestId, headers: request.headers });
       return json({ data }, 200, requestId);
     } catch (err) {
       unstable_rethrow(err); // let Next.js control-flow errors through

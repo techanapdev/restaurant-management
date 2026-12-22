@@ -20,6 +20,7 @@ export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig>
   const stations = rows(
     await db.from("kitchen_stations").select("key, name, output").eq("branch_id", branchId).order("name"),
   );
+  const ticketsByBridge = unwrap(await db.rpc("branch_prints_tickets", { p_branch: branchId })) === true;
   const settings = (branch.settings ?? {}) as { billing?: unknown; payTiming?: unknown };
 
   return {
@@ -30,6 +31,7 @@ export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig>
     // A bad value falls back to the defaults rather than breaking the POS.
     payTiming: PayTimingSettings.catch({ dine_in: "after", takeaway: "before" }).parse(settings.payTiming),
     stations,
+    ticketsByBridge,
   };
 }
 

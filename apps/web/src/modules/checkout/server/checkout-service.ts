@@ -18,10 +18,11 @@ export async function getCheckout(db: Db, sessionId: string): Promise<Checkout> 
     db.rpc("session_checkout", { p_session: sessionId }),
     db.from("table_sessions").select("leftover_grams, buffet_packages(rules)").eq("id", sessionId).maybeSingle(),
   ]);
-  const data = unwrap(res) as unknown as Omit<Checkout, "leftover"> | null;
+  const data = unwrap(res) as unknown as Omit<Checkout, "leftover" | "receiptPrinter"> | null;
   if (!data) throw ApiError.notFound("ไม่พบโต๊ะ");
+  const receiptPrinter = unwrap(await db.rpc("branch_receipt_printer", { p_branch: data.session.branchId })) as Checkout["receiptPrinter"];
   const fee = Number((party.data?.buffet_packages?.rules as { leftover_fee_per_100g?: number } | null)?.leftover_fee_per_100g ?? 0);
-  return { ...data, leftover: fee > 0 ? { feePer100g: fee, grams: party.data?.leftover_grams ?? 0 } : null };
+  return { ...data, receiptPrinter, leftover: fee > 0 ? { feePer100g: fee, grams: party.data?.leftover_grams ?? 0 } : null };
 }
 
 /** Weighed leftovers (0 clears); the database rebuilds the unpaid bill. */

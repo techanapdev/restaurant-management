@@ -39,7 +39,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
   const { config, menu, source, reload } = usePosData(branchId);
   const queue = useOrderQueue();
   const { cart, dispatch, totals } = useCart(config?.billing ?? DEFAULT_BILLING);
-  const printing = useKitchenPrinting(config?.stations ?? []);
+  const printing = useKitchenPrinting(config?.ticketsByBridge ? [] : (config?.stations ?? []));
   const [category, setCategory] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [picking, setPicking] = useState<MenuItem | null>(null);

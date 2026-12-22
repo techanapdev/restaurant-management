@@ -1,0 +1,91 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Button, ErrorNotice, Panel, Toast } from "@/components/ui";
+import { useToast } from "@/hooks/use-toast";
+import * as printingApi from "./api-client";
+import type { BranchPrinting } from "./schema";
+import { BridgeSetup } from "./ui/bridge-setup";
+import { JobList } from "./ui/job-list";
+import { PrinterForm } from "./ui/printer-form";
+import { StationPrinter } from "./ui/station-printer";
+
+const REFRESH_MS = 5000;
+
+/** Branch printers: the bridge, each kitchen station's printer, the receipt printer and recent jobs. */
+export function PrintersScreen({ branchId, initial }: { branchId: string; initial: BranchPrinting }) {
+  const [data, setData] = useState(initial);
+  const [now, setNow] = useState(() => Date.now());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+
+  // Job status and bridge heartbeat change on their own: refresh while the page is open.
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      printingApi.getPrinting(branchId).then((d) => { setData(d); setNow(Date.now()); }).catch(() => undefined);
+    }, REFRESH_MS);
+    return () => clearInterval(t);
+  }, [branchId]);
+
+  async function run<T>(action: () => Promise<T>, done?: string): Promise<T | null> {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await action();
+      setData(await printingApi.getPrinting(branchId)); // the clock catches up on the next refresh
+      if (done) toast.show(done);
+      return result;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "ทำรายการไม่สำเร็จ");
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  }
+  const test = (stationId: string | null) => void run(() => printingApi.printTest(branchId, stationId), "ส่งหน้าทดสอบแล้ว");
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      {error && <div className="lg:col-span-2"><ErrorNotice message={error} /></div>}
+      <Panel title="ตัวเชื่อมเครื่องพิมพ์" className="lg:col-span-2">
+        <BridgeSetup bridges={data.bridges} now={now} busy={busy}
+          onAdd={async (name) => (await run(() => printingApi.addBridge(branchId, name)))?.token ?? null}
+          onRevoke={(b) => void run(() => printingApi.revokeBridge(b.id), `ยกเลิก ${b.name} แล้ว`)} />
+      </Panel>
+
+      <Panel title="ใบครัว (แต่ละสถานี)">
+        <div className="space-y-5">
+          {data.stations.map((s) => (
+            <StationPrinter key={s.id} station={s} busy={busy}
+              onSave={(body) => void run(() => printingApi.setStationPrinter(s.id, body), "บันทึกแล้ว")}
+              onTest={() => test(s.id)} />
+          ))}
+        </div>
+      </Panel>
+
+      <Panel title="ใบเสร็จ">
+        <p className="mb-3 text-sm text-stone-600">
+          ไม่ตั้งไว้ = พิมพ์จากเครื่องของแคชเชียร์ผ่านเบราว์เซอร์เหมือนเดิม ใบกำกับภาษีเต็มรูปพิมพ์ที่เครื่องนี้ด้วย (ใช้ 80 มม.)
+        </p>
+        <PrinterForm key={JSON.stringify(data.receiptPrinter)} initial={data.receiptPrinter} busy={busy}
+          onSave={(p) => void run(() => printingApi.setReceiptPrinter(branchId, p), "บันทึกแล้ว")}>
+          {data.receiptPrinter && (
+            <>
+              <Button variant="secondary" disabled={busy} onClick={() => test(null)}>พิมพ์ทดสอบ</Button>
+              <Button variant="ghost" disabled={busy}
+                onClick={() => void run(() => printingApi.setReceiptPrinter(branchId, null), "เลิกใช้เครื่องพิมพ์ใบเสร็จแล้ว")}>
+                เลิกใช้
+              </Button>
+            </>
+          )}
+        </PrinterForm>
+      </Panel>
+
+      <Panel title="งานพิมพ์ล่าสุด" className="lg:col-span-2">
+        <JobList jobs={data.jobs} />
+      </Panel>
+      <Toast message={toast.message} />
+    </div>
+  );
+}

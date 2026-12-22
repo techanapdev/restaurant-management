@@ -1,13 +1,30 @@
-import { baht, formatReceipt, formatTaxInvoice, orderRef } from "@rm/restaurant";
+import { baht, formatReceipt, formatTaxInvoice, orderRef, paperColumns } from "@rm/restaurant";
 import { printText } from "@/lib/print";
+import { printDocument } from "@/modules/printing/api-client";
 import { PAYMENT_LABELS, type Bill, type Checkout, type TaxInvoice } from "../schema";
 
 /** "โต๊ะ T1" for a table party, the counter label (e.g. "กลับบ้าน #1A2B") otherwise. */
 export const placeLabel = (s: Checkout["session"]) => (s.atTable ? `โต๊ะ ${s.label}` : s.label);
 
-/** Print a bill's receipt on the device printer (cash change is only known on this device). */
+type Where = Checkout["receiptPrinter"];
+
+/**
+ * Print on the branch's receipt printer through its bridge when it has one,
+ * otherwise on this device through the browser. Resolves when the job is
+ * queued (bridge) or the dialog closes (browser).
+ */
+async function output(where: Where, billId: string, layout: (columns: number) => string, devicePaperMm: 58 | 80) {
+  if (where) {
+    await printDocument(billId, layout(paperColumns(where.width)));
+    return "bridge" as const;
+  }
+  await printText(layout(paperColumns(devicePaperMm)), devicePaperMm);
+  return "device" as const;
+}
+
+/** A bill's receipt (cash change is only known on this device, so it is formatted here). */
 export function printReceipt(checkout: Checkout, bill: Bill, change?: number) {
-  const text = formatReceipt({
+  return output(checkout.receiptPrinter, bill.id, (width) => formatReceipt({
     shopName: checkout.shopName,
     branchName: checkout.branch.name,
     where: placeLabel(checkout.session),
@@ -24,13 +41,12 @@ export function printReceipt(checkout: Checkout, bill: Bill, change?: number) {
       .filter((p) => p.status === "confirmed")
       .map((p) => ({ method: PAYMENT_LABELS[p.method], amount: baht(p.amount) })),
     change: change === undefined ? undefined : baht(change),
-  });
-  return printText(text);
+  }, width), 58);
 }
 
-/** Print a full tax invoice (80 mm paper) from what the server issued. */
-export function printTaxInvoice(invoice: TaxInvoice, bill: Bill, vatRate: number) {
-  const text = formatTaxInvoice({
+/** A full tax invoice from what the server issued (80 mm on the device). */
+export function printTaxInvoice(checkout: Checkout, invoice: TaxInvoice, bill: Bill) {
+  return output(checkout.receiptPrinter, bill.id, (width) => formatTaxInvoice({
     number: invoice.number,
     issuedAt: new Date(invoice.issued_at),
     seller: invoice.seller,
@@ -42,7 +58,6 @@ export function printTaxInvoice(invoice: TaxInvoice, bill: Bill, vatRate: number
     vat: baht(invoice.vat),
     total: baht(invoice.total),
     vatMode: invoice.vat_mode,
-    vatRate,
-  }, 48);
-  return printText(text, 80);
+    vatRate: checkout.branch.billing.vatRate ?? 0.07,
+  }, width), 80);
 }

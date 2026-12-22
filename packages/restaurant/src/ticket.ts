@@ -32,6 +32,9 @@ export function formatKitchenTicket(ticket: Ticket, header: TicketHeader, width 
   return lines.join('\n');
 }
 
+/** Characters per line on a thermal printer (font A): 32 on 58 mm paper, 48 on 80 mm. */
+export const paperColumns = (widthMm: number): number => (widthMm === 58 ? 32 : 48);
+
 // Thai above/below vowels and tone marks do not advance the cursor.
 const COMBINING = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g;
 export const displayWidth = (s: string): number => s.replace(COMBINING, '').length;

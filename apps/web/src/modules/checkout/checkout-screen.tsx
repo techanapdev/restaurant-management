@@ -73,7 +73,13 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
     const invoice = await run(() =>
       buyer ? checkoutApi.issueTaxInvoice(bill.id, buyer) : checkoutApi.fetchTaxInvoice(bill.id),
     );
-    if (invoice) void printTaxInvoice(invoice, bill, checkout?.branch.billing.vatRate ?? 0.07);
+    if (invoice && checkout) print(printTaxInvoice(checkout, invoice, bill));
+  }
+
+  /** Report where a document went (the bridge queue can refuse, e.g. no printer set). */
+  function print(job: Promise<"bridge" | "device">) {
+    job.then((where) => where === "bridge" && toast.show("ส่งไปเครื่องพิมพ์ใบเสร็จแล้ว"))
+      .catch((err: unknown) => toast.show(err instanceof Error ? err.message : "พิมพ์ไม่สำเร็จ"));
   }
 
   return (
@@ -150,7 +156,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
                 onMerge={() => void run(() => checkoutApi.mergeBills(openBills[0]!.id, bill.id))}
                 onDiscount={() => setDialog({ kind: "discount", billId: bill.id })}
                 taxInvoices={checkout.taxInvoices}
-                onPrint={() => void printReceipt(checkout, bill, changeByBill[bill.id])}
+                onPrint={() => print(printReceipt(checkout, bill, changeByBill[bill.id]))}
                 onTaxInvoice={() => (bill.taxInvoice ? void taxInvoice(bill) : setDialog({ kind: "taxInvoice", billId: bill.id }))}
               />
             ))}

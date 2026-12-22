@@ -17,6 +17,7 @@ call those rules, and render.
 | `checkout` | bills, split/merge, discounts, payments, receipts — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
 | `buffet` | packages (weekday/weekend, rules, included dishes), branch prices — built |
+| `printing` | print bridges, station and receipt printers, print queue — built (the bridge itself is `apps/print-bridge`) |
 | `pos-access` | PIN staff, registered branch devices, PIN sign-in screen — built |
 | `menu` | menu items and prices per channel (dine-in / takeaway / delivery) — built; option groups (modifiers) editor — built; menu photos (upload, replace, remove; shown in POS and QR) — built; branch override editor |
 | `access` | shop creation by the setup team, invitation links, owner consent and setup-access renewal — built |

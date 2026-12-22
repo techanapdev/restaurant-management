@@ -11,6 +11,7 @@ Coding standards: [docs/standards.md](docs/standards.md). Architecture decisions
 
 ```
 apps/web                 Next.js 16 (App Router): dashboards, offline POS (PWA), kitchen display
+apps/print-bridge        Small Node program for a computer in the shop: prints jobs on LAN ESC/POS printers
   src/app/api/v1         HTTP API (thin route handlers)
   src/modules/*          Per feature: schema, server services, hooks, ui, screen (see docs/standards.md)
   src/components/ui      Reusable UI primitives
@@ -115,6 +116,21 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
   party (items, buffet per head, overtime), split evenly or by item, merge bills back, discount
   (managers, with a reason), take cash / card / PromptPay QR / transfer, confirm transfers, print a
   receipt. The table closes itself when the last bill is paid.
+- Printers: `/t/<tenant>/b/<branch>/printers` (`branch.settings`). Browsers and iPads can't reach
+  LAN printers (port 9100), so a print bridge runs on any always-on computer in the shop (Node 22):
+  `pnpm --filter @rm/print-bridge build`, copy `apps/print-bridge/dist/print-bridge.mjs` there, add a
+  bridge on the page (its token is shown once, only a SHA-256 is stored) and run
+  `node --env-file=print-bridge.env print-bridge.mjs`. It only makes outgoing HTTPS calls.
+  - Each kitchen station: screen, printer or both, with the printer's IP and paper (80 or 58 mm).
+    Every order (POS or QR) queues one ticket per printer station in the database, so QR orders
+    print too; the POS stops printing tickets itself when a bridge does.
+  - Receipt printer (80 or 58 mm): receipts and tax invoices from checkout go to it; without one
+    they print on the cashier's device as before.
+  - Jobs retry 8 times over about 2.5 minutes; the page shows the latest jobs and errors.
+  - Thai is sent as TIS-620 with `ESC t 26` (Epson's Thai code page). Printers of other brands
+    may number it differently: set `PRINTER_CODEPAGE` in `print-bridge.env` and use the test page.
+  - The bridge only prints to private IPv4 addresses (192.168/16, 10/8, 172.16/12) unless
+    `PRINTER_ALLOW_ANY=1`.
 - Kitchen display: `/t/<tenant>/b/<branch>/kitchen?station=hot`. Live over Supabase Realtime, polls
   every 30 s as a fallback.
 
@@ -149,6 +165,15 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
 | PUT | `/api/v1/buffet-packages/:id` | Save prices, rules and included dishes |
 | PUT | `/api/v1/branches/:id/buffet-packages/:pkg/prices` | A branch's own buffet prices (empty: the brand's) |
 | PUT | `/api/v1/table-sessions/:id/leftover` | Weighed leftovers in grams (0 clears); rebuilds the bill |
+| GET | `/api/v1/branches/:id/printing` | Printers, bridges and the latest print jobs |
+| POST | `/api/v1/branches/:id/print-bridges` | Add a print bridge (returns its token once) |
+| DELETE | `/api/v1/print-bridges/:id` | Revoke a print bridge |
+| PUT | `/api/v1/kitchen-stations/:id/printer` | Station output (screen/printer/both) and printer address |
+| PUT | `/api/v1/branches/:id/receipt-printer` | Receipt printer (null: print on the cashier's device) |
+| POST | `/api/v1/branches/:id/print-test` | Test page on a station's printer or the receipt printer |
+| POST | `/api/v1/bills/:id/print` | Queue a formatted receipt / tax invoice for the receipt printer |
+| POST | `/api/v1/print-bridge/claim` | Bridge (Bearer token): take waiting jobs |
+| POST | `/api/v1/print-bridge/jobs/:id` | Bridge: report a job printed or failed |
 | GET | `/api/v1/branches/:id/pos-access` | PIN staff and registered devices |
 | POST | `/api/v1/branches/:id/pos-devices` | Register the calling device (sets its cookie) |
 | DELETE | `/api/v1/pos-devices/:id` | Revoke a device |
