@@ -430,6 +430,123 @@ export type Database = {
           },
         ]
       }
+      cash_drawer_sessions: {
+        Row: {
+          branch_id: string
+          closed_at: string | null
+          closed_by: string | null
+          counted_cash: number | null
+          day_close_id: string | null
+          denominations: Json | null
+          difference: number | null
+          expected_cash: number | null
+          id: string
+          note: string | null
+          opened_at: string
+          opened_by: string
+          opening_float: number
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          closed_at?: string | null
+          closed_by?: string | null
+          counted_cash?: number | null
+          day_close_id?: string | null
+          denominations?: Json | null
+          difference?: number | null
+          expected_cash?: number | null
+          id?: string
+          note?: string | null
+          opened_at?: string
+          opened_by: string
+          opening_float: number
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          counted_cash?: number | null
+          day_close_id?: string | null
+          denominations?: Json | null
+          difference?: number | null
+          expected_cash?: number | null
+          id?: string
+          note?: string | null
+          opened_at?: string
+          opened_by?: string
+          opening_float?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_drawer_sessions_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "cash_drawer_sessions_day_close_id_tenant_id_fkey"
+            columns: ["day_close_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "day_closes"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      cash_movements: {
+        Row: {
+          amount: number
+          branch_id: string
+          created_at: string
+          created_by: string
+          drawer_id: string
+          id: string
+          kind: string
+          reason: string
+          tenant_id: string
+        }
+        Insert: {
+          amount: number
+          branch_id: string
+          created_at?: string
+          created_by: string
+          drawer_id: string
+          id: string
+          kind: string
+          reason: string
+          tenant_id: string
+        }
+        Update: {
+          amount?: number
+          branch_id?: string
+          created_at?: string
+          created_by?: string
+          drawer_id?: string
+          id?: string
+          kind?: string
+          reason?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_movements_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "cash_movements_drawer_id_tenant_id_fkey"
+            columns: ["drawer_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "cash_drawer_sessions"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           display_name: string | null
@@ -442,6 +559,8 @@ export type Database = {
           phone: string | null
           picture_url: string | null
           points: number
+          privacy_consented_at: string | null
+          privacy_notice_version: string | null
           tenant_id: string
         }
         Insert: {
@@ -455,6 +574,8 @@ export type Database = {
           phone?: string | null
           picture_url?: string | null
           points?: number
+          privacy_consented_at?: string | null
+          privacy_notice_version?: string | null
           tenant_id: string
         }
         Update: {
@@ -468,6 +589,8 @@ export type Database = {
           phone?: string | null
           picture_url?: string | null
           points?: number
+          privacy_consented_at?: string | null
+          privacy_notice_version?: string | null
           tenant_id?: string
         }
         Relationships: [
@@ -477,6 +600,77 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      day_closes: {
+        Row: {
+          bills_count: number
+          branch_id: string
+          business_date: string
+          cash_counted: number | null
+          cash_difference: number | null
+          cash_expected: number | null
+          closed_at: string
+          closed_by: string
+          discounts_total: number
+          id: string
+          note: string | null
+          payments_total: number
+          period_end: string
+          period_start: string
+          tenant_id: string
+          totals_by_method: Json
+          voids_count: number
+          voids_total: number
+        }
+        Insert: {
+          bills_count: number
+          branch_id: string
+          business_date: string
+          cash_counted?: number | null
+          cash_difference?: number | null
+          cash_expected?: number | null
+          closed_at?: string
+          closed_by: string
+          discounts_total: number
+          id?: string
+          note?: string | null
+          payments_total: number
+          period_end: string
+          period_start: string
+          tenant_id: string
+          totals_by_method: Json
+          voids_count: number
+          voids_total: number
+        }
+        Update: {
+          bills_count?: number
+          branch_id?: string
+          business_date?: string
+          cash_counted?: number | null
+          cash_difference?: number | null
+          cash_expected?: number | null
+          closed_at?: string
+          closed_by?: string
+          discounts_total?: number
+          id?: string
+          note?: string | null
+          payments_total?: number
+          period_end?: string
+          period_start?: string
+          tenant_id?: string
+          totals_by_method?: Json
+          voids_count?: number
+          voids_total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "day_closes_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
           },
         ]
       }
@@ -1988,12 +2182,16 @@ export type Database = {
         Row: {
           decided_at: string | null
           decided_by: string | null
+          decision_note: string | null
+          ends_on: string | null
           from_branch_id: string
           id: string
+          kind: Database["public"]["Enums"]["assignment_kind"]
           note: string | null
           requested_at: string
           requested_by: string
           role_key: string
+          starts_on: string | null
           status: Database["public"]["Enums"]["transfer_status"]
           tenant_id: string
           to_branch_id: string
@@ -2002,12 +2200,16 @@ export type Database = {
         Insert: {
           decided_at?: string | null
           decided_by?: string | null
+          decision_note?: string | null
+          ends_on?: string | null
           from_branch_id: string
           id?: string
+          kind?: Database["public"]["Enums"]["assignment_kind"]
           note?: string | null
           requested_at?: string
           requested_by?: string
           role_key: string
+          starts_on?: string | null
           status?: Database["public"]["Enums"]["transfer_status"]
           tenant_id: string
           to_branch_id: string
@@ -2016,12 +2218,16 @@ export type Database = {
         Update: {
           decided_at?: string | null
           decided_by?: string | null
+          decision_note?: string | null
+          ends_on?: string | null
           from_branch_id?: string
           id?: string
+          kind?: Database["public"]["Enums"]["assignment_kind"]
           note?: string | null
           requested_at?: string
           requested_by?: string
           role_key?: string
+          starts_on?: string | null
           status?: Database["public"]["Enums"]["transfer_status"]
           tenant_id?: string
           to_branch_id?: string
@@ -2546,6 +2752,7 @@ export type Database = {
         Returns: undefined
       }
       archive_modifier_group: { Args: { p_group: string }; Returns: undefined }
+      branch_admin_overview: { Args: { p_tenant: string }; Returns: Json }
       branch_floor: { Args: { p_branch: string }; Returns: Json }
       branch_pos_access: { Args: { p_branch: string }; Returns: Json }
       branch_printing: { Args: { p_branch: string }; Returns: Json }
@@ -2569,9 +2776,42 @@ export type Database = {
         }
         Returns: undefined
       }
+      cancel_staff_transfer: { Args: { p_request: string }; Returns: undefined }
+      change_staff_role: {
+        Args: { p_assignment: string; p_branch?: string; p_role_key: string }
+        Returns: string
+      }
+      close_cash_drawer: {
+        Args: {
+          p_branch: string
+          p_counted: number
+          p_denominations?: Json
+          p_note?: string
+        }
+        Returns: string
+      }
+      close_day: {
+        Args: {
+          p_branch: string
+          p_business_date?: string
+          p_counted?: number
+          p_denominations?: Json
+          p_note?: string
+        }
+        Returns: string
+      }
       close_table_session: { Args: { p_session: string }; Returns: undefined }
       confirm_payment: {
         Args: { p_accept: boolean; p_payment: string }
+        Returns: Json
+      }
+      create_branch: {
+        Args: {
+          p_address?: string
+          p_code?: string
+          p_name: string
+          p_tenant: string
+        }
         Returns: Json
       }
       create_floor_area: {
@@ -2603,11 +2843,22 @@ export type Database = {
         }
         Returns: Json
       }
+      day_close_history: {
+        Args: { p_branch: string; p_limit?: number }
+        Returns: Json
+      }
+      day_close_status: { Args: { p_branch: string }; Returns: Json }
+      decide_staff_transfer: {
+        Args: { p_approve: boolean; p_note?: string; p_request: string }
+        Returns: undefined
+      }
       decide_transfer: {
         Args: { p_approve: boolean; p_request: string }
         Returns: undefined
       }
       delete_floor_area: { Args: { p_area: string }; Returns: Json }
+      erase_member: { Args: { p_customer: string }; Returns: Json }
+      export_member: { Args: { p_customer: string }; Returns: Json }
       grant_support_access: {
         Args: {
           p_expires_at: string
@@ -2624,6 +2875,15 @@ export type Database = {
       }
       health_check: { Args: never; Returns: boolean }
       invitation_preview: { Args: { p_token: string }; Returns: Json }
+      invite_staff: {
+        Args: {
+          p_branch?: string
+          p_email: string
+          p_role_key: string
+          p_tenant: string
+        }
+        Returns: Json
+      }
       issue_tax_invoice: {
         Args: { p_bill: string; p_buyer: Json }
         Returns: Json
@@ -2638,7 +2898,13 @@ export type Database = {
         Returns: string
       }
       member_by_phone: {
-        Args: { p_name?: string; p_phone: string; p_tenant: string }
+        Args: {
+          p_marketing?: boolean
+          p_name?: string
+          p_phone: string
+          p_privacy_version?: string
+          p_tenant: string
+        }
         Returns: Json
       }
       merge_bills: {
@@ -2678,6 +2944,10 @@ export type Database = {
           tenant_name: string
         }[]
       }
+      open_cash_drawer: {
+        Args: { p_branch: string; p_float: number }
+        Returns: string
+      }
       open_shop: { Args: { p_tenant: string }; Returns: Json }
       open_table_session: {
         Args: {
@@ -2713,6 +2983,11 @@ export type Database = {
         Args: { p_branch: string; p_station?: string }
         Returns: string
       }
+      print_z_report: {
+        Args: { p_day_close: string; p_text: string }
+        Returns: string
+      }
+      privacy_notice_info: { Args: { p_slug: string }; Returns: Json }
       qr_menu: { Args: { p_token: string }; Returns: Json }
       qr_place_order: {
         Args: {
@@ -2725,6 +3000,25 @@ export type Database = {
         Returns: Json
       }
       qr_session_orders: { Args: { p_token: string }; Returns: Json }
+      rate_limit_hit: {
+        Args: {
+          p_bucket: string
+          p_key: string
+          p_limit: number
+          p_window_seconds?: number
+        }
+        Returns: number
+      }
+      record_cash_movement: {
+        Args: {
+          p_amount: number
+          p_branch: string
+          p_id: string
+          p_kind: string
+          p_reason: string
+        }
+        Returns: string
+      }
       record_payment: {
         Args: {
           p_amount: number
@@ -2744,14 +3038,31 @@ export type Database = {
         Returns: string
       }
       remove_pin_staff: { Args: { p_user: string }; Returns: undefined }
+      remove_staff_role: { Args: { p_assignment: string }; Returns: undefined }
       renew_support_access: { Args: { p_grant: string }; Returns: string }
       reopen_session: { Args: { p_session: string }; Returns: undefined }
+      request_staff_transfer: {
+        Args: {
+          p_ends_on?: string
+          p_from_branch: string
+          p_kind: Database["public"]["Enums"]["assignment_kind"]
+          p_note?: string
+          p_starts_on?: string
+          p_to_branch: string
+          p_user: string
+        }
+        Returns: string
+      }
       reset_staff_pin: {
         Args: { p_pin: string; p_user: string }
         Returns: undefined
       }
       revoke_pos_device: { Args: { p_device: string }; Returns: undefined }
       revoke_print_bridge: { Args: { p_bridge: string }; Returns: undefined }
+      revoke_staff_invitation: {
+        Args: { p_invitation: string }
+        Returns: undefined
+      }
       revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
       rotate_table_qr: { Args: { p_table: string }; Returns: string }
       save_buffet_package: {
@@ -2782,6 +3093,14 @@ export type Database = {
         Args: { p_bill: string; p_customer: string }
         Returns: undefined
       }
+      set_branch_active: {
+        Args: { p_active: boolean; p_branch: string }
+        Returns: Json
+      }
+      set_branch_billing: {
+        Args: { p_branch: string; p_settings: Json }
+        Returns: Json
+      }
       set_branch_payout: {
         Args: { p_branch: string; p_payment: Json }
         Returns: Json
@@ -2811,6 +3130,34 @@ export type Database = {
         Args: { p_bill: string; p_parts: number }
         Returns: string[]
       }
+      staff_overview: { Args: { p_tenant: string }; Returns: Json }
+      staff_transfer_list: {
+        Args: { p_tenant: string }
+        Returns: {
+          can_cancel: boolean
+          can_decide: boolean
+          decided_at: string
+          decided_by_name: string
+          decision_note: string
+          ends_on: string
+          from_branch_id: string
+          from_branch_name: string
+          id: string
+          kind: Database["public"]["Enums"]["assignment_kind"]
+          note: string
+          requested_at: string
+          requested_by_name: string
+          role_key: string
+          role_name: string
+          starts_on: string
+          status: Database["public"]["Enums"]["transfer_status"]
+          to_branch_id: string
+          to_branch_name: string
+          user_id: string
+          user_name: string
+        }[]
+      }
+      staff_transfer_options: { Args: { p_tenant: string }; Returns: Json }
       support_access_list: {
         Args: { p_tenant: string }
         Returns: {
@@ -2836,6 +3183,10 @@ export type Database = {
         }[]
       }
       take_over_tenant: { Args: { p_tenant: string }; Returns: undefined }
+      update_branch: {
+        Args: { p_address?: string; p_branch: string; p_name: string }
+        Returns: Json
+      }
       update_session_guests: {
         Args: {
           p_guests_adult: number
@@ -2844,15 +3195,27 @@ export type Database = {
         }
         Returns: undefined
       }
-      upsert_line_customer: {
-        Args: {
-          p_line_user_id: string
-          p_name: string
-          p_picture_url?: string
-          p_tenant: string
-        }
-        Returns: Json
-      }
+      upsert_line_customer:
+        | {
+            Args: {
+              p_line_user_id: string
+              p_name: string
+              p_picture_url?: string
+              p_tenant: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_line_user_id: string
+              p_marketing: boolean
+              p_name: string
+              p_picture_url: string
+              p_privacy_version: string
+              p_tenant: string
+            }
+            Returns: Json
+          }
     }
     Enums: {
       assignment_kind: "permanent" | "loan"

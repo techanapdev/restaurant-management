@@ -3,7 +3,7 @@ import { center, formatKitchenTicket, paperColumns } from "@rm/restaurant";
 /** What the server hands out (see public.bridge_claim_jobs). */
 export interface PrintJob {
   id: string;
-  kind: "kitchen" | "receipt" | "test";
+  kind: "kitchen" | "receipt" | "test" | "z_report";
   target: { host: string; port: number; width: 58 | 80; name: string };
   payload: Record<string, unknown>;
 }
@@ -32,6 +32,7 @@ export function jobText(job: PrintJob): string {
       );
     }
     case "receipt":
+    case "z_report": // end-of-day summary, formatted by the manager's device
       return String(job.payload.text ?? "");
     case "test": {
       const at = new Date(String(job.payload.at)).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" });

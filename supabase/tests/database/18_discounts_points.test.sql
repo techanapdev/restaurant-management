@@ -67,7 +67,7 @@ select throws_ok($$ select public.set_bill_discount((select id from b1), 70, '�
 
 -- Members by phone: +66 and dashes are the same member.
 select is(public.member_by_phone('00000000-0000-0000-0000-0000000009f0', '081-234-5678'), null, 'an unknown phone finds nobody');
-select is(public.member_by_phone('00000000-0000-0000-0000-0000000009f0', '081-234-5678', 'คุณเอ') ->> 'phone', '0812345678',
+select is(public.member_by_phone('00000000-0000-0000-0000-0000000009f0', '081-234-5678', 'คุณเอ', 'v1') ->> 'phone', '0812345678',
   'with a name the cashier adds the member');
 select is(public.member_by_phone('00000000-0000-0000-0000-0000000009f0', '+66812345678') ->> 'name', 'คุณเอ',
   '+66 finds the same member');

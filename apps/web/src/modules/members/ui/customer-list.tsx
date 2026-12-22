@@ -1,6 +1,7 @@
-import { Avatar, EmptyState } from "@/components/ui";
+import { Avatar, Badge, EmptyState } from "@/components/ui";
 import { formatThaiPhone } from "@rm/restaurant";
 import type { Customer } from "../schema";
+import { MemberRequests } from "../member-requests";
 import { AdjustPoints } from "./adjust-points";
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("th-TH", { dateStyle: "medium", timeZone: "Asia/Bangkok" });
@@ -19,12 +20,19 @@ export function CustomerList({ customers, canAdjust = false }: { customers: Cust
             <div className="text-sm text-stone-500">
               {c.viaLine ? "LINE" : "หน้าร้าน"}{c.phone ? ` · ${formatThaiPhone(c.phone)}` : ""} · มาล่าสุด {date(c.lastSeenAt)}
             </div>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {c.privacyConsentedAt
+                ? <Badge tone="success" title={`ยินยอมเมื่อ ${date(c.privacyConsentedAt)}`}>ยินยอมเก็บข้อมูล</Badge>
+                : <Badge tone="warn">ยังไม่ได้ขอความยินยอม</Badge>}
+              {c.marketingConsentAt && <Badge tone="info">รับข่าวสาร</Badge>}
+            </div>
           </div>
           <div className="text-right">
             <div className="font-semibold tabular-nums">{c.points.toLocaleString("th-TH")} <span className="text-xs font-normal text-stone-500">แต้ม</span></div>
             <div className="hidden text-xs text-stone-400 sm:block">สมาชิกตั้งแต่ {date(c.firstSeenAt)}</div>
           </div>
           {canAdjust && <AdjustPoints customerId={c.id} name={c.displayName ?? "สมาชิก"} points={c.points} />}
+          {canAdjust && <MemberRequests customerId={c.id} name={c.displayName ?? "สมาชิก"} />}
         </li>
       ))}
     </ul>

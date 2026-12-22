@@ -1,7 +1,8 @@
 import "server-only";
 import { unstable_rethrow } from "next/navigation";
-import { connection, NextResponse } from "next/server";
+import { after, connection, NextResponse } from "next/server";
 import { z } from "zod";
+import { reportError } from "@/lib/observability/report-error";
 import { createClient } from "@/lib/supabase/server";
 import { ApiError, fromDatabaseError, type ApiErrorBody } from "./errors";
 
@@ -83,7 +84,7 @@ function build<P, Q, B>(
       return json({ data }, 200, requestId);
     } catch (err) {
       unstable_rethrow(err); // let Next.js control-flow errors through
-      return errorResponse(err, requestId);
+      return errorResponse(err, requestId, request);
     }
   };
 }
@@ -126,7 +127,7 @@ function parse<T>(schema: z.ZodType<T> | undefined, input: unknown, where: strin
   );
 }
 
-function errorResponse(err: unknown, requestId: string) {
+function errorResponse(err: unknown, requestId: string, request: Request) {
   const apiError =
     err instanceof ApiError
       ? err
@@ -134,7 +135,9 @@ function errorResponse(err: unknown, requestId: string) {
         ? fromDatabaseError(err)
         : new ApiError(500, "internal_error", "ระบบขัดข้อง กรุณาลองใหม่");
   if (apiError.status >= 500) {
-    console.error(JSON.stringify({ level: "error", requestId, error: describe(err) }));
+    // Logged and sent to the error tracker after the response, so it never slows it down.
+    const path = new URL(request.url).pathname;
+    after(() => reportError({ error: err, source: "api", requestId, method: request.method, path }));
   }
   const body: ApiErrorBody = { code: apiError.code, message: apiError.message, requestId };
   if (apiError.issues) body.issues = apiError.issues;
@@ -143,9 +146,6 @@ function errorResponse(err: unknown, requestId: string) {
 
 const isDatabaseError = (e: unknown): e is { code: string; message: string } =>
   typeof e === "object" && e !== null && "code" in e && typeof (e as { code: unknown }).code === "string";
-
-const describe = (e: unknown) =>
-  e instanceof Error ? { name: e.name, message: e.message, stack: e.stack } : e;
 
 function json(payload: unknown, status: number, requestId: string) {
   return NextResponse.json(payload, {

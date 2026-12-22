@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { baht, formatThaiPhone, maxRedeemable, normalizeThaiPhone, pointsEarned } from "@rm/restaurant";
+import { canSignUp, memberPrivacyNotice } from "@rm/platform/privacy";
 import { Button } from "@/components/ui";
 import { thb } from "@/lib/format";
 import type { Bill, BillMember, Checkout } from "../schema";
@@ -9,13 +10,18 @@ export interface BillDiscountsProps {
   bill: Bill;
   presets: Checkout["presets"];
   loyalty: Checkout["loyalty"];
+  /** Named in the privacy notice shown before a sign-up. */
+  shopName: string;
   busy: boolean;
   onPreset: (presetId: string | null) => void;
-  /** Find a member by phone; with a name, add them. */
-  onFindMember: (phone: string, name?: string) => Promise<BillMember | null>;
+  /** Find a member by phone; with sign-up details (name and consent), add them. */
+  onFindMember: (phone: string, signUp?: MemberSignUp) => Promise<BillMember | null>;
   onMember: (customerId: string | null) => void;
   onRedeem: (points: number) => void;
 }
+
+/** A new member's name and the consent they gave after seeing the notice. */
+export interface MemberSignUp { name: string; noticeVersion: string; marketing: boolean }
 
 const pill = (on: boolean) =>
   `h-10 rounded-full px-4 text-sm font-medium ring-1 pointer-coarse:h-11 ${
@@ -25,7 +31,7 @@ const pill = (on: boolean) =>
  * Preset discount buttons and the member on the active bill. Only before any
  * payment: after that the database refuses changes, so this shows them read-only.
  */
-export function BillDiscounts({ bill, presets, loyalty, busy, onPreset, onFindMember, onMember, onRedeem }: BillDiscountsProps) {
+export function BillDiscounts({ bill, presets, loyalty, shopName, busy, onPreset, onFindMember, onMember, onRedeem }: BillDiscountsProps) {
   const locked = bill.status !== "open" || bill.paid > 0 || bill.pending > 0;
   if (presets.length === 0 && !loyalty) return null;
 
@@ -47,16 +53,17 @@ export function BillDiscounts({ bill, presets, loyalty, busy, onPreset, onFindMe
         </div>
       )}
       {loyalty && (
-        <MemberBox bill={bill} loyalty={loyalty} locked={locked} busy={busy}
+        <MemberBox bill={bill} loyalty={loyalty} shopName={shopName} locked={locked} busy={busy}
           onFindMember={onFindMember} onMember={onMember} onRedeem={onRedeem} />
       )}
     </section>
   );
 }
 
-function MemberBox({ bill, loyalty, locked, busy, onFindMember, onMember, onRedeem }: {
+function MemberBox({ bill, loyalty, shopName, locked, busy, onFindMember, onMember, onRedeem }: {
   bill: Bill;
   loyalty: NonNullable<Checkout["loyalty"]>;
+  shopName: string;
   locked: boolean;
   busy: boolean;
 } & Pick<BillDiscountsProps, "onFindMember" | "onMember" | "onRedeem">) {
@@ -65,7 +72,7 @@ function MemberBox({ bill, loyalty, locked, busy, onFindMember, onMember, onRede
   const earns = pointsEarned(baht(bill.total), program);
 
   if (!member) {
-    return locked ? null : <FindMember busy={busy} onFind={onFindMember} onPick={(m) => onMember(m.id)} />;
+    return locked ? null : <FindMember shopName={shopName} busy={busy} onFind={onFindMember} onPick={(m) => onMember(m.id)} />;
   }
 
   const room = baht(bill.subtotal - (bill.discount - bill.pointsDiscount));
@@ -116,24 +123,34 @@ function RedeemForm({ most, min, pointValue, busy, onRedeem }: {
   );
 }
 
-/** Phone first; if nobody has it, the same form asks for a name and adds the member. */
-function FindMember({ busy, onFind, onPick }: {
+/**
+ * Phone first; if nobody has it, the same form signs them up: the cashier
+ * reads or shows the short privacy notice and records the customer's consent
+ * (keeping data for points is required; news and offers are optional).
+ */
+function FindMember({ shopName, busy, onFind, onPick }: {
+  shopName: string;
   busy: boolean;
-  onFind: (phone: string, name?: string) => Promise<BillMember | null>;
+  onFind: (phone: string, signUp?: MemberSignUp) => Promise<BillMember | null>;
   onPick: (m: BillMember) => void;
 }) {
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
+  const [keepData, setKeepData] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const normalized = normalizeThaiPhone(phone);
+  const notice = memberPrivacyNotice({ name: shopName });
+  const ready = name.trim() !== "" && canSignUp({ keepData, marketing });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!normalized) return setError("เบอร์โทรไม่ถูกต้อง");
+    if (notFound && !ready) return setError("ขอความยินยอมจากลูกค้าก่อนสมัคร");
     setError(null);
     try {
-      const m = await onFind(normalized, notFound ? name.trim() : undefined);
+      const m = await onFind(normalized, notFound ? { name: name.trim(), noticeVersion: notice.version, marketing } : undefined);
       if (m) onPick(m);
       else setNotFound(true);
     } catch (err) {
@@ -153,12 +170,28 @@ function FindMember({ busy, onFind, onPick }: {
         {!notFound && <Button type="submit" disabled={busy || !normalized}>ค้นหา</Button>}
       </div>
       {notFound && (
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="min-w-0 flex-1 text-sm text-stone-600">ไม่พบเบอร์นี้ · สมัครสมาชิกใหม่ ชื่อ
+        <div className="space-y-3">
+          <label className="block text-sm text-stone-600">ไม่พบเบอร์นี้ · สมัครสมาชิกใหม่ ชื่อ
             <input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} autoFocus
               className="mt-1 block h-11 w-full rounded-lg border border-stone-300 bg-white px-3" />
           </label>
-          <Button type="submit" disabled={busy || name.trim() === ""}>สมัครและใช้กับบิลนี้</Button>
+          <div className="rounded-lg bg-white p-3 text-sm ring-1 ring-stone-200">
+            <p className="font-medium text-stone-800">แจ้งลูกค้าก่อนสมัคร</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-stone-600">
+              {notice.summary.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+          </div>
+          <label className="flex items-start gap-3 text-sm text-stone-700">
+            <input type="checkbox" checked={keepData} onChange={(e) => setKeepData(e.target.checked)}
+              className="mt-0.5 size-5 shrink-0 accent-stone-900 pointer-coarse:size-6" />
+            <span>ลูกค้ายินยอมให้ร้านเก็บเบอร์โทร ชื่อ และประวัติแต้ม <span className="text-stone-500">(จำเป็นสำหรับสมาชิก)</span></span>
+          </label>
+          <label className="flex items-start gap-3 text-sm text-stone-700">
+            <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)}
+              className="mt-0.5 size-5 shrink-0 accent-stone-900 pointer-coarse:size-6" />
+            <span>ลูกค้าต้องการรับข่าวสารและโปรโมชัน <span className="text-stone-500">(ไม่บังคับ)</span></span>
+          </label>
+          <Button type="submit" disabled={busy || !ready}>สมัครและใช้กับบิลนี้</Button>
         </div>
       )}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

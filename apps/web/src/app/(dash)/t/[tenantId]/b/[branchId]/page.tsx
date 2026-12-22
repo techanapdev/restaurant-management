@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BarList, ColumnChart, SegmentedBar } from "@/components/charts";
@@ -84,7 +85,6 @@ async function Branch({ params }: { params: Params }) {
             {[
               ["พนักงานที่ผูกกับสาขา", num(d.staff_assigned)],
               ["รายการที่ยกเลิกวันนี้", num(d.voided_items)],
-              ["ปิดรอบรายวัน", null],
               ["สต็อกใกล้หมด", null],
             ].map(([k, v]) => (
               <div key={k} className="flex items-center justify-between py-2.5">
@@ -93,6 +93,11 @@ async function Branch({ params }: { params: Params }) {
               </div>
             ))}
           </dl>
+          <Link href={`/t/${tenantId}/b/${branchId}/day-close`}
+            className="mt-2 flex items-center justify-between rounded-lg border border-stone-200 px-3 py-2.5 text-sm hover:bg-stone-50">
+            <span className="font-medium text-stone-800">ปิดรอบรายวันและเงินในลิ้นชัก</span>
+            <Icon name="chevron-right" size={16} className="text-stone-400" />
+          </Link>
         </Panel>
       </div>
     </div>

@@ -69,7 +69,7 @@ export const getReachableTenants = cache(async (): Promise<ReachableTenant[]> =>
   const brandIds = tenants.filter((t) => t.brandWide).map((t) => t.id);
   if (brandIds.length === 0) return tenants;
   const supabase = await createClient();
-  const { data } = await supabase.from("branches").select("id, name, tenant_id").in("tenant_id", brandIds).order("created_at");
+  const { data } = await supabase.from("branches").select("id, name, tenant_id").in("tenant_id", brandIds).eq("active", true).order("created_at");
   return tenants.map((t) =>
     t.brandWide ? { ...t, branches: (data ?? []).filter((b) => b.tenant_id === t.id).map(({ id, name }) => ({ id, name })) } : t,
   );

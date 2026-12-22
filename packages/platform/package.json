@@ -13,7 +13,11 @@
     "./notifications": "./src/notifications/index.ts",
     "./membership": "./src/membership/index.ts",
     "./media": "./src/media/index.ts",
-    "./staff": "./src/staff/index.ts"
+    "./observability": "./src/observability/index.ts",
+    "./staff": "./src/staff/index.ts",
+    "./rate-limit": "./src/rate-limit/index.ts",
+    "./staff-transfers": "./src/staff-transfers/index.ts",
+    "./privacy": "./src/privacy/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

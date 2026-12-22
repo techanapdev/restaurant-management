@@ -23,6 +23,7 @@ describe("jobText", () => {
   });
   it("prints documents as the cashier's device formatted them", () => {
     expect(jobText({ ...kitchen(), kind: "receipt", payload: { text: "ใบเสร็จ" } })).toBe("ใบเสร็จ");
+    expect(jobText({ ...kitchen(), kind: "z_report", payload: { text: "สรุปปิดรอบ" } })).toBe("สรุปปิดรอบ");
   });
 });
 

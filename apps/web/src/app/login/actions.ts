@@ -1,13 +1,23 @@
 "use server";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { emailKey, tooManyMessage } from "@rm/platform/rate-limit";
+import { rateLimitWait, requestIp } from "@/lib/api/rate-limit";
 import { clearDeviceCookie, readDeviceKey } from "@/lib/pos-device";
 import { getDeviceStaff } from "@/modules/pos-access/server/pos-access-service";
 import { createClient } from "@/lib/supabase/server";
 
 export async function signIn(_prev: string | null, form: FormData): Promise<string | null> {
+  const email = String(form.get("email") ?? "");
+  // 10 tries a minute from one IP, 5 for one email (whichever IP they come from).
+  const wait = await rateLimitWait([
+    { bucket: "login_ip", key: requestIp(await headers()) },
+    { bucket: "login_email", key: emailKey(email) },
+  ]);
+  if (wait > 0) return tooManyMessage(wait);
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
-    email: String(form.get("email") ?? ""),
+    email,
     password: String(form.get("password") ?? ""),
   });
   if (error) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";

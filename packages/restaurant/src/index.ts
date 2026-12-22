@@ -15,3 +15,4 @@ export * from './ids';
 export * from './offline';
 export * from './pricing';
 export * from './loyalty';
+export * from './day-close';

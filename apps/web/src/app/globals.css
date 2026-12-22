@@ -147,3 +147,14 @@ label {
     transition-duration: 1ms !important;
   }
 }
+
+/*
+ * Outside any layer on purpose: Next's built-in fallback pages inject an unlayered
+ * `@media (prefers-color-scheme: dark) { body { background: #000; color: #fff } }` that would beat
+ * the layered utilities, and a client-side navigation can leave it in <head>. `html body` outranks it,
+ * so every page stays light whatever the device's dark mode.
+ */
+html body {
+  background-color: var(--color-stone-50);
+  color: var(--color-stone-900);
+}

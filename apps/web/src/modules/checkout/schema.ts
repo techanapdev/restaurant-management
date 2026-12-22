@@ -112,6 +112,8 @@ export interface Checkout {
   presets: Array<{ id: string; name: string; kind: "percent" | "amount"; value: number }>;
   /** Points program (baht), null when the brand has none. */
   loyalty: { bahtPerPoint: number; pointValue: number; minRedeem: number } | null;
+  /** Methods this branch takes (its bill policy); never empty. */
+  paymentMethods: PaymentMethod[];
 }
 
 export const PresetBody = z.object({ presetId: Id.nullable() });

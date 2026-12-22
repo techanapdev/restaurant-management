@@ -42,7 +42,7 @@ export interface BranchPrinting {
   receiptPrinter: Printer | null;
   bridges: Array<{ id: string; name: string; createdAt: string; lastSeenAt: string | null }>;
   jobs: Array<{
-    id: string; kind: "kitchen" | "receipt" | "test"; printer: string; status: "queued" | "printing" | "done" | "failed";
+    id: string; kind: "kitchen" | "receipt" | "test" | "z_report"; printer: string; status: "queued" | "printing" | "done" | "failed";
     attempts: number; error: string | null; createdAt: string; printedAt: string | null;
   }>;
 }

@@ -126,19 +126,17 @@ select pg_temp.logout();
 -- ---------------------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000000b3');
 select lives_ok(
-  $$ insert into public.staff_transfer_requests (id, tenant_id, user_id, role_key, from_branch_id, to_branch_id)
-     values ('40000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000a',
-             '00000000-0000-0000-0000-0000000000b5', 'cashier',
-             '20000000-0000-0000-0000-0000000000a1', '20000000-0000-0000-0000-0000000000a2') $$,
+  $$ select public.request_staff_transfer('00000000-0000-0000-0000-0000000000b5',
+             '20000000-0000-0000-0000-0000000000a1', '20000000-0000-0000-0000-0000000000a2', 'permanent') $$,
   'source branch manager requests a transfer');
 select throws_ok(
-  $$ select public.decide_transfer('40000000-0000-0000-0000-000000000001', true) $$,
-  '42501', null, 'source manager cannot approve (does not cover destination)');
+  $$ select public.decide_transfer((select id from public.staff_transfer_requests where user_id = '00000000-0000-0000-0000-0000000000b5' and status = 'pending'), true) $$,
+  'PT404', null, 'source manager cannot approve (does not cover destination)');
 select pg_temp.logout();
 
 select pg_temp.login('00000000-0000-0000-0000-0000000000b2');
 select lives_ok(
-  $$ select public.decide_transfer('40000000-0000-0000-0000-000000000001', true) $$,
+  $$ select public.decide_transfer((select id from public.staff_transfer_requests where user_id = '00000000-0000-0000-0000-0000000000b5' and status = 'pending'), true) $$,
   'area manager covering both branches approves');
 select pg_temp.logout();
 

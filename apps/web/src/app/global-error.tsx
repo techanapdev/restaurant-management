@@ -1,7 +1,9 @@
 "use client";
+import { useReportError } from "@/modules/observability/hooks/use-report-error";
 
 // Replaces the root layout when it fails, so globals.css and the font are not loaded: styles are inline.
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+  useReportError(error);
   const digest = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : null;
 
   return (

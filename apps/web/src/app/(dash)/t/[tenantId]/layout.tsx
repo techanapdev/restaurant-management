@@ -21,6 +21,11 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
   const tenant = tenants.find((t) => t.id === tenantId);
   if (!tenant) return null;
   const base = `/t/${tenantId}`;
+  // Staff pages are shop-level URLs; branch managers (no brand list) reach them from their branch tabs.
+  const canAnywhere = (perms: Parameters<typeof can>[1][]) =>
+    tenant.branches.some((b) => perms.some((p) => can(scopes, p, { tenantId, branchId: b.id }))) ||
+    perms.some((p) => can(scopes, p, { tenantId }));
+  const transfers = canAnywhere(["staff.read", "staff.loan", "staff.transfer.request", "staff.transfer.approve"]);
 
   const data: SectionNavData = {
     brand: tenant.brandWide
@@ -33,6 +38,9 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
           { href: `${base}/discounts`, label: "ส่วนลดและแต้ม" },
           { href: `${base}/members`, label: "ลูกค้า" },
           { href: `${base}/payout`, label: "บัญชีรับเงิน" },
+          ...(can(scopes, "branch.manage", { tenantId }) ? [{ href: `${base}/branches`, label: "สาขา" }] : []),
+          ...(can(scopes, "staff.manage", { tenantId }) ? [{ href: `${base}/staff`, label: "พนักงาน" }] : []),
+          ...(transfers ? [{ href: `${base}/staff-transfers`, label: "ย้าย / ยืมตัวพนักงาน" }] : []),
           ...(can(scopes, "support.grant", { tenantId }) ? [{ href: `${base}/support`, label: "ทีมเซตอัป" }] : []),
         ]
       : null,
@@ -44,10 +52,19 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
         name: b.name,
         tabs: [
           { href: at, label: "ภาพรวมสาขา", exact: true },
+          ...(can(scopes, "dayclose.perform", scope) || can(scopes, "report.read", scope)
+            ? [{ href: `${at}/day-close`, label: "ปิดรอบ" }]
+            : []),
           ...(can(scopes, "branch.settings", scope)
-            ? [{ href: `${at}/buffet-prices`, label: "ราคาบุฟเฟต์" }, { href: `${at}/printers`, label: "เครื่องพิมพ์" }]
+            ? [
+                { href: `${at}/billing`, label: "นโยบายบิล" },
+                { href: `${at}/buffet-prices`, label: "ราคาบุฟเฟต์" },
+                { href: `${at}/printers`, label: "เครื่องพิมพ์" },
+              ]
             : []),
           ...(can(scopes, "staff.manage", scope) ? [{ href: `${at}/pos-access`, label: "พนักงาน PIN และเครื่อง" }] : []),
+          ...(!tenant.brandWide && can(scopes, "staff.manage", scope) ? [{ href: `${base}/staff`, label: "พนักงาน" }] : []),
+          ...(!tenant.brandWide && transfers ? [{ href: `${base}/staff-transfers`, label: "ย้าย / ยืมตัวพนักงาน" }] : []),
         ],
       };
     }),

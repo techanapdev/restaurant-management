@@ -11,15 +11,17 @@ export interface PaymentPanelProps {
   bill: Bill;
   title: string;
   promptPayId: string | null;
+  /** Methods the branch takes (bill policy); never empty. */
+  methods: readonly PaymentMethod[];
   busy: boolean;
   onPay: (p: { method: PaymentMethod; amount: number; reference: string | null; change: number }) => void;
   onConfirm: (payment: BillPayment, accept: boolean) => void;
 }
 
 /** Take payment for one bill: method, amount, change, PromptPay QR, pending confirmations. */
-export function PaymentPanel({ bill, title, promptPayId, busy, onPay, onConfirm }: PaymentPanelProps) {
+export function PaymentPanel({ bill, title, promptPayId, methods, busy, onPay, onConfirm }: PaymentPanelProps) {
   const remaining = Math.max(0, Math.round((bill.total - bill.paid - bill.pending) * 100) / 100);
-  const [method, setMethod] = useState<PaymentMethod>("cash");
+  const [method, setMethod] = useState<PaymentMethod>(methods[0] ?? "cash");
   const [amountText, setAmountText] = useState("");
   const [tenderedText, setTenderedText] = useState("");
   const [reference, setReference] = useState("");
@@ -70,7 +72,7 @@ export function PaymentPanel({ bill, title, promptPayId, busy, onPay, onConfirm 
         >
           <PillTabs<PaymentMethod>
             label="วิธีชำระ"
-            options={PAYMENT_METHODS.map((m) => ({ value: m, label: PAYMENT_LABELS[m] }))}
+            options={(methods.length > 0 ? methods : PAYMENT_METHODS).map((m) => ({ value: m, label: PAYMENT_LABELS[m] }))}
             value={method}
             onChange={setMethod}
           />

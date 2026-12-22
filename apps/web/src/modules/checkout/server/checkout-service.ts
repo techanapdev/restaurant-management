@@ -3,6 +3,7 @@ import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
+import { acceptedPaymentMethods } from "../payment-methods";
 import type { Checkout, DiscountBody, MoveBody, PaymentBody, PaymentResult, TaxInvoice, TaxInvoiceBody } from "../schema";
 
 type Db = SupabaseClient<Database>;
@@ -14,7 +15,7 @@ const NO_EXTRAS: Pick<Checkout["bills"][number], BillExtras> = {
 
 /** Presets, the points program, and each bill's preset / member / points (RLS reads). */
 async function discountsAndMembers(db: Db, sessionId: string, branchId: string) {
-  const branch = unwrap(await db.from("branches").select("tenant_id").eq("id", branchId).maybeSingle());
+  const branch = unwrap(await db.from("branches").select("tenant_id, settings").eq("id", branchId).maybeSingle());
   if (!branch) throw ApiError.notFound("ไม่พบสาขา");
   const [bills, presets, program] = await Promise.all([
     db.from("bills")
@@ -41,6 +42,7 @@ async function discountsAndMembers(db: Db, sessionId: string, branchId: string) 
       tenantId: branch.tenant_id,
       presets: (unwrap(presets) ?? []).map((x) => ({ id: x.id, name: x.name, kind: x.kind as "percent" | "amount", value: Number(x.value) })),
       loyalty: p ? { bahtPerPoint: Number(p.baht_per_point), pointValue: Number(p.point_value), minRedeem: p.min_redeem } : null,
+      paymentMethods: acceptedPaymentMethods(branch.settings),
     },
   };
 }
@@ -56,7 +58,7 @@ export async function getCheckout(db: Db, sessionId: string): Promise<Checkout> 
     db.rpc("session_checkout", { p_session: sessionId }),
     db.from("table_sessions").select("leftover_grams, buffet_packages(rules)").eq("id", sessionId).maybeSingle(),
   ]);
-  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty">;
+  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty" | "paymentMethods">;
   const data = unwrap(res) as unknown as (Omit<Core, "bills"> & { bills: Array<Omit<Checkout["bills"][number], BillExtras>> }) | null;
   if (!data) throw ApiError.notFound("ไม่พบโต๊ะ");
   const extras = await discountsAndMembers(db, sessionId, data.session.branchId);

@@ -177,9 +177,12 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
       <aside className="border-t border-stone-200 bg-white p-4 lg:border-l lg:border-t-0 lg:overflow-y-auto">
         {active && (
           <div className="mb-4">
-            <BillDiscounts key={active.id} bill={active} presets={checkout.presets} loyalty={checkout.loyalty} busy={busy}
+            <BillDiscounts key={active.id} bill={active} presets={checkout.presets} loyalty={checkout.loyalty}
+              shopName={checkout.shopName} busy={busy}
               onPreset={(presetId) => void run(() => checkoutApi.applyPreset(active.id, presetId))}
-              onFindMember={(phone, name) => lookupMember(checkout.tenantId, { phone, name })}
+              onFindMember={(phone, signUp) => lookupMember(checkout.tenantId, signUp
+                ? { phone, name: signUp.name, privacyNoticeVersion: signUp.noticeVersion, marketingConsent: signUp.marketing }
+                : { phone })}
               onMember={(customerId) => void run(() => checkoutApi.setBillMember(active.id, customerId))}
               onRedeem={(points) => void run(() => checkoutApi.redeemPoints(active.id, points))} />
           </div>
@@ -190,6 +193,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
             bill={active}
             title={titleOf(active.id)}
             promptPayId={checkout.branch.promptPayId}
+            methods={checkout.paymentMethods}
             busy={busy}
             onPay={(p) => void pay(active.id, p)}
             onConfirm={(payment, accept) => void run(() => checkoutApi.confirmPayment(payment.id, accept))}
