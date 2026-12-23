@@ -2,6 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState, Field, LinkButton, PageHeader, Select, Tabs } from "@/components/ui";
+import { BrandingPanel } from "@/modules/branding/branding-panel";
+import type { Branding } from "@/modules/branding/schema";
 import type { CustomerPage, PreviewTable } from "./schema";
 
 const PAGES: Array<{ value: CustomerPage; label: string }> = [
@@ -11,7 +13,7 @@ const PAGES: Array<{ value: CustomerPage; label: string }> = [
 ];
 
 /** The customer pages of a branch in a phone-sized window. The pages are the real ones, read only. */
-export function CustomerViewScreen({ tenantId, branchId, tables, lineReady, samplePoints, branches }: {
+export function CustomerViewScreen({ tenantId, branchId, tables, lineReady, samplePoints, branches, branding }: {
   tenantId: string;
   branchId: string;
   tables: PreviewTable[];
@@ -20,10 +22,13 @@ export function CustomerViewScreen({ tenantId, branchId, tables, lineReady, samp
   samplePoints: number;
   /** From the shop's menu: the branches to choose from. */
   branches?: Array<{ id: string; name: string }>;
+  branding?: Branding | null;
 }) {
   const router = useRouter();
   const [page, setPage] = useState<CustomerPage>("menu");
   const [tableId, setTableId] = useState((tables.find((t) => t.seated) ?? tables[0])?.id ?? "");
+  /** Counts picture changes, so the page in the frame loads again. */
+  const [version, setVersion] = useState(0);
   const table = tables.find((t) => t.id === tableId);
   const base = `/t/${tenantId}/b/${branchId}`;
   const src = `${base}/customer-view/${page}${page === "menu" ? `?tableId=${tableId}` : ""}`;
@@ -36,6 +41,7 @@ export function CustomerViewScreen({ tenantId, branchId, tables, lineReady, samp
   return (
     <div className="space-y-5">
       <PageHeader title="มุมมองลูกค้า" description="หน้าจริงที่ลูกค้าเห็น กดลองได้ทุกปุ่ม แต่ไม่มีอะไรถูกส่งหรือบันทึก" />
+      {branding && <BrandingPanel tenantId={tenantId} branding={branding} onSaved={() => setVersion((v) => v + 1)} />}
       <Tabs label="หน้าของลูกค้า" options={PAGES} value={page} onChange={setPage} />
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <div className="space-y-4 text-sm text-stone-600">
@@ -59,7 +65,7 @@ export function CustomerViewScreen({ tenantId, branchId, tables, lineReady, samp
         </div>
         {missing ?? (
           // Below sm the page is phone-sized already: use its full width.
-          <iframe key={src} src={src} title={`หน้าลูกค้า: ${PAGES.find((p) => p.value === page)!.label}`}
+          <iframe key={`${src}#${version}`} src={src} title={`หน้าลูกค้า: ${PAGES.find((p) => p.value === page)!.label}`}
             className="h-[min(780px,calc(100dvh-9rem))] w-full rounded-lg border border-stone-300 bg-white sm:w-[392px]" />
         )}
       </div>

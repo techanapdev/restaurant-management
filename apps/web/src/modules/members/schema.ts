@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GENDERS, type Gender } from "@/lib/members/profile";
 import { Id } from "@/lib/schemas";
 
 export const TenantParams = z.object({ tenantId: Id });
@@ -29,6 +30,31 @@ export type AdjustPointsBody = z.infer<typeof AdjustPointsBody>;
 
 export interface Member { id: string; name: string | null; phone: string; points: number }
 
+/** Search and filters travel in a body: a name or phone never goes in a URL. */
+export const MemberSearchBody = z.object({
+  search: z.string().trim().max(100).default(""),
+  birthMonth: z.number().int().min(1).max(12).nullable().default(null),
+  gender: z.enum(GENDERS).nullable().default(null),
+  marketing: z.boolean().nullable().default(null),
+  page: z.number().int().min(1).max(100_000).default(1),
+});
+export type MemberSearch = z.output<typeof MemberSearchBody>;
+export interface CustomerPage { total: number; rows: Customer[] }
+
+/** How many members the shop has, for its dashboard. */
+export interface MemberOverview {
+  days: number;
+  members: number;
+  /** On the list, but never agreed to the shop keeping their data. */
+  notMembers: number;
+  joined: number;
+  joinedBefore: number;
+  onLine: number;
+  marketing: number;
+  /** Born this month; null for those who may not see birthdays. */
+  birthdays: number | null;
+}
+
 export interface Customer {
   id: string;
   displayName: string | null;
@@ -41,6 +67,10 @@ export interface Customer {
   /** When they agreed to the shop keeping their data for points (null: not asked yet). */
   privacyConsentedAt: string | null;
   marketingConsentAt: string | null;
+  /** What they told the shop about themselves; null also for those who may not see it. */
+  birthday: string | null;
+  gender: Gender | null;
+  email: string | null;
 }
 
 /** One member's data for a copy-of-my-data request (shape set by export_member()). */

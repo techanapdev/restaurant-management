@@ -8,7 +8,7 @@ export interface ImagePickerProps {
   /** Current photo, if any. */
   imageUrl: string | null;
   label: string;
-  shape?: "square" | "circle";
+  shape?: "square" | "circle" | "wide";
   /** Resize, upload and attach; throw to show an error. */
   onPick: (file: File) => Promise<void>;
   onRemove?: () => Promise<void>;
@@ -37,8 +37,8 @@ export function ImagePicker({ imageUrl, label, shape = "square", onPick, onRemov
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <div className={cn("relative h-20 w-20 shrink-0 overflow-hidden bg-stone-100 ring-1 ring-stone-200", shape === "circle" ? "rounded-full" : "rounded-xl")}>
+    <div className="flex flex-wrap items-center gap-3">
+      <div className={cn("relative h-20 shrink-0 overflow-hidden bg-stone-100 ring-1 ring-stone-200", shape === "wide" ? "w-44" : "w-20", shape === "circle" ? "rounded-full" : "rounded-xl")}>
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- already resized WebP in Storage
           <img src={imageUrl} alt={label} className="h-full w-full object-cover" />

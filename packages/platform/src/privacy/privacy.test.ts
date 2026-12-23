@@ -15,6 +15,12 @@ describe('memberPrivacyNotice', () => {
     expect(n.sections[0]!.body[0]).toContain('บริษัท ไก่ดี จำกัด');
   });
 
+  it('says birthday, gender and email are optional and what they are for', () => {
+    const n = memberPrivacyNotice({ name: 'ก' });
+    expect(n.summary.join(' ')).toMatch(/วันเกิด เพศ และอีเมล ใส่หรือไม่ใส่ก็ได้.*เฉพาะเมื่อคุณเลือกรับข่าวสาร/);
+    expect(n.sections.flatMap((s) => s.body).join(' ')).toMatch(/จะลบ.*วันเกิด.*อีเมล/);
+  });
+
   it('matches the version format the database accepts', () => {
     expect(PRIVACY_NOTICE_VERSION).toMatch(/^[A-Za-z0-9._-]{1,20}$/);
   });

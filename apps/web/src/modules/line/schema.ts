@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
 import type { PostKind } from "@rm/platform/line";
+import { GENDERS } from "@/lib/members/profile";
 import type { MemberCoupon } from "@/modules/promotions/constants";
 
 export const TenantParams = z.object({ tenantId: Id });
@@ -24,6 +25,18 @@ export type JoinBody = z.input<typeof JoinBody>;
 export const ClaimBody = z.object({ idToken: IdToken, ref: ReferralCode.optional(), phone: Phone.optional() })
   .refine((b) => b.ref || b.phone, "ใส่เบอร์โทรหรือโค้ด");
 export type ClaimBody = z.input<typeof ClaimBody>;
+const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+/** What a member may tell the shop about themselves; all optional, null clears. */
+export const ProfileBody = z.object({
+  idToken: IdToken,
+  /** The notice they were shown on the form; it covers these fields. */
+  privacyNoticeVersion: z.string().regex(/^[A-Za-z0-9._-]{1,20}$/),
+  birthday: z.iso.date().refine((d) => d >= "1900-01-01" && d <= today(), "วันเกิดไม่ถูกต้อง").nullable(),
+  gender: z.enum(GENDERS).nullable(),
+  email: z.string().trim().toLowerCase().pipe(z.email("อีเมลไม่ถูกต้อง").max(254)).nullable(),
+});
+export type ProfileBody = z.input<typeof ProfileBody>;
+export type MemberProfile = Pick<z.output<typeof ProfileBody>, "birthday" | "gender" | "email">;
 export const ConsentBody = z.object({ idToken: IdToken, marketing: z.boolean() });
 
 /** `requestId` is made once per tap on "swap", so a retry never takes points twice. */
@@ -42,7 +55,6 @@ export const LineSettingsBody = z.object({
 });
 export type LineSettingsBody = z.infer<typeof LineSettingsBody>;
 export const LineTokenBody = z.object({ token: z.string().trim().min(50).max(400).nullable() });
-export const LogoBody = z.object({ path: z.string().max(200).nullable() });
 
 /** Points of the made-up member in "มุมมองลูกค้า". */
 export const SAMPLE_POINTS = 100;
@@ -63,6 +75,7 @@ export interface LiffShop {
   slug: string;
   theme: unknown;
   logoUrl: string | null;
+  coverUrl: string | null;
   liffId: string;
   /** The friend's discount while the referral program is on. */
   invite: Offer | null;
@@ -75,6 +88,8 @@ export interface LineMember {
   hasPhone: boolean;
   /** News and offers. */
   marketing: boolean;
+  /** Null: they have not filled anything in. */
+  profile: MemberProfile | null;
   /** Null while the referral program is off. */
   referralCode: string | null;
   coupons: MemberCoupon[];
@@ -82,7 +97,7 @@ export interface LineMember {
   history: Array<{ id: string; at: string; points: number; kind: "earn" | "redeem" | "adjust"; note: string | null }>;
   rewards: MemberReward[];
   /** Codes anyone may use, that the shop shows its members. */
-  promotions: Array<Offer & { code: string; description: string | null; endsAt: string | null; saved: boolean }>;
+  promotions: Array<Offer & { code: string; description: string | null; endsAt: string | null; imageUrl: string | null; saved: boolean }>;
   posts: Array<{ id: string; kind: PostKind; title: string; body: string | null; at: string; endsAt: string | null; imageUrl: string | null; price: number | null }>;
   /** Coming bookings made from this page. */
   bookings: Array<{ id: string; branch: string; startsAt: string; party: number }>;
@@ -90,7 +105,7 @@ export interface LineMember {
   branches: Array<{ id: string; name: string }>;
 }
 /** A coupon for points. `left` null: no limit. */
-export type MemberReward = Offer & { id: string; points: number; left: number | null; endsAt: string | null };
+export type MemberReward = Offer & { id: string; points: number; left: number | null; endsAt: string | null; imageUrl: string | null };
 
 /** The member after a change, and anything that was refused along the way. */
 export interface MemberUpdate { member: LineMember; problem: string | null }
@@ -100,7 +115,6 @@ export interface LineSettings {
   liffId: string | null;
   /** When the messaging token was set; the token itself is never read back. */
   tokenSetAt: string | null;
-  logoPath: string | null;
 }
 
 /** How sending something to members on LINE is going. */

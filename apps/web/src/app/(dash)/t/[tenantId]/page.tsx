@@ -3,11 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AreaChart, BarList, SegmentedBar, Sparkline } from "@/components/charts";
 import { Icon, PageHeader, Panel, Skeleton, Stat, StatRow } from "@/components/ui";
-import { requirePermission } from "@/lib/dal";
+import { can } from "@rm/platform/rbac";
+import { getAccess, requirePermission } from "@/lib/dal";
 import { num, thb } from "@/lib/format";
 import { brandOverview, tenantHeader } from "@/modules/dashboards/server/queries";
 import { PAYMENT_LABEL, change, longDay, shortDay } from "@/modules/dashboards/ui/format";
 import { createClient } from "@/lib/supabase/server";
+import { memberOverview } from "@/modules/members/server/members-service";
+import { MemberSummary } from "@/modules/members/ui/member-summary";
 import { trialStatus } from "@/modules/signup/server/signup-service";
 import { TrialBanner } from "@/modules/signup/ui/trial-banner";
 
@@ -33,7 +36,11 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
   const { tenantId } = await params;
   // Brand dashboard needs a brand-wide role; branch staff use their branch page.
   await requirePermission("report.read", { tenantId });
-  const [header, o, trial] = await Promise.all([tenantHeader(tenantId), brandOverview(tenantId, 7), createClient().then((db) => trialStatus(db, tenantId))]);
+  const [{ scopes }, db] = await Promise.all([getAccess(), createClient()]);
+  const [header, o, trial, members] = await Promise.all([
+    tenantHeader(tenantId), brandOverview(tenantId, 7), trialStatus(db, tenantId),
+    can(scopes, "member.read", { tenantId }) ? memberOverview(db, tenantId, 7) : null,
+  ]);
   if (!header) notFound();
 
   const today = o.branches.reduce((s, b) => s + Number(b.sales_today), 0);
@@ -89,6 +96,16 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
           />
         </Panel>
       </div>
+
+      {members && (
+        <section className="space-y-3" aria-labelledby="members">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="members" className="text-lg font-semibold text-stone-900">สมาชิก</h2>
+            <Link href={`/t/${tenantId}/members`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">ดูรายชื่อ</Link>
+          </div>
+          <MemberSummary overview={members} />
+        </section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="เทียบสาขา" description={`ยอดขาย ${o.days} วัน`}>

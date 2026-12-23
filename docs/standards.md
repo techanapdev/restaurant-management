@@ -71,9 +71,11 @@ src/modules/<feature>/
   `modules/subscription/server/subscription-service.ts` (records a plan payment after reading the
   charge back from Omise; started only by `start_subscription_payment` as the owner, a signed webhook
   or the daily job with its secret).
+  `modules/reservations/server/booking-service.ts` (the public booking page: functions that apply every
+  rule, and the shop's name and pictures once `booking_availability` has accepted the branch).
   `lib/api/rate-limit.ts` (counts sign-in, PIN, QR and print-bridge requests in
   `public.rate_limit_hit`, which only the service role may call).
-- Images: resized in the browser to WebP, shop logos to PNG (`lib/images/upload.ts`, limits in
+- Images: resized in the browser to WebP, shop logos to PNG, promotion pictures to JPEG (`lib/images/upload.ts`, limits in
   `@rm/platform/media`) and uploaded straight to Storage, where bucket policies check the
   owner folder (`<tenant>/<item>/…`, `<user>/…`). Tables store the storage path, never a
   URL; services turn paths into links (public bucket) or signed links (private bucket).

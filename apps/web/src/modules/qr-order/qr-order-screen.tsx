@@ -8,6 +8,8 @@ import { ErrorNotice, Tabs, Skeleton, useToast } from "@/components/ui";
 import { useLiveQuery } from "@/hooks/use-live-query";
 import { useNow } from "@/hooks/use-now";
 import { thb } from "@/lib/format";
+import { menuImageUrl } from "@/lib/images/urls";
+import { ShopBanner } from "@/components/shop-banner";
 import { tableSource, type QrSource } from "./api-client";
 import type { QrMenuItem } from "./schema";
 import { useQrPromo } from "./hooks/use-qr-promo";
@@ -100,19 +102,18 @@ export function QrOrderView({ source }: { source: QrSource }) {
 
   return (
     <div style={style} className="min-h-dvh bg-[var(--brand-bg)] pb-28 font-[family-name:var(--brand-font)] text-[var(--brand-fg)]">
-      <header className="sticky top-0 z-10 bg-[var(--brand-bg)] px-4 pt-4">
-        <div className="mx-auto max-w-2xl space-y-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <div>
-            <h1 className="text-xl font-semibold">{menu.shop.name}</h1>
-            <p className="text-sm opacity-70">{menu.branch.name} · โต๊ะ {menu.session?.label ?? menu.table}</p>
-          </div>
+      <div className="mx-auto max-w-2xl">
+        <ShopBanner name={menu.shop.name} note={`${menu.branch.name} · โต๊ะ ${menu.session?.label ?? menu.table}`}
+          logoUrl={menu.shop.logoPath && menuImageUrl(menu.shop.logoPath)} coverUrl={menu.shop.coverPath && menuImageUrl(menu.shop.coverPath)}>
           {clock?.remainingMinutes != null && (
             <span className="rounded-lg bg-[var(--brand-accent)] px-3 py-1 text-sm font-medium text-black">
               {clock.remainingMinutes >= 0 ? `เหลือ ${clock.remainingMinutes} นาที` : "หมดเวลาบุฟเฟต์"}
             </span>
           )}
-        </div>
+        </ShopBanner>
+      </div>
+      <header className="sticky top-0 z-10 bg-[var(--brand-bg)] px-4 pt-3">
+        <div className="mx-auto max-w-2xl space-y-3">
         {round && (
           <p className="rounded-lg bg-[var(--brand-accent)]/30 px-3 py-2 text-sm">
             บุฟเฟต์รอบนี้สั่งได้อีก <span className="font-semibold tabular-nums">{Math.max(0, round.remaining - includedInCart)}</span> จาน

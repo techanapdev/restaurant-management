@@ -1,13 +1,14 @@
 import "server-only";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { z } from "zod";
 import { ApiError, fromDatabaseError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
 import { menuImageUrl } from "@/lib/images/urls";
 import { verifyLineCustomer } from "@/lib/line/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SAMPLE_POINTS } from "../schema";
-import type { JoinBody, LiffShop, LineMember, MemberUpdate, Offer, RedeemBody, ScanCode } from "../schema";
+import type { JoinBody, LiffShop, LineMember, MemberUpdate, Offer, ProfileBody, RedeemBody, ScanCode } from "../schema";
 
 type Db = SupabaseClient<Database>;
 type Admin = ReturnType<typeof createAdminClient>;
@@ -23,15 +24,15 @@ export async function getLiffShop(db: Db, tenantId: string): Promise<LiffShop | 
   return toLiffShop(unwrap(await db.rpc("liff_shop", { p_tenant: tenantId })) as unknown as LiffShopRow | null);
 }
 
-type LiffShopRow = Omit<LiffShop, "logoUrl"> & { logoPath: string | null };
+type LiffShopRow = Omit<LiffShop, "logoUrl" | "coverUrl"> & { logoPath: string | null; coverPath: string | null };
 function toLiffShop(shop: LiffShopRow | null): LiffShop | null {
   if (!shop) return null;
-  const { logoPath, ...rest } = shop;
+  const { logoPath, coverPath, ...rest } = shop;
   const invite = rest.invite && {
     ...rest.invite, value: Number(rest.invite.value), minSubtotal: Number(rest.invite.minSubtotal),
     maxDiscount: rest.invite.maxDiscount === null ? null : Number(rest.invite.maxDiscount),
   };
-  return { ...rest, invite, logoUrl: logoPath ? menuImageUrl(logoPath) : null };
+  return { ...rest, invite, logoUrl: logoPath && menuImageUrl(logoPath), coverUrl: coverPath && menuImageUrl(coverPath) };
 }
 
 async function home(admin: Admin, tenantId: string, lineUserId: string): Promise<LineMember | null> {
@@ -42,7 +43,7 @@ async function home(admin: Admin, tenantId: string, lineUserId: string): Promise
 }
 
 const toArea = ({ posts, ...area }: AreaRow): Area => ({
-  ...area, rewards: area.rewards.map(amounts), promotions: area.promotions.map(amounts),
+  ...area, rewards: area.rewards.map(pictured), promotions: area.promotions.map(pictured),
   posts: posts.map(({ imagePath, price, ...p }) => ({ ...p, imageUrl: imagePath && menuImageUrl(imagePath), price: price === null ? null : Number(price) })),
 });
 
@@ -53,15 +54,24 @@ export async function previewMember(db: Db, branchId: string): Promise<{ shop: L
   return {
     shop: toLiffShop(shop),
     member: {
-      name: "สมาชิกตัวอย่าง", points: SAMPLE_POINTS, hasPhone: true, marketing: true, coupons: [],
+      name: "สมาชิกตัวอย่าง", points: SAMPLE_POINTS, hasPhone: true, marketing: true, profile: null, coupons: [],
       referralCode: shop?.invite ? "REFXXXXXX" : null, ...toArea(area),
     },
   };
 }
 type Area = Pick<LineMember, "history" | "rewards" | "promotions" | "posts" | "bookings" | "branches">;
-type AreaRow = Omit<Area, "posts"> & { posts: Array<Omit<LineMember["posts"][number], "imageUrl"> & { imagePath: string | null }> };
+type WithPath<T> = Omit<T, "imageUrl"> & { imagePath: string | null };
+type AreaRow = Omit<Area, "posts" | "rewards" | "promotions"> & {
+  posts: Array<WithPath<LineMember["posts"][number]>>;
+  rewards: Array<WithPath<LineMember["rewards"][number]>>;
+  promotions: Array<WithPath<LineMember["promotions"][number]>>;
+};
 const amounts = <T extends Pick<Offer, "value" | "minSubtotal"> & { maxDiscount?: number | null }>(o: T) =>
   ({ ...o, value: Number(o.value), minSubtotal: Number(o.minSubtotal), maxDiscount: o.maxDiscount == null ? null : Number(o.maxDiscount) });
+
+function pictured<T extends Parameters<typeof amounts>[0] & { imagePath: string | null }>({ imagePath, ...o }: T) {
+  return { ...amounts(o), imageUrl: imagePath && menuImageUrl(imagePath) };
+}
 
 const notJoined = () => new ApiError(422, "rule_violation", "สมัครสมาชิกก่อน");
 
@@ -136,6 +146,12 @@ async function asMember(tenantId: string, idToken: string,
 
 export const redeemReward = (tenantId: string, b: RedeemBody) =>
   asMember(tenantId, b.idToken, (admin, who) => admin.rpc("line_redeem_reward", { ...who, p_reward: b.rewardId, p_request: b.requestId }));
+
+export const saveProfile = (tenantId: string, b: z.output<typeof ProfileBody>) =>
+  // null clears a value; the generated types mark the arguments required.
+  asMember(tenantId, b.idToken, (admin, who) => admin.rpc("line_set_profile", {
+    ...who, p_privacy_version: b.privacyNoticeVersion, p_birthday: b.birthday as string, p_gender: b.gender as string, p_email: b.email as string,
+  }));
 
 /** Keep a promotion code in the wallet. The function answers with the reason when it can't. */
 export const saveCode = (tenantId: string, b: { idToken: string; code: string }) =>

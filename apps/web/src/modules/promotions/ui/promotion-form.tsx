@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Button, ErrorNotice, Field, Input, Select, Switch } from "@/components/ui";
+import { ImagePicker } from "@/components/image-picker";
+import { menuImageUrl } from "@/lib/images/urls";
 import { AUDIENCES, AUDIENCE_HINT, AUDIENCE_LABEL, type Audience } from "../constants";
 import type { Promotion, PromotionBody } from "../schema";
 
@@ -11,6 +13,8 @@ const fromLocalInput = (v: string) => (v ? `${v}:00+07:00` : null);
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
 
 interface Props {
+  /** Resize and upload a picture; resolves to its path. */
+  uploadPicture: (file: File) => Promise<string>;
   branches: ReadonlyArray<{ id: string; name: string }>;
   /** Editing this one; otherwise a new promotion (optionally of a given type). */
   initial?: Promotion;
@@ -22,7 +26,7 @@ interface Props {
 }
 
 /** Every rule a promotion has; the database enforces the same ones at the counter. */
-export function PromotionForm({ branches, initial, audience: presetAudience, busy, error, onSubmit, onCancel }: Props) {
+export function PromotionForm({ branches, initial, audience: presetAudience, busy, error, uploadPicture, onSubmit, onCancel }: Props) {
   const [f, setF] = useState(() => ({
     name: initial?.name ?? "",
     description: initial?.description ?? "",
@@ -41,6 +45,7 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
     combineWithPoints: initial?.combineWithPoints ?? true,
     branchIds: initial?.branchIds ?? ([] as string[]),
     active: initial?.active ?? true,
+    imagePath: initial?.imagePath ?? null,
   }));
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   const referral = f.audience.startsWith("referral");
@@ -66,6 +71,7 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
       combineWithPoints: f.combineWithPoints,
       branchIds: f.branchIds,
       active: f.active,
+      imagePath: f.imagePath,
     });
   }
 
@@ -144,6 +150,12 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
       <Field label="รายละเอียด (ไม่บังคับ)" hint="เช่น ใช้ได้เฉพาะทานที่ร้าน">
         <Input value={f.description} onChange={(e) => set("description", e.target.value)} maxLength={300} />
       </Field>
+      <div className="space-y-2">
+        <p className="text-sm font-medium text-stone-700">รูปโปรโมชัน (ไม่บังคับ)</p>
+        <ImagePicker label="รูปโปรโมชัน" shape="wide" imageUrl={f.imagePath && menuImageUrl(f.imagePath)}
+          onPick={async (file) => set("imagePath", await uploadPicture(file))} onRemove={async () => set("imagePath", null)} />
+        <p className="text-xs text-stone-500">แสดงในหน้าสมาชิก LINE</p>
+      </div>
       {f.audience === "code" && (
         <div><Switch label="แสดงในหน้าสมาชิก LINE (ทุกคนเห็นโค้ด)" checked={f.showToMembers} onChange={(v) => set("showToMembers", v)} /></div>
       )}

@@ -3,9 +3,10 @@ import { ApiError } from "@/lib/api/errors";
 import { tooManyMessage } from "@rm/platform/rate-limit";
 import { rateLimitWait } from "@/lib/api/rate-limit";
 import { unwrap } from "@/lib/api/route";
+import { menuImageUrl } from "@/lib/images/urls";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BOOKING_NOTICE_VERSION } from "../constants";
-import { OnlineBookingBody, type Availability, type BookingDetails } from "../schema";
+import { OnlineBookingBody, type Availability, type BookingDetails, type BookingPlace } from "../schema";
 
 /*
  * The public booking page. Customers have no account, so these run as service_role:
@@ -18,11 +19,18 @@ export async function availability(branchId: string, date: string, party: number
   return unwrap(await admin.rpc("booking_availability", { p_branch: branchId, p_date: date, p_party: party })) as unknown as Availability;
 }
 
-/** Branch name for the page title, or null when the link is wrong or the shop is closed. */
-export async function bookingBranchName(branchId: string): Promise<string | null> {
+/** The branch and its shop's look, or null when the link is wrong or the shop is closed. */
+export async function bookingPlace(branchId: string): Promise<BookingPlace | null> {
   try {
     const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
-    return (await availability(branchId, today, 2)).branchName;
+    const { branchName } = await availability(branchId, today, 2);
+    // Only for a branch the check above let through: what its other customer pages show anyone.
+    const { shop } = unwrap(await createAdminClient().from("branches")
+      .select("shop:tenants!inner(name, logo_path, cover_path)").eq("id", branchId).single())!;
+    return {
+      branchName, shopName: shop.name,
+      logoUrl: shop.logo_path && menuImageUrl(shop.logo_path), coverUrl: shop.cover_path && menuImageUrl(shop.cover_path),
+    };
   } catch {
     return null;
   }

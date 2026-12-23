@@ -1,15 +1,12 @@
 "use client";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ACCEPTED_IMAGE_TYPES } from "@rm/platform/media";
 import { Badge, Button, ErrorNotice, Field, Icon, Input, Panel, useConfirm, useToast } from "@/components/ui";
 import { date } from "@/lib/format";
-import { uploadImage } from "@/lib/images/upload";
-import { menuImageUrl } from "@/lib/images/urls";
 import * as lineApi from "./api-client";
 import type { LineSettings } from "./schema";
 
-/** Owner: connect the shop's LINE (Login channel, LIFF app, messaging token) and its logo. */
+/** Owner: connect the shop's LINE (Login channel, LIFF app, messaging token). */
 export function LineSettingsScreen({ tenantId, settings }: { tenantId: string; settings: LineSettings }) {
   const router = useRouter();
   const toast = useToast();
@@ -39,7 +36,6 @@ export function LineSettingsScreen({ tenantId, settings }: { tenantId: string; s
 
   return (
     <div className="space-y-6">
-      <LogoPanel tenantId={tenantId} logoPath={settings.logoPath} {...part("logo")} />
       <LoginPanel tenantId={tenantId} settings={settings} {...part("login")} />
       <TokenPanel tenantId={tenantId} tokenSetAt={settings.tokenSetAt} {...part("token")} />
     </div>
@@ -53,33 +49,6 @@ interface PartProps {
 }
 
 const Connected = ({ on }: { on: boolean }) => <Badge tone={on ? "success" : "neutral"}>{on ? "เชื่อมแล้ว" : "ยังไม่ได้เชื่อม"}</Badge>;
-
-function LogoPanel({ tenantId, logoPath, busy, error, save }: { tenantId: string; logoPath: string | null } & PartProps) {
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <Panel title="โลโก้ร้าน" description="แสดงบนการ์ดชวนเพื่อน คูปองทาง LINE และหน้าสมาชิก">
-      <div className="flex flex-wrap items-center gap-4">
-        {logoPath ? (
-          // eslint-disable-next-line @next/next/no-img-element -- small public logo from Storage
-          <img src={menuImageUrl(logoPath)} alt="โลโก้ร้าน" width={72} height={72} className="size-18 rounded-xl border border-stone-200 object-cover" />
-        ) : (
-          <span className="grid size-18 place-items-center rounded-xl bg-stone-100 text-stone-400"><Icon name="store" size={26} /></span>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <input ref={input} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} className="sr-only" aria-label="เลือกรูปโลโก้" tabIndex={-1}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (file) void save(async () => lineApi.saveLogo(tenantId, await uploadImage(file, "logo", { tenantId })), "บันทึกโลโก้แล้ว");
-            }} />
-          <Button variant="secondary" loading={busy} onClick={() => input.current?.click()}>{logoPath ? "เปลี่ยนรูป" : "เลือกรูป"}</Button>
-          {logoPath && <Button variant="ghost" disabled={busy} onClick={() => void save(() => lineApi.saveLogo(tenantId, null), "ลบโลโก้แล้ว")}>ลบ</Button>}
-        </div>
-      </div>
-      {error && <div className="mt-3"><ErrorNotice message={error} /></div>}
-    </Panel>
-  );
-}
 
 function LoginPanel({ tenantId, settings, busy, error, save }: { tenantId: string; settings: LineSettings } & PartProps) {
   const toast = useToast();

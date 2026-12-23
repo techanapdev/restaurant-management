@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Dialog, ErrorNotice, Input, useToast } from "@/components/ui";
 import { thb } from "@/lib/format";
+import { menuImageUrl } from "@/lib/images/urls";
 import { LineCouponSender } from "@/modules/line/coupon-sender";
 import * as promoApi from "../api-client";
 import { AUDIENCE_LABEL, STATE_LABEL, describeDiscount, promotionState, type PromotionState } from "../constants";
@@ -36,7 +37,10 @@ export function PromotionCard({ promotion: p, branches, onEdit }: {
   return (
     <article className="border-t border-stone-300 py-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+        <div className="flex min-w-0 gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element -- public picture from Storage, already resized */}
+          {p.imagePath && <img src={menuImageUrl(p.imagePath)} alt="" loading="lazy" className="h-16 w-28 shrink-0 rounded-lg object-cover" />}
+          <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-semibold text-stone-900">{p.name}</h3>
             <Badge tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Badge>
@@ -44,6 +48,7 @@ export function PromotionCard({ promotion: p, branches, onEdit }: {
           <p className="mt-1 text-sm text-stone-700">{describeDiscount(p)} · {AUDIENCE_LABEL[p.audience]}</p>
           {rules.length > 0 && <p className="mt-1 text-sm text-stone-500">{rules.join(" · ")}</p>}
           {p.description && <p className="mt-1 text-sm text-stone-500">{p.description}</p>}
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <p className="text-right text-sm text-stone-600">

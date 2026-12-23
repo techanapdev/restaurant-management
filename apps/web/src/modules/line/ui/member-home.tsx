@@ -5,9 +5,10 @@ import { bookingPath, clearPendingBooking, pendingBooking } from "@/lib/line/mem
 import { num } from "@/lib/format";
 import * as lineApi from "../api-client";
 import { offerText } from "../lib/offer";
-import type { LineMember, MemberUpdate } from "../schema";
+import type { LiffShop, LineMember, MemberUpdate } from "../schema";
 import { Bookings } from "./bookings";
 import { MemberQr } from "./member-qr";
+import { ProfileForm } from "./profile-form";
 import { Rewards } from "./rewards";
 import { ShopNews } from "./shop-news";
 import { Wallet } from "./wallet";
@@ -15,8 +16,9 @@ import { Wallet } from "./wallet";
 type Tab = "wallet" | "rewards" | "news" | "booking";
 
 /** Points on top; coupons, rewards, news and bookings in tabs. */
-export function MemberHome({ tenantId, member, busy, error, clearError, change, ask, bookingHref = (branchId) => bookingPath(branchId, tenantId), children }: {
+export function MemberHome({ tenantId, shop, member, busy, error, clearError, change, ask, bookingHref = (branchId) => bookingPath(branchId, tenantId), children }: {
   tenantId: string;
+  shop: Pick<LiffShop, "name" | "legalName" | "slug">;
   member: LineMember;
   busy: boolean;
   error: string | null;
@@ -32,6 +34,7 @@ export function MemberHome({ tenantId, member, busy, error, clearError, change, 
   const [tab, setTab] = useState<Tab>("wallet");
   /** The QR on screen: for the member alone (`coupon` null) or with a coupon. */
   const [qr, setQr] = useState<{ coupon: LineMember["coupons"][number] | null } | null>(null);
+  const [editing, setEditing] = useState(false);
   const couponCode = qr?.coupon?.code;
   const loadQr = useCallback(() => ask((t) => lineApi.newScanCode(tenantId, t, couponCode)), [ask, tenantId, couponCode]);
   const canBook = member.branches.length > 0 || member.bookings.length > 0;
@@ -60,11 +63,20 @@ export function MemberHome({ tenantId, member, busy, error, clearError, change, 
     <>
       <section className="space-y-5 rounded-[var(--brand-radius)] bg-[var(--brand-primary)] p-5 text-[var(--brand-primary-fg)]">
         <div>
-          <p className="truncate">{member.name ?? "สมาชิก"}</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 truncate">{member.name ?? "สมาชิก"}</p>
+            <button type="button" onClick={() => { clearError(); setEditing(true); }} className="-my-2 min-h-11 shrink-0 text-sm underline underline-offset-2">
+              {member.profile ? "ข้อมูลของฉัน" : "เพิ่มวันเกิดและอีเมล"}
+            </button>
+          </div>
           <p><span className="text-5xl font-semibold leading-tight tabular-nums">{num(member.points)}</span> แต้ม</p>
         </div>
         <Button size="lg" variant="secondary" className="w-full border-white" onClick={() => setQr({ coupon: null })}><Icon name="qr" size={18} />แสดง QR สมาชิก</Button>
       </section>
+      {editing && (
+        <ProfileForm shop={shop} profile={member.profile} busy={busy} error={error} onClose={() => { clearError(); setEditing(false); }}
+          onSave={(v) => void run("บันทึกแล้ว", (idToken) => lineApi.saveProfile(tenantId, { idToken, ...v })).then((ok) => { if (ok) setEditing(false); })} />
+      )}
       {qr && (
         <MemberQr load={loadQr} onClose={() => setQr(null)}
           title={qr.coupon ? offerText({ ...qr.coupon, maxDiscount: qr.coupon.maxDiscount ?? null }) : "QR สมาชิก"}

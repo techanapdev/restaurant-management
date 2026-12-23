@@ -22,6 +22,9 @@ describe('media', () => {
     expect(() => imagePath('menu', { tenantId: 't' }, 'x')).toThrow();
     expect(imagePath('floor', { tenantId: 't' }, 'x')).toBe('t/floor-assets/x.webp');
     expect(() => imagePath('floor', {}, 'x')).toThrow();
+    expect(imagePath('cover', { tenantId: 't' }, 'x')).toBe('t/cover/x.webp');
+    expect(imagePath('promotion', { tenantId: 't' }, 'x')).toBe('t/promotions/x.jpg');
+    expect(() => imagePath('cover', {}, 'x')).toThrow();
   });
   it('makes initials', () => {
     expect(initials('สมชาย ใจดี')).toBe('สจ'); // leading vowels (เ แ โ ใ ไ) are skipped

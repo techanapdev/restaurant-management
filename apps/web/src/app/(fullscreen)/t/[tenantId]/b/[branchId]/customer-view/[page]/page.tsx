@@ -9,7 +9,7 @@ import { PageParams, TableQuery } from "@/modules/customer-view/schema";
 import { MemberPreview } from "@/modules/line/member-preview";
 import { previewMember } from "@/modules/line/server/member-service";
 import { BookingScreen } from "@/modules/reservations/booking-screen";
-import { bookingBranchName } from "@/modules/reservations/server/booking-service";
+import { bookingPlace } from "@/modules/reservations/server/booking-service";
 
 // Shown in the frame on "มุมมองลูกค้า": the customer pages themselves, unable to change anything.
 export const metadata: Metadata = { title: "ตัวอย่างหน้าลูกค้า", robots: { index: false, follow: false } };
@@ -36,9 +36,9 @@ async function Preview({ params, searchParams }: Pick<Props, "params" | "searchP
     return <MenuPreview branchId={branchId} tableId={query.data.tableId} />;
   }
   if (page === "booking") {
-    const name = await bookingBranchName(branchId);
-    if (!name) notFound();
-    return <BookingScreen branchId={branchId} branchName={name} memberOf={null} preview />;
+    const place = await bookingPlace(branchId);
+    if (!place) notFound();
+    return <BookingScreen branchId={branchId} place={place} memberOf={null} preview />;
   }
   const { shop, member } = await previewMember(await createClient(), branchId);
   if (!shop) notFound();

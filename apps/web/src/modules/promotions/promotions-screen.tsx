@@ -5,6 +5,7 @@ import { Badge, Button, Dialog, EmptyState, Tabs, useToast } from "@/components/
 import { PostsPanel } from "@/modules/member-area/posts-panel";
 import { RewardsPanel } from "@/modules/member-area/rewards-panel";
 import type { MemberAreaPage } from "@/modules/member-area/schema";
+import { uploadImage } from "@/lib/images/upload";
 import * as promoApi from "./api-client";
 import { describeDiscount, promotionState, type Audience } from "./constants";
 import type { Promotion, PromotionBody, PromotionsPage } from "./schema";
@@ -97,6 +98,7 @@ export function PromotionsScreen({ tenantId, data, area, now }: { tenantId: stri
           <PromotionForm key={editing.kind === "edit" ? editing.promotion.id : `new-${editing.audience ?? ""}`}
             branches={data.branches} initial={editing.kind === "edit" ? editing.promotion : undefined}
             audience={editing.kind === "new" ? editing.audience : undefined}
+            uploadPicture={(file) => uploadImage(file, "promotion", { tenantId })}
             busy={busy} error={error} onSubmit={(b) => void save(b)} onCancel={() => setEditing(null)} />
         )}
       </Dialog>

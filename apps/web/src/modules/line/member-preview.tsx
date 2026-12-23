@@ -25,7 +25,7 @@ export function MemberPreview({ tenantId, shop, member, bookingBase }: {
   };
   return (
     <MemberShell shop={shop}>
-      <MemberHome tenantId={tenantId} member={member} busy={false} error={null} clearError={() => {}} change={change} ask={refuseInPreview}
+      <MemberHome tenantId={tenantId} shop={shop} member={member} busy={false} error={null} clearError={() => {}} change={change} ask={refuseInPreview}
         bookingHref={(branchId) => `${bookingBase}/${branchId}/customer-view/booking`}>
         {shop.invite && member.referralCode && (
           <InviteFriends shop={shop} offer={shop.invite} code={member.referralCode} color={resolveTheme(shop.theme).primary} canShare={false} liff={noLiff} />

@@ -55,7 +55,7 @@ export interface QrMenuItem {
 }
 
 export interface QrMenu {
-  shop: { name: string; theme: unknown };
+  shop: { name: string; theme: unknown; logoPath: string | null; coverPath: string | null };
   branch: { name: string; theme: unknown };
   table: string;
   /** Staff have opened the table and the shop accepts QR orders. */

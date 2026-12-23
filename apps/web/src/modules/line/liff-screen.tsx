@@ -72,7 +72,7 @@ export function LiffScreen({ tenantId, shop }: { tenantId: string; shop: LiffSho
                 <PhoneForm label="บันทึกเบอร์โทร" busy={busy} onSave={(phone) => void claimed((idToken) => lineApi.claim(tenantId, { idToken, phone }))} />
               </section>
             )}
-            <MemberHome tenantId={tenantId} member={member} busy={busy} error={error} clearError={() => setError(null)} change={change} ask={ask}>
+            <MemberHome tenantId={tenantId} shop={shop} member={member} busy={busy} error={error} clearError={() => setError(null)} change={change} ask={ask}>
               {shop.invite && member.referralCode && (
                 <InviteFriends shop={shop} offer={shop.invite} code={member.referralCode} color={theme.primary} canShare={canShare} liff={liff} />
               )}

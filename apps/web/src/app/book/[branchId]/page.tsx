@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui";
 import { Id } from "@/lib/schemas";
 import { BookingScreen } from "@/modules/reservations/booking-screen";
 import { BranchParams } from "@/modules/reservations/schema";
-import { bookingBranchName } from "@/modules/reservations/server/booking-service";
+import { bookingPlace } from "@/modules/reservations/server/booking-service";
 
 // Customer page: no login. The shop shares this link; it stays out of search engines.
 export const metadata: Metadata = { title: "จองโต๊ะ", robots: { index: false, follow: false } };
@@ -25,9 +25,9 @@ async function Book({ params, searchParams }: Props) {
   await connection();
   const parsed = BranchParams.safeParse(await params);
   if (!parsed.success) notFound();
-  const name = await bookingBranchName(parsed.data.branchId);
-  if (!name) notFound();
+  const place = await bookingPlace(parsed.data.branchId);
+  if (!place) notFound();
   // Opened from a shop's member page in LINE: go back there after booking.
   const member = Id.safeParse((await searchParams).member);
-  return <BookingScreen memberOf={member.success ? member.data : null} branchId={parsed.data.branchId} branchName={name} />;
+  return <BookingScreen memberOf={member.success ? member.data : null} branchId={parsed.data.branchId} place={place} />;
 }

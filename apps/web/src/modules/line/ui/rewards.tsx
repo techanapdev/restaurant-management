@@ -29,6 +29,8 @@ export function Rewards({ member, busy, error, onRedeem }: {
               const short = r.points - member.points;
               return (
                 <li key={r.id} className="flex items-center gap-3 py-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- public picture from Storage, already resized */}
+                  {r.imageUrl && <img src={r.imageUrl} alt="" loading="lazy" className="size-16 shrink-0 rounded-[var(--brand-radius)] object-cover" />}
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{r.promotion}</p>
                     <p className="text-sm text-stone-600">{[offerText(r), ...offerNotes(r, r.endsAt)].join(" · ")}</p>

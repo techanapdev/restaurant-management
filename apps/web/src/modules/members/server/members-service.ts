@@ -1,33 +1,22 @@
 import "server-only";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { rows, unwrap } from "@/lib/api/route";
-import type { AdjustPointsBody, Customer, Member, MemberErased, MemberExport, MemberLookupBody } from "../schema";
+import { unwrap } from "@/lib/api/route";
+import { PAGE_SIZE } from "../constants";
+import type { AdjustPointsBody, CustomerPage, Member, MemberErased, MemberExport, MemberLookupBody, MemberOverview, MemberSearch } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
-/** The brand's customers, most recently seen first (RLS: member.read). */
-export async function listCustomers(db: Db, tenantId: string, limit = 200): Promise<Customer[]> {
-  const list = rows(
-    await db
-      .from("customers")
-      .select("id, display_name, picture_url, line_user_id, phone, points, first_seen_at, last_seen_at, privacy_consented_at, marketing_consent_at")
-      .eq("tenant_id", tenantId)
-      .order("last_seen_at", { ascending: false })
-      .limit(limit),
-  );
-  return list.map((c) => ({
-    id: c.id,
-    displayName: c.display_name,
-    pictureUrl: c.picture_url,
-    viaLine: c.line_user_id !== null,
-    phone: c.phone,
-    points: c.points,
-    firstSeenAt: c.first_seen_at,
-    lastSeenAt: c.last_seen_at,
-    privacyConsentedAt: c.privacy_consented_at,
-    marketingConsentAt: c.marketing_consent_at,
-  }));
+/** The brand's customers, most recently seen first (RLS: member.read; profiles: member.manage). */
+export async function listCustomers(db: Db, tenantId: string, q: MemberSearch): Promise<CustomerPage> {
+  return unwrap(await db.rpc("list_members", {
+    p_tenant: tenantId, p_search: q.search, p_birth_month: q.birthMonth ?? undefined, p_gender: q.gender ?? undefined,
+    p_marketing: q.marketing ?? undefined, p_page: q.page, p_size: PAGE_SIZE,
+  })) as unknown as CustomerPage;
+}
+
+export async function memberOverview(db: Db, tenantId: string, days: number): Promise<MemberOverview> {
+  return unwrap(await db.rpc("member_overview", { p_tenant: tenantId, p_days: days })) as unknown as MemberOverview;
 }
 
 /**

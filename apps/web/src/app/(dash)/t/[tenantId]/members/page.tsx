@@ -4,8 +4,10 @@ import { can } from "@rm/platform/rbac";
 import { Icon, Panel, Skeleton, PageHeader } from "@/components/ui";
 import { getAccess, requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
-import { listCustomers, tenantSlug } from "@/modules/members/server/members-service";
-import { CustomerList } from "@/modules/members/ui/customer-list";
+import { MembersScreen } from "@/modules/members/members-screen";
+import { MemberSearchBody } from "@/modules/members/schema";
+import { listCustomers, memberOverview, tenantSlug } from "@/modules/members/server/members-service";
+import { MemberSummary } from "@/modules/members/ui/member-summary";
 
 export const metadata: Metadata = { title: "ลูกค้า" };
 
@@ -37,11 +39,12 @@ async function Members({ params }: { params: Props["params"] }) {
   const { scopes } = await getAccess();
   const canManage = can(scopes, "member.manage", { tenantId });
   const db = await createClient();
-  const [customers, slug] = await Promise.all([listCustomers(db, tenantId), canManage ? tenantSlug(db, tenantId) : null]);
+  const [customers, overview, slug] = await Promise.all([listCustomers(db, tenantId, MemberSearchBody.parse({})), memberOverview(db, tenantId, 30), canManage ? tenantSlug(db, tenantId) : null]);
   return (
     <div className="space-y-4">
+      <MemberSummary overview={overview} />
+      <MembersScreen tenantId={tenantId} initial={customers} canManage={canManage} />
       {canManage && <PrivacyPanel slug={slug} />}
-      <CustomerList customers={customers} canAdjust={canManage} />
     </div>
   );
 }

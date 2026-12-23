@@ -32,6 +32,8 @@ export const PromotionBody = z
     /** Empty: every branch. */
     branchIds: z.array(Id).max(500).default([]),
     active: z.boolean().default(true),
+    /** An uploaded picture's Storage path. */
+    imagePath: z.string().max(200).nullable().default(null),
   })
   .refine((p) => p.kind !== "percent" || p.value <= 100, { message: "เปอร์เซ็นต์ต้องไม่เกิน 100", path: ["value"] })
   .refine((p) => p.kind === "percent" || p.maxDiscount === null, { message: "ใส่เพดานได้เฉพาะส่วนลดเป็นเปอร์เซ็นต์", path: ["maxDiscount"] })
@@ -87,6 +89,7 @@ export interface Promotion {
   combineWithPoints: boolean;
   branchIds: string[];
   active: boolean;
+  imagePath: string | null;
   /** Paid uses so far. */
   uses: number;
   codes: Array<{ id: string; code: string; uses: number; maxUses: number | null; assigned: boolean }>;

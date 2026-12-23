@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ShopBanner } from "@/components/shop-banner";
 import { Button, EmptyState, ErrorNotice, Field, Icon, Input, Skeleton, Stepper, Textarea } from "@/components/ui";
 import { ApiRequestError, NetworkError } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
@@ -8,7 +9,7 @@ import { returnToMember } from "@/lib/line/member-booking";
 import { refuseInPreview } from "@/lib/preview";
 import * as bookApi from "./api-client";
 import { BOOKING_NOTICE, bkkDate, clock, longDate } from "./constants";
-import type { Availability } from "./schema";
+import type { Availability, BookingPlace } from "./schema";
 
 type Load = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; data: Availability };
 type Phase = { kind: "editing" } | { kind: "sending" } | { kind: "done"; token: string | null; startsAt: string; party: number };
@@ -20,14 +21,15 @@ const addDays = (date: string, n: number) => new Date(new Date(`${date}T00:00:00
 const isoDow = (date: string) => ((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
 
 /** Public booking: day, party, zone and time, then name and phone with the privacy notice. */
-export function BookingScreen({ branchId, branchName, memberOf, preview }: {
+export function BookingScreen({ branchId, place, memberOf, preview }: {
   branchId: string;
-  branchName: string;
+  place: BookingPlace;
   /** The shop whose member page they came from. */
   memberOf: string | null;
   /** Shown to staff as an example: everything works except booking. */
   preview?: boolean;
 }) {
+  const { branchName } = place;
   const [date, setDate] = useState(() => bkkDate(new Date()));
   const [party, setParty] = useState(2);
   const [areaId, setAreaId] = useState<string | null>(null);
@@ -95,9 +97,9 @@ export function BookingScreen({ branchId, branchName, memberOf, preview }: {
 
   return (
     <div className="mx-auto max-w-xl space-y-6 px-4 py-8">
-      <header>
-        <h1 className="text-2xl font-semibold text-stone-900">จองโต๊ะ {branchName}</h1>
-        {data?.settings.note && <p className="mt-2 text-sm text-stone-600">{data.settings.note}</p>}
+      <header className="-mx-4 -mt-8">
+        <ShopBanner name={place.shopName} note={`จองโต๊ะ · ${branchName}`} logoUrl={place.logoUrl} coverUrl={place.coverUrl} />
+        {data?.settings.note && <p className="mt-3 px-4 text-sm text-stone-600">{data.settings.note}</p>}
       </header>
 
       {load.kind === "failed" && <ErrorNotice message={load.message} onRetry={() => reload(() => setAttempt((n) => n + 1))} />}

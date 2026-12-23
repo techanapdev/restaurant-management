@@ -782,6 +782,41 @@ export type Database = {
           },
         ]
       }
+      customer_profiles: {
+        Row: {
+          birthday: string | null
+          customer_id: string
+          email: string | null
+          gender: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          birthday?: string | null
+          customer_id: string
+          email?: string | null
+          gender?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          birthday?: string | null
+          customer_id?: string
+          email?: string | null
+          gender?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_profiles_customer_id_tenant_id_fkey"
+            columns: ["customer_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           display_name: string | null
@@ -3171,6 +3206,7 @@ export type Database = {
           description: string | null
           ends_at: string | null
           id: string
+          image_path: string | null
           kind: string
           max_discount: number | null
           members_only: boolean
@@ -3195,6 +3231,7 @@ export type Database = {
           description?: string | null
           ends_at?: string | null
           id?: string
+          image_path?: string | null
           kind: string
           max_discount?: number | null
           members_only?: boolean
@@ -3219,6 +3256,7 @@ export type Database = {
           description?: string | null
           ends_at?: string | null
           id?: string
+          image_path?: string | null
           kind?: string
           max_discount?: number | null
           members_only?: boolean
@@ -4751,6 +4789,7 @@ export type Database = {
         Row: {
           branch_quota_override: number | null
           business_type: Database["public"]["Enums"]["business_type"]
+          cover_path: string | null
           created_at: string
           id: string
           legal_name: string | null
@@ -4777,6 +4816,7 @@ export type Database = {
         Insert: {
           branch_quota_override?: number | null
           business_type?: Database["public"]["Enums"]["business_type"]
+          cover_path?: string | null
           created_at?: string
           id?: string
           legal_name?: string | null
@@ -4803,6 +4843,7 @@ export type Database = {
         Update: {
           branch_quota_override?: number | null
           business_type?: Database["public"]["Enums"]["business_type"]
+          cover_path?: string | null
           created_at?: string
           id?: string
           legal_name?: string | null
@@ -5245,6 +5286,17 @@ export type Database = {
         Args: { p_line_user_id: string; p_phone: string; p_tenant: string }
         Returns: undefined
       }
+      line_set_profile: {
+        Args: {
+          p_birthday: string
+          p_email: string
+          p_gender: string
+          p_line_user_id: string
+          p_privacy_version: string
+          p_tenant: string
+        }
+        Returns: undefined
+      }
       line_top_items: {
         Args: { p_chat: string; p_limit?: number }
         Returns: Json
@@ -5254,6 +5306,18 @@ export type Database = {
           p_code: string
           p_kind: string
           p_line_id: string
+          p_tenant: string
+        }
+        Returns: Json
+      }
+      list_members: {
+        Args: {
+          p_birth_month?: number
+          p_gender?: string
+          p_marketing?: boolean
+          p_page?: number
+          p_search?: string
+          p_size?: number
           p_tenant: string
         }
         Returns: Json
@@ -5278,6 +5342,10 @@ export type Database = {
         Returns: Json
       }
       member_coupons: { Args: { p_customer: string }; Returns: Json }
+      member_overview: {
+        Args: { p_days?: number; p_tenant: string }
+        Returns: Json
+      }
       member_referral_code: { Args: { p_customer: string }; Returns: string }
       merge_bills: {
         Args: { p_source: string; p_target: string }

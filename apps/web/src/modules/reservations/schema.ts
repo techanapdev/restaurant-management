@@ -64,6 +64,9 @@ export const SettingsBody = z.object({
 }).refine((s) => s.lastTime >= s.openTime, { message: "รอบสุดท้ายต้องไม่ก่อนรอบแรก", path: ["lastTime"] });
 export type SettingsBody = z.infer<typeof SettingsBody>;
 
+/** Where a booking page is: the branch, and its shop's name and pictures. */
+export interface BookingPlace { branchName: string; shopName: string; logoUrl: string | null; coverUrl: string | null }
+
 export interface Availability {
   branchName: string;
   enabled: boolean;

@@ -1,0 +1,36 @@
+"use client";
+import { Button, EmptyState, ErrorNotice } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import { num } from "@/lib/format";
+import { EVERYONE, useMemberSearch } from "./hooks/use-member-search";
+import { PAGE_SIZE } from "./constants";
+import type { CustomerPage } from "./schema";
+import { CustomerList } from "./ui/customer-list";
+import { MemberFilters } from "./ui/member-filters";
+
+/** The shop's customers with search and filters. `canManage` also shows birthdays, gender and email. */
+export function MembersScreen({ tenantId, initial, canManage }: { tenantId: string; initial: CustomerPage; canManage: boolean }) {
+  const { query, filter, page, loading, error, retry } = useMemberSearch(tenantId, initial);
+  const pages = Math.max(1, Math.ceil(page.total / PAGE_SIZE));
+
+  if (initial.total === 0) return <CustomerList customers={[]} />;
+  return (
+    <section className="space-y-4" aria-label="รายชื่อลูกค้า">
+      <MemberFilters query={query} onChange={filter} withProfile={canManage} />
+      <p className="text-sm text-stone-600" role="status">{loading ? "กำลังค้นหา…" : `พบ ${num(page.total)} คน`}</p>
+      {error && <ErrorNotice message={error} onRetry={retry} />}
+      <div className={cn(loading && "opacity-60")} aria-busy={loading}>
+        {page.rows.length === 0 && !loading ? (
+          <EmptyState icon="users" title="ไม่พบลูกค้าที่ตรงกับตัวกรอง" action={<Button variant="secondary" onClick={() => filter(EVERYONE)}>ล้างตัวกรอง</Button>} />
+        ) : <CustomerList customers={page.rows} canAdjust={canManage} />}
+      </div>
+      {pages > 1 && (
+        <nav aria-label="หน้า" className="flex items-center justify-between gap-3">
+          <Button variant="secondary" disabled={loading || query.page <= 1} onClick={() => filter({ page: query.page - 1 })}>ก่อนหน้า</Button>
+          <span className="text-sm tabular-nums text-stone-600">หน้า {num(query.page)} จาก {num(pages)}</span>
+          <Button variant="secondary" disabled={loading || query.page >= pages} onClick={() => filter({ page: query.page + 1 })}>ถัดไป</Button>
+        </nav>
+      )}
+    </section>
+  );
+}

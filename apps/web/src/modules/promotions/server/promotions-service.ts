@@ -3,6 +3,7 @@ import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { rows, unwrap } from "@/lib/api/route";
+import { removePublicImage } from "@/lib/images/storage";
 import type {
   AddCodeBody, Audience, MemberCoupon, Promotion, PromotionInput, PromotionReport, PromotionsPage, ReferralBody,
 } from "../schema";
@@ -57,6 +58,7 @@ export async function getPromotionsPage(db: Db, tenantId: string): Promise<Promo
         combineWithPoints: p.combine_with_points,
         branchIds: p.all_branches ? [] : p.promotion_branches.map((b) => b.branch_id),
         active: p.active,
+        imagePath: p.image_path,
         uses: useCount.get(p.id) ?? 0,
         codes: mine.filter((c) => c.source === "manual")
           .map((c) => ({ id: c.id, code: c.code, uses: c.uses, maxUses: c.max_uses, assigned: c.customer_id !== null })),
@@ -88,6 +90,7 @@ const columns = (b: PromotionInput) => ({
   combine_with_points: b.combineWithPoints,
   all_branches: b.branchIds.length === 0,
   active: b.active,
+  image_path: b.imagePath,
 });
 
 async function setBranches(db: Db, tenantId: string, promotionId: string, branchIds: string[]) {
@@ -108,9 +111,11 @@ export async function createPromotion(db: Db, tenantId: string, body: PromotionI
 
 /** The audience never changes (codes already handed out depend on it). */
 export async function updatePromotion(db: Db, promotionId: string, body: PromotionInput) {
+  const before = unwrap(await db.from("promotions").select("image_path").eq("id", promotionId).maybeSingle());
   const row = unwrap(await db.from("promotions").update(columns(body)).eq("id", promotionId)
     .select("id, tenant_id").maybeSingle());
   if (!row) throw ApiError.notFound("ไม่พบโปรโมชัน");
+  if (before?.image_path && before.image_path !== body.imagePath) await removePublicImage(db, before.image_path, "promotion_image_cleanup_failed");
   await setBranches(db, row.tenant_id, row.id, body.branchIds);
   return { id: row.id };
 }

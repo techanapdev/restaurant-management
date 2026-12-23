@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader, Skeleton } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -41,6 +42,7 @@ async function LineSettings({ params }: { params: Props["params"] }) {
       {!(await planHas(db, tenantId, "line")) && (
         <NotInPlan tenantId={tenantId} what="การเชื่อม LINE" still="เชื่อมใหม่ไม่ได้ ถ้าเชื่อมไว้แล้วยังใช้ได้ต่อ" />
       )}
+      <p className="text-sm text-stone-600">โลโก้และรูปปกของร้านย้ายไปที่ <Link href={`/t/${tenantId}/customer-view`} className="font-medium text-brand-700 underline underline-offset-2">มุมมองลูกค้า</Link></p>
       <LineSettingsScreen tenantId={tenantId} settings={line} />
       <ReportSettingsPanel tenantId={tenantId} settings={reports} />
     </div>
