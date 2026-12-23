@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState, Field, LinkButton, PageHeader, Select, Tabs } from "@/components/ui";
 import type { CustomerPage, PreviewTable } from "./schema";
@@ -10,14 +11,17 @@ const PAGES: Array<{ value: CustomerPage; label: string }> = [
 ];
 
 /** The customer pages of a branch in a phone-sized window. The pages are the real ones, read only. */
-export function CustomerViewScreen({ tenantId, branchId, tables, lineReady, samplePoints }: {
+export function CustomerViewScreen({ tenantId, branchId, tables, lineReady, samplePoints, branches }: {
   tenantId: string;
   branchId: string;
   tables: PreviewTable[];
   /** The shop's LINE is connected, so the member page exists. */
   lineReady: boolean;
   samplePoints: number;
+  /** From the shop's menu: the branches to choose from. */
+  branches?: Array<{ id: string; name: string }>;
 }) {
+  const router = useRouter();
   const [page, setPage] = useState<CustomerPage>("menu");
   const [tableId, setTableId] = useState((tables.find((t) => t.seated) ?? tables[0])?.id ?? "");
   const table = tables.find((t) => t.id === tableId);
@@ -35,6 +39,12 @@ export function CustomerViewScreen({ tenantId, branchId, tables, lineReady, samp
       <Tabs label="หน้าของลูกค้า" options={PAGES} value={page} onChange={setPage} />
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <div className="space-y-4 text-sm text-stone-600">
+          {branches && branches.length > 1 && (
+            <Field label="สาขา" className="max-w-xs">
+              <Select value={branchId} onChange={(e) => router.replace(`/t/${tenantId}/customer-view?branch=${e.target.value}`)}
+                options={branches.map((b) => ({ value: b.id, label: b.name }))} />
+            </Field>
+          )}
           {page === "menu" && table && (
             <>
               <Field label="โต๊ะ" className="max-w-xs">

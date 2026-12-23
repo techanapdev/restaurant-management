@@ -19,6 +19,7 @@ export function zReportText(c: DayClose, names: { shopName: string; branchName: 
     discountsTotal: baht(c.discountsTotal),
     voidsCount: c.voidsCount,
     voidsTotal: baht(c.voidsTotal),
+    creditNotes: { count: c.creditNotesCount, total: baht(c.creditNotesTotal) },
     cash: c.cashExpected === null || c.cashCounted === null || c.cashDifference === null ? null : {
       expected: baht(c.cashExpected), counted: baht(c.cashCounted), difference: baht(c.cashDifference),
     },

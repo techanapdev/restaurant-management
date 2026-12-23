@@ -21,6 +21,10 @@ describe("jobText", () => {
     expect(text.split("\n")[1]).toHaveLength(columns(80));
     expect(jobText(kitchen(undefined, 58)).split("\n")[1]).toHaveLength(32);
   });
+  it("prints the marks the server puts on a moved slip", () => {
+    const job = kitchen(undefined, 58);
+    expect(jobText({ ...job, payload: { ...job.payload, station: "สำรองจาก: ครัวร้อน (อาจซ้ำ)" } })).toContain("สำรองจาก: ครัวร้อน (อาจซ้ำ)");
+  });
   it("prints documents as the cashier's device formatted them", () => {
     expect(jobText({ ...kitchen(), kind: "receipt", payload: { text: "ใบเสร็จ" } })).toBe("ใบเสร็จ");
     expect(jobText({ ...kitchen(), kind: "z_report", payload: { text: "สรุปปิดรอบ" } })).toBe("สรุปปิดรอบ");
@@ -45,9 +49,21 @@ describe("printWaitingJobs", () => {
   it("reports a printer failure without stopping the round", async () => {
     const send = vi.fn().mockRejectedValueOnce(new Error("ECONNREFUSED")).mockResolvedValue(undefined);
     const finish = vi.fn().mockResolvedValue(undefined);
-    await printWaitingJobs({ claim: async () => [kitchen(), { ...kitchen(), id: "j2" }], finish, send, codePage: 26 });
+    await printWaitingJobs({ claim: async () => [kitchen(), { ...kitchen("192.168.1.51"), id: "j2" }], finish, send, codePage: 26 });
     expect(finish).toHaveBeenCalledWith("j1", false, "ECONNREFUSED");
     expect(finish).toHaveBeenCalledWith("j2", true);
+  });
+  it("does not wait on a printer that just failed for each of its jobs", async () => {
+    const send = vi.fn().mockRejectedValue(new Error("timeout"));
+    const finish = vi.fn().mockResolvedValue(undefined);
+    await printWaitingJobs({ claim: async () => [kitchen(), { ...kitchen(), id: "j2" }], finish, send, codePage: 26 });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(finish).toHaveBeenCalledWith("j2", false, "timeout");
+  });
+  it("never reports a printed slip as failed when the server cannot be reached", async () => {
+    const finish = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
+    await printWaitingJobs({ claim: async () => [kitchen()], finish, send: async () => undefined, codePage: 26, wait: async () => undefined });
+    expect(finish.mock.calls).toEqual([["j1", true], ["j1", true]]);
   });
   it("refuses printer addresses outside the shop network", async () => {
     const send = vi.fn();

@@ -1,5 +1,5 @@
 import { api } from "@/lib/api/client";
-import type { Checkout, DayBill, DiscountBody, MoveBody, PaymentBody, PaymentResult, ScanResult, TaxInvoice, TaxInvoiceBody, VoidBody } from "./schema";
+import type { Checkout, CreditNote, CreditNoteBody, CreditNotes, DayBill, DiscountBody, MoveBody, PaymentBody, PaymentResult, ScanResult, TaxInvoice, TaxInvoiceBody, VoidBody } from "./schema";
 
 type Ref = { id: string };
 
@@ -40,6 +40,11 @@ export const issueTaxInvoice = (billId: string, buyer: TaxInvoiceBody) =>
   api<TaxInvoice>(`/bills/${billId}/tax-invoice`, { method: "POST", body: buyer });
 
 export const fetchTaxInvoice = (billId: string) => api<TaxInvoice>(`/bills/${billId}/tax-invoice`);
+
+/** Credit notes on the bill's tax invoice; issuing refunds the customer today. */
+export const fetchCreditNotes = (billId: string, signal?: AbortSignal) => api<CreditNotes>(`/bills/${billId}/credit-notes`, { signal });
+export const issueCreditNote = (billId: string, body: CreditNoteBody) =>
+  api<CreditNote>(`/bills/${billId}/credit-notes`, { method: "POST", body });
 
 export const applyPreset = (billId: string, presetId: string | null) =>
   api<{ id: string }>(`/bills/${billId}/preset`, { method: "PUT", body: { presetId } });

@@ -4,7 +4,7 @@ import type { ByMethod } from "../schema";
 
 /** Money taken by payment method, then bills, discounts and voids. */
 export function DaySummary({ t }: {
-  t: { byMethod: ByMethod; paymentsTotal: number; billsCount: number; discountsTotal: number; voidsCount: number; voidsTotal: number };
+  t: { byMethod: ByMethod; paymentsTotal: number; billsCount: number; discountsTotal: number; voidsCount: number; voidsTotal: number; creditNotesCount: number; creditNotesTotal: number };
 }) {
   return (
     <dl className="divide-y divide-stone-100 text-sm">
@@ -18,6 +18,12 @@ export function DaySummary({ t }: {
         <dt className="font-medium text-stone-800">รวมรับเงิน</dt>
         <dd className="font-semibold tabular-nums">{thb(t.paymentsTotal)}</dd>
       </div>
+      {t.creditNotesCount > 0 && (
+        <div className="flex items-center justify-between gap-3 py-2">
+          <dt className="text-stone-500">คืนเงินตามใบลดหนี้ {num(t.creditNotesCount)} ใบ (หักจากยอดข้างบนแล้ว)</dt>
+          <dd className="tabular-nums">−{thb(t.creditNotesTotal)}</dd>
+        </div>
+      )}
       <div className="flex items-center justify-between py-2">
         <dt className="text-stone-500">บิลที่ชำระแล้ว</dt>
         <dd className="tabular-nums">{num(t.billsCount)} บิล</dd>

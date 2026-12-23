@@ -80,7 +80,8 @@ src/modules/<feature>/
   Every upload gets a new file name; the replaced file is deleted. External images are
   accepted only from known hosts (LINE's CDN for customer pictures).
 - People outside the shop (our staff, partners) reach its data only through a support grant
-  the owner gave (consent on accepting the invitation, or a renewal), at most 30 days each.
+  the owner gave (consent on accepting the invitation, or later from the support page), at most 30 days each.
+  Only the owner grants it; leaving the partner, or the partner's suspension, ends it.
   Platform staff may see the shop directory (names, branches) but not its data.
 - Where money goes (branch payout details) is guarded by a trigger, not only by the API: after
   the shop opens only the owner may change it, and every change notifies the owners. Refusals

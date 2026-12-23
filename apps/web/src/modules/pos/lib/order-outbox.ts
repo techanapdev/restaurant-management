@@ -65,6 +65,21 @@ export class OrderOutbox {
     return "synced";
   }
 
+  rejectedOrders = () => this.store.rejectedOrders();
+
+  /** Send a refused order again after a person fixed it. Queued before it leaves the refused list, so it can't be lost. */
+  async resend(order: SyncOrder) {
+    await this.store.put(order);
+    await this.discardRejected(order.order.id);
+    await this.flush();
+    await this.flush(); // a run already in progress may have missed it
+  }
+
+  async discardRejected(orderId: string) {
+    await this.store.dismissRejected(orderId);
+    await this.refreshCounts();
+  }
+
   flush(): Promise<void> {
     this.running ??= this.run().finally(() => {
       this.running = null;

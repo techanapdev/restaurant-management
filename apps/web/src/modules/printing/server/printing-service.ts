@@ -4,7 +4,7 @@ import type { Database, Json } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
-import type { BranchPrinting, PrinterAddress, StationPrinterBody } from "../schema";
+import type { BranchPrinting, PrintAlerts, PrinterAddress, PrinterBackupBody, StationPrinterBody } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -51,6 +51,29 @@ export async function printTestPage(db: Db, branchId: string, stationId: string 
 export async function printDocument(db: Db, billId: string, text: string) {
   const id = unwrap(await db.rpc("print_document", { p_bill: billId, p_text: text }));
   return { id };
+}
+
+export async function setPrinterBackup(db: Db, branchId: string, { printer, backup }: PrinterBackupBody) {
+  unwrap(await db.rpc("set_printer_backup", { p_branch: branchId, p_printer: printer, p_backup: backup ?? undefined }));
+  return { branchId };
+}
+
+// --- When slips do not print (the database decides who may see and do what) -----------
+
+export async function getPrintAlerts(db: Db, branchId: string): Promise<PrintAlerts> {
+  return unwrap(await db.rpc("print_alerts", { p_branch: branchId })) as unknown as PrintAlerts;
+}
+
+export async function reprintJob(db: Db, jobId: string, again: boolean) {
+  return { id: unwrap(await db.rpc("reprint_print_job", { p_job: jobId, p_again: again })) };
+}
+
+export async function rerouteJob(db: Db, jobId: string, printer: string) {
+  return { id: unwrap(await db.rpc("reroute_print_job", { p_job: jobId, p_printer: printer })) };
+}
+
+export async function acknowledgeJobs(db: Db, jobIds: string[]) {
+  return { count: unwrap(await db.rpc("acknowledge_print_jobs", { p_jobs: jobIds })) };
 }
 
 // --- The bridge (no session; a bearer token instead) ---------------------------------

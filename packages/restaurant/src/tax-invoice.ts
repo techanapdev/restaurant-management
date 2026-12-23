@@ -37,7 +37,7 @@ export interface TaxInvoiceDoc {
 const money = (s: Satang) => formatTHB(s).replace('฿', '');
 
 /** Wrap text to `width` display columns (Thai marks take no column). */
-function wrap(text: string, width: number): string[] {
+export function wrapText(text: string, width: number): string[] {
   const out: string[] = [];
   let line = '';
   for (const word of text.split(/\s+/)) {
@@ -52,6 +52,15 @@ function wrap(text: string, width: number): string[] {
   return out;
 }
 
+/** A seller or buyer as printed on a tax document. */
+export const partyLines = (title: string, p: TaxParty, width: number): string[] => [
+  title,
+  ...wrapText(p.name, width),
+  `เลขประจำตัวผู้เสียภาษี ${p.taxId}`,
+  branchText(p.branchCode),
+  ...wrapText(p.address, width),
+];
+
 /**
  * Plain-text full tax invoice (ใบกำกับภาษีเต็มรูป) for an 80 mm printer:
  * seller and buyer names, tax ids, branches and addresses, number, date,
@@ -60,23 +69,16 @@ function wrap(text: string, width: number): string[] {
 export function formatTaxInvoice(doc: TaxInvoiceDoc, width = 48): string {
   const rule = '-'.repeat(width);
   const date = doc.issuedAt.toLocaleDateString('th-TH', { dateStyle: 'medium', timeZone: 'Asia/Bangkok' });
-  const party = (title: string, p: TaxParty) => [
-    title,
-    ...wrap(p.name, width),
-    `เลขประจำตัวผู้เสียภาษี ${p.taxId}`,
-    branchText(p.branchCode),
-    ...wrap(p.address, width),
-  ];
   // Same for inclusive and exclusive VAT: the total always contains the VAT.
   const beforeVat = doc.total - doc.vat;
   const out = [
     center('ใบกำกับภาษี / ใบเสร็จรับเงิน', width),
     rule,
-    ...party('ผู้ขาย', doc.seller),
+    ...partyLines('ผู้ขาย', doc.seller, width),
     rule,
     pad(`เลขที่ ${doc.number}`, date, width),
     rule,
-    ...party('ผู้ซื้อ', doc.buyer),
+    ...partyLines('ผู้ซื้อ', doc.buyer, width),
     rule,
   ];
   for (const l of doc.lines) {

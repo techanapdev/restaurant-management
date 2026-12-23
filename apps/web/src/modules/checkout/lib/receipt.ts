@@ -1,7 +1,7 @@
-import { baht, formatReceipt, formatTaxInvoice, orderRef, paperColumns } from "@rm/restaurant";
+import { baht, formatCreditNote, formatReceipt, formatTaxInvoice, orderRef, paperColumns } from "@rm/restaurant";
 import { printText } from "@/lib/print";
 import { printDocument } from "@/modules/printing/api-client";
-import type { Bill, Checkout, TaxInvoice } from "../schema";
+import type { Bill, Checkout, CreditNote, TaxInvoice } from "../schema";
 import { PAYMENT_LABELS } from "../payment-methods";
 
 /** "โต๊ะ T1" for a table party, the counter label (e.g. "กลับบ้าน #1A2B") otherwise. */
@@ -59,6 +59,27 @@ export function printTaxInvoice(checkout: Checkout, invoice: TaxInvoice, bill: B
     vat: baht(invoice.vat),
     total: baht(invoice.total),
     vatMode: invoice.vat_mode,
-    vatRate: checkout.branch.billing.vatRate ?? 0.07,
+    vatRate: invoice.vat_rate ?? checkout.branch.billing.vatRate ?? 0.07,
+  }, width), 80);
+}
+
+/** A credit note from what the server issued, on the same printer as the invoice. */
+export function printCreditNote(where: Where, billId: string, n: CreditNote) {
+  return output(where, billId, (width) => formatCreditNote({
+    number: n.number,
+    issuedAt: new Date(n.issued_at),
+    seller: n.seller,
+    buyer: n.buyer,
+    invoiceNumber: n.invoice_number,
+    invoiceDate: new Date(n.invoice_date),
+    originalValue: baht(n.original_value),
+    creditedBefore: baht(n.credited_before),
+    correctValue: baht(n.correct_value),
+    difference: baht(n.difference),
+    vat: baht(n.vat),
+    total: baht(n.total),
+    vatRate: n.vat_rate,
+    reason: n.reason,
+    refundMethod: PAYMENT_LABELS[n.refund_method],
   }, width), 80);
 }

@@ -2,11 +2,12 @@ import "server-only";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { rows, unwrap } from "@/lib/api/route";
-import type { CreatedShop, CreateShopBody, SetupShop, ShopTemplate } from "../schema";
+import { fillDraft } from "@rm/platform/requests";
+import type { CreatedShop, CreateShopBody, ReissuedInvitation, SetupShop, ShopDraft, ShopDraftBody, ShopTemplate } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
-/** Shops I created for owners, with the invitation and my access state. */
+/** Shops I or my partner opened (for admins, also any without an owner), with the invitation and my access. */
 export async function listMySetupShops(db: Db): Promise<SetupShop[]> {
   return rows(await db.rpc("my_setup_shops")).map((s) => ({
     tenantId: s.tenant_id,
@@ -17,6 +18,10 @@ export async function listMySetupShops(db: Db): Promise<SetupShop[]> {
     invitationToken: s.invitation_token,
     invitationStatus: s.invitation_status as SetupShop["invitationStatus"],
     accessUntil: s.access_until,
+    invitationExpiresAt: s.invitation_expires_at,
+    canReissue: s.can_reissue,
+    partnerName: s.partner_name,
+    accessRequest: s.access_request as SetupShop["accessRequest"],
   }));
 }
 
@@ -37,6 +42,28 @@ export async function listPlans(db: Db) {
   return rows(await db.from("plans").select("key, name, branch_quota").order("branch_quota"));
 }
 
+type SavedDraft = Omit<ShopDraft, "slug" | "planKey"> & { slug: string | null; planKey: string | null };
+
+/** Shops being prepared from accepted requests, oldest first (our own team only). */
+export async function listShopDrafts(db: Db, plans: Array<{ key: string; branch_quota: number }>): Promise<ShopDraft[]> {
+  const saved = unwrap(await db.rpc("shop_draft_list")) as unknown as SavedDraft[];
+  return saved.map((d) => fillDraft(d, plans));
+}
+
+export async function saveShopDraft(db: Db, requestId: string, body: ShopDraftBody) {
+  const { error } = await db.rpc("save_shop_draft", {
+    p_request: requestId,
+    p_name: body.name,
+    p_slug: body.slug,
+    p_plan_key: body.planKey,
+    p_owner_email: body.ownerEmail,
+    p_business_type: (body.businessType ?? null)!, // null = not chosen yet; the generated type cannot say so
+    p_first_branch_name: body.firstBranchName,
+  });
+  if (error) throw error;
+  return { requestId };
+}
+
 /** Create the shop, its first branch and the owner's invitation. */
 export async function createShop(db: Db, body: CreateShopBody): Promise<CreatedShop> {
   const args = {
@@ -53,4 +80,9 @@ export async function createShop(db: Db, body: CreateShopBody): Promise<CreatedS
       ? await db.rpc("create_tenant_from_request", { ...args, p_request: body.requestId })
       : await db.rpc("create_tenant", args),
   ) as unknown as CreatedShop;
+}
+
+/** A new link for the owner, to a corrected email if given. Links sent before stop working. */
+export async function reissueOwnerInvitation(db: Db, tenantId: string, email?: string): Promise<ReissuedInvitation> {
+  return unwrap(await db.rpc("reissue_owner_invitation", { p_tenant: tenantId, p_email: email })) as unknown as ReissuedInvitation;
 }

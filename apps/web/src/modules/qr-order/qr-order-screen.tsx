@@ -65,7 +65,7 @@ export function QrOrderView({ source }: { source: QrSource }) {
   const promoCode = <PromoCode promo={promo} busy={promoBusy} error={promoError} onSet={setPromo} />;
   const round = menu.session?.buffet?.round ?? null;
   const includedInCart = cart.lines.filter((l) => included.has(l.menuItemId)).reduce((n, l) => n + l.qty, 0);
-  const items = menu.items.filter((i) => category === null || i.categoryId === category);
+  const inCategory = (i: QrMenuItem) => category === null || i.categoryId === category;
   // Customers only see the buffet countdown, so the seated time is irrelevant here.
   const clock = menu.session?.dueAt ? sessionClock(new Date(now), menu.session.dueAt, new Date(now)) : null;
 
@@ -146,7 +146,8 @@ export function QrOrderView({ source }: { source: QrSource }) {
             />
             <div className="h-3" aria-hidden />
             <MenuList
-              items={items}
+              items={menu.items.filter(inCategory)}
+              soldOut={menu.soldOutItems.filter(inCategory)}
               included={included}
               inCart={inCart}
               canOrder={menu.orderingOpen}

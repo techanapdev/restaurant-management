@@ -38,25 +38,31 @@ export interface PosConfig {
   ticketsByBridge: boolean;
 }
 
+export interface PosMenuItem {
+  menuItemId: string;
+  categoryId: string | null;
+  name: string;
+  /** Dine-in price. */
+  price: number;
+  /** Resolved for the branch (same as dine-in when the shop set none). Absent in menus cached before they existed. */
+  takeawayPrice?: number | null;
+  deliveryPrice?: number | null;
+  stationKey: string | null;
+  imageUrl: string | null;
+  /** Groups to choose from before adding (empty: add straight away). */
+  modifierGroupIds: string[];
+  /** Place on the menu. Absent in menus cached before it existed. */
+  sort?: number;
+}
+
 export interface PosMenu {
   categories: Array<{ id: string; name: string }>;
   /** The brand's active modifier groups (prices in baht). */
   modifierGroups: ModifierGroupDto[];
   /** Prices are baht (numeric) as stored; convert to satang at the edge. */
-  items: Array<{
-    menuItemId: string;
-    categoryId: string | null;
-    name: string;
-    /** Dine-in price. */
-    price: number;
-    /** Resolved for the branch (same as dine-in when the shop set none). Absent in menus cached before they existed. */
-    takeawayPrice?: number | null;
-    deliveryPrice?: number | null;
-    stationKey: string | null;
-    imageUrl: string | null;
-    /** Groups to choose from before adding (empty: add straight away). */
-    modifierGroupIds: string[];
-  }>;
+  items: PosMenuItem[];
+  /** Sold out at this branch, today only or until brought back. Absent in menus cached before it existed. */
+  soldOutItems?: Array<PosMenuItem & { today: boolean }>;
 }
 
 /** POS page query: an optional table party from the floor plan. */

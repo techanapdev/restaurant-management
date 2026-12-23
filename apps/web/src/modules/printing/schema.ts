@@ -1,3 +1,4 @@
+import type { PrintAlert, PrintAlertPrinter } from "@rm/restaurant";
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
 import { BRIDGE_ONLINE_SECONDS } from "./constants";
@@ -35,15 +36,35 @@ export const TestPrintBody = z.object({ stationId: Id.nullable() });
 export const PrintDocumentBody = z.object({ text: z.string().min(1).max(8000) });
 export const FinishJobBody = z.object({ ok: z.boolean(), error: z.string().max(300).optional() });
 
+/** One of the branch's printers: a station's id, or the receipt printer. */
+export const PrinterKey = z.union([z.literal("receipt"), Id]);
+export const PrinterBackupBody = z.object({ printer: PrinterKey, backup: PrinterKey.nullable() });
+export type PrinterBackupBody = z.infer<typeof PrinterBackupBody>;
+/** `again`: one more copy of a slip that already came out (managers). */
+export const ReprintBody = z.object({ again: z.boolean().default(false) });
+export const RerouteBody = z.object({ printer: PrinterKey });
+export const AcknowledgeBody = z.object({ jobIds: z.array(Id).min(1).max(50) });
+
+/** What POS, checkout and kitchen screens show when slips do not print. */
+export interface PrintAlerts {
+  bridgeOnline: boolean;
+  printers: PrintAlertPrinter[];
+  items: PrintAlert[];
+}
+
 export interface Printer { host: string; port: number; width: PaperWidth }
 
 export interface BranchPrinting {
-  stations: Array<{ id: string; key: string; name: string; output: "screen" | "printer" | "both"; printer: Printer | null }>;
+  stations: Array<{ id: string; key: string; name: string; output: "screen" | "printer" | "both"; printer: Printer | null; backup: string | null }>;
   receiptPrinter: Printer | null;
+  /** The station whose printer takes receipts when the receipt printer fails. */
+  receiptBackup: string | null;
   bridges: Array<{ id: string; name: string; createdAt: string; lastSeenAt: string | null }>;
   jobs: Array<{
     id: string; kind: "kitchen" | "receipt" | "test" | "z_report"; printer: string; status: "queued" | "printing" | "done" | "failed";
     attempts: number; error: string | null; createdAt: string; printedAt: string | null;
+    /** The printer it was meant for, when it went to another one. */
+    movedFrom: string | null; acknowledgedAt: string | null; acknowledgedBy: string | null;
   }>;
 }
 

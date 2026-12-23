@@ -4,6 +4,8 @@ import type { QrMenuItem } from "../schema";
 
 export interface MenuListProps {
   items: QrMenuItem[];
+  /** Shown after the others, without a button. */
+  soldOut: QrMenuItem[];
   /** Menu items included in the table's buffet (shown as free). */
   included: ReadonlySet<string>;
   /** Quantity already in the cart, per menu item. */
@@ -12,8 +14,8 @@ export interface MenuListProps {
   onAdd: (item: QrMenuItem) => void;
 }
 
-export function MenuList({ items, included, inCart, canOrder, onAdd }: MenuListProps) {
-  if (items.length === 0) return <EmptyState title="ไม่มีเมนูในหมวดนี้" />;
+export function MenuList({ items, soldOut, included, inCart, canOrder, onAdd }: MenuListProps) {
+  if (items.length + soldOut.length === 0) return <EmptyState title="ไม่มีเมนูในหมวดนี้" />;
   return (
     <ul className="divide-y divide-current/10">
       {items.map((item) => {
@@ -53,6 +55,18 @@ export function MenuList({ items, included, inCart, canOrder, onAdd }: MenuListP
           </li>
         );
       })}
+      {soldOut.map((item) => (
+        <li key={item.menuItemId} className="flex gap-3 py-4">
+          {item.imageUrl && (
+            // eslint-disable-next-line @next/next/no-img-element -- shop-provided image URLs, any host
+            <img src={item.imageUrl} alt="" loading="lazy" className="size-24 shrink-0 rounded-[calc(var(--brand-radius)*0.75)] bg-black/5 object-cover opacity-50 grayscale" />
+          )}
+          <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
+            <div className="font-medium leading-snug opacity-70">{item.name}</div>
+            <span className="text-sm font-medium">หมด</span>
+          </div>
+        </li>
+      ))}
     </ul>
   );
 }

@@ -5,7 +5,7 @@ import { ApiError } from "@/lib/api/errors";
 import { assertBranchAccess } from "@/lib/api/access";
 import { menuItemImage } from "@/lib/images/urls";
 import { rows, unwrap } from "@/lib/api/route";
-import { BillingSettings, PayTimingSettings, type PosConfig, type PosMenu } from "../schema";
+import { BillingSettings, PayTimingSettings, type PosConfig, type PosMenu, type PosMenuItem } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -35,15 +35,15 @@ export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig>
   };
 }
 
-/** Available items for a branch with branch overrides applied (branch_menu view). */
+/** Items for a branch (sold-out ones apart) with branch overrides applied (branch_menu view). */
 export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> {
   await assertBranchAccess(db, branchId, "menu.read");
   const items = rows(
     await db
       .from("branch_menu")
-      .select("menu_item_id, category_id, tenant_id, name, price, takeaway_price, delivery_price, station_key, image_url, image_path, sort")
+      .select("menu_item_id, category_id, tenant_id, name, price, takeaway_price, delivery_price, station_key, image_url, image_path, sort, sold_out, sold_out_on")
       .eq("branch_id", branchId)
-      .eq("available", true)
+      .or("available.eq.true,sold_out.eq.true")
       .order("sort")
       .order("name"),
   );
@@ -63,6 +63,19 @@ export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> 
     if (activeGroups.has(l.group_id)) groupIdsByItem.set(l.menu_item_id, [...(groupIdsByItem.get(l.menu_item_id) ?? []), l.group_id]);
   }
 
+  const toItem = (i: (typeof items)[number]): PosMenuItem => ({
+    menuItemId: i.menu_item_id!,
+    categoryId: i.category_id,
+    name: i.name!,
+    price: Number(i.price),
+    takeawayPrice: i.takeaway_price === null ? null : Number(i.takeaway_price),
+    deliveryPrice: i.delivery_price === null ? null : Number(i.delivery_price),
+    stationKey: i.station_key,
+    imageUrl: menuItemImage({ image_path: i.image_path, image_url: i.image_url }),
+    modifierGroupIds: groupIdsByItem.get(i.menu_item_id!) ?? [],
+    sort: i.sort ?? 0,
+  });
+
   return {
     categories,
     modifierGroups: groups.map((g) => ({
@@ -75,16 +88,7 @@ export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> 
         .sort((a, b) => a.sort - b.sort)
         .map((o) => ({ id: o.id, name: o.name, price: Number(o.price_delta) })),
     })),
-    items: items.map((i) => ({
-      menuItemId: i.menu_item_id!,
-      categoryId: i.category_id,
-      name: i.name!,
-      price: Number(i.price),
-      takeawayPrice: i.takeaway_price === null ? null : Number(i.takeaway_price),
-      deliveryPrice: i.delivery_price === null ? null : Number(i.delivery_price),
-      stationKey: i.station_key,
-      imageUrl: menuItemImage({ image_path: i.image_path, image_url: i.image_url }),
-      modifierGroupIds: groupIdsByItem.get(i.menu_item_id!) ?? [],
-    })),
+    items: items.filter((i) => !i.sold_out).map(toItem),
+    soldOutItems: items.filter((i) => i.sold_out).map((i) => ({ ...toItem(i), today: i.sold_out_on !== null })),
   };
 }

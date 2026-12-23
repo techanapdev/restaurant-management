@@ -14,14 +14,14 @@ call those rules, and render.
 | `orders` | order sync API for staff devices — built |
 | `floor` | floor plan: seat, add / move / remove a table, merge, split, close (buttons, or drag a table onto another), table QR codes; to-scale layout editor with drag and drop, built-in fixtures and the shop's own assets — built |
 | `qr-order` | customer self-ordering from a table QR (public) — built |
-| `checkout` | bills, split/merge, discounts, payments, receipts, scanning a member's QR — built |
+| `checkout` | bills, split/merge, discounts, payments, receipts, scanning a member's QR, credit notes — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
 | `buffet` | packages (weekday/weekend, rules, included dishes), branch prices — built |
 | `discounts` | preset discount buttons and the points program (brand settings) — built |
-| `printing` | print bridges, station and receipt printers, print queue — built (the bridge itself is `apps/print-bridge`) |
+| `printing` | print bridges, station and receipt printers, print queue, backup printers, alerts on POS / checkout / kitchen when a slip does not print, reprint — built (the bridge itself is `apps/print-bridge`) |
 | `pos-access` | PIN staff, registered branch devices, PIN sign-in screen — built |
 | `menu` | menu items and prices per channel (dine-in / takeaway / delivery) — built; option groups (modifiers) editor — built; menu photos (upload, replace, remove; shown in POS and QR) — built; branch override editor |
-| `access` | shop creation by the setup team, invitation links, owner consent and setup-access renewal — built |
+| `access` | shop creation by the setup team (also from drafts of accepted requests), invitation links, owner consent and setup-access renewal — built |
 | `shop` | readiness checklist, opening the shop, branch payout details — built |
 | `notifications` | in-app notifications (bell, list, mark read) — built |
 | `profile` | the signed-in user's name and photo — built |
@@ -39,6 +39,11 @@ call those rules, and render.
 | `subscription` | the shop paying us: a month at a time by PromptPay or card (Omise, test mode only), automatic card renewal by a daily job, payment history, lock on new bills after an unpaid trial — built ([setup](../../../../docs/omise-setup.md)) |
 | `leads` | landing contact form (PDPA consent, rate limit, honeypot); answered in `requests` — built |
 | `contact` | how a shop reaches its partner or our team: channels, and sending a request — built |
-| `requests` | the inbox for those requests and landing-page leads: status, who is on it, open a shop from one — built |
+| `requests` | the inbox for those requests and landing-page leads: status, who is on it; accepting a landing-page one drafts its shop — built |
 | `finance` | platform admin: plan income, due and late payments, forecast, partner commission — built |
+| `sold-out` | marking a dish sold out at one branch (today, or until brought back) from POS, kitchen and the branch menu — built |
+| `history` | who cancelled or changed bills, items, payments, prices and roles, with before / after (`audit.read`) — built |
+| `tax-info` | VAT registration, tax ID and each branch's tax address at `/t/<id>/tax` — built |
+| `offline-cash` | cash without internet: device snapshot, payment outbox, manager review of what does not match — built |
+| `partners` | partners, their teams and invitation links (platform admins) — built |
 | `customer-view` | "มุมมองลูกค้า": the real QR ordering, member and booking pages in a phone-sized frame for owners and managers; reads through `STABLE` functions (read-only transaction), every change is refused before it leaves the page — built |

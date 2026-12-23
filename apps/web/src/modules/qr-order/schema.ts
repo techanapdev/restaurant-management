@@ -72,6 +72,8 @@ export interface QrMenu {
   } | null;
   categories: Array<{ id: string; name: string }>;
   items: QrMenuItem[];
+  /** Listed as sold out; the server refuses them. */
+  soldOutItems: QrMenuItem[];
   /** Prices in baht. */
   modifierGroups: ModifierGroupDto[];
 }

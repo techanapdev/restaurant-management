@@ -1,14 +1,15 @@
 "use client";
 import { useActionState, useEffect } from "react";
 import { Button, ErrorNotice, Field, Input } from "@/components/ui";
+import { forgetUser } from "@/modules/offline-cash/lib/offline-store";
 import { signIn } from "./actions";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(signIn, null);
   const done = state !== null && "ok" in state;
   const busy = pending || done;
-  // Drop pages cached for the previous user.
-  useEffect(() => navigator.serviceWorker?.controller?.postMessage("clear-cache"), []);
+  // Drop pages and tables stored for the previous user (never offline cash that is still to be sent).
+  useEffect(forgetUser, []);
   // A full page load, not a client-side redirect: the router remembers where /home led for
   // whoever was signed in before, and would send this person to that shop's page (a 404 for them).
   useEffect(() => {

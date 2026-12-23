@@ -67,6 +67,8 @@ export interface ZReport {
   discountsTotal: Satang;
   voidsCount: number;
   voidsTotal: Satang;
+  /** Refunds by credit note, already taken off the amounts above. */
+  creditNotes?: { count: number; total: Satang };
   cash: { expected: Satang; counted: Satang; difference: Satang } | null;
   note?: string | null;
 }
@@ -87,6 +89,9 @@ export function formatZReport(z: ZReport, width = 32): string {
   for (const p of z.byMethod) out.push(pad(p.label, money(p.amount), width));
   out.push(rule, pad('รวมรับเงิน', money(z.paymentsTotal), width), pad('จำนวนบิล', String(z.billsCount), width));
   out.push(pad('ส่วนลด', money(z.discountsTotal), width), pad(`ยกเลิก ${z.voidsCount} รายการ`, money(z.voidsTotal), width));
+  if (z.creditNotes && z.creditNotes.count > 0) {
+    out.push(pad(`ใบลดหนี้ ${z.creditNotes.count} ใบ (หักแล้ว)`, `-${money(z.creditNotes.total)}`, width));
+  }
   if (z.cash) {
     out.push(rule, pad('เงินสดที่ควรมี', money(z.cash.expected), width), pad('นับได้', money(z.cash.counted), width));
     out.push(pad(z.cash.difference < 0 ? 'ขาด' : z.cash.difference > 0 ? 'เกิน' : 'ตรง', signed(z.cash.difference), width));

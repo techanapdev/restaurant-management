@@ -4,7 +4,7 @@ import { Skeleton, PageHeader } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { SupportAccessScreen } from "@/modules/access/support-access-screen";
-import { listSupportAccess } from "@/modules/access/server/support-service";
+import { listSupportAccess, supportAccessOptions } from "@/modules/access/server/support-service";
 
 export const metadata: Metadata = { title: "สิทธิ์ทีมเซตอัป" };
 
@@ -24,5 +24,7 @@ export default function SupportAccessPage({ params }: Props) {
 async function Access({ params }: { params: Props["params"] }) {
   const { tenantId } = await params;
   await requirePermission("support.grant", { tenantId });
-  return <SupportAccessScreen tenantId={tenantId} initial={await listSupportAccess(await createClient(), tenantId)} />;
+  const db = await createClient();
+  const [list, options] = await Promise.all([listSupportAccess(db, tenantId), supportAccessOptions(db, tenantId)]);
+  return <SupportAccessScreen tenantId={tenantId} initial={list} initialOptions={options} />;
 }

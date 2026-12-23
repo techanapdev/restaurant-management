@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PIN_LENGTH } from "@rm/platform/staff";
 import { PinPad } from "@/components/pin-pad";
 import { Avatar, ErrorNotice } from "@/components/ui";
+import { forgetUser } from "@/modules/offline-cash/lib/offline-store";
 import { pinLogin } from "./api-client";
 import type { DeviceStaff } from "./schema";
 
@@ -15,6 +16,7 @@ export function PosLoginScreen({ device }: { device: DeviceStaff }) {
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useEffect(forgetUser, []); // the previous person's pages and tables, never unsent cash
 
   const choose = (p: Person | null) => {
     setPerson(p);

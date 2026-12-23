@@ -5,13 +5,19 @@ import { Button } from "@/components/ui";
 import { PASSWORD_MAX, PASSWORD_MIN } from "../password-policy";
 
 /** Sign in or create an account with the invited email (the email is fixed). */
-export function InviteAuthForm({ token, email }: { token: string; email: string }) {
+export function InviteAuthForm({ token, email, team = false }: {
+  token: string;
+  email: string;
+  /** An invitation to a partner's team rather than to a shop. */
+  team?: boolean;
+}) {
   const [mode, setMode] = useState<"signup" | "signin">("signup");
   const [message, action, pending] = useActionState(authForInvite, null);
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="mode" value={mode} />
+      {team && <input type="hidden" name="team" value="1" />}
       <div role="tablist" className="flex gap-2 text-sm">
         {(["signup", "signin"] as const).map((m) => (
           <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}

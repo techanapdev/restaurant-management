@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { signOut } from "@/app/login/actions";
 import { cn } from "@/lib/cn";
-import { Button, Icon } from "./ui";
+import { Icon } from "./ui";
 
 /** The way out of the full-screen pages (POS, floor, kitchen, checkout) to the branch's dashboard. */
 export function DashboardLink({ tenantId, branchId, dark }: { tenantId: string; branchId: string; dark?: boolean }) {
@@ -16,13 +15,4 @@ export function DashboardLink({ tenantId, branchId, dark }: { tenantId: string; 
   );
 }
 
-/** Hand the device to the next person: signs out, back to the PIN screen on a registered device. */
-export function SwitchUser({ dark }: { dark?: boolean }) {
-  return (
-    <form action={signOut}>
-      <Button type="submit" size="sm" variant="ghost" className={dark ? "text-stone-200! hover:bg-stone-800!" : undefined}>
-        <Icon name="users" size={16} />สลับผู้ใช้
-      </Button>
-    </form>
-  );
-}
+export { SwitchUser } from "./switch-user";

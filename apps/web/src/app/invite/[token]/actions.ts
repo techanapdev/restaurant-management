@@ -11,6 +11,8 @@ const Form = z.object({
   email: z.email().max(200),
   password: z.string().min(1, "กรอกรหัสผ่าน").max(PASSWORD_MAX, `รหัสผ่านยาวได้ไม่เกิน ${PASSWORD_MAX} ตัว`),
   mode: z.enum(["signin", "signup"]),
+  /** Set on a partner-team invitation, which lives at its own address. */
+  team: z.literal("1").optional(),
 });
 
 /**
@@ -20,8 +22,8 @@ const Form = z.object({
 export async function authForInvite(_prev: string | null, form: FormData): Promise<string | null> {
   const parsed = Form.safeParse(Object.fromEntries(form));
   if (!parsed.success) return parsed.error.issues[0]?.message ?? "ข้อมูลไม่ถูกต้อง";
-  const { token, email, password, mode } = parsed.data;
-  const back = `/invite/${token}`;
+  const { token, email, password, mode, team } = parsed.data;
+  const back = team ? `/invite/partner/${token}` : `/invite/${token}`;
   const supabase = await createClient();
 
   if (mode === "signin") {

@@ -11,6 +11,7 @@ import { Badge, Button, ErrorNotice, Field, Panel, Stat, StatRow, Textarea, useC
 import { num, thb } from "@/lib/format";
 import { printText } from "@/lib/print";
 import { DayBillsPanel } from "@/modules/checkout/day-bills-panel";
+import { OfflineReviewPanel } from "@/modules/offline-cash/review-panel";
 import * as dayCloseApi from "./api-client";
 import { useCashCount } from "./hooks/use-cash-count";
 import { useDayClose } from "./hooks/use-day-close";
@@ -92,6 +93,8 @@ export function DayCloseScreen({ branchId, initial, bills }: {
   return (
     <div className="space-y-6">
       {error && <ErrorNotice message={error} onRetry={() => void reload()} />}
+
+      <OfflineReviewPanel branchId={branchId} canResolve={canClose} onChanged={() => void reload()} />
 
       <StatRow>
         <Stat label="รับเงินวันนี้" value={thb(totals.paymentsTotal)} hint={`${num(totals.billsCount)} บิลที่ชำระแล้ว`} />

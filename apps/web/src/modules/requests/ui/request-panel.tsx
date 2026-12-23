@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Button, ErrorNotice, Field, Panel, Select } from "@/components/ui";
+import { Badge, Button, ErrorNotice, Field, Panel, Select, useToast } from "@/components/ui";
 import { useActionRunner } from "@/hooks/use-action-runner";
 import { date, num, time } from "@/lib/format";
 import * as requestsApi from "../api-client";
@@ -11,9 +11,16 @@ import type { RequestDetail } from "../schema";
 /** Everything they told us, who is on it, and where it stands. */
 export function RequestPanel({ request: r }: { request: RequestDetail }) {
   const router = useRouter();
+  const toast = useToast();
   const [error, setError] = useState<string | null>(null);
   const refresh = useCallback(() => router.refresh(), [router]);
   const { busy, run } = useActionRunner(setError, refresh);
+  // A new landing-page request: accepting it also prepares the shop.
+  const drafts = !r.fromShop && r.status === "new";
+  const take = () => run(async () => {
+    await requestsApi.takeRequest(r.id);
+    if (drafts) toast.success("รับเรื่องแล้ว ร่างร้านส่งให้ทีมเซตอัปแล้ว");
+  });
   const link = "font-medium text-brand-800 underline underline-offset-2";
   const facts: Array<[string, React.ReactNode]> = [
     ["ผู้ติดต่อ", r.contactName],
@@ -43,7 +50,7 @@ export function RequestPanel({ request: r }: { request: RequestDetail }) {
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => void run(() => requestsApi.setRequestStatus(r.id, e.target.value as RequestStatus))} />
         </Field>
         <p className="flex min-h-11 items-center text-sm text-stone-600">ผู้รับเรื่อง: {r.assignee ? `${r.assignee}${r.mine ? " (คุณ)" : ""}` : "ยังไม่มี"}</p>
-        {!r.mine && <Button variant="secondary" className="h-11" loading={busy} onClick={() => void run(() => requestsApi.takeRequest(r.id))}>รับเรื่องนี้</Button>}
+        {!r.mine && <Button variant="secondary" className="h-11" loading={busy} onClick={() => void take()}>{drafts ? "รับเรื่องและเตรียมร้าน" : "รับเรื่องนี้"}</Button>}
       </div>
     </Panel>
   );

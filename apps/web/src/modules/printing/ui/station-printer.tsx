@@ -14,11 +14,13 @@ const OUTPUTS: Array<{ value: Output; label: string }> = [
 ];
 
 /** Where one kitchen station's tickets go, and its printer. */
-export function StationPrinter({ station, busy, onSave, onTest }: {
+export function StationPrinter({ station, busy, onSave, onTest, children }: {
   station: Station;
   busy: boolean;
   onSave: (body: StationPrinterBody) => void;
   onTest: () => void;
+  /** More settings for this printer, shown under its address. */
+  children?: React.ReactNode;
 }) {
   // Picking a printer output before there is an address only opens the form; saving it saves both.
   const [output, setOutput] = useState<Output>(station.output);
@@ -34,10 +36,13 @@ export function StationPrinter({ station, busy, onSave, onTest }: {
           }} />
       </div>
       {output !== "screen" && (
-        <PrinterForm key={JSON.stringify(station.printer)} initial={station.printer} busy={busy}
-          onSave={(p) => save(output, p)}>
-          {station.printer && <Button variant="secondary" disabled={busy} onClick={onTest}>พิมพ์ทดสอบ</Button>}
-        </PrinterForm>
+        <>
+          <PrinterForm key={JSON.stringify(station.printer)} initial={station.printer} busy={busy}
+            onSave={(p) => save(output, p)}>
+            {station.printer && <Button variant="secondary" disabled={busy} onClick={onTest}>พิมพ์ทดสอบ</Button>}
+          </PrinterForm>
+          {children}
+        </>
       )}
     </div>
   );

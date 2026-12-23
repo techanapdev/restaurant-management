@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { draftFrom, planFor, slugFrom } from './index';
+import { fillDraft, planFor, slugFrom } from './index';
 
 const plans = [{ key: 'chain', branch_quota: 20 }, { key: 'starter', branch_quota: 1 }, { key: 'growth', branch_quota: 3 }];
 
@@ -18,7 +18,10 @@ describe('planFor', () => {
   });
 });
 
-it('carries over what the customer typed', () => {
-  expect(draftFrom({ shopName: 'Nang Nuan', email: null, planKey: null, branchCount: 3 }, plans))
-    .toEqual({ name: 'Nang Nuan', slug: 'nang-nuan', planKey: 'growth', ownerEmail: '' });
+describe('fillDraft', () => {
+  const draft = { name: 'Nang Nuan', slug: null, planKey: null, branchCount: 3, ownerEmail: null };
+  it('suggests the link name and plan from what the customer typed', () =>
+    expect(fillDraft(draft, plans)).toEqual({ ...draft, slug: 'nang-nuan', planKey: 'growth' }));
+  it('keeps what the team has saved', () =>
+    expect(fillDraft({ ...draft, slug: 'nn-bkk', planKey: 'chain' }, plans)).toMatchObject({ slug: 'nn-bkk', planKey: 'chain' }));
 });

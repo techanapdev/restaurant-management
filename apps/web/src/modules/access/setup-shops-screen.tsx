@@ -1,27 +1,31 @@
 "use client";
-import Link from "next/link";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, EmptyState, Panel } from "@/components/ui";
-import { date } from "@/lib/format";
+import { EmptyState, Panel, useToast } from "@/components/ui";
 import * as accessApi from "./api-client";
-import type { SetupShop, ShopTemplate } from "./schema";
-import { invitationPath } from "./invitation-path";
-import { CopyLink } from "./ui/copy-link";
+import type { SetupShop, ShopDraft, ShopTemplate } from "./schema";
+import { AskAccessDialog } from "./ui/ask-access-dialog";
 import { CreateShopForm } from "./ui/create-shop-form";
-
-const INVITE_TH = { open: "รอเจ้าของตอบรับ", accepted: "เจ้าของรับแล้ว", expired: "คำเชิญหมดอายุ" } as const;
+import { ReissueDialog } from "./ui/reissue-dialog";
+import { ShopDraftList } from "./ui/shop-draft-list";
+import { SetupShopRow } from "./ui/setup-shop-row";
 
 /** The setup team's shops: create one, send the owner the link, then set it up once allowed. */
-export function SetupShopsScreen({ shops, templates, plans, sellAs }: {
+export function SetupShopsScreen({ shops, drafts, templates, plans, sellAs }: {
   shops: SetupShop[];
+  drafts: ShopDraft[];
   templates: ShopTemplate[];
   plans: Array<{ key: string; name: string }>;
   sellAs: Array<{ id: string | null; name: string }>;
 }) {
   const router = useRouter();
+  const toast = useToast();
+  const [open, setOpen] = useState<{ kind: "reissue" | "ask"; shop: SetupShop } | null>(null);
+  const close = () => setOpen(null);
   const typeName = (t: string) => templates.find((x) => x.businessType === t)?.name ?? t;
   return (
     <div className="space-y-6">
+      {drafts.length > 0 && <ShopDraftList drafts={drafts} templates={templates} plans={plans} sellAs={sellAs} />}
       <Panel title="สร้างร้านใหม่">
         <p className="mb-3 text-sm text-stone-600">
           ระบบสร้างร้าน สาขาแรก และลิงก์เชิญเจ้าของ ส่งลิงก์ให้เจ้าของทาง LINE หรืออีเมล เมื่อเจ้าของรับคำเชิญและกดยินยอม
@@ -33,31 +37,31 @@ export function SetupShopsScreen({ shops, templates, plans, sellAs }: {
           return created;
         }} />
       </Panel>
-      <Panel title="ร้านที่ฉันเซตอัป">
-        {shops.length === 0 ? <EmptyState title="ยังไม่มีร้าน" /> : (
+      <Panel title="ร้านที่ดูแล">
+        {shops.length === 0 ? <EmptyState icon="store" title="ยังไม่มีร้าน">ร้านที่สร้างจะขึ้นที่นี่ พร้อมลิงก์เชิญเจ้าของ</EmptyState> : (
           <ul className="divide-y divide-stone-100">
             {shops.map((s) => (
-              <li key={s.tenantId} className="flex flex-wrap items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
-                  <div className="font-medium">{s.tenantName}</div>
-                  <div className="text-sm text-stone-500">{typeName(s.businessType)} · เจ้าของ {s.ownerEmail}</div>
-                </div>
-                <Badge tone={s.invitationStatus === "accepted" ? "success" : s.invitationStatus === "open" ? "warn" : "danger"}>
-                  {INVITE_TH[s.invitationStatus]}
-                </Badge>
-                {s.invitationToken && s.invitationStatus === "open" && <CopyLink path={invitationPath(s.invitationToken)} />}
-                {s.accessUntil ? (
-                  <Link href={`/t/${s.tenantId}`} className="text-sm font-medium text-brand-800 hover:underline">
-                    ตั้งค่าร้าน (ถึง {date(s.accessUntil)})
-                  </Link>
-                ) : s.invitationStatus === "accepted" && (
-                  <span className="text-sm text-stone-500">ยังไม่มีสิทธิ์ ขอให้เจ้าของให้สิทธิ์</span>
-                )}
-              </li>
+              <SetupShopRow key={s.tenantId} shop={s} typeName={typeName(s.businessType)}
+                onReissue={() => setOpen({ kind: "reissue", shop: s })} onAsk={() => setOpen({ kind: "ask", shop: s })} />
             ))}
           </ul>
         )}
       </Panel>
+      {open?.kind === "reissue" && (
+        <ReissueDialog shop={open.shop} onClose={close} onReissue={async (email) => {
+          const made = await accessApi.reissueOwnerInvitation(open.shop.tenantId, email);
+          router.refresh();
+          return made;
+        }} />
+      )}
+      {open?.kind === "ask" && (
+        <AskAccessDialog shop={open.shop} onClose={close} onAsk={async (body) => {
+          await accessApi.askSupportAccess(open.shop.tenantId, body);
+          toast.success("ส่งคำขอแล้ว รอเจ้าของร้านตอบ");
+          close();
+          router.refresh();
+        }} />
+      )}
     </div>
   );
 }

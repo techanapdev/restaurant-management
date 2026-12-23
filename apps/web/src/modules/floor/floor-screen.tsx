@@ -20,6 +20,7 @@ import { ReservationsDialog } from "@/modules/reservations/ui/reservations-dialo
 import { SeatDialog } from "./ui/seat-dialog";
 import { SessionPanel } from "./ui/session-panel";
 import { SplitDialog } from "./ui/split-dialog";
+import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
 
 const HINTS: Record<Exclude<FloorMode["kind"], "idle">, string> = {
   seat: "เลือกโต๊ะว่างที่จะนั่งด้วยกัน แล้วกด “เปิดโต๊ะ”",
@@ -133,6 +134,7 @@ export function FloorScreen({ tenantId, branchId, canEditLayout, seesDashboard }
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <LiveBadge state={live} />
+            <OfflineCashStatus />
             <Button variant="secondary" size="sm" onClick={() => setBookings(true)}>
               การจอง{waiting > 0 && <span className="rounded-md bg-sky-100 px-1.5 text-xs font-semibold text-sky-800">{waiting}</span>}
             </Button>

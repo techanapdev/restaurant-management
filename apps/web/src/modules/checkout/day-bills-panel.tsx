@@ -9,6 +9,7 @@ import { bkkDate } from "@/modules/reservations/constants";
 import * as checkoutApi from "./api-client";
 import { PAYMENT_LABELS } from "./payment-methods";
 import type { DayBill } from "./schema";
+import { CreditNotesDialog } from "./credit-notes-dialog";
 import { VoidBillDialog } from "./ui/void-bill-dialog";
 
 const FIRST = 20;
@@ -28,6 +29,7 @@ export function DayBillsPanel({ tenantId, branchId, canVoid, onVoided }: {
     channel: `day-bills:${branchId}`, tables: ["bills"], filter: `branch_id=eq.${branchId}`,
   }, 60_000);
   const [voiding, setVoiding] = useState<DayBill | null>(null);
+  const [crediting, setCrediting] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const { busy, run } = useActionRunner(setFailure, reload);
@@ -57,12 +59,16 @@ export function DayBillsPanel({ tenantId, branchId, canVoid, onVoided }: {
                   </div>
                   {b.status === "voided" && <Badge tone="danger">ยกเลิกแล้ว</Badge>}
                   {b.taxInvoice && <Badge tone="info">มีใบกำกับภาษี</Badge>}
+                  {b.credited > 0 && <span className="text-sm text-stone-600">ลดหนี้แล้ว {thb(b.credited)}</span>}
                   <span className={b.status === "voided" ? "tabular-nums text-stone-400 line-through" : "font-medium tabular-nums"}>{thb(b.total)}</span>
                   {b.status === "paid" && (
                     <span className="flex gap-2">
                       {b.sessionId && <LinkButton size="sm" href={`/t/${tenantId}/b/${branchId}/checkout/${b.sessionId}`}>ดูบิล</LinkButton>}
                       {canVoid && !date && !b.taxInvoice && (
                         <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setFailure(null); setVoiding(b); }}>ยกเลิกบิล</Button>
+                      )}
+                      {b.taxInvoice && (canVoid || b.credited > 0) && (
+                        <Button size="sm" variant="ghost" onClick={() => setCrediting(b.id)}>{canVoid && b.credited < b.total ? "ออกใบลดหนี้" : "ใบลดหนี้"}</Button>
                       )}
                     </span>
                   )}
@@ -74,6 +80,10 @@ export function DayBillsPanel({ tenantId, branchId, canVoid, onVoided }: {
             )}
           </>
         )}
+      {crediting && (
+        <CreditNotesDialog key={crediting} billId={crediting} canIssue={canVoid} onClose={() => setCrediting(null)}
+          onIssued={() => { reload(); onVoided(); }} />
+      )}
       {voiding && (
         <VoidBillDialog key={voiding.id} total={voiding.total} cashOnly={voiding.methods.every((m) => m === "cash")}
           busy={busy} error={failure} onClose={() => !busy && setVoiding(null)}

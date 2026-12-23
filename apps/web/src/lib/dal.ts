@@ -42,6 +42,13 @@ export async function requireSetupTeam() {
   return access;
 }
 
+/** 404 for anyone but platform admins. */
+export async function requirePlatformAdmin() {
+  const access = await getAccess();
+  if (access.platformRole !== "admin") notFound();
+  return access;
+}
+
 /** 404 unless the user answers requests: platform admins, and partner members for their own shops. */
 export async function requireRequestHandler() {
   const access = await getAccess();

@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useMemo } from "react";
+import { useLiveQuery } from "@/hooks/use-live-query";
 import { fetchMenu, fetchPosConfig } from "../api-client";
 import { offlineCache } from "../lib/device";
 import type { PosConfig, PosMenu } from "../schema";
@@ -13,27 +14,31 @@ interface PosData {
   reload: () => void;
 }
 
-/** Menu + branch config: live when online, last good copy when not. */
+const POLL_MS = 60_000;
+
+/**
+ * Menu + branch config: live when online, last good copy when not. Reloads when a dish at the
+ * branch sells out or comes back (Realtime), and every minute in case that was missed.
+ */
 export function usePosData(branchId: string): PosData {
-  const [state, setState] = useState<Omit<PosData, "reload">>({ config: null, menu: null, source: "loading" });
-  const [attempt, setAttempt] = useState(0);
+  const key = `branch:${branchId}`;
+  const { data, error, reload } = useLiveQuery(
+    key,
+    async (signal) => {
+      const [config, menu] = await Promise.all([fetchPosConfig(branchId, signal), fetchMenu(branchId, signal)]);
+      offlineCache.write(key, { config, menu });
+      return { config, menu };
+    },
+    { channel: `pos-menu:${branchId}`, tables: ["menu_item_branch_overrides"], filter: `branch_id=eq.${branchId}` },
+    POLL_MS,
+  );
+  const failed = error !== null;
+  const cached = useMemo(
+    () => (failed && !data ? offlineCache.read<{ config: PosConfig; menu: PosMenu }>(key) : null),
+    [failed, data, key],
+  );
 
-  useEffect(() => {
-    const ctrl = new AbortController();
-    const key = `branch:${branchId}`;
-    Promise.all([fetchPosConfig(branchId, ctrl.signal), fetchMenu(branchId, ctrl.signal)])
-      .then(([config, menu]) => {
-        offlineCache.write(key, { config, menu });
-        setState({ config, menu, source: "live" });
-      })
-      .catch(() => {
-        if (ctrl.signal.aborted) return;
-        const cached = offlineCache.read<{ config: PosConfig; menu: PosMenu }>(key);
-        setState(cached ? { ...cached, source: "cache" } : { config: null, menu: null, source: "unavailable" });
-      });
-    return () => ctrl.abort();
-  }, [branchId, attempt]);
-
-  const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  return { ...state, reload };
+  if (data) return { ...data, source: failed ? "cache" : "live", reload };
+  if (cached) return { ...cached, source: "cache", reload };
+  return { config: null, menu: null, source: failed ? "unavailable" : "loading", reload };
 }

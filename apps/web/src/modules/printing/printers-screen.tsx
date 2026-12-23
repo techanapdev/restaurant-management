@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Button, ErrorNotice, Panel, useConfirm, useToast } from "@/components/ui";
 import * as printingApi from "./api-client";
 import type { BranchPrinting } from "./schema";
+import { BackupSelect, printerChoices } from "./ui/backup-select";
 import { BridgeSetup } from "./ui/bridge-setup";
 import { JobList } from "./ui/job-list";
 import { PrinterForm } from "./ui/printer-form";
@@ -43,6 +44,9 @@ export function PrintersScreen({ branchId, initial }: { branchId: string; initia
       setBusy(false);
     }
   }
+  const choices = printerChoices(data);
+  const setBackup = (printer: string, backup: string | null) =>
+    void run(() => printingApi.setPrinterBackup(branchId, { printer, backup }), "บันทึกเครื่องสำรองแล้ว");
   const test = (stationId: string | null) => void run(() => printingApi.printTest(branchId, stationId), "ส่งหน้าทดสอบแล้ว");
 
   return (
@@ -67,7 +71,12 @@ export function PrintersScreen({ branchId, initial }: { branchId: string; initia
           {data.stations.map((s) => (
             <StationPrinter key={s.id} station={s} busy={busy}
               onSave={(body) => void run(() => printingApi.setStationPrinter(s.id, body), "บันทึกแล้ว")}
-              onTest={() => test(s.id)} />
+              onTest={() => test(s.id)}>
+              {s.printer && (
+                <BackupSelect kind="kitchen" own={s.id} printer={s.printer} value={s.backup} choices={choices} busy={busy}
+                  onChange={(backup) => setBackup(s.id, backup)} />
+              )}
+            </StationPrinter>
           ))}
         </div>
       </Panel>
@@ -88,10 +97,23 @@ export function PrintersScreen({ branchId, initial }: { branchId: string; initia
             </>
           )}
         </PrinterForm>
+        {data.receiptPrinter && (
+          <BackupSelect kind="receipt" own="receipt" printer={data.receiptPrinter} value={data.receiptBackup} choices={choices} busy={busy}
+            onChange={(backup) => setBackup("receipt", backup)} />
+        )}
       </Panel>
 
       <Panel title="งานพิมพ์ล่าสุด" className="lg:col-span-2">
-        <JobList jobs={data.jobs} />
+        <JobList jobs={data.jobs} busy={busy} now={now}
+          onReprint={async (j) => {
+            const again = j.status === "done";
+            if (again && !(await confirm({
+              title: "พิมพ์ใบนี้อีกใบ?",
+              description: "ใบนี้พิมพ์ออกแล้ว ถ้าเป็นใบครัวจะมีคำว่า “อาจซ้ำ” บนหัวใบ",
+              confirmLabel: "พิมพ์อีกใบ",
+            }))) return;
+            void run(() => printingApi.reprintJob(j.id, again), "ส่งพิมพ์ใหม่แล้ว");
+          }} />
       </Panel>
     </div>
   );

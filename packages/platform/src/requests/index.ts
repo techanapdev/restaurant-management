@@ -1,11 +1,3 @@
-/** What the "open a shop" form starts with when it comes from a request. */
-export interface ShopDraft {
-  name: string;
-  slug: string;
-  planKey?: string;
-  ownerEmail: string;
-}
-
 /** "Baan Suan Café" → "baan-suan-cafe"; empty when the name has too few Latin letters to use (most Thai names). */
 export function slugFrom(name: string): string {
   const s = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
@@ -19,7 +11,8 @@ export function planFor(asked: string | null, branches: number | null, plans: Re
   return (bySize.find((p) => p.branch_quota >= (branches ?? 1)) ?? bySize.at(-1))?.key;
 }
 
-export const draftFrom = (
-  r: { shopName: string; email: string | null; planKey: string | null; branchCount: number | null },
+/** A draft as the form shows it: the link name and plan are suggested until someone on the team has chosen them. */
+export const fillDraft = <T extends { name: string; slug: string | null; planKey: string | null; branchCount: number | null }>(
+  d: T,
   plans: ReadonlyArray<{ key: string; branch_quota: number }>,
-): ShopDraft => ({ name: r.shopName.slice(0, 80), slug: slugFrom(r.shopName), planKey: planFor(r.planKey, r.branchCount, plans), ownerEmail: r.email ?? "" });
+) => ({ ...d, slug: d.slug ?? slugFrom(d.name), planKey: planFor(d.planKey, d.branchCount, plans) });

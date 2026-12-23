@@ -56,6 +56,10 @@ describe('formatZReport', () => {
     expect(text).toContain('150.00');
     expect(text).toMatch(/ขาด\s+-10\.00/);
   });
+  it('shows credit note refunds only when there were any', () => {
+    expect(formatZReport(z)).not.toContain('ใบลดหนี้');
+    expect(formatZReport({ ...z, creditNotes: { count: 2, total: baht(80) } }, 32)).toMatch(/ใบลดหนี้ 2 ใบ \(หักแล้ว\)\s+-80\.00/);
+  });
   it('leaves out the cash part when no drawer was used', () => {
     expect(formatZReport({ ...z, cash: null })).not.toContain('นับได้');
   });

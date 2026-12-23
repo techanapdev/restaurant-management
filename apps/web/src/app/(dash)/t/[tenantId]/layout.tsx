@@ -29,8 +29,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
     perms.some((p) => can(scopes, p, { tenantId }));
   const transfers = canAnywhere(["staff.read", "staff.loan", "staff.transfer.request", "staff.transfer.approve"]);
 
-  // The customer pages belong to a branch: from the brand menu, start with the first.
-  const preview = tenant.branches.find((b) => can(scopes, "branch.settings", { tenantId, branchId: b.id }));
+  const preview = tenant.branches.some((b) => can(scopes, "branch.settings", { tenantId, branchId: b.id }));
 
   const data: SectionNavData = {
     brand: tenant.brandWide
@@ -51,7 +50,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
               ...(can(scopes, "promo.manage", { tenantId }) ? [{ href: `${base}/promotions`, label: "โปรโมชัน" }] : []),
               { href: `${base}/discounts`, label: "ส่วนลดและแต้ม" },
               ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/line`, label: "เชื่อม LINE" }] : []),
-              ...(preview ? [{ href: `${base}/b/${preview.id}/customer-view`, label: "มุมมองลูกค้า" }] : []),
+              ...(preview ? [{ href: `${base}/customer-view`, label: "มุมมองลูกค้า" }] : []),
             ],
           },
           {
@@ -61,6 +60,8 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
               ...(can(scopes, "staff.manage", { tenantId }) ? [{ href: `${base}/staff`, label: "พนักงาน" }] : []),
               ...(transfers ? [{ href: `${base}/staff-transfers`, label: "ย้าย / ยืมตัวพนักงาน" }] : []),
               { href: `${base}/payout`, label: "บัญชีรับเงิน" },
+              ...(can(scopes, "tenant.update", { tenantId }) || can(scopes, "settings.manage", { tenantId }) ? [{ href: `${base}/tax`, label: "ข้อมูลภาษี" }] : []),
+              ...(can(scopes, "audit.read", { tenantId }) ? [{ href: `${base}/history`, label: "ประวัติการแก้ไข" }] : []),
               ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/plan`, label: paysUs ? "แพ็กเกจ" : "ติดต่อพาร์ตเนอร์" }] : []),
               ...(can(scopes, "support.grant", { tenantId }) ? [{ href: `${base}/support`, label: "ทีมเซตอัป" }] : []),
             ],
@@ -79,6 +80,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
             tabs: [
               ...(can(scopes, "report.read", scope) ? [{ href: at, label: "ภาพรวมสาขา", exact: true }] : []),
               ...(can(scopes, "dayclose.perform", scope) || can(scopes, "report.read", scope) ? [{ href: `${at}/day-close`, label: "ปิดรอบ" }] : []),
+              ...(can(scopes, "menu.override", scope) ? [{ href: `${at}/sold-out`, label: "ของหมด" }] : []),
               ...(settings ? [{ href: `${at}/reservations`, label: "การจองโต๊ะ" }, { href: `${at}/customer-view`, label: "มุมมองลูกค้า" }] : []),
             ],
           },

@@ -1,11 +1,12 @@
 "use client";
 import { useTransition } from "react";
-import { signOut } from "@/app/login/actions";
+import { useSafeSignOut } from "@/hooks/use-safe-sign-out";
 import { Avatar, DropdownMenu, Icon } from "./ui";
 
 /** Avatar button with profile, notifications and sign-out. */
 export function AccountMenu({ name, email, avatarUrl }: { name: string; email: string; avatarUrl: string | null }) {
   const [pending, start] = useTransition();
+  const signOut = useSafeSignOut();
   return (
     <DropdownMenu
       label="บัญชีของฉัน"

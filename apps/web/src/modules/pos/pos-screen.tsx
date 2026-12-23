@@ -1,18 +1,23 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { cartToSyncOrder, orderRef, priceFor, type ChosenModifier, type OrderChannel } from "@rm/restaurant";
+import { cartToSyncOrder, orderRef, priceFor, soldOutInCart, type ChosenModifier, type OrderChannel } from "@rm/restaurant";
 import { DashboardLink, SwitchUser } from "@/components/dashboard-link";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
-import { menuItemPrices } from "./lib/menu-prices";
+import { menuItemPrices, withSoldOut } from "./lib/menu-prices";
 import { ErrorNotice, Icon, LinkButton, Skeleton, Switch, useToast } from "@/components/ui";
 import { useServiceWorker } from "@/hooks/use-service-worker";
+import { SoldOutButton } from "@/modules/sold-out/sold-out-button";
+import { PrintAlerts } from "@/modules/printing/print-alerts";
 import { useCart } from "./hooks/use-cart";
 import { useKitchenPrinting } from "./hooks/use-kitchen-printing";
 import { useOrderQueue } from "./hooks/use-order-queue";
 import { usePosData } from "./hooks/use-pos-data";
 import { deviceId } from "./lib/device";
+import { RejectedOrders } from "./rejected-orders";
+import { openOfflineCash } from "@/modules/offline-cash/lib/paths";
+import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
 import { CartPanel } from "./ui/cart-panel";
 import { CategoryTabs } from "./ui/category-tabs";
 import { MenuGrid } from "./ui/menu-grid";
@@ -41,13 +46,15 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
   const { cart, dispatch, totals } = useCart(config?.billing ?? DEFAULT_BILLING);
   const printing = useKitchenPrinting(config?.ticketsByBridge ? [] : (config?.stations ?? []));
   const [category, setCategory] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [picking, setPicking] = useState<MenuItem | null>(null);
   const modifierGroups = useMemo(() => toModifierGroups(menu?.modifierGroups ?? []), [menu]);
   const toast = useToast();
 
+  const soldOut = useMemo(() => new Set((menu?.soldOutItems ?? []).map((i) => i.menuItemId)), [menu]);
   const items = useMemo(
-    () => (menu?.items ?? []).filter((i) => category === null || i.categoryId === category),
+    () => (menu ? withSoldOut(menu) : []).filter((i) => category === null || i.categoryId === category),
     [menu, category],
   );
 
@@ -83,6 +90,12 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
   /** Save the order on this device (it uploads in the background); with `payNow`, upload it and open checkout. */
   async function submit(payNow = false) {
     if (!config) return;
+    // Offline this list may be old: the order is kept, and the server has the last word.
+    const gone = source === "live" ? soldOutInCart(cart, soldOut) : [];
+    if (gone.length > 0) {
+      toast.error(`${gone.join(", ")} หมดแล้ว`, "เอาออกจากตะกร้าก่อนส่ง");
+      return;
+    }
     setSubmitting(true);
     try {
       let order: ReturnType<typeof cartToSyncOrder>;
@@ -110,6 +123,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
         // Counter orders get a counter party on the server, with the order's id.
         const upload = await queue.uploadNow(order.order.id);
         if (upload === "synced") router.push(`/t/${tenantId}/b/${branchId}/checkout/${order.order.id}?bill=1`);
+        else if (upload === "queued" && !navigator.onLine) openOfflineCash({ tenantId, branchId }, order.order.id);
         else if (upload === "queued") toast.info("ออฟไลน์ ยังส่งออร์เดอร์ไม่ได้", "ระบบจะส่งให้เมื่อกลับมาออนไลน์ เก็บเงินได้ที่ผังโต๊ะ");
         else toast.error("เซิร์ฟเวอร์ไม่รับออร์เดอร์นี้", "ตรวจสอบที่สถานะการส่ง");
       }
@@ -141,22 +155,27 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
               rejected={queue.rejected}
               syncing={queue.syncing}
               needsLogin={queue.needsLogin}
+              onReview={() => setReviewing(true)}
               menuSource={source}
             />
+            <SoldOutButton branchId={branchId} onChanged={reload} />
+            <OfflineCashStatus sessionId={table?.sessionId} />
             {printing.hasPrinters && (
               <Switch label="พิมพ์ใบครัว" checked={printing.enabled} onChange={printing.setEnabled} />
             )}
             <SwitchUser />
           </div>
         </header>
+        <PrintAlerts branchId={branchId} />
         <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />
         <div className="@container min-h-0 flex-1 overflow-y-auto">
-          <MenuGrid items={items} onAdd={add} channel={table ? "dine_in" : cart.channel} />
+          <MenuGrid items={items} soldOut={soldOut} onAdd={add} channel={table ? "dine_in" : cart.channel} />
         </div>
       </section>
       <CartPanel
         cart={cart}
         totals={totals}
+        soldOut={soldOut}
         vatMode={config.billing.vatMode}
         tableLabel={table?.label ?? null}
         submitting={submitting}
@@ -165,6 +184,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
         onSubmit={() => void submit()}
         onSubmitAndPay={() => void submit(true)}
       />
+      <RejectedOrders branchId={branchId} queue={queue} soldOut={soldOut} open={reviewing} onClose={() => setReviewing(false)} />
       {picking && (
         <ModifierDialog key={picking.menuItemId} open itemName={picking.name} basePrice={priceFor(menuItemPrices(picking), table ? "dine_in" : cart.channel)}
           groups={groupsFor(picking.modifierGroupIds, modifierGroups)}

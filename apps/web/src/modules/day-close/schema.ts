@@ -70,6 +70,9 @@ export interface DayTotals {
   discountsTotal: number;
   voidsCount: number;
   voidsTotal: number;
+  /** Refunds by credit note issued that day; already taken off `byMethod` and `paymentsTotal`. */
+  creditNotesCount: number;
+  creditNotesTotal: number;
 }
 
 export interface OpenDrawer {
@@ -119,6 +122,9 @@ export interface DayClose {
   discountsTotal: number;
   voidsCount: number;
   voidsTotal: number;
+  /** Refunds by credit note issued that day; already taken off `byMethod` and `paymentsTotal`. */
+  creditNotesCount: number;
+  creditNotesTotal: number;
   cashExpected: number | null;
   cashCounted: number | null;
   cashDifference: number | null;

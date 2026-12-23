@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
 import { acceptedPaymentMethods } from "../payment-methods";
-import type { Checkout, DayBill, DiscountBody, MoveBody, PaymentBody, PaymentResult, ScanResult, TaxInvoice, TaxInvoiceBody, VoidBody } from "../schema";
+import type { Checkout, CreditNote, CreditNoteBody, CreditNotes, DayBill, DiscountBody, MoveBody, PaymentBody, PaymentResult, ScanResult, TaxInvoice, TaxInvoiceBody, VoidBody } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -29,7 +29,7 @@ async function discountsAndMembers(db: Db, sessionId: string, branchId: string) 
       .eq("enabled", true).maybeSingle(),
     db.from("referral_programs").select("enabled").eq("tenant_id", branch.tenant_id).eq("enabled", true).maybeSingle(),
     db.from("session_promo_codes").select("code").eq("session_id", sessionId).maybeSingle(),
-    db.from("tenants").select("line_login_channel_id").eq("id", branch.tenant_id).maybeSingle(),
+    db.from("tenants").select("line_login_channel_id, vat_registered").eq("id", branch.tenant_id).maybeSingle(),
   ]);
   const byBill = new Map((unwrap(bills) ?? []).map((b) => [b.id, {
     presetId: b.discount_preset_id,
@@ -53,6 +53,7 @@ async function discountsAndMembers(db: Db, sessionId: string, branchId: string) 
       paymentMethods: acceptedPaymentMethods(branch.settings),
       referrals: Boolean(unwrap(referral)),
       memberQr: Boolean(unwrap(brand)?.line_login_channel_id),
+      vatRegistered: Boolean(unwrap(brand)?.vat_registered),
       customerCode: unwrap(entered)?.code ?? null,
     },
   };
@@ -69,17 +70,20 @@ export async function getCheckout(db: Db, sessionId: string): Promise<Checkout> 
     db.rpc("session_checkout", { p_session: sessionId }),
     db.from("table_sessions").select("leftover_grams, buffet_packages(rules)").eq("id", sessionId).maybeSingle(),
   ]);
-  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty" | "paymentMethods" | "referrals" | "memberQr" | "customerCode">;
+  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty" | "paymentMethods" | "referrals" | "memberQr" | "customerCode" | "taxInfoIncomplete" | "offlineCash">;
   const data = unwrap(res) as unknown as (Omit<Core, "bills"> & { bills: Array<Omit<Checkout["bills"][number], BillExtras>> }) | null;
   if (!data) throw ApiError.notFound("ไม่พบโต๊ะ");
-  const extras = await discountsAndMembers(db, sessionId, data.session.branchId);
+  const { byBill, shop: { vatRegistered, ...shop } } = await discountsAndMembers(db, sessionId, data.session.branchId);
   const receiptPrinter = unwrap(await db.rpc("branch_receipt_printer", { p_branch: data.session.branchId })) as Checkout["receiptPrinter"];
+  const offlineCash = unwrap(await db.rpc("session_offline_cash", { p_session: sessionId })) as Checkout["offlineCash"];
   const fee = Number((party.data?.buffet_packages?.rules as { leftover_fee_per_100g?: number } | null)?.leftover_fee_per_100g ?? 0);
   return {
     ...data,
-    ...extras.shop,
-    bills: data.bills.map((b) => ({ ...b, ...(extras.byBill.get(b.id) ?? NO_EXTRAS) })),
+    ...shop,
+    taxInfoIncomplete: vatRegistered && !data.taxInvoices,
+    bills: data.bills.map((b) => ({ ...b, ...(byBill.get(b.id) ?? NO_EXTRAS) })),
     receiptPrinter,
+    offlineCash,
     leftover: fee > 0 ? { feePer100g: fee, grams: party.data?.leftover_grams ?? 0 } : null };
 }
 
@@ -143,7 +147,7 @@ export async function voidBill(db: Db, billId: string, body: VoidBody) {
 
 export async function dayBills(db: Db, branchId: string, date?: string): Promise<DayBill[]> {
   const list = unwrap(await db.rpc("branch_day_bills", { p_branch: branchId, p_date: date })) as unknown as DayBill[];
-  return list.map((b) => ({ ...b, total: Number(b.total) }));
+  return list.map((b) => ({ ...b, total: Number(b.total), credited: Number(b.credited) }));
 }
 
 /** Issue (or, if it exists, return) the bill's full tax invoice. */
@@ -156,6 +160,28 @@ export async function getTaxInvoice(db: Db, billId: string): Promise<TaxInvoice>
   const row = unwrap(await db.from("tax_invoices").select("*").eq("bill_id", billId).maybeSingle());
   if (!row) throw ApiError.notFound("บิลนี้ยังไม่มีใบกำกับภาษี");
   return row as unknown as TaxInvoice;
+}
+
+/** The bill's tax invoice in short and its credit notes (RLS: whoever sees the bill). */
+export async function getCreditNotes(db: Db, billId: string): Promise<CreditNotes> {
+  const [invoice, notes] = await Promise.all([
+    db.from("tax_invoices").select("number, issued_at, buyer, total, vat, branch_id").eq("bill_id", billId).maybeSingle(),
+    db.from("credit_notes").select("*").eq("bill_id", billId).order("issued_at").order("number"),
+  ]);
+  const inv = unwrap(invoice);
+  if (!inv) throw ApiError.notFound("บิลนี้ยังไม่มีใบกำกับภาษี");
+  return {
+    invoice: { number: inv.number, issuedAt: inv.issued_at, buyerName: (inv.buyer as { name?: string } | null)?.name ?? "", total: Number(inv.total), vat: Number(inv.vat) },
+    notes: (unwrap(notes) ?? []) as unknown as CreditNote[],
+    receiptPrinter: unwrap(await db.rpc("branch_receipt_printer", { p_branch: inv.branch_id })) as Checkout["receiptPrinter"],
+  };
+}
+
+/** Issue a credit note and record the refund (managers; the database checks who, how much and the day). */
+export async function issueCreditNote(db: Db, billId: string, body: CreditNoteBody): Promise<CreditNote> {
+  return unwrap(await db.rpc("issue_credit_note", {
+    p_id: body.id, p_bill: billId, p_amount: body.amount, p_reason: body.reason, p_refund_method: body.refundMethod,
+  })) as unknown as CreditNote;
 }
 
 /** A preset discount button (null takes it off). Cashiers: bill.settle. */

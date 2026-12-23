@@ -1,12 +1,14 @@
 import type { BillTotals, Cart, CartAction } from "@rm/restaurant";
 import { lineLabel, toBaht } from "@rm/restaurant";
-import { Button } from "@/components/ui";
+import { Badge, Button } from "@/components/ui";
 import { thb } from "@/lib/format";
 import { ChannelSwitch } from "./channel-switch";
 
 export interface CartPanelProps {
   cart: Cart;
   totals: BillTotals;
+  /** Menu items that sold out after they were added. */
+  soldOut: ReadonlySet<string>;
   vatMode: "none" | "inclusive" | "exclusive";
   /** Ordering for a seated table: channel is fixed to dine-in. */
   tableLabel: string | null;
@@ -18,7 +20,7 @@ export interface CartPanelProps {
   onSubmitAndPay: () => void;
 }
 
-export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, canPayNow, onAction, onSubmit, onSubmitAndPay }: CartPanelProps) {
+export function CartPanel({ cart, totals, soldOut, vatMode, tableLabel, submitting, canPayNow, onAction, onSubmit, onSubmitAndPay }: CartPanelProps) {
   const empty = cart.lines.length === 0;
   return (
     <aside aria-label="ตะกร้า" className="flex h-full max-h-[50dvh] flex-col gap-3 border-t border-stone-200 bg-white p-4 md:max-h-none md:border-l md:border-t-0">
@@ -35,7 +37,9 @@ export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, canPa
         {cart.lines.map((line) => (
           <li key={line.id} className="py-3">
             <div className="flex items-start justify-between gap-2">
-              <span className="font-medium leading-snug">{lineLabel(line)}</span>
+              <span className="font-medium leading-snug">
+                {lineLabel(line)}{soldOut.has(line.menuItemId) && <Badge tone="danger" className="ml-2">หมด</Badge>}
+              </span>
               <span className="font-medium tabular-nums">{thb(toBaht(line.unitPrice * line.qty))}</span>
             </div>
             <div className="mt-2 flex items-center gap-2">

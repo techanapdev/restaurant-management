@@ -17,13 +17,12 @@ export async function getQrMenu(db: Db, token: string): Promise<QrMenu> {
   return toMenu(unwrap(await db.rpc("qr_menu", { p_token: token })) as unknown as MenuRow);
 }
 
-type MenuRow = Omit<QrMenu, "items"> & { items: Array<QrMenu["items"][number] & { imagePath: string | null }> };
+type ItemRow = QrMenu["items"][number] & { imagePath: string | null };
+type MenuRow = Omit<QrMenu, "items" | "soldOutItems"> & { items: ItemRow[]; soldOutItems: ItemRow[] };
 function toMenu(menu: MenuRow): QrMenu {
   // Uploaded photos are stored as paths; customers get a link.
-  return {
-    ...menu,
-    items: menu.items.map(({ imagePath, ...i }) => ({ ...i, imageUrl: menuItemImage({ image_path: imagePath, image_url: i.imageUrl }) })),
-  };
+  const toItem = ({ imagePath, ...i }: ItemRow) => ({ ...i, imageUrl: menuItemImage({ image_path: imagePath, image_url: i.imageUrl }) });
+  return { ...menu, items: menu.items.map(toItem), soldOutItems: menu.soldOutItems.map(toItem) };
 }
 
 /** The same page for staff to look at, by table instead of by its secret token. */

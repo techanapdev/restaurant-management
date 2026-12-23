@@ -4,7 +4,9 @@ import { DashboardLink, SwitchUser } from "@/components/dashboard-link";
 import { ErrorNotice, LiveBadge } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
 import { fetchPosConfig } from "@/modules/pos/api-client";
+import { PrintAlerts } from "@/modules/printing/print-alerts";
 import type { PosStation } from "@/modules/pos/schema";
+import { SoldOutButton } from "@/modules/sold-out/sold-out-button";
 import { useKitchenItems } from "./hooks/use-kitchen-items";
 import { groupTickets } from "./lib/group-tickets";
 import { StationFilter } from "./ui/station-filter";
@@ -39,11 +41,13 @@ export function KitchenScreen({ tenantId, branchId, initialStation, seesDashboar
           {seesDashboard && <DashboardLink tenantId={tenantId} branchId={branchId} dark />}
           <StationFilter stations={stations} selected={station} onSelect={setStation} />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <SoldOutButton branchId={branchId} dark />
           <LiveBadge state={live} />
           {!seesDashboard && <SwitchUser dark />}
         </div>
       </header>
+      <PrintAlerts branchId={branchId} className="mb-4" />
       {error && <div className="mb-4"><ErrorNotice message={error} onRetry={reload} /></div>}
       {items === null ? (
         <p className="text-stone-400">กำลังโหลด…</p>

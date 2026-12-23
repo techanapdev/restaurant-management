@@ -12,6 +12,7 @@ import { placeLabel, printReceipt, printTaxInvoice } from "./lib/receipt";
 import { LeftoverStrip } from "./ui/leftover-strip";
 import { BillCard } from "./ui/bill-card";
 import { BillDiscounts } from "./ui/bill-discounts";
+import { PrintAlerts } from "@/modules/printing/print-alerts";
 import { lookupMember } from "@/modules/members/api-client";
 import { DiscountDialog } from "./ui/discount-dialog";
 import { PaymentPanel } from "./ui/payment-panel";
@@ -19,6 +20,7 @@ import { ScanDialog } from "./ui/scan-dialog";
 import { SplitDialog } from "./ui/split-dialog";
 import { VoidBillDialog } from "./ui/void-bill-dialog";
 import { TaxInvoiceDialog } from "./ui/tax-invoice-dialog";
+import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
 import type { Bill, TaxInvoiceBody } from "./schema";
 
 type DialogState = { kind: "split" | "discount" | "taxInvoice" | "void" | "scan"; billId: string } | null;
@@ -114,6 +116,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
           </div>
           <div className="flex items-center gap-3">
             <LiveBadge state={live} />
+            <OfflineCashStatus sessionId={sessionId} />
             {session.status === "billing" && (
               <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => checkoutApi.reopenSession(sessionId))}>
                 กลับไปสั่งเพิ่ม
@@ -121,8 +124,16 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
             )}
           </div>
         </header>
+        <PrintAlerts branchId={branchId} />
 
         {error && <ErrorNotice message={error} onRetry={dismissError} />}
+
+        {!closed && checkout.offlineCash && (
+          <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p className="font-medium">รับเงินสดออฟไลน์ไว้แล้ว {thb(checkout.offlineCash.amount)} อย่าเก็บเงินซ้ำ</p>
+            <p>รอผู้จัดการตรวจที่หน้าปิดรอบรายวัน</p>
+          </div>
+        )}
 
         {closed && bills.length === 0 && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-100 p-4 text-stone-800">
@@ -192,9 +203,13 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
                 onStartMove={() => selection.start(bill.id)}
                 onMerge={() => void run(() => checkoutApi.mergeBills(openBills[0]!.id, bill.id))}
                 onDiscount={() => setDialog({ kind: "discount", billId: bill.id })}
-                taxInvoices={checkout.taxInvoices}
+                taxInvoices={checkout.taxInvoices || checkout.taxInfoIncomplete || bill.taxInvoice !== null}
                 onPrint={() => print(printReceipt(checkout, bill, changeByBill[bill.id]))}
-                onTaxInvoice={() => (bill.taxInvoice ? void taxInvoice(bill) : setDialog({ kind: "taxInvoice", billId: bill.id }))}
+                onTaxInvoice={() => {
+                  if (bill.taxInvoice) void taxInvoice(bill);
+                  else if (checkout.taxInfoIncomplete) toast.error("ร้านยังกรอกข้อมูลภาษีไม่ครบ", "ให้เจ้าของร้านกรอกที่เมนู ร้านและทีม > ข้อมูลภาษี");
+                  else setDialog({ kind: "taxInvoice", billId: bill.id });
+                }}
                 onVoid={canVoid ? () => setDialog({ kind: "void", billId: bill.id }) : undefined}
               />
             ))}

@@ -6,11 +6,10 @@ import { requireRequestHandler } from "@/lib/dal";
 import { Id } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 import { invitationPath } from "@/modules/access/invitation-path";
-import { listMySetupShops, listPlans, listShopTemplates } from "@/modules/access/server/setup-service";
-import { CopyLink } from "@/modules/access/ui/copy-link";
-import { draftFrom } from "@rm/platform/requests";
+import { listMySetupShops, listPlans, listShopDrafts, listShopTemplates } from "@/modules/access/server/setup-service";
+import { CopyLink } from "@/components/copy-link";
+import { ShopDraftForm } from "@/modules/access/ui/shop-draft-form";
 import { getRequest } from "@/modules/requests/server/requests-service";
-import { OpenShopPanel } from "@/modules/requests/ui/open-shop-panel";
 import { RequestPanel } from "@/modules/requests/ui/request-panel";
 
 export const metadata: Metadata = { title: "คำขอจากร้าน" };
@@ -34,13 +33,14 @@ async function Detail({ params }: Pick<Props, "params">) {
   const db = await createClient();
   const request = await getRequest(db, requestId);
   if (!request) notFound();
-  const canOpen = platformRole === "admin" && !request.fromShop && !request.openedTenantId;
+  // Accepting a landing-page request prepares its shop; the setup team has the same draft on /setup.
+  const drafted = platformRole === "admin" && !request.fromShop && !request.openedTenantId && request.status === "contacted";
   return (
     <div className="space-y-6">
       <PageHeader title={request.shopName} actions={<LinkButton href="/requests" size="sm">กลับไปรายการ</LinkButton>} />
       <RequestPanel key={request.updatedAt} request={request} />
       {request.openedTenantId && <Opened name={request.openedTenantName} invitation={await openInvitation(db, request.openedTenantId)} />}
-      {canOpen && <OpenShop db={db} request={request} sellAs={[{ id: null, name: "ทีมเรา" }, ...partners]} />}
+      {drafted && <Draft db={db} requestId={request.id} sellAs={[{ id: null, name: "ทีมเรา" }, ...partners]} />}
     </div>
   );
 }
@@ -60,11 +60,13 @@ function Opened({ name, invitation }: { name: string | null; invitation: string 
   );
 }
 
-async function OpenShop({ db, request, sellAs }: {
-  db: Db;
-  request: NonNullable<Awaited<ReturnType<typeof getRequest>>>;
-  sellAs: Array<{ id: string | null; name: string }>;
-}) {
+async function Draft({ db, requestId, sellAs }: { db: Db; requestId: string; sellAs: Array<{ id: string | null; name: string }> }) {
   const [templates, plans] = await Promise.all([listShopTemplates(db), listPlans(db)]);
-  return <OpenShopPanel requestId={request.id} draft={draftFrom(request, plans)} templates={templates} plans={plans} sellAs={sellAs} />;
+  const draft = (await listShopDrafts(db, plans)).find((d) => d.requestId === requestId);
+  return draft && (
+    <Panel title="ร่างร้าน" description="ส่งให้ทีมเซตอัปแล้ว ทำต่อที่นี่หรือที่ “ร้านที่เซตอัป” ก็ได้ ลูกค้ายังไม่ได้รับอะไร จนกว่าจะสร้างร้านและส่งลิงก์เชิญ"
+      action={<LinkButton href="/setup" size="sm">ร้านที่เซตอัป</LinkButton>}>
+      <ShopDraftForm draft={draft} templates={templates} plans={plans} sellAs={sellAs} />
+    </Panel>
+  );
 }
