@@ -41,6 +41,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.90.0  # match local CLI; config.toml uses the v2 format
+      # The CLI's own default image is older; same Postgres as `pnpm db:start`.
+      - run: mkdir -p supabase/.temp && cp supabase/postgres-version supabase/.temp/
       - run: supabase db start
       - run: supabase test db
       # Generated types must match the migrations.

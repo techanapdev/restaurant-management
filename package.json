@@ -11,7 +11,7 @@
     "test": "turbo run test",
     "preview": "pnpm --filter ./apps/web preview",
     "line:mock": "node tools/line-mock/server.mjs",
-    "db:start": "supabase start",
+    "db:start": "mkdir -p supabase/.temp && cp supabase/postgres-version supabase/.temp/ && supabase start",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local > packages/db/src/database.types.ts"

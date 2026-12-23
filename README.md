@@ -29,7 +29,7 @@ Requires Node 22+, pnpm 10, Docker, and the Supabase CLI.
 
 ```bash
 pnpm install
-supabase start            # local Postgres/Auth on ports 553xx (see supabase/config.toml)
+pnpm db:start            # local Postgres/Auth on ports 553xx (see supabase/config.toml)
 supabase db reset         # migrations + seed
 cp apps/web/.env.example apps/web/.env.local   # paste the publishable key from `supabase status`
 pnpm dev                  # http://localhost:3000

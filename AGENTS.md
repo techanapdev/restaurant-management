@@ -11,7 +11,8 @@
 - Keep `packages/platform/src/rbac/catalogue.ts` in sync with the RBAC catalogue migration (a test checks).
 - Money in TS is integer satang (`@rm/restaurant` `Satang`); Postgres stores numeric(12,2) baht.
 - Business rules go in `packages/restaurant` / `packages/platform` as pure functions with vitest tests.
-- Local Supabase uses ports 553xx to avoid clashing with other local projects.
+- Local Supabase uses ports 553xx to avoid clashing with other local projects. Start it with `pnpm db:start`:
+  it runs the Postgres in `supabase/postgres-version` (CI too), newer than the CLI's default.
 - New HTTP endpoints: `apps/web/src/app/api/v1/**/route.ts` built with `route()` from `src/lib/api/route.ts`,
   calling a service in `src/modules/<feature>/server`. Client code calls them through the module's `api-client.ts`.
 - Orders, table sessions, bills and payments are written only through SECURITY DEFINER functions;

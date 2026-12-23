@@ -39,6 +39,8 @@
 
 ## 2. Supabase: ฐานข้อมูลและความปลอดภัย
 
+- ☐ Postgres เป็นรุ่น **17.12 ขึ้นไป** (Project Settings → Infrastructure) ให้ไม่เก่ากว่ารุ่นที่ใช้ทดสอบใน `supabase/postgres-version`
+
 - ☐ ใช้แผน **Pro** ขึ้นไป และ region **Singapore (ap-southeast-1)** ให้ใกล้กับ Vercel (`apps/web/vercel.json` ตั้ง `sin1`)
 - ☐ ใส่ migration ทั้งหมด: `supabase link --project-ref <ref>` แล้ว `supabase db push` จาก root ของ repo
   แล้วเช็กด้วย `supabase migration list` ว่าทุกบรรทัดมีทั้ง Local และ Remote
