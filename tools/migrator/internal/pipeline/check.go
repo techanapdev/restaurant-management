@@ -197,6 +197,6 @@ func abs(v int64) int64 {
 // SortIssues orders issues by file, row, then text, for stable reports.
 func SortIssues(is []canon.Issue) {
 	slices.SortStableFunc(is, func(a, b canon.Issue) int {
-		return cmp.Or(cmp.Compare(a.File, b.File), cmp.Compare(a.Row, b.Row), cmp.Compare(a.Entity, b.Entity), cmp.Compare(a.Reason, b.Reason))
+		return cmp.Or(cmp.Compare(a.File, b.File), cmp.Compare(a.Row, b.Row), cmp.Compare(a.Entity, b.Entity), cmp.Compare(a.Reason, b.Reason), cmp.Compare(a.Key, b.Key))
 	})
 }

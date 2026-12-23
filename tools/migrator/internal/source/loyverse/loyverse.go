@@ -218,9 +218,12 @@ func (c *collector) Add(p source.Part) {
 	case canon.Member:
 		c.members = append(c.members, v)
 	case receipt:
-		if _, dup := c.receipts[v.No]; dup {
-			c.dupNos = append(c.dupNos, v)
-			return
+		// Rows arrive in any order, so "the first row wins" goes by its place in the file.
+		if kept, dup := c.receipts[v.No]; dup {
+			if byRef(kept.Ref, v.Ref) <= 0 {
+				kept, v = v, kept
+			}
+			c.dupNos = append(c.dupNos, kept)
 		}
 		c.receipts[v.No] = v
 	case line:

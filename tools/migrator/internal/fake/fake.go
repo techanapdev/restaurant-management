@@ -140,7 +140,12 @@ func Template(dir string, o Options) (string, error) {
 			rows["item_modifiers"] = append(rows["item_modifiers"], []any{it.key, "G03"})
 		}
 	}
-	for b, count := range map[string]int{TemplateBranch1: 20, TemplateBranch2: 12} {
+	// A slice, not a map: the same seed must write the same file.
+	for _, floor := range []struct {
+		branch string
+		tables int
+	}{{TemplateBranch1, 20}, {TemplateBranch2, 12}} {
+		b, count := floor.branch, floor.tables
 		for i := 1; i <= count; i++ {
 			zone := "ในร้าน"
 			if i > count*3/4 {
