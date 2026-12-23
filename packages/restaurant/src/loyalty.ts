@@ -29,8 +29,10 @@ export interface LoyaltyProgram {
   minRedeem: number;
 }
 
-/** Points a paid bill earns: whole points only. */
-export const pointsEarned = (total: Satang, p: LoyaltyProgram): number => (total > 0 ? Math.floor(total / p.bahtPerPoint) : 0);
+/** Points a paid bill earns, times what the member's level gives: whole points only. */
+export const pointsEarned = (total: Satang, p: LoyaltyProgram, multiplier = 1): number =>
+  // Hundredths, so 1.15 times is exact.
+  total > 0 ? Math.floor((total * Math.round(multiplier * 100)) / (p.bahtPerPoint * 100)) : 0;
 
 /** The discount for redeeming `points`. */
 export const pointsValue = (points: number, p: LoyaltyProgram): Satang => points * p.pointValue;

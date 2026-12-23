@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { menuTab, type MenuButton } from "@rm/platform/line";
 import { Button, Icon, Tabs, useToast } from "@/components/ui";
 import { bookingPath, clearPendingBooking, pendingBooking } from "@/lib/line/member-booking";
 import { num } from "@/lib/format";
@@ -11,9 +12,9 @@ import { MemberQr } from "./member-qr";
 import { ProfileForm } from "./profile-form";
 import { Rewards } from "./rewards";
 import { ShopNews } from "./shop-news";
+import { TierStatus } from "./tier-status";
 import { Wallet } from "./wallet";
 
-type Tab = "wallet" | "rewards" | "news" | "booking";
 
 /** Points on top; coupons, rewards, news and bookings in tabs. */
 export function MemberHome({ tenantId, shop, member, busy, error, clearError, change, ask, bookingHref = (branchId) => bookingPath(branchId, tenantId), children }: {
@@ -31,7 +32,7 @@ export function MemberHome({ tenantId, shop, member, busy, error, clearError, ch
   children?: React.ReactNode;
 }) {
   const toast = useToast();
-  const [tab, setTab] = useState<Tab>("wallet");
+  const [tab, setTab] = useState<MenuButton>(() => (typeof window === "undefined" ? null : menuTab(window.location.search)) ?? "wallet");
   /** The QR on screen: for the member alone (`coupon` null) or with a coupon. */
   const [qr, setQr] = useState<{ coupon: LineMember["coupons"][number] | null } | null>(null);
   const [editing, setEditing] = useState(false);
@@ -73,6 +74,7 @@ export function MemberHome({ tenantId, shop, member, busy, error, clearError, ch
         </div>
         <Button size="lg" variant="secondary" className="w-full border-white" onClick={() => setQr({ coupon: null })}><Icon name="qr" size={18} />แสดง QR สมาชิก</Button>
       </section>
+      {member.tier && <TierStatus tier={member.tier} />}
       {editing && (
         <ProfileForm shop={shop} profile={member.profile} busy={busy} error={error} onClose={() => { clearError(); setEditing(false); }}
           onSave={(v) => void run("บันทึกแล้ว", (idToken) => lineApi.saveProfile(tenantId, { idToken, ...v })).then((ok) => { if (ok) setEditing(false); })} />
@@ -82,13 +84,13 @@ export function MemberHome({ tenantId, shop, member, busy, error, clearError, ch
           title={qr.coupon ? offerText({ ...qr.coupon, maxDiscount: qr.coupon.maxDiscount ?? null }) : "QR สมาชิก"}
           description={qr.coupon ? `${qr.coupon.promotion} · ให้พนักงานสแกนตอนเช็กบิล` : "ให้พนักงานสแกนตอนเช็กบิล เพื่อสะสมและใช้แต้ม"} />
       )}
-      <Tabs tone="themed" label="ส่วนของหน้าสมาชิก" value={tab} onChange={(t) => { clearError(); setTab(t); }} options={[
+      <Tabs tone="themed" label="ส่วนของหน้าสมาชิก" value={tab === "booking" && !canBook ? "wallet" : tab} onChange={(t) => { clearError(); setTab(t); }} options={[
         { value: "wallet", label: "คูปอง" },
         { value: "rewards", label: "แลกแต้ม" },
         { value: "news", label: "ข่าวและโปร" },
         ...(canBook ? [{ value: "booking" as const, label: "จองโต๊ะ" }] : []),
       ]} />
-      {tab === "wallet" && (
+      {(tab === "wallet" || (tab === "booking" && !canBook)) && (
         <>
           <Wallet coupons={member.coupons} busy={busy} onShow={(coupon) => setQr({ coupon })} onAdd={(code) => run("เก็บโค้ดแล้ว", (t) => lineApi.saveCode(tenantId, t, code))} />
           {children}

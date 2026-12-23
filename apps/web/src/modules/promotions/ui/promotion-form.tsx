@@ -16,6 +16,8 @@ interface Props {
   /** Resize and upload a picture; resolves to its path. */
   uploadPicture: (file: File) => Promise<string>;
   branches: ReadonlyArray<{ id: string; name: string }>;
+  /** The shop's levels, lowest first. */
+  tiers: ReadonlyArray<{ id: string; name: string }>;
   /** Editing this one; otherwise a new promotion (optionally of a given type). */
   initial?: Promotion;
   audience?: Audience;
@@ -26,7 +28,7 @@ interface Props {
 }
 
 /** Every rule a promotion has; the database enforces the same ones at the counter. */
-export function PromotionForm({ branches, initial, audience: presetAudience, busy, error, uploadPicture, onSubmit, onCancel }: Props) {
+export function PromotionForm({ branches, tiers, initial, audience: presetAudience, busy, error, uploadPicture, onSubmit, onCancel }: Props) {
   const [f, setF] = useState(() => ({
     name: initial?.name ?? "",
     description: initial?.description ?? "",
@@ -40,6 +42,7 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
     usageLimit: initial?.usageLimit != null ? String(initial.usageLimit) : "",
     perCustomerLimit: initial?.perCustomerLimit != null ? String(initial.perCustomerLimit) : "",
     membersOnly: initial?.membersOnly ?? false,
+    minTierId: initial?.minTierId ?? "",
     showToMembers: initial?.showToMembers ?? false,
     combineWithDiscount: initial?.combineWithDiscount ?? false,
     combineWithPoints: initial?.combineWithPoints ?? true,
@@ -65,7 +68,8 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
       endsAt: fromLocalInput(f.endsAt),
       usageLimit: num(f.usageLimit),
       perCustomerLimit: num(f.perCustomerLimit),
-      membersOnly: referral || f.membersOnly,
+      membersOnly: referral || f.membersOnly || f.minTierId !== "",
+      minTierId: referral ? null : f.minTierId || null,
       showToMembers: f.audience === "code" && f.showToMembers,
       combineWithDiscount: f.combineWithDiscount,
       combineWithPoints: f.combineWithPoints,
@@ -107,7 +111,12 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
           <Field label="ยอดขั้นต่ำ (บาท)" hint="ก่อนหักส่วนลด">
             <Input type="number" inputMode="decimal" min={0} step="0.01" value={f.minSubtotal} onChange={(e) => set("minSubtotal", e.target.value)} />
           </Field>
-          <div />
+          {tiers.length > 0 && !referral ? (
+            <Field label="ระดับสมาชิก" hint="ตรวจระดับตอนใช้ที่หน้าเช็กบิล">
+              <Select value={f.minTierId} onChange={(e) => set("minTierId", e.target.value)}
+                options={[{ value: "", label: "ทุกระดับ" }, ...tiers.map((t) => ({ value: t.id, label: `${t.name} ขึ้นไป` }))]} />
+            </Field>
+          ) : <div />}
           <Field label="เริ่ม" hint="เว้นว่าง = เริ่มทันที">
             <Input type="datetime-local" value={f.startsAt} onChange={(e) => set("startsAt", e.target.value)} />
           </Field>
@@ -123,7 +132,7 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
         </div>
         <div className="flex flex-col items-start gap-3">
           <Switch label={referral ? "สำหรับสมาชิกเท่านั้น (บังคับสำหรับชวนเพื่อน)" : "สำหรับสมาชิกเท่านั้น"}
-            checked={referral || f.membersOnly} disabled={referral} onChange={(v) => set("membersOnly", v)} />
+            checked={referral || f.membersOnly || f.minTierId !== ""} disabled={referral || f.minTierId !== ""} onChange={(v) => set("membersOnly", v)} />
           <Switch label="ใช้ร่วมกับปุ่มส่วนลดหรือส่วนลดที่ผู้จัดการให้ได้" checked={f.combineWithDiscount} onChange={(v) => set("combineWithDiscount", v)} />
           <Switch label="ใช้ร่วมกับแต้มสะสมได้" checked={f.combineWithPoints} onChange={(v) => set("combineWithPoints", v)} />
         </div>
@@ -157,7 +166,7 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
         <p className="text-xs text-stone-500">แสดงในหน้าสมาชิก LINE</p>
       </div>
       {f.audience === "code" && (
-        <div><Switch label="แสดงในหน้าสมาชิก LINE (ทุกคนเห็นโค้ด)" checked={f.showToMembers} onChange={(v) => set("showToMembers", v)} /></div>
+        <div><Switch label="แสดงในหน้าสมาชิก LINE" checked={f.showToMembers} onChange={(v) => set("showToMembers", v)} /></div>
       )}
       <div><Switch label="เปิดใช้งาน" checked={f.active} onChange={(v) => set("active", v)} /></div>
 

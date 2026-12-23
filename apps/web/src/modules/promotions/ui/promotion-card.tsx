@@ -16,8 +16,9 @@ const day = (iso: string) =>
   new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Bangkok" }).format(new Date(iso));
 
 /** One promotion: what it gives, its rules, how often it was used, and its codes. */
-export function PromotionCard({ promotion: p, branches, onEdit }: {
+export function PromotionCard({ promotion: p, branches, tiers, onEdit }: {
   promotion: Promotion;
+  tiers: ReadonlyArray<{ id: string; name: string }>;
   branches: ReadonlyArray<{ id: string; name: string }>;
   onEdit: () => void;
 }) {
@@ -27,7 +28,7 @@ export function PromotionCard({ promotion: p, branches, onEdit }: {
     p.startsAt && `เริ่ม ${day(p.startsAt)}`,
     p.endsAt && `ถึง ${day(p.endsAt)}`,
     p.perCustomerLimit && `คนละ ${p.perCustomerLimit} ครั้ง`,
-    p.membersOnly && "เฉพาะสมาชิก",
+    p.membersOnly && (p.minTierId ? `ระดับ ${tiers.find((t) => t.id === p.minTierId)?.name ?? "?"} ขึ้นไป` : "เฉพาะสมาชิก"),
     p.showToMembers && "แสดงในหน้าสมาชิก LINE",
     !p.combineWithDiscount && "ไม่ร่วมกับส่วนลดอื่น",
     !p.combineWithPoints && "ไม่ร่วมกับแต้ม",
@@ -59,7 +60,7 @@ export function PromotionCard({ promotion: p, branches, onEdit }: {
         </div>
       </div>
       {p.audience === "code" && <SharedCodes promotion={p} />}
-      {p.audience === "coupon" && <Coupons promotion={p} />}
+      {p.audience === "coupon" && <Coupons promotion={p} tiers={tiers} />}
       {p.audience === "referral_reward" && p.coupons.issued > 0 && (
         <p className="mt-4 text-sm text-stone-600">ออกคูปองรางวัลให้คนชวนแล้ว {p.coupons.issued} ใบ ยังไม่ใช้ {p.coupons.unused} ใบ</p>
       )}
@@ -116,7 +117,7 @@ function SharedCodes({ promotion: p }: { promotion: Promotion }) {
   );
 }
 
-function Coupons({ promotion: p }: { promotion: Promotion }) {
+function Coupons({ promotion: p, tiers }: { promotion: Promotion; tiers: ReadonlyArray<{ id: string; name: string }> }) {
   const router = useRouter();
   const [count, setCount] = useState("20");
   const [busy, setBusy] = useState(false);
@@ -164,7 +165,7 @@ function Coupons({ promotion: p }: { promotion: Promotion }) {
       </form>
       {error && <div className="mt-2"><ErrorNotice message={error} /></div>}
       <div className="mt-4 border-t border-stone-100 pt-4">
-        <LineCouponSender promotionId={p.id} name={p.name} usable={["active", "scheduled"].includes(promotionState(p))} onIssued={() => router.refresh()} />
+        <LineCouponSender promotionId={p.id} name={p.name} tiers={tiers} usable={["active", "scheduled"].includes(promotionState(p))} onIssued={() => router.refresh()} />
       </div>
       <Dialog open={issued !== null} onClose={() => setIssued(null)} title={`ออกคูปองแล้ว ${issued?.length ?? 0} ใบ`}
         description="โค้ดชุดนี้แสดงครั้งเดียว ดาวน์โหลดเก็บไว้ก่อนปิด"

@@ -1,6 +1,6 @@
 // A stand-in for LINE on this machine, to try the member page without LINE (docs/test-accounts.md).
 // It answers the calls the app makes to LINE, gives the member page an account picker in place
-// of LINE's SDK, and lists the messages "sent" at http://127.0.0.1:3399/. Nothing leaves this machine.
+// of LINE's SDK, and lists the messages "sent" and each person's menu at http://127.0.0.1:3399/. Nothing leaves this machine.
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 
@@ -13,6 +13,10 @@ const people = [
   ["ลูกค้าใหม่ (เดโม)", "ยังไม่เคยสมัคร"],
 ].map(([name, note], i) => ({ name, note, id: "U" + createHash("md5").update(`demo-member-${i + 1}`).digest("hex") }));
 const messages = [];
+/** Rich menus by id, who has which, and everyone else's. */
+const menus = new Map();
+const menuOf = new Map();
+let usualMenu = null;
 
 /** Runs in the browser in place of LINE's SDK. */
 function sdk(people) {
@@ -67,19 +71,57 @@ function sdk(people) {
 }
 
 const escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const menuName = (id) => menus.get(menuOf.get(id) ?? usualMenu)?.name ?? "ไม่มี";
 const inbox = () => `<!doctype html><meta charset="utf-8"><title>LINE จำลอง</title>
-<body style="font:16px sans-serif;max-width:640px;margin:32px auto;padding:0 16px"><h1 style="font-size:22px">ข้อความที่ระบบส่งเข้า LINE จำลอง</h1>
+<body style="font:16px sans-serif;max-width:640px;margin:32px auto;padding:0 16px"><h1 style="font-size:22px">เมนูใน LINE ที่แต่ละคนเห็น</h1><ul>${people.map((p) => `<li>${escape(p.name)}: ${escape(menuName(p.id))}</li>`).join("")}</ul>
+<h1 style="font-size:22px">ข้อความที่ระบบส่งเข้า LINE จำลอง</h1>
 ${messages.length ? "" : "<p>ยังไม่มีข้อความ</p>"}
 ${messages.toReversed().map((m) => `<p style="border-top:1px solid #ddd;padding-top:12px"><b>${escape(people.find((p) => p.id === m.to)?.name ?? m.to)}</b><br>${escape(m.text)}</p>`).join("")}`;
 
+/** LINE's rich menu calls; null when it is not one of them. */
+function richMenu(method, path, raw) {
+  const [, id, content] = path.match(/^\/v2\/bot\/richmenu\/(richmenu-[\w-]+)(\/content)?$/) ?? [];
+  if (method === "POST" && path === "/v2/bot/richmenu") {
+    const made = `richmenu-${createHash("md5").update(String(process.hrtime.bigint())).digest("hex")}`;
+    menus.set(made, { ...JSON.parse(raw), drawn: false });
+    return [200, { richMenuId: made }];
+  }
+  if (id && !menus.has(id)) return [404, { message: "Not found" }];
+  if (id && content) {
+    const jpeg = raw[0] === 0xff && raw[1] === 0xd8;
+    if (menus.get(id).drawn || !jpeg || raw.length > 1024 * 1024) return [400, { message: "invalid image" }];
+    menus.get(id).drawn = true;
+    return [200, {}];
+  }
+  if (id && method === "DELETE") return [menus.delete(id) ? 200 : 404, {}];
+  if (path.startsWith("/v2/bot/user/all/richmenu")) {
+    const next = path.split("/")[6] ?? null;
+    if (method === "POST" && !menus.get(next)?.drawn) return [400, { message: "must upload richmenu image before applying it to user" }];
+    usualMenu = method === "DELETE" ? null : next;
+    return [200, {}];
+  }
+  if (path === "/v2/bot/richmenu/bulk/link" || path === "/v2/bot/richmenu/bulk/unlink") {
+    const { richMenuId, userIds } = JSON.parse(raw);
+    if (path.endsWith("/link") && !menus.get(richMenuId)?.drawn) return [404, { message: "richmenu not found" }];
+    for (const u of userIds) if (richMenuId) menuOf.set(u, richMenuId); else menuOf.delete(u);
+    return [202, {}];
+  }
+  return null;
+}
+
 createServer((req, res) => {
-  let body = "";
-  req.on("data", (d) => { body += d; });
+  const parts = [];
+  req.on("data", (d) => parts.push(d));
   req.on("end", () => {
+    const raw = Buffer.concat(parts);
+    const body = raw.toString("utf8");
     const send = (status, type, out) => { res.writeHead(status, { "content-type": `${type}; charset=utf-8`, "cache-control": "no-store" }); res.end(out); };
     const json = (status, out) => send(status, "application/json", JSON.stringify(out));
     if (req.url === "/liff/edge/2/sdk.js") return send(200, "text/javascript", `(${sdk})(${JSON.stringify(people)});`);
     if (req.url === "/") return send(200, "text/html", inbox());
+    let menu;
+    try { menu = richMenu(req.method, req.url, raw); } catch { return json(400, { message: "invalid" }); }
+    if (menu) return json(...menu);
     if (req.method !== "POST") return json(404, {});
     if (req.url === "/oauth2/v2.1/verify") {
       const form = new URLSearchParams(body);

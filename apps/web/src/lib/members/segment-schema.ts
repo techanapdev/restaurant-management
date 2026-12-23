@@ -8,4 +8,5 @@ export const SegmentBody = z.strictObject({
   gender: z.enum(GENDERS).optional(),
   cameWithin: Days,
   awayFor: Days,
+  tier: z.uuid().optional(),
 });

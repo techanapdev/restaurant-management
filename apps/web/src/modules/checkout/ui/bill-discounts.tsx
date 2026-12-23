@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { baht, formatThaiPhone, maxRedeemable, normalizeThaiPhone, pointsEarned } from "@rm/restaurant";
 import { canSignUp, memberPrivacyNotice } from "@rm/platform/privacy";
-import { Button, Icon } from "@/components/ui";
+import { Badge, Button, Icon } from "@/components/ui";
 import { thb } from "@/lib/format";
 import type { Bill, BillMember, Checkout } from "../schema";
 import { PromoBox, type PromoBoxProps } from "./promo-box";
@@ -16,7 +16,7 @@ export interface BillDiscountsProps {
   busy: boolean;
   onPreset: (presetId: string | null) => void;
   /** Find a member by phone; with sign-up details (name and consent), add them. */
-  onFindMember: (phone: string, signUp?: MemberSignUp) => Promise<BillMember | null>;
+  onFindMember: (phone: string, signUp?: MemberSignUp) => Promise<Omit<BillMember, "tier"> | null>;
   onMember: (customerId: string | null) => void;
   onRedeem: (points: number) => void;
   referrals: boolean;
@@ -83,7 +83,7 @@ function MemberBox({ bill, loyalty, shopName, locked, busy, onFindMember, onMemb
 } & Pick<BillDiscountsProps, "onFindMember" | "onMember" | "onRedeem">) {
   const program = { bahtPerPoint: baht(loyalty.bahtPerPoint), pointValue: baht(loyalty.pointValue), minRedeem: loyalty.minRedeem };
   const member = bill.member;
-  const earns = pointsEarned(baht(bill.total), program);
+  const earns = pointsEarned(baht(bill.total), program, member?.tier?.multiplier);
 
   if (!member) {
     return locked ? null : <FindMember shopName={shopName} busy={busy} onFind={onFindMember} onPick={(m) => onMember(m.id)} />;
@@ -95,12 +95,12 @@ function MemberBox({ bill, loyalty, shopName, locked, busy, onFindMember, onMemb
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-medium">{member.name ?? "สมาชิก"} <span className="text-sm text-stone-500">{member.phone && formatThaiPhone(member.phone)}</span></p>
+          <p className="font-medium">{member.name ?? "สมาชิก"} {member.tier && <Badge tone="brand">{member.tier.name}</Badge>} <span className="text-sm text-stone-500">{member.phone && formatThaiPhone(member.phone)}</span></p>
           <p className="text-sm text-stone-600">
             มี <span className="font-semibold tabular-nums">{member.points.toLocaleString("th-TH")}</span> แต้ม
             {bill.status === "paid"
               ? bill.pointsEarned > 0 && ` · ได้รับ ${bill.pointsEarned} แต้มจากบิลนี้`
-              : earns > 0 && ` · บิลนี้จะได้ ${earns} แต้ม`}
+              : earns > 0 && ` · บิลนี้จะได้ ${earns} แต้ม${member.tier && member.tier.multiplier > 1 ? ` (คูณ ${member.tier.multiplier})` : ""}`}
           </p>
         </div>
         {!locked && <Button size="sm" variant="ghost" disabled={busy} onClick={() => onMember(null)}>เปลี่ยนสมาชิก</Button>}
@@ -145,8 +145,8 @@ function RedeemForm({ most, min, pointValue, busy, onRedeem }: {
 function FindMember({ shopName, busy, onFind, onPick }: {
   shopName: string;
   busy: boolean;
-  onFind: (phone: string, signUp?: MemberSignUp) => Promise<BillMember | null>;
-  onPick: (m: BillMember) => void;
+  onFind: (phone: string, signUp?: MemberSignUp) => Promise<Omit<BillMember, "tier"> | null>;
+  onPick: (m: Omit<BillMember, "tier">) => void;
 }) {
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");

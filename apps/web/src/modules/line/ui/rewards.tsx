@@ -36,10 +36,10 @@ export function Rewards({ member, busy, error, onRedeem }: {
                     <p className="text-sm text-stone-600">{[offerText(r), ...offerNotes(r, r.endsAt)].join(" · ")}</p>
                     <p className="text-sm text-stone-600">
                       {num(r.points)} แต้ม{r.left !== null && r.left > 0 && ` · เหลือ ${num(r.left)} สิทธิ์`}
-                      {short > 0 && r.left !== 0 && ` · ขาดอีก ${num(short)} แต้ม`}
+                      {short > 0 && r.left !== 0 && !r.locked && ` · ขาดอีก ${num(short)} แต้ม`}
                     </p>
                   </div>
-                  {r.left === 0 ? <Badge>หมดแล้ว</Badge> : (
+                  {r.left === 0 ? <Badge>หมดแล้ว</Badge> : r.locked ? <Badge>ระดับ {r.minTier} ขึ้นไป</Badge> : (
                     <Button variant="secondary" disabled={busy || short > 0}
                       onClick={() => setPicked({ reward: r, requestId: crypto.randomUUID() })}>แลก</Button>
                   )}

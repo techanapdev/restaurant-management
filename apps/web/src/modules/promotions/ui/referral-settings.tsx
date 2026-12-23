@@ -95,7 +95,7 @@ export function ReferralSettings({ tenantId, initial, promotions, branches, onCr
           </p>
         ) : (
           <ul className="space-y-3">
-            {promotions.map((p) => <li key={p.id}><PromotionCard promotion={p} branches={branches} onEdit={() => onEdit(p)} /></li>)}
+            {promotions.map((p) => <li key={p.id}><PromotionCard tiers={[]} promotion={p} branches={branches} onEdit={() => onEdit(p)} /></li>)}
           </ul>
         )}
       </div>

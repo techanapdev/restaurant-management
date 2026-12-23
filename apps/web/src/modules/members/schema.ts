@@ -36,6 +36,7 @@ export const MemberSearchBody = z.object({
   birthMonth: z.number().int().min(1).max(12).nullable().default(null),
   gender: z.enum(GENDERS).nullable().default(null),
   marketing: z.boolean().nullable().default(null),
+  tier: Id.nullable().default(null),
   page: z.number().int().min(1).max(100_000).default(1),
 });
 export type MemberSearch = z.output<typeof MemberSearchBody>;
@@ -53,6 +54,8 @@ export interface MemberOverview {
   marketing: number;
   /** Born this month; null for those who may not see birthdays. */
   birthdays: number | null;
+  /** Members per level, lowest first; empty while the shop has none. */
+  tiers: Array<{ id: string; name: string; members: number }>;
 }
 
 export interface Customer {
@@ -62,6 +65,8 @@ export interface Customer {
   viaLine: boolean;
   phone: string | null;
   points: number;
+  /** Their level now; null while the shop has none (or they are under the lowest). */
+  tier: string | null;
   firstSeenAt: string;
   lastSeenAt: string;
   /** When they agreed to the shop keeping their data for points (null: not asked yet). */

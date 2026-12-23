@@ -66,6 +66,9 @@ src/modules/<feature>/
   `modules/line/server/coupon-service.ts` (reads the shop's LINE token and records results, only after
   `take_line_coupons` ran as the signed-in user, which checks `promo.manage`).
   `modules/member-area/server/member-area-service.ts` (the same for news messages, after `take_line_post`).
+  `modules/tiers/server/line-menu-service.ts` (the shop's LINE token for rich menus, only after
+  `can_manage_promotions` said yes to the signed-in user) and `lib/line/menus.ts` (which menu a member is due;
+  after a bill change, a verified LINE visit, or the daily job).
   `modules/line-reports/server/{report,bot}-service.ts` and `lib/line/shop.ts` (the LINE token, and
   what a linked chat may see; after a day close, a webhook signed with the shop's secret, or the job).
   `modules/subscription/server/subscription-service.ts` (records a plan payment after reading the

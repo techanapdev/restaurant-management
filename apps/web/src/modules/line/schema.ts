@@ -93,19 +93,33 @@ export interface LineMember {
   /** Null while the referral program is off. */
   referralCode: string | null;
   coupons: MemberCoupon[];
+  /** Null while the shop has no levels. */
+  tier: TierCard | null;
   /** Newest first, up to 30. */
   history: Array<{ id: string; at: string; points: number; kind: "earn" | "redeem" | "adjust"; note: string | null }>;
   rewards: MemberReward[];
   /** Codes anyone may use, that the shop shows its members. */
-  promotions: Array<Offer & { code: string; description: string | null; endsAt: string | null; imageUrl: string | null; saved: boolean }>;
+  promotions: Array<Offer & Locked & { id: string; /** Null while locked. */ code: string | null; description: string | null; endsAt: string | null; imageUrl: string | null; saved: boolean }>;
   posts: Array<{ id: string; kind: PostKind; title: string; body: string | null; at: string; endsAt: string | null; imageUrl: string | null; price: number | null }>;
   /** Coming bookings made from this page. */
   bookings: Array<{ id: string; branch: string; startsAt: string; party: number }>;
   /** Branches that take online bookings. */
   branches: Array<{ id: string; name: string }>;
 }
+/** For a level and above; `locked` for a member who is not there yet. */
+interface Locked { minTier: string | null; locked: boolean }
+export interface TierCard {
+  /** Null: under the lowest level. */
+  name: string | null;
+  /** Baht paid in the last 12 months. */
+  spend: number;
+  /** Null at the top. */
+  next: { name: string; missing: number } | null;
+  /** Lowest first. */
+  levels: Array<{ name: string; minSpend: number; multiplier: number; perks: string | null; birthday: string | null }>;
+}
 /** A coupon for points. `left` null: no limit. */
-export type MemberReward = Offer & { id: string; points: number; left: number | null; endsAt: string | null; imageUrl: string | null };
+export type MemberReward = Offer & Locked & { id: string; points: number; left: number | null; endsAt: string | null; imageUrl: string | null };
 
 /** The member after a change, and anything that was refused along the way. */
 export interface MemberUpdate { member: LineMember; problem: string | null }

@@ -2,6 +2,7 @@
 // Customers reach us through LIFF: ordering, queue, points, notifications.
 
 export * from './messages';
+export * from './rich-menu';
 
 export type LineMessageKind = 'reply' | 'push';
 

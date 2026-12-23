@@ -31,10 +31,13 @@ async function discountsAndMembers(db: Db, sessionId: string, branchId: string) 
     db.from("session_promo_codes").select("code").eq("session_id", sessionId).maybeSingle(),
     db.from("tenants").select("line_login_channel_id, vat_registered").eq("id", branch.tenant_id).maybeSingle(),
   ]);
+  const members = [...new Set((unwrap(bills) ?? []).flatMap((b) => (b.customers ? [b.customers.id] : [])))];
+  const tiers = new Map(await Promise.all(members.map(async (id) =>
+    [id, unwrap(await db.rpc("member_tier", { p_customer: id })) as unknown as { name: string; multiplier: number } | null] as const)));
   const byBill = new Map((unwrap(bills) ?? []).map((b) => [b.id, {
     presetId: b.discount_preset_id,
     member: b.customers
-      ? { id: b.customers.id, name: b.customers.display_name, phone: b.customers.phone, points: b.customers.points }
+      ? { id: b.customers.id, name: b.customers.display_name, phone: b.customers.phone, points: b.customers.points, tier: tiers.get(b.customers.id) ?? null }
       : null,
     pointsRedeemed: b.points_redeemed,
     pointsDiscount: Number(b.points_discount),

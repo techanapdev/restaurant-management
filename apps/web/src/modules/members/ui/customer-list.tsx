@@ -20,7 +20,7 @@ export function CustomerList({ customers, canAdjust = false }: { customers: Cust
         <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
           <Avatar src={c.pictureUrl} name={c.displayName} decorative />
           <div className="min-w-0 flex-1 basis-48">
-            <div className="font-medium">{c.displayName ?? "ไม่มีชื่อ"}</div>
+            <div className="flex flex-wrap items-center gap-2 font-medium">{c.displayName ?? "ไม่มีชื่อ"}{c.tier && <Badge tone="brand">{c.tier}</Badge>}</div>
             <div className="text-sm text-stone-500">
               {c.viaLine ? "LINE" : "หน้าร้าน"}{c.phone ? ` · ${formatThaiPhone(c.phone)}` : ""} · มาล่าสุด {date(c.lastSeenAt)}
             </div>

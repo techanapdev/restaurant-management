@@ -76,7 +76,7 @@ select is((public.list_members('00000000-0000-0000-0000-0000005400f0', p_marketi
 select is((public.list_members('00000000-0000-0000-0000-0000005400f0', p_search => '%') ->> 'total')::int, 1, 'a percent sign is a letter, not a wildcard');
 select is((public.list_members('00000000-0000-0000-0000-0000005400f0', p_search => '081-000-0542') ->> 'total')::int, 1, 'a phone is found however it is written');
 select is(jsonb_array_length(public.list_members('00000000-0000-0000-0000-0000005400f0', p_page => 2, p_size => 2) -> 'rows'), 1, 'the second page has the rest');
-select is(public.member_overview('00000000-0000-0000-0000-0000005400f0', 7) - 'days', '{"members": 2, "notMembers": 1, "joined": 1, "joinedBefore": 1, "onLine": 2, "marketing": 1, "birthdays": 1}'::jsonb, 'someone who only looked is not a member');
+select is(public.member_overview('00000000-0000-0000-0000-0000005400f0', 7) - 'days', '{"members": 2, "notMembers": 1, "tiers": [], "joined": 1, "joinedBefore": 1, "onLine": 2, "marketing": 1, "birthdays": 1}'::jsonb, 'someone who only looked is not a member');
 select is((public.list_members('00000000-0000-0000-0000-0000005400f1') ->> 'total')::int, 0, 'another shop''s list is empty');
 select throws_ok($$ insert into public.customer_profiles (customer_id, tenant_id, gender) values ('00000000-0000-0000-0000-0000005400c3', '00000000-0000-0000-0000-0000005400f0', 'male') $$, '42501', null, 'staff do not write profiles');
 select pg_temp.logout();
@@ -98,7 +98,7 @@ select pg_temp.server();
 select public.line_set_profile('00000000-0000-0000-0000-0000005400f0', 'U'||repeat('b',32), '2', null, null, null);
 select pg_temp.logout();
 select is((select count(*) from public.customer_profiles where tenant_id = '00000000-0000-0000-0000-0000005400f0'), 0::bigint, 'an emptied profile is removed');
-select ok(not has_function_privilege('anon', 'public.list_members(uuid,text,int,text,boolean,int,int)', 'execute') and not has_table_privilege('anon', 'public.customer_profiles', 'select'), 'no customer data without signing in');
+select ok(not has_function_privilege('anon', 'public.list_members(uuid,text,int,text,boolean,uuid,int,int)', 'execute') and not has_table_privilege('anon', 'public.customer_profiles', 'select'), 'no customer data without signing in');
 
 select * from finish();
 rollback;

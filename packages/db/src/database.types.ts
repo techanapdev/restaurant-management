@@ -1574,6 +1574,80 @@ export type Database = {
           },
         ]
       }
+      line_menu_links: {
+        Row: {
+          customer_id: string
+          linked_at: string
+          rich_menu_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          customer_id: string
+          linked_at?: string
+          rich_menu_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          customer_id?: string
+          linked_at?: string
+          rich_menu_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "line_menu_links_customer_id_tenant_id_fkey"
+            columns: ["customer_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      line_menus: {
+        Row: {
+          buttons: string[]
+          id: string
+          image_path: string
+          rich_menu_id: string
+          tenant_id: string
+          tier_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          buttons: string[]
+          id?: string
+          image_path: string
+          rich_menu_id: string
+          tenant_id: string
+          tier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          buttons?: string[]
+          id?: string
+          image_path?: string
+          rich_menu_id?: string
+          tenant_id?: string
+          tier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "line_menus_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "line_menus_tier_id_tenant_id_fkey"
+            columns: ["tier_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "member_tiers"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       line_post_sends: {
         Row: {
           created_at: string
@@ -1761,6 +1835,45 @@ export type Database = {
           },
         ]
       }
+      member_birthday_gifts: {
+        Row: {
+          code_id: string | null
+          created_at: string
+          customer_id: string
+          tenant_id: string
+          year: number
+        }
+        Insert: {
+          code_id?: string | null
+          created_at?: string
+          customer_id: string
+          tenant_id: string
+          year: number
+        }
+        Update: {
+          code_id?: string | null
+          created_at?: string
+          customer_id?: string
+          tenant_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_birthday_gifts_code_id_fkey"
+            columns: ["code_id"]
+            isOneToOne: false
+            referencedRelation: "promotion_codes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_birthday_gifts_customer_id_tenant_id_fkey"
+            columns: ["customer_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       member_code_tries: {
         Row: {
           bad_tries: number
@@ -1919,6 +2032,57 @@ export type Database = {
           },
           {
             foreignKeyName: "member_scan_codes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_tiers: {
+        Row: {
+          birthday_promotion_id: string | null
+          created_at: string
+          id: string
+          min_spend: number
+          name: string
+          perks: string | null
+          points_multiplier: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          birthday_promotion_id?: string | null
+          created_at?: string
+          id?: string
+          min_spend: number
+          name: string
+          perks?: string | null
+          points_multiplier?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          birthday_promotion_id?: string | null
+          created_at?: string
+          id?: string
+          min_spend?: number
+          name?: string
+          perks?: string | null
+          points_multiplier?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_tiers_birthday_promotion_id_tenant_id_fkey"
+            columns: ["birthday_promotion_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "promotions"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "member_tiers_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -3070,6 +3234,7 @@ export type Database = {
           code: string
           created_at: string
           customer_id: string | null
+          expires_at: string | null
           id: string
           max_uses: number | null
           promotion_id: string
@@ -3082,6 +3247,7 @@ export type Database = {
           code: string
           created_at?: string
           customer_id?: string | null
+          expires_at?: string | null
           id?: string
           max_uses?: number | null
           promotion_id: string
@@ -3094,6 +3260,7 @@ export type Database = {
           code?: string
           created_at?: string
           customer_id?: string | null
+          expires_at?: string | null
           id?: string
           max_uses?: number | null
           promotion_id?: string
@@ -3211,6 +3378,7 @@ export type Database = {
           max_discount: number | null
           members_only: boolean
           min_subtotal: number
+          min_tier_id: string | null
           name: string
           per_customer_limit: number | null
           show_to_members: boolean
@@ -3236,6 +3404,7 @@ export type Database = {
           max_discount?: number | null
           members_only?: boolean
           min_subtotal?: number
+          min_tier_id?: string | null
           name: string
           per_customer_limit?: number | null
           show_to_members?: boolean
@@ -3261,6 +3430,7 @@ export type Database = {
           max_discount?: number | null
           members_only?: boolean
           min_subtotal?: number
+          min_tier_id?: string | null
           name?: string
           per_customer_limit?: number | null
           show_to_members?: boolean
@@ -3271,6 +3441,13 @@ export type Database = {
           value?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "promotions_min_tier_fkey"
+            columns: ["min_tier_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "member_tiers"
+            referencedColumns: ["id", "tenant_id"]
+          },
           {
             foreignKeyName: "promotions_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -5030,6 +5207,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      can_manage_promotions: { Args: { p_tenant: string }; Returns: boolean }
       cancel_reservation_by_token: { Args: { p_token: string }; Returns: Json }
       cancel_staff_transfer: { Args: { p_request: string }; Returns: undefined }
       change_staff_role: {
@@ -5258,6 +5436,14 @@ export type Database = {
         Args: { p_line_user_id: string; p_tenant: string }
         Returns: Json
       }
+      line_menu_changes: {
+        Args: { p_customer?: string; p_limit?: number; p_tenant: string }
+        Returns: Json
+      }
+      line_menu_linked: {
+        Args: { p_customers: string[]; p_menu: string; p_tenant: string }
+        Returns: undefined
+      }
       line_message_token: { Args: { p_tenant: string }; Returns: string }
       line_post_status: {
         Args: { p_post: string; p_segment?: Json }
@@ -5325,6 +5511,7 @@ export type Database = {
           p_search?: string
           p_size?: number
           p_tenant: string
+          p_tier?: string
         }
         Returns: Json
       }
@@ -5353,6 +5540,7 @@ export type Database = {
         Returns: Json
       }
       member_referral_code: { Args: { p_customer: string }; Returns: string }
+      member_tier: { Args: { p_customer: string }; Returns: Json }
       merge_bills: {
         Args: { p_source: string; p_target: string }
         Returns: undefined

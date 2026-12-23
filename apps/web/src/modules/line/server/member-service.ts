@@ -1,4 +1,5 @@
 import "server-only";
+import { after } from "next/server";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod";
@@ -6,6 +7,7 @@ import { ApiError, fromDatabaseError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
 import { menuImageUrl } from "@/lib/images/urls";
 import { verifyLineCustomer } from "@/lib/line/api";
+import { menuForLineUser } from "@/lib/line/menus";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SAMPLE_POINTS } from "../schema";
 import type { JoinBody, LiffShop, LineMember, MemberUpdate, Offer, ProfileBody, RedeemBody, ScanCode } from "../schema";
@@ -59,7 +61,7 @@ export async function previewMember(db: Db, branchId: string): Promise<{ shop: L
     },
   };
 }
-type Area = Pick<LineMember, "history" | "rewards" | "promotions" | "posts" | "bookings" | "branches">;
+type Area = Pick<LineMember, "tier" | "history" | "rewards" | "promotions" | "posts" | "bookings" | "branches">;
 type WithPath<T> = Omit<T, "imageUrl"> & { imagePath: string | null };
 type AreaRow = Omit<Area, "posts" | "rewards" | "promotions"> & {
   posts: Array<WithPath<LineMember["posts"][number]>>;
@@ -79,6 +81,7 @@ const notJoined = () => new ApiError(422, "rule_violation", "สมัครส�
 export async function getMe(tenantId: string, idToken: string) {
   const admin = createAdminClient();
   const { userId } = await verifyLineCustomer(admin, tenantId, idToken);
+  after(() => menuForLineUser(tenantId, userId));
   return home(admin, tenantId, userId);
 }
 

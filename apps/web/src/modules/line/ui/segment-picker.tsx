@@ -10,10 +10,12 @@ const VISITS = [
 ];
 
 /** Who to send to: every filter narrows the group. `month` is the current one, marked in the list. */
-export function SegmentPicker({ value: s, month, disabled, onChange }: { value: Segment; month: number; disabled: boolean; onChange: (s: Segment) => void }) {
+export function SegmentPicker({ value: s, month, tiers, disabled, onChange }: {
+  value: Segment; month: number; tiers: ReadonlyArray<{ id: string; name: string }>; disabled: boolean; onChange: (s: Segment) => void;
+}) {
   const visit = s.cameWithin ? `cameWithin:${s.cameWithin}` : s.awayFor ? `awayFor:${s.awayFor}` : "";
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Field label="เดือนเกิด">
         <Select disabled={disabled} value={s.birthMonth ?? ""} onChange={(e) => onChange({ ...s, birthMonth: Number(e.target.value) || undefined })}
           options={[{ value: "", label: "ทั้งหมด" }, ...MONTHS.map((m, i) => ({ value: String(i + 1), label: i + 1 === month ? `${m} (เดือนนี้)` : m }))]} />
@@ -28,6 +30,12 @@ export function SegmentPicker({ value: s, month, disabled, onChange }: { value: 
           onChange({ ...s, cameWithin: undefined, awayFor: undefined, ...(kind ? { [kind]: Number(days) } : {}) });
         }} />
       </Field>
+      {tiers.length > 0 && (
+        <Field label="ระดับ">
+          <Select disabled={disabled} value={s.tier ?? ""} onChange={(e) => onChange({ ...s, tier: e.target.value || undefined })}
+            options={[{ value: "", label: "ทั้งหมด" }, ...tiers.map((t) => ({ value: t.id, label: t.name }))]} />
+        </Field>
+      )}
     </div>
   );
 }

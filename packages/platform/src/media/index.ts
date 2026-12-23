@@ -2,7 +2,7 @@
 // browser (to WebP; logos to PNG) before they leave the device, so storage and bandwidth stay
 // small and the original (with its EXIF location data) never reaches us.
 
-export type ImageKind = 'menu' | 'avatar' | 'logo' | 'floor' | 'cover' | 'promotion';
+export type ImageKind = 'menu' | 'avatar' | 'logo' | 'floor' | 'cover' | 'promotion' | 'lineMenu';
 
 export const IMAGE_RULES: Record<ImageKind, { maxSide: number; maxBytes: number; quality: number; type: 'image/webp' | 'image/png' | 'image/jpeg' }> = {
   /** Menu photos: sharp on a tablet, ~100-300 KB as WebP. */
@@ -15,6 +15,8 @@ export const IMAGE_RULES: Record<ImageKind, { maxSide: number; maxBytes: number;
   cover: { maxSide: 1600, maxBytes: 2 * 1024 * 1024, quality: 0.82, type: 'image/webp' },
   /** Promotion picture: JPEG, because LINE messages can't show WebP. */
   promotion: { maxSide: 1200, maxBytes: 2 * 1024 * 1024, quality: 0.85, type: 'image/jpeg' },
+  /** LINE rich menu: LINE takes JPEG or PNG up to 1 MB, up to 2500 px wide. */
+  lineMenu: { maxSide: 2500, maxBytes: 1024 * 1024, quality: 0.85, type: 'image/jpeg' },
   /** Things on the floor plan, seen from above: small, and keeps a transparent background. */
   floor: { maxSide: 512, maxBytes: 1024 * 1024, quality: 0.85, type: 'image/webp' },
 };
@@ -52,6 +54,7 @@ export function fitWithin(w: number, h: number, max: number): { width: number; h
  *   floor:  <tenant>/floor-assets/<id>.webp  (bucket menu-images, public)
  *   cover:  <tenant>/cover/<id>.webp         (bucket menu-images, public)
  *   promotion: <tenant>/promotions/<id>.jpg  (bucket menu-images, public)
+ *   lineMenu: <tenant>/line-menu/<id>.jpg    (bucket menu-images, public)
  */
 export function imagePath(kind: ImageKind, owner: { tenantId?: string; itemId?: string; userId?: string }, id: string): string {
   if (kind === 'menu') {
@@ -66,6 +69,10 @@ export function imagePath(kind: ImageKind, owner: { tenantId?: string; itemId?: 
     if (!owner.tenantId) throw new Error('logos need tenantId');
     return `${owner.tenantId}/logo/${id}.png`;
   }
+  if (kind === 'lineMenu') {
+    if (!owner.tenantId) throw new Error('LINE menus need tenantId');
+    return `${owner.tenantId}/line-menu/${id}.jpg`;
+  }
   if (kind === 'cover' || kind === 'promotion') {
     if (!owner.tenantId) throw new Error('shop pictures need tenantId');
     return kind === 'cover' ? `${owner.tenantId}/cover/${id}.webp` : `${owner.tenantId}/promotions/${id}.jpg`;
@@ -74,7 +81,7 @@ export function imagePath(kind: ImageKind, owner: { tenantId?: string; itemId?: 
   return `${owner.userId}/${id}.webp`;
 }
 
-export const IMAGE_BUCKET: Record<ImageKind, string> = { menu: 'menu-images', avatar: 'avatars', logo: 'menu-images', floor: 'menu-images', cover: 'menu-images', promotion: 'menu-images' };
+export const IMAGE_BUCKET: Record<ImageKind, string> = { menu: 'menu-images', avatar: 'avatars', logo: 'menu-images', floor: 'menu-images', cover: 'menu-images', promotion: 'menu-images', lineMenu: 'menu-images' };
 
 // Titles that start many names ("คุณต้น"), skipped so initials show the name.
 const HONORIFIC = /^(คุณ|น้อง|พี่|นางสาว|นาง|นาย|น\.ส\.|ด\.ช\.|ด\.ญ\.|mrs?\.?|ms\.?|miss|dr\.?)\s*/i;

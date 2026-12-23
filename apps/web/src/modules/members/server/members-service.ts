@@ -11,7 +11,7 @@ type Db = SupabaseClient<Database>;
 export async function listCustomers(db: Db, tenantId: string, q: MemberSearch): Promise<CustomerPage> {
   return unwrap(await db.rpc("list_members", {
     p_tenant: tenantId, p_search: q.search, p_birth_month: q.birthMonth ?? undefined, p_gender: q.gender ?? undefined,
-    p_marketing: q.marketing ?? undefined, p_page: q.page, p_size: PAGE_SIZE,
+    p_marketing: q.marketing ?? undefined, p_tier: q.tier ?? undefined, p_page: q.page, p_size: PAGE_SIZE,
   })) as unknown as CustomerPage;
 }
 

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import * as membersApi from "../api-client";
 import type { CustomerPage, MemberSearch } from "../schema";
 
-export const EVERYONE: MemberSearch = { search: "", birthMonth: null, gender: null, marketing: null, page: 1 };
+export const EVERYONE: MemberSearch = { search: "", birthMonth: null, gender: null, marketing: null, tier: null, page: 1 };
 const same = (a: MemberSearch, b: MemberSearch) => (Object.keys(a) as Array<keyof MemberSearch>).every((k) => a[k] === b[k]);
 
 /** The members page: the first page comes with the page itself (`initial`); searches and later pages are asked for. */

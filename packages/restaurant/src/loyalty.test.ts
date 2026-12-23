@@ -18,6 +18,8 @@ describe('presetDiscount', () => {
 describe('points', () => {
   it('earns whole points on the paid total', () => {
     expect(pointsEarned(baht(180), program)).toBe(7);
+    expect(pointsEarned(baht(180), program, 1.5)).toBe(10);
+    expect(pointsEarned(baht(500), program, 1.15)).toBe(23); // 22.999… in floating point
     expect(pointsEarned(baht(24.99), program)).toBe(0);
   });
   it('values redeemed points', () => {

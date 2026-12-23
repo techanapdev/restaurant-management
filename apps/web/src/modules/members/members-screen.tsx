@@ -10,16 +10,16 @@ import { CustomerList } from "./ui/customer-list";
 import { MemberFilters } from "./ui/member-filters";
 
 /** The shop's customers with search and filters. `canManage` also shows birthdays, gender and email. */
-export function MembersScreen({ tenantId, initial, canManage, canSend }: { tenantId: string; initial: CustomerPage; canManage: boolean; canSend: boolean }) {
+export function MembersScreen({ tenantId, initial, tiers, canManage, canSend }: { tenantId: string; tiers: ReadonlyArray<{ id: string; name: string }>; initial: CustomerPage; canManage: boolean; canSend: boolean }) {
   const { query, filter, page, loading, error, retry } = useMemberSearch(tenantId, initial);
   // Only what a message can be aimed by: a name search is not a group.
-  const group = { birthMonth: query.birthMonth ?? undefined, gender: query.gender ?? undefined };
+  const group = { birthMonth: query.birthMonth ?? undefined, gender: query.gender ?? undefined, tier: query.tier ?? undefined };
   const pages = Math.max(1, Math.ceil(page.total / PAGE_SIZE));
 
   if (initial.total === 0) return <CustomerList customers={[]} />;
   return (
     <section className="space-y-4" aria-label="รายชื่อลูกค้า">
-      <MemberFilters query={query} onChange={filter} withProfile={canManage} />
+      <MemberFilters query={query} tiers={tiers} onChange={filter} withProfile={canManage} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-stone-600" role="status">{loading ? "กำลังค้นหา…" : `พบ ${num(page.total)} คน`}</p>
         {canSend && !isEveryone(group) && (

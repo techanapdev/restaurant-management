@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Badge, Button, Dialog, EmptyState } from "@/components/ui";
 import { num } from "@/lib/format";
 import * as areaApi from "./api-client";
-import { useSave } from "./hooks/use-save";
+import { useSave } from "@/hooks/use-save";
 import type { Reward } from "./schema";
 import { RewardForm } from "./ui/reward-form";
 

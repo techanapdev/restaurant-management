@@ -19,7 +19,7 @@ export function ShopNews({ member, busy, onKeep, onMarketing }: {
         <MemberCard title="โปรโมชัน">
           <ul className="divide-y divide-stone-200">
             {member.promotions.map((p) => (
-              <li key={p.code} className="space-y-3 py-4">
+              <li key={p.id} className="space-y-3 py-4">
                 {/* eslint-disable-next-line @next/next/no-img-element -- public picture from Storage, already resized */}
                 {p.imageUrl && <img src={p.imageUrl} alt="" loading="lazy" className="aspect-[2/1] w-full rounded-[var(--brand-radius)] object-cover" />}
                 <div className="flex items-center gap-3">
@@ -28,7 +28,7 @@ export function ShopNews({ member, busy, onKeep, onMarketing }: {
                   <p className="text-sm text-stone-600">{[offerText(p), ...offerNotes(p, p.endsAt)].join(" · ")}</p>
                   {p.description && <p className="text-sm text-stone-500">{p.description}</p>}
                 </div>
-                {p.saved ? <Badge tone="success">เก็บแล้ว</Badge> : <Button variant="secondary" disabled={busy} onClick={() => onKeep(p.code)}>เก็บโค้ด</Button>}
+                {p.code === null ? <Badge>ระดับ {p.minTier} ขึ้นไป</Badge> : p.saved ? <Badge tone="success">เก็บแล้ว</Badge> : <Button variant="secondary" disabled={busy} onClick={() => p.code && onKeep(p.code)}>เก็บโค้ด</Button>}
                 </div>
               </li>
             ))}

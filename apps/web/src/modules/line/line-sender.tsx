@@ -18,6 +18,8 @@ export interface LineSenderProps {
   /** "คูปอง", "ประกาศ". */
   what: string;
   usable: boolean;
+  /** The shop's levels, to choose a group by. */
+  tiers: ReadonlyArray<{ id: string; name: string }>;
   /** Said before sending to `count` people. */
   confirmation: (count: number) => { title: string; description: string };
   /** Why nobody can be sent to right now. */
@@ -34,7 +36,7 @@ export interface LineSenderProps {
  * Send something to the members on LINE who agreed to news and offers, or to a group of them, in rounds,
  * with progress. A link may name the group (from the member list).
  */
-export function LineSender({ id, what, usable, confirmation, noneLeft, fetchStatus, queue, sendRound, maxQueued = Infinity, onSent }: LineSenderProps) {
+export function LineSender({ id, what, usable, tiers, confirmation, noneLeft, fetchStatus, queue, sendRound, maxQueued = Infinity, onSent }: LineSenderProps) {
   const confirm = useConfirm();
   const toast = useToast();
   const params = useSearchParams();
@@ -86,7 +88,7 @@ export function LineSender({ id, what, usable, confirmation, noneLeft, fetchStat
     const { title, description } = confirmation(batch);
     const ok = await confirm({
       title,
-      description: isEveryone(segment) ? description : `กลุ่ม: ${describeSegment(segment)} · ${description}`,
+      description: isEveryone(segment) ? description : `กลุ่ม: ${describeSegment(segment, tiers)} · ${description}`,
       confirmLabel: `ส่ง${what}`,
     });
     if (!ok) return;
@@ -108,9 +110,9 @@ export function LineSender({ id, what, usable, confirmation, noneLeft, fetchStat
     <div className="space-y-2">
       <button type="button" aria-expanded={choosing} disabled={busy} onClick={() => setChoosing((v) => !v)}
         className="inline-flex min-h-11 items-center gap-1 text-left text-sm text-stone-600">
-        ส่งถึง <span className="font-medium text-brand-700 underline underline-offset-2">{describeSegment(segment)}</span>
+        ส่งถึง <span className="font-medium text-brand-700 underline underline-offset-2">{describeSegment(segment, tiers)}</span>
       </button>
-      {choosing && <SegmentPicker value={segment} month={monthNow(new Date())} disabled={busy} onChange={setSegment} />}
+      {choosing && <SegmentPicker value={segment} month={monthNow(new Date())} tiers={tiers} disabled={busy} onChange={setSegment} />}
       <div className="flex flex-wrap items-center gap-2 text-sm text-stone-600">
         <span className="min-w-48 flex-1">
           ส่งทาง LINE ได้อีก <span className="font-semibold tabular-nums text-stone-900">{counting ? "…" : num(status.eligible)}</span> คน

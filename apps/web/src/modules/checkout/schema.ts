@@ -117,7 +117,11 @@ export interface BillPromotion {
   referral: boolean;
 }
 
-export interface BillMember { id: string; name: string | null; phone: string | null; points: number }
+export interface BillMember {
+  id: string; name: string | null; phone: string | null; points: number;
+  /** Their level and how many times the usual points it earns; null: the shop has no levels. */
+  tier: { name: string; multiplier: number } | null;
+}
 
 /** All amounts are baht as stored (numeric); convert to satang at the edge. */
 export interface Checkout {

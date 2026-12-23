@@ -5,15 +5,16 @@ import { Badge, Button, Dialog, EmptyState, ErrorNotice, useConfirm } from "@/co
 import { date, num } from "@/lib/format";
 import { LineSender } from "@/modules/line/line-sender";
 import * as areaApi from "./api-client";
-import { useSave } from "./hooks/use-save";
+import { useSave } from "@/hooks/use-save";
 import type { MemberPost } from "./schema";
 import { PostForm } from "./ui/post-form";
 
 /** News, new dishes and perks on the member page; each can also be sent as a LINE message. */
-export function PostsPanel({ tenantId, posts, menuItems, now }: {
+export function PostsPanel({ tenantId, posts, menuItems, tiers, now }: {
   tenantId: string;
   posts: MemberPost[];
   menuItems: ReadonlyArray<{ id: string; name: string }>;
+  tiers: ReadonlyArray<{ id: string; name: string }>;
   /** When the page was made, so "over" is the same on the server and here. */
   now: string;
 }) {
@@ -60,7 +61,7 @@ export function PostsPanel({ tenantId, posts, menuItems, now }: {
                   </div>
                 </div>
                 <div className="mt-4 border-t border-stone-100 pt-4">
-                  <LineSender id={p.id} what="ประกาศ" usable={p.active && !over}
+                  <LineSender id={p.id} what="ประกาศ" usable={p.active && !over} tiers={tiers}
                     confirmation={(n) => ({ title: `ส่ง “${p.title}” ทาง LINE?`, description: `ส่งข้อความถึงสมาชิก ${num(n)} คน ใช้โควตาข้อความของร้าน ${num(n)} ข้อความ` })}
                     noneLeft="ส่งได้เฉพาะสมาชิกที่เชื่อม LINE ยินยอมรับข่าวสาร และยังไม่เคยได้ประกาศนี้"
                     fetchStatus={areaApi.fetchPostStatus} queue={areaApi.queuePost} sendRound={areaApi.sendPost} />
