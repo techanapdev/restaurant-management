@@ -65,6 +65,9 @@ src/modules/<feature>/
   verified the customer's ID token, `lib/line/api.ts`).
   `modules/line/server/coupon-service.ts` (reads the shop's LINE token and records results, only after
   `take_line_coupons` ran as the signed-in user, which checks `promo.manage`).
+  `modules/subscription/server/subscription-service.ts` (records a plan payment after reading the
+  charge back from Omise; started only by `start_subscription_payment` as the owner, a signed webhook
+  or the daily job with its secret).
   `lib/api/rate-limit.ts` (counts sign-in, PIN, QR and print-bridge requests in
   `public.rate_limit_hit`, which only the service role may call).
 - Images: resized in the browser to WebP, shop logos to PNG (`lib/images/upload.ts`, limits in

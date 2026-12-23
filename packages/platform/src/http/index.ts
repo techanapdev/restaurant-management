@@ -32,3 +32,17 @@ export function internalPath(link: string | null | undefined): string | null {
   if (/[\u0000-\u001f\u007f\\]/.test(link)) return null;
   return link;
 }
+
+/**
+ * An outside API's address. A local stand-in may replace it for tests, but only on
+ * this machine, so a wrong setting can never send keys to another host.
+ */
+export function apiBase(real: string, override: string | undefined): string {
+  if (!override) return real;
+  try {
+    const u = new URL(override);
+    return ['localhost', '127.0.0.1'].includes(u.hostname) ? u.origin : real;
+  } catch {
+    return real;
+  }
+}

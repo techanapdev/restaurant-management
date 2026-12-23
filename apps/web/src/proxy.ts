@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // /book/ public table booking, /liff/ a shop's page inside LINE, /auth/ the email-confirmation callback). API routes answer 401 themselves.
 const PUBLIC_PATHS = ["/login", "/pos-login", "/invite/", "/signup", "/book/", "/auth/", "/q/", "/privacy/", "/liff/", "/sw.js", "/manifest.webmanifest", "/api/"];
 // The public landing page and what search engines and link previews fetch.
-const PUBLIC_EXACT = new Set(["/", "/robots.txt", "/sitemap.xml", "/opengraph-image.png"]);
+const PUBLIC_EXACT = new Set(["/", "/refund-policy", "/robots.txt", "/sitemap.xml", "/opengraph-image.png"]);
 
 /**
  * Refreshes the Supabase session cookie and sends signed-out users to /login.

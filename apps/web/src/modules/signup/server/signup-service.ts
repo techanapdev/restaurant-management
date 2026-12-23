@@ -74,13 +74,16 @@ export interface TrialStatus {
   planName: string | null;
   branchQuota: number | null;
   trialEndsAt: string | null;
+  paidUntil: string | null;
   selfSignup: boolean;
+  /** When this was read, for counting days (ms). */
+  asOf: number;
 }
 
 export async function trialStatus(db: Db, tenantId: string): Promise<TrialStatus | null> {
   const { data } = await db
     .from("tenants")
-    .select("status, trial_ends_at, self_signup, plans(name, branch_quota)")
+    .select("status, trial_ends_at, paid_until, self_signup, plans(name, branch_quota)")
     .eq("id", tenantId)
     .maybeSingle();
   if (!data) return null;
@@ -89,7 +92,9 @@ export async function trialStatus(db: Db, tenantId: string): Promise<TrialStatus
     planName: data.plans?.name ?? null,
     branchQuota: data.plans?.branch_quota ?? null,
     trialEndsAt: data.trial_ends_at,
+    paidUntil: data.paid_until,
     selfSignup: data.self_signup,
+    asOf: Date.now(),
   };
 }
 

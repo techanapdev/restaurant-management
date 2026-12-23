@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     const isDev = process.env.NODE_ENV !== "production";
     return [
       { source: "/:path*", headers: securityHeaders(supabaseUrl, isDev) },
+      { source: "/t/:tenantId/plan/pay", headers: securityHeaders(supabaseUrl, isDev, { omise: true }) },
       // Later rules win: only these pages may load LINE's SDK.
       { source: "/liff/:path*", headers: securityHeaders(supabaseUrl, isDev, { liff: true }) },
     ];

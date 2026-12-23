@@ -30,8 +30,9 @@ call those rules, and render.
 | `staff` | invitations, assignments, transfers, loans, shifts |
 | `reports` | sales reports, daily close |
 | `landing` | public landing page at `/`: features, screenshots, plans, FAQ, SEO — built |
-| `signup` | self sign-up at `/signup`: account + 14-day trial shop (`start_trial`), email-confirmation callback, trial banner and `/t/<id>/plan` — built (no online payment yet) |
+| `signup` | self sign-up at `/signup`: account + 14-day trial shop (`start_trial`), email-confirmation callback, trial banner and `/t/<id>/plan` — built |
 | `reservations` | table booking: public link `/book/<branch>` (customer picks day, time, party, zone; the system picks the smallest free table), customer link to view/cancel, staff phone bookings and seat / cancel / no-show from the floor screen, branch rules at `/t/<id>/b/<branch>/reservations`; no double booking (database exclusion constraint) — built |
 | `promotions` | promotion codes, single-use coupons, member referrals (friend discount + reward coupon), owner page `/t/<id>/promotions` with usage report; applied at checkout — built |
 | `line` | the shop's page inside LINE (LIFF) at `/liff/<id>`: join with consent, points and coupons, "ชวนเพื่อน" cards through `shareTargetPicker`, claiming an invitation, news on/off; owner settings at `/t/<id>/line`; coupons sent as LINE messages from the promotions page — built, needs each shop's LINE channels ([setup](../../../../docs/line-setup.md)) |
+| `subscription` | the shop paying us: a month at a time by PromptPay or card (Omise, test mode only), automatic card renewal by a daily job, payment history, lock on new bills after an unpaid trial — built ([setup](../../../../docs/omise-setup.md)) |
 | `leads` | landing contact form (PDPA consent, rate limit, honeypot), admin lead list at `/admin/leads` — built |

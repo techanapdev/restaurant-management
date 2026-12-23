@@ -7,6 +7,9 @@ import { requirePermission } from "@/lib/dal";
 import { num } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { publicPlans } from "@/modules/leads/server/leads-service";
+import { getSubscription } from "@/modules/subscription/server/subscription-service";
+import { AutoRenewSwitch } from "@/modules/subscription/ui/auto-renew-switch";
+import { PaymentHistory } from "@/modules/subscription/ui/payment-history";
 import { trialDaysLeft, trialStatus } from "@/modules/signup/server/signup-service";
 
 export const metadata: Metadata = { title: "แพ็กเกจ" };
@@ -32,7 +35,7 @@ async function Plan({ params }: { params: Props["params"] }) {
   const { tenantId } = await params;
   await requirePermission("tenant.update", { tenantId });
   const db = await createClient();
-  const [trial, plans] = await Promise.all([trialStatus(db, tenantId), publicPlans()]);
+  const [trial, plans, sub] = await Promise.all([trialStatus(db, tenantId), publicPlans(), getSubscription(db, tenantId)]);
   if (!trial) notFound();
   const onTrial = trial.status === "trial" && trial.trialEndsAt;
   const left = trialDaysLeft(trial.trialEndsAt);
@@ -55,24 +58,33 @@ async function Plan({ params }: { params: Props["params"] }) {
               {onTrial ? (
                 <>
                   <Badge tone={left === 0 ? "danger" : "warn"}>ทดลองใช้</Badge>
-                  {left === 0 ? "ครบกำหนดแล้ว" : `ถึง ${dateTh(trial.trialEndsAt!)} (อีก ${left} วัน)`}
+                  {left === 0 ? "ครบกำหนดแล้ว ดูข้อมูลได้ แต่เปิดบิลใหม่ไม่ได้" : `ถึง ${dateTh(trial.trialEndsAt!)} (อีก ${left} วัน)`}
                 </>
               ) : trial.status === "active" ? (
-                <Badge tone="success">ใช้งานอยู่</Badge>
+                <>
+                  <Badge tone="success">ใช้งานอยู่</Badge>
+                  {sub.paidUntil && `จ่ายแล้วถึง ${dateTh(sub.paidUntil)}`}
+                </>
               ) : (
                 <Badge>{trial.status === "trial" ? "ทดลองใช้" : "ระงับ"}</Badge>
               )}
             </dd>
           </div>
         </dl>
+        {sub.card && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 px-5 pt-4 text-sm text-stone-700">
+            <span>{sub.card.brand} ลงท้าย {sub.card.lastDigits}</span>
+            <AutoRenewSwitch tenantId={tenantId} on={sub.card.autoRenew} />
+          </div>
+        )}
       </Panel>
 
-      <div className="flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-700">
+      {!sub.payable && <div className="flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-700">
         <Icon name="info" className="mt-0.5 text-stone-500" />
         <p>
-          การชำระเงินออนไลน์ยังไม่เปิด ระหว่างนี้ใช้งานได้ครบทุกฟีเจอร์ และทีมงานจะติดต่อเรื่องชำระเงินหรือเปลี่ยนแพ็กเกจให้ก่อนครบกำหนดทดลอง
+          การชำระเงินออนไลน์ยังไม่เปิด ติดต่อทีมงานเพื่อชำระเงินหรือเปลี่ยนแพ็กเกจ เมื่อครบช่วงทดลองแล้วยังไม่ชำระ จะดูข้อมูลได้แต่เปิดบิลใหม่ไม่ได้
         </p>
-      </div>
+      </div>}
 
       {plans && plans.length > 0 && (
         <Panel title="ราคาแต่ละแพ็กเกจ">
@@ -90,11 +102,19 @@ async function Plan({ params }: { params: Props["params"] }) {
                   <span className="text-base font-semibold text-stone-900 tabular-nums">{price(p.monthly)}</span> / เดือน
                   <span className="block">หรือ {price(p.yearly)} / ปี</span>
                 </p>
+                {sub.payable && (trial.status === "trial" || (trial.status === "active" && p.key === sub.planKey)) && (
+                  // A full page load: the payment page has its own Content-Security-Policy.
+                  <a href={`/t/${tenantId}/plan/pay?plan=${p.key}`}
+                    className="inline-flex h-11 items-center rounded-lg bg-brand-700 px-4 text-[0.95rem] font-medium text-white shadow-card hover:bg-brand-800">
+                    {sub.paidUntil ? "จ่ายเดือนถัดไป" : "ชำระรายเดือน"}
+                  </a>
+                )}
               </li>
             ))}
           </ul>
         </Panel>
       )}
+      {(sub.payable || sub.payments.length > 0) && <PaymentHistory payments={sub.payments} />}
     </div>
   );
 }

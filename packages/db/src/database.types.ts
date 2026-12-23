@@ -3104,6 +3104,107 @@ export type Database = {
           },
         ]
       }
+      subscription_cards: {
+        Row: {
+          auto_renew: boolean
+          brand: string
+          customer_id: string
+          last_digits: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          auto_renew?: boolean
+          brand: string
+          customer_id: string
+          last_digits: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          auto_renew?: boolean
+          brand?: string
+          customer_id?: string
+          last_digits?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_cards_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscription_payments: {
+        Row: {
+          amount: number
+          automatic: boolean
+          charge_id: string | null
+          created_at: string
+          created_by: string | null
+          failure_code: string | null
+          id: string
+          method: string
+          period_end: string | null
+          period_start: string | null
+          plan_key: string
+          settled_at: string | null
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          amount: number
+          automatic?: boolean
+          charge_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          failure_code?: string | null
+          id?: string
+          method: string
+          period_end?: string | null
+          period_start?: string | null
+          plan_key: string
+          settled_at?: string | null
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          amount?: number
+          automatic?: boolean
+          charge_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          failure_code?: string | null
+          id?: string
+          method?: string
+          period_end?: string | null
+          period_start?: string | null
+          plan_key?: string
+          settled_at?: string | null
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_payments_plan_key_fkey"
+            columns: ["plan_key"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "subscription_payments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_grants: {
         Row: {
           created_at: string
@@ -3456,6 +3557,7 @@ export type Database = {
           opened_at: string | null
           opened_by: string | null
           owner_user_id: string | null
+          paid_until: string | null
           plan_key: string
           self_signup: boolean
           slug: string
@@ -3480,6 +3582,7 @@ export type Database = {
           opened_at?: string | null
           opened_by?: string | null
           owner_user_id?: string | null
+          paid_until?: string | null
           plan_key: string
           self_signup?: boolean
           slug: string
@@ -3504,6 +3607,7 @@ export type Database = {
           opened_at?: string | null
           opened_by?: string | null
           owner_user_id?: string | null
+          paid_until?: string | null
           plan_key?: string
           self_signup?: boolean
           slug?: string
@@ -3609,6 +3713,10 @@ export type Database = {
         Returns: undefined
       }
       archive_modifier_group: { Args: { p_group: string }; Returns: undefined }
+      attach_subscription_charge: {
+        Args: { p_charge: string; p_payment: string }
+        Returns: undefined
+      }
       book_table_online: {
         Args: {
           p_area?: string
@@ -3746,6 +3854,7 @@ export type Database = {
         Returns: undefined
       }
       delete_floor_area: { Args: { p_area: string }; Returns: Json }
+      due_subscription_renewals: { Args: { p_limit?: number }; Returns: Json }
       erase_member: { Args: { p_customer: string }; Returns: Json }
       export_member: { Args: { p_customer: string }; Returns: Json }
       finish_line_coupons: { Args: { p_results: Json }; Returns: undefined }
@@ -4029,9 +4138,22 @@ export type Database = {
         Args: { p_branch: string; p_settings: Json }
         Returns: undefined
       }
+      save_subscription_card: {
+        Args: {
+          p_brand: string
+          p_customer: string
+          p_last: string
+          p_tenant: string
+        }
+        Returns: undefined
+      }
       seat_reservation: { Args: { p_id: string }; Returns: string }
       session_checkout: { Args: { p_session: string }; Returns: Json }
       session_summary: { Args: { p_session: string }; Returns: Json }
+      set_auto_renew: {
+        Args: { p_on: boolean; p_tenant: string }
+        Returns: undefined
+      }
       set_bill_discount: {
         Args: { p_amount: number; p_bill: string; p_reason: string }
         Returns: undefined
@@ -4080,6 +4202,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      settle_subscription_payment: {
+        Args: {
+          p_amount: number
+          p_charge: string
+          p_failure?: string
+          p_payment: string
+          p_status: string
+        }
+        Returns: string
+      }
       shop_readiness: { Args: { p_tenant: string }; Returns: Json }
       split_bill_evenly: {
         Args: { p_bill: string; p_parts: number }
@@ -4113,6 +4245,10 @@ export type Database = {
         }[]
       }
       staff_transfer_options: { Args: { p_tenant: string }; Returns: Json }
+      start_subscription_payment: {
+        Args: { p_method: string; p_plan: string; p_tenant: string }
+        Returns: Json
+      }
       start_trial: {
         Args: {
           p_business_type: Database["public"]["Enums"]["business_type"]

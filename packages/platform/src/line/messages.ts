@@ -5,6 +5,8 @@
 // LINE's limits kept here: shared cards may only carry URI actions; images must
 // be https PNG or JPEG; alt text and button labels are cut to safe lengths.
 
+import { apiBase } from '../http';
+
 const LIFF_ID = /^\d{6,20}-[A-Za-z0-9]{8}$/;
 const REFERRAL_CODE = /^REF[A-Z0-9]{6}$/;
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -160,17 +162,5 @@ export function pushOutcome(status: number | null, message = ''): PushOutcome {
   return { kind: 'failed', error: `http_${status}` };
 }
 
-/**
- * LINE's API address. A local stand-in may replace it for tests, but only on
- * this machine, so a wrong setting can never send tokens to another host.
- */
-export function lineApiBase(override: string | undefined): string {
-  const real = 'https://api.line.me';
-  if (!override) return real;
-  try {
-    const u = new URL(override);
-    return ['localhost', '127.0.0.1'].includes(u.hostname) ? u.origin : real;
-  } catch {
-    return real;
-  }
-}
+/** LINE's API address, or a local stand-in for tests. */
+export const lineApiBase = (override: string | undefined) => apiBase('https://api.line.me', override);

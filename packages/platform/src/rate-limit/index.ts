@@ -35,6 +35,8 @@ export const RATE_LIMITS = {
   booking_phone: { limit: 5, windowSeconds: 86400 },
   /** Public booking page: looking up free times and a booking link, per client IP. */
   booking_read_ip: { limit: 120, windowSeconds: 60 },
+  /** Payment provider webhooks, per sender IP: far above real traffic. */
+  omise_webhook_ip: { limit: 300, windowSeconds: 60 },
   /** Print bridge polling, per bridge token. */
   print_bridge: { limit: 120, windowSeconds: 60 },
 } as const satisfies Record<string, { limit: number; windowSeconds: number }>;
