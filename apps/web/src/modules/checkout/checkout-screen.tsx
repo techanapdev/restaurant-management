@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { DashboardLink } from "@/components/dashboard-link";
 import { Button, EmptyState, ErrorNotice, Icon, LinkButton, LiveBadge, Skeleton, useToast } from "@/components/ui";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { thb } from "@/lib/format";
@@ -23,7 +24,7 @@ import type { Bill, TaxInvoiceBody } from "./schema";
 type DialogState = { kind: "split" | "discount" | "taxInvoice" | "void" | "scan"; billId: string } | null;
 
 /** Container for checking out a party: bills, splitting, discounts and payment. */
-export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false, canVoid = false }: {
+export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false, canVoid = false, seesDashboard }: {
   tenantId: string;
   branchId: string;
   sessionId: string;
@@ -31,6 +32,8 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
   autoBill?: boolean;
   /** May cancel a paid bill (hides the button only; the database decides). */
   canVoid?: boolean;
+  /** May open the branch dashboard (report.read); others get no link to it. */
+  seesDashboard: boolean;
 }) {
   const { checkout, error, live, busy, run, reload, dismissError } = useCheckout(sessionId, branchId);
   const selection = useLineSelection();
@@ -105,6 +108,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
       <section className="flex min-h-0 flex-col gap-4 overflow-hidden p-4">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
+            {seesDashboard && <DashboardLink tenantId={tenantId} branchId={branchId} />}
             <LinkButton href={floorHref} size="sm"><Icon name="chevron-left" size={16} />ผังโต๊ะ</LinkButton>
             <h1 className="text-lg font-semibold">เช็กบิล · {placeLabel(session)}</h1>
           </div>

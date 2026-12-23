@@ -143,4 +143,4 @@ One visual language, from `src/app/globals.css` (tokens) and `src/components/ui`
 
 - Domain rule → vitest in the package.
 - Table, policy or SQL function → pgTAP in `supabase/tests/database`.
-- `pnpm typecheck && pnpm lint && pnpm test && supabase test db` all pass before pushing.
+- While working, run the tests for what you changed, plus typecheck and lint. CI runs the full suite on every push.

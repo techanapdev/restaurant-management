@@ -2,6 +2,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { beginSession } from "@/lib/session-life";
 import { createClient } from "@/lib/supabase/server";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/modules/access/password-policy";
 
@@ -26,6 +27,7 @@ export async function authForInvite(_prev: string | null, form: FormData): Promi
   if (mode === "signin") {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+    await beginSession(supabase);
     redirect(back);
   }
 
@@ -45,5 +47,6 @@ export async function authForInvite(_prev: string | null, form: FormData): Promi
     return "สร้างบัญชีไม่สำเร็จ ลองใหม่อีกครั้ง";
   }
   if (!data.session) return "ส่งอีเมลยืนยันแล้ว กดลิงก์ในอีเมลเพื่อกลับมารับคำเชิญ";
+  await beginSession(supabase);
   redirect(back);
 }

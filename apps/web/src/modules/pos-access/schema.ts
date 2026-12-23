@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PIN_MAX, PIN_MIN, PIN_PROBLEM_TH, pinProblem } from "@rm/platform/staff";
+import { PIN_LENGTH, PIN_PROBLEM_TH, pinProblem } from "@rm/platform/staff";
 import { Id } from "@/lib/schemas";
 import { PIN_ROLES, type PinRoleKey } from "./pin-roles";
 export { PIN_ROLES, type PinRoleKey };
@@ -28,7 +28,7 @@ export const ResetPinBody = z.object({ pin: Pin });
 export const RegisterDeviceBody = z.object({ name: z.string().trim().min(1).max(60) });
 
 /** Checked for length only: a wrong guess must still count against the lockout. */
-export const PinLoginBody = z.object({ userId: Id, pin: z.string().regex(new RegExp(`^\\d{${PIN_MIN},${PIN_MAX}}$`)) });
+export const PinLoginBody = z.object({ userId: Id, pin: z.string().regex(new RegExp(`^\\d{${PIN_LENGTH}}$`)) });
 export type PinLoginBody = z.infer<typeof PinLoginBody>;
 
 export interface PinStaff {

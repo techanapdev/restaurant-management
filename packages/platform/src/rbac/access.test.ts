@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { can, homeFor, type AccessScope } from './access';
+import { can, homeFor, workScreen, type AccessScope } from './access';
 
 const scope = (p: Partial<AccessScope>): AccessScope => ({
   tenant_id: 't1', tenant_name: 'T', branch_id: null, branch_name: null, role_key: 'owner',
@@ -17,6 +17,17 @@ describe('can', () => {
     const owner = [scope({ permissions: ['payment.confirm'] })];
     expect(can(owner, 'payment.confirm', { tenantId: 't1', branchId: 'b9' })).toBe(true);
     expect(can(owner, 'payment.confirm', { tenantId: 't2', branchId: 'b9' })).toBe(false);
+  });
+});
+
+describe('workScreen', () => {
+  const at = { tenantId: 't1', branchId: 'b1' };
+  const screen = (...permissions: string[]) => workScreen([scope({ branch_id: 'b1', permissions })], at);
+  it('sends each role to its own screen', () => {
+    expect(screen('order.write', 'bill.settle', 'table.read', 'kitchen.read')).toBe('pos');
+    expect(screen('order.write', 'table.read', 'kitchen.read')).toBe('floor');
+    expect(screen('kitchen.read')).toBe('kitchen');
+    expect(workScreen([scope({ branch_id: 'b2', permissions: ['kitchen.read'] })], at)).toBeNull();
   });
 });
 

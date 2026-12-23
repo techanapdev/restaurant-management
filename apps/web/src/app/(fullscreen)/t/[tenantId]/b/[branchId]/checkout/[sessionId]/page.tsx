@@ -25,6 +25,8 @@ async function Checkout({ params, searchParams }: Pick<Props, "params" | "search
   const autoBill = (await searchParams).bill === "1";
   if (!Id.safeParse(sessionId).success) notFound();
   await requirePermission("bill.settle", { tenantId, branchId });
-  const canVoid = can((await getAccess()).scopes, "order.void", { tenantId, branchId });
-  return <CheckoutScreen tenantId={tenantId} branchId={branchId} sessionId={sessionId} autoBill={autoBill} canVoid={canVoid} />;
+  const { scopes } = await getAccess();
+  const canVoid = can(scopes, "order.void", { tenantId, branchId });
+  return <CheckoutScreen tenantId={tenantId} branchId={branchId} sessionId={sessionId} autoBill={autoBill} canVoid={canVoid}
+    seesDashboard={can(scopes, "report.read", { tenantId, branchId })} />;
 }

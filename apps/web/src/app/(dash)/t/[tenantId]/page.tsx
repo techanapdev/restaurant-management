@@ -51,7 +51,7 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
     <div className="space-y-6">
       <PageHeader title={header.name} description={`ทุกสาขารวมกัน ${o.days} วันล่าสุด`} />
 
-      {trial && <TrialBanner tenantId={tenantId} trial={trial} />}
+      {trial && !trial.partnerBilled && <TrialBanner tenantId={tenantId} trial={trial} />}
 
       {!header.openedAt && (
         <Link href={`/t/${tenantId}/payout`}

@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PIN_PROBLEM_TH, pinProblem } from "@rm/platform/staff";
+import { PIN_LENGTH, PIN_PROBLEM_TH, pinProblem } from "@rm/platform/staff";
 import { Badge, Button, EmptyState, ErrorNotice, Panel, useConfirm, useToast } from "@/components/ui";
 import { date } from "@/lib/format";
 import * as posAccessApi from "./api-client";
 import type { BranchPosAccess, PinStaff } from "./schema";
 import { AddPinStaffForm } from "./ui/add-pin-staff-form";
+import { PinInput } from "./ui/pin-input";
 
 /** Branch manager: which devices may show the PIN screen, and who can sign in on them. */
 export function PosAccessScreen({ branchId, access }: { branchId: string; access: BranchPosAccess }) {
@@ -69,7 +70,7 @@ export function PosAccessScreen({ branchId, access }: { branchId: string; access
                   ลงทะเบียน {date(d.createdAt)}{d.lastSeenAt ? ` · ใช้ล่าสุด ${date(d.lastSeenAt)}` : ""}
                 </p>
               </div>
-              <Button size="sm" variant="ghost" className="text-red-700"
+              <Button size="sm" variant="ghost" className="text-red-700!"
                 onClick={() => void revoke(d)}>
                 ยกเลิกเครื่อง
               </Button>
@@ -93,7 +94,7 @@ export function PosAccessScreen({ branchId, access }: { branchId: string; access
 
       <Panel title="พนักงานที่เข้าด้วย PIN">
         {access.staff.length === 0 ? (
-          <EmptyState title="ยังไม่มีพนักงาน PIN">พนักงานไม่ต้องมีอีเมล ใช้ PIN 4-6 หลักที่คุณตั้งให้</EmptyState>
+          <EmptyState title="ยังไม่มีพนักงาน PIN">พนักงานไม่ต้องมีอีเมล ใช้ PIN 6 หลักที่คุณตั้งให้</EmptyState>
         ) : (
           <ul className="mb-4 divide-y divide-stone-100">
             {access.staff.map((s) => (
@@ -109,16 +110,15 @@ export function PosAccessScreen({ branchId, access }: { branchId: string; access
                       const problem = pinProblem(newPin);
                       if (problem) return setError(PIN_PROBLEM_TH[problem]);
                       void run(() => posAccessApi.resetPin(s.userId, newPin)).then((ok) => ok && setResetting(null)); }}>
-                    <input aria-label={`PIN ใหม่ของ ${s.name}`} required inputMode="numeric" autoComplete="off" pattern="\d{4,6}" maxLength={6}
-                      value={newPin} onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
+                    <PinInput aria-label={`PIN ใหม่ของ ${s.name}`} placeholder={`${PIN_LENGTH} หลัก`} autoFocus value={newPin} onChange={setNewPin}
                       className="h-10 w-28 rounded-lg border border-stone-300 px-3 tracking-widest" />
-                    <Button size="sm" type="submit">บันทึก</Button>
+                    <Button size="sm" type="submit" disabled={newPin.length !== PIN_LENGTH}>บันทึก</Button>
                     <Button size="sm" variant="ghost" onClick={() => setResetting(null)}>ยกเลิก</Button>
                   </form>
                 ) : (
                   <div className="flex gap-1">
                     <Button size="sm" variant="secondary" onClick={() => { setResetting(s.userId); setNewPin(""); }}>ตั้ง PIN ใหม่</Button>
-                    <Button size="sm" variant="ghost" className="text-red-700" onClick={() => void remove(s)}>ลบ</Button>
+                    <Button size="sm" variant="ghost" className="text-red-700!" onClick={() => void remove(s)}>ลบ</Button>
                   </div>
                 )}
               </li>

@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api/errors";
 import { avatarUrls } from "@/lib/avatars";
 import { unwrap } from "@/lib/api/route";
 import { newDeviceSecret, readDeviceKey, writeDeviceCookie } from "@/lib/pos-device";
+import { beginSession } from "@/lib/session-life";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import type { AddPinStaffBody, BranchPosAccess, DeviceStaff, PinLoginBody } from "../schema";
@@ -111,5 +112,7 @@ export async function pinLogin(db: Db, body: PinLoginBody) {
   if (link.error) throw link.error;
   const { error } = await db.auth.verifyOtp({ type: "magiclink", token_hash: link.data.properties.hashed_token });
   if (error) throw error;
-  return { next: `/t/${check.tenantId}/b/${check.branchId}/pos` };
+  // A shared device: signed in for the day only, whatever the role.
+  await beginSession(db, "shift");
+  return { next: `/t/${check.tenantId}/b/${check.branchId}` }; // sends staff on to their own screen
 }

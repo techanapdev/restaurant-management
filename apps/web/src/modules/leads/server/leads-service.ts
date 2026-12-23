@@ -1,13 +1,10 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import type { Database } from "@rm/db";
 import { baht } from "@rm/restaurant";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { rows as listOf, unwrap } from "@/lib/api/route";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
-import { LEAD_NOTICE_VERSION, type LeadStatus } from "../constants";
-import { LeadBody, type Lead, type PublicPlan } from "../schema";
+import { LEAD_NOTICE_VERSION } from "../constants";
+import { LeadBody, type PublicPlan } from "../schema";
 
 /**
  * Store a lead from the landing page. Runs as service_role because only the
@@ -31,40 +28,6 @@ export async function submitLead(input: LeadBody): Promise<{ received: true }> {
     }),
   );
   return { received: true };
-}
-
-/** Open leads first, newest first (platform admins only, by RLS). */
-export async function listLeads(): Promise<Lead[]> {
-  const supabase = await createClient();
-  const rows = listOf(
-    await supabase
-      .from("sales_leads")
-      .select("id, shop_name, contact_name, phone, email, branch_count, plan_key, message, status, created_at")
-      .order("created_at", { ascending: false })
-      .limit(500),
-  );
-  const open = (s: string) => (s === "new" ? 0 : s === "contacted" ? 1 : 2);
-  return rows
-    .map((r) => ({
-      id: r.id,
-      shopName: r.shop_name,
-      contactName: r.contact_name,
-      phone: r.phone,
-      email: r.email,
-      branchCount: r.branch_count,
-      planKey: r.plan_key,
-      message: r.message,
-      status: r.status as LeadStatus,
-      createdAt: r.created_at,
-    }))
-    .sort((a, b) => open(a.status) - open(b.status));
-}
-
-type Db = SupabaseClient<Database>;
-
-export async function setLeadStatus(db: Db, leadId: string, status: LeadStatus) {
-  unwrap(await db.rpc("set_sales_lead_status", { p_lead: leadId, p_status: status }));
-  return { status };
 }
 
 /**

@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import { orderRef } from "@rm/restaurant";
-import { Badge, Button, EmptyState, ErrorNotice, LinkButton, Panel, Skeleton, useToast } from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorNotice, Input, LinkButton, Panel, Skeleton, useToast } from "@/components/ui";
 import { useActionRunner } from "@/hooks/use-action-runner";
 import { useLiveQuery } from "@/hooks/use-live-query";
 import { thb, time } from "@/lib/format";
+import { bkkDate } from "@/modules/reservations/constants";
 import * as checkoutApi from "./api-client";
 import { PAYMENT_LABELS } from "./payment-methods";
 import type { DayBill } from "./schema";
@@ -12,7 +13,7 @@ import { VoidBillDialog } from "./ui/void-bill-dialog";
 
 const FIRST = 20;
 
-/** Today's paid bills of a branch, to look one up again or cancel it (managers). */
+/** A day's paid bills of a branch, to look one up again or, on the same day, cancel it (managers). */
 export function DayBillsPanel({ tenantId, branchId, canVoid, onVoided }: {
   tenantId: string;
   branchId: string;
@@ -20,7 +21,10 @@ export function DayBillsPanel({ tenantId, branchId, canVoid, onVoided }: {
   /** The day's totals changed. */
   onVoided: () => void;
 }) {
-  const { data: bills, error, reload } = useLiveQuery(`day-bills:${branchId}`, (s) => checkoutApi.fetchDayBills(branchId, s), {
+  /** Null = today. */
+  const [date, setDate] = useState<string | null>(null);
+  const today = bkkDate(new Date());
+  const { data: bills, error, reload } = useLiveQuery(`day-bills:${branchId}:${date ?? ""}`, (s) => checkoutApi.fetchDayBills(branchId, date ?? undefined, s), {
     channel: `day-bills:${branchId}`, tables: ["bills"], filter: `branch_id=eq.${branchId}`,
   }, 60_000);
   const [voiding, setVoiding] = useState<DayBill | null>(null);
@@ -30,10 +34,13 @@ export function DayBillsPanel({ tenantId, branchId, canVoid, onVoided }: {
   const toast = useToast();
 
   return (
-    <Panel title="บิลของวันนี้" description="เปิดดูบิลหรือพิมพ์ใบเสร็จซ้ำได้ ผู้จัดการยกเลิกบิลที่ชำระแล้วได้จนกว่าจะปิดรอบ">
+    <Panel title={date ? "บิลย้อนหลัง" : "บิลของวันนี้"}
+      description={date ? "เปิดดู พิมพ์ใบเสร็จซ้ำ หรือออกใบกำกับภาษีให้ลูกค้าได้" : "เปิดดูบิลหรือพิมพ์ใบเสร็จซ้ำได้ ผู้จัดการยกเลิกบิลที่ชำระแล้วได้จนกว่าจะปิดรอบ"}
+      action={<div className="w-40 shrink-0"><Input type="date" aria-label="วันที่ของบิล" max={today} value={date ?? today}
+        onChange={(e) => { setAll(false); setDate(e.target.value && e.target.value < today ? e.target.value : null); }} /></div>}>
       {error && !bills ? <ErrorNotice message={error} onRetry={reload} />
         : !bills ? <Skeleton className="h-40" />
-        : bills.length === 0 ? <EmptyState icon="receipt" title="วันนี้ยังไม่มีบิลที่ชำระแล้ว" />
+        : bills.length === 0 ? <EmptyState icon="receipt" title={date ? "วันนั้นไม่มีบิล" : "วันนี้ยังไม่มีบิลที่ชำระแล้ว"} />
         : (
           <>
             <ul className="divide-y divide-stone-100">
@@ -54,7 +61,7 @@ export function DayBillsPanel({ tenantId, branchId, canVoid, onVoided }: {
                   {b.status === "paid" && (
                     <span className="flex gap-2">
                       {b.sessionId && <LinkButton size="sm" href={`/t/${tenantId}/b/${branchId}/checkout/${b.sessionId}`}>ดูบิล</LinkButton>}
-                      {canVoid && !b.taxInvoice && (
+                      {canVoid && !date && !b.taxInvoice && (
                         <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setFailure(null); setVoiding(b); }}>ยกเลิกบิล</Button>
                       )}
                     </span>

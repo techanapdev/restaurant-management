@@ -1,69 +1,99 @@
-import type { ElementKind, TableShape } from "@rm/restaurant";
-import type { FloorTable } from "../../schema";
+"use client";
+import { useState } from "react";
+import { Icon, Tabs } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import type { FloorAsset, FloorTable } from "../../schema";
+import { ELEMENTS, ELEMENT_GROUPS } from "./element-kinds";
+import { Thumb, type PaletteItem } from "./thumb";
 
-const TABLES: Array<{ shape: TableShape; seats: number; label: string }> = [
-  { shape: "rect", seats: 2, label: "สี่เหลี่ยม 2 ที่" },
-  { shape: "rect", seats: 4, label: "สี่เหลี่ยม 4 ที่" },
-  { shape: "rect", seats: 6, label: "สี่เหลี่ยม 6 ที่" },
-  { shape: "round", seats: 4, label: "กลม 4 ที่" },
-  { shape: "round", seats: 8, label: "กลม 8 ที่" },
-  { shape: "booth", seats: 4, label: "บูธ 4 ที่" },
+const TABLES: Array<PaletteItem & { kind: "table"; name: string }> = [
+  { kind: "table", shape: "rect", seats: 2, name: "2 ที่" },
+  { kind: "table", shape: "rect", seats: 4, name: "4 ที่" },
+  { kind: "table", shape: "rect", seats: 6, name: "6 ที่" },
+  { kind: "table", shape: "round", seats: 4, name: "กลม 4 ที่" },
+  { kind: "table", shape: "round", seats: 8, name: "กลม 8 ที่" },
+  { kind: "table", shape: "booth", seats: 4, name: "บูธ 4 ที่" },
 ];
 
-export const ELEMENT_LABELS: Record<ElementKind, string> = {
-  zone: "โซน",
-  wall: "ผนัง",
-  door: "ประตู",
-  window: "หน้าต่าง / กระจก",
-  counter: "เคาน์เตอร์",
-  kitchen: "ครัว",
-  bar: "บาร์",
-  restroom: "ห้องน้ำ",
-  stairs: "บันได",
-  plant: "ต้นไม้",
-  label: "ข้อความ",
-};
+type Section = "tables" | "things" | "own";
 
 export interface EditorPaletteProps {
   unplaced: FloorTable[];
-  onAddTable: (shape: TableShape, seats: number) => void;
-  onAddElement: (kind: ElementKind) => void;
-  onPlace: (table: FloorTable) => void;
+  /** Something on the plan is selected: on small screens its properties take this place. */
+  covered: boolean;
+  assets: FloorAsset[];
+  /** From usePaletteDrag: press handlers of one tile. */
+  tile: (item: PaletteItem, onAdd: () => void) => { onPointerDown: (e: React.PointerEvent) => void; onClick: () => void };
+  /** Click or keyboard: put it in the middle of the plan. */
+  onAdd: (item: PaletteItem) => void;
+  onNewAsset: () => void;
+  onEditAsset: (asset: FloorAsset) => void;
 }
 
-/** What can be put on the plan: new tables, zones and fixtures, and tables not placed yet. */
-export function EditorPalette({ unplaced, onAddTable, onAddElement, onPlace }: EditorPaletteProps) {
-  const item = "w-full rounded-lg px-3 py-2 text-left text-sm ring-1 ring-stone-200 hover:bg-brand-50 hover:ring-brand-500";
+/** What can be put on the plan, drawn as it will look: drag a tile onto the plan, or click it. */
+export function EditorPalette({ unplaced, covered, assets, tile, onAdd, onNewAsset, onEditAsset }: EditorPaletteProps) {
+  const [section, setSection] = useState<Section>("tables");
+  const render = (item: PaletteItem, name: string) => (
+    <Tile key={item.kind === "existing" ? item.id : item.kind === "asset" ? item.asset.id : name} item={item} name={name} {...tile(item, () => onAdd(item))} />
+  );
+  const own = assets.filter((a) => a.active);
+
   return (
-    <nav aria-label="เพิ่มลงผัง" className="space-y-5 overflow-y-auto p-3">
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-stone-700">โต๊ะใหม่</h2>
-        <div className="grid gap-1.5">
-          {TABLES.map((t) => (
-            <button key={t.label} type="button" className={item} onClick={() => onAddTable(t.shape, t.seats)}>+ {t.label}</button>
-          ))}
-        </div>
-      </section>
-      {unplaced.length > 0 && (
-        <section>
-          <h2 className="mb-2 text-sm font-semibold text-stone-700">ยังไม่ได้วาง ({unplaced.length})</h2>
-          <div className="grid grid-cols-3 gap-1.5">
-            {unplaced.map((t) => (
-              <button key={t.id} type="button" className={`${item} text-center`} onClick={() => onPlace(t)} title={`วางโต๊ะ ${t.label}`}>
-                {t.label}
-              </button>
+    <nav aria-label="เพิ่มลงผัง" className={cn("flex min-h-0 flex-col border-stone-200 bg-white max-lg:border-t lg:border-r", covered && "max-lg:hidden")}>
+      <Tabs<Section> label="ชนิด" value={section} onChange={setSection}
+        options={[{ value: "tables", label: "โต๊ะ" }, { value: "things", label: "ของ" }, { value: "own", label: "ของร้าน" }]} />
+      {/* A row to swipe under the plan on phones and upright tablets, a column beside it otherwise. */}
+      <div className="flex min-h-0 gap-4 overflow-auto p-3 max-lg:touch-pan-x lg:flex-1 lg:touch-pan-y lg:flex-col">
+        {section === "tables" && (
+          <>
+            {unplaced.length > 0 && (
+              <Group title={`ยังไม่ได้วาง ${unplaced.length}`}>
+                {unplaced.map((t) => render({ kind: "existing", id: t.id, label: t.label, shape: t.layout.shape ?? "rect", seats: t.seats }, t.label))}
+              </Group>
+            )}
+            <Group title="โต๊ะใหม่">{TABLES.map((t) => render(t, t.name))}</Group>
+          </>
+        )}
+        {section === "things" && ELEMENT_GROUPS.map((g) => (
+          <Group key={g.title} title={g.title}>{g.kinds.map((k) => render({ kind: "element", element: k }, ELEMENTS[k].label))}</Group>
+        ))}
+        {section === "own" && (
+          <Group title="ของที่ร้านเพิ่มเอง">
+            {own.map((a) => (
+              <div key={a.id} className="relative">
+                {render({ kind: "asset", asset: a }, a.name)}
+                <button type="button" onClick={() => onEditAsset(a)} aria-label={`แก้ไข ${a.name}`}
+                  className="absolute right-0 top-0 grid size-8 place-items-center rounded-md text-stone-400 hover:text-stone-800 pointer-coarse:size-11"><Icon name="edit" size={14} /></button>
+              </div>
             ))}
-          </div>
-        </section>
-      )}
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-stone-700">โซนและสิ่งของ</h2>
-        <div className="grid gap-1.5">
-          {(Object.keys(ELEMENT_LABELS) as ElementKind[]).map((k) => (
-            <button key={k} type="button" className={item} onClick={() => onAddElement(k)}>+ {ELEMENT_LABELS[k]}</button>
-          ))}
-        </div>
-      </section>
+            <button type="button" onClick={onNewAsset}
+              className="flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-stone-300 text-sm text-stone-600 hover:border-brand-600 hover:text-brand-800 lg:w-full">
+              <Icon name="plus" size={18} />เพิ่มแบบใหม่
+            </button>
+          </Group>
+        )}
+      </div>
     </nav>
+  );
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="shrink-0">
+      <h2 className="mb-1.5 text-xs font-medium text-stone-500">{title}</h2>
+      <div className="flex gap-1 lg:grid lg:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+function Tile({ item, name, onPointerDown, onClick }: {
+  item: PaletteItem; name: string; onPointerDown: (e: React.PointerEvent) => void; onClick: () => void;
+}) {
+  return (
+    <button type="button" onPointerDown={onPointerDown} onClick={onClick} data-tile={name} title={`ลากไปวางบนผัง: ${name}`}
+      className="flex h-24 w-24 shrink-0 cursor-grab touch-[inherit] select-none flex-col items-center justify-end gap-1 rounded-lg px-1 pb-2 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-brand-600 active:cursor-grabbing lg:w-full">
+      <Thumb item={item} className="pointer-events-none h-14 w-full" />
+      <span className="w-full truncate text-center text-xs text-stone-700">{name}</span>
+    </button>
   );
 }

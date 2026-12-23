@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 
 export interface SectionTab {
@@ -26,7 +27,12 @@ export interface SectionNavData {
 export function SectionTabs({ tenantId, data }: { tenantId: string; data: SectionNavData }) {
   const path = usePathname();
   const branchId = path.match(new RegExp(`^/t/${tenantId}/b/([^/]+)`))?.[1];
-  const branch = branchId ? data.branches.find((b) => b.id === branchId) : undefined;
+  // Staff pages are shop-level URLs. People without shop-wide pages keep the menu of the branch
+  // they came from (their first branch after opening the page directly).
+  const [lastBranchId, setLastBranchId] = useState(branchId);
+  if (branchId && branchId !== lastBranchId) setLastBranchId(branchId);
+  const wanted = branchId ?? (data.brand ? undefined : lastBranchId ?? data.branches[0]?.id);
+  const branch = wanted ? (data.branches.find((b) => b.id === wanted) ?? (data.brand ? undefined : data.branches[0])) : undefined;
   const groups = (branch?.groups ?? data.brand)?.filter((g) => g.tabs.length > 0);
   if (!groups?.length) return null;
 

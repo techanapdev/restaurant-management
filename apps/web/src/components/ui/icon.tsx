@@ -38,6 +38,15 @@ const PATHS = {
   menu: "M4 6h16M4 12h16M4 18h16",
   external: "M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
   copy: "M8 8h12v12H8zM4 16V4h12",
+  home: "M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6",
+  undo: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
+  redo: "m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3",
+  "rotate-left": "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5",
+  "rotate-right": "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5",
+  move: "M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20",
+  split: "M16 3h5v5M8 3H3v5M12 22v-8.3a4 4 0 0 0-1.17-2.83L3 3M15 9l6-6",
+  merge: "M8 6l4-4 4 4M12 2v10.3a4 4 0 0 1-1.17 2.83L4 22M20 22l-5-5",
 } as const;
 
 export type IconName = keyof typeof PATHS;

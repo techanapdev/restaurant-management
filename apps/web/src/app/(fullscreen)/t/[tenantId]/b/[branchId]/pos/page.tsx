@@ -25,6 +25,8 @@ async function Pos({ params, searchParams }: Pick<Props, "params" | "searchParam
   // the server checks the session is open at this branch on every sync.
   const search = PosSearch.safeParse(await searchParams);
   const table = search.success && search.data.session ? { sessionId: search.data.session, label: search.data.table ?? "" } : null;
-  const canSettle = can((await getAccess()).scopes, "bill.settle", { tenantId, branchId });
-  return <PosScreen tenantId={tenantId} branchId={branchId} table={table} canSettle={canSettle} />;
+  const { scopes } = await getAccess();
+  const canSettle = can(scopes, "bill.settle", { tenantId, branchId });
+  return <PosScreen tenantId={tenantId} branchId={branchId} table={table} canSettle={canSettle}
+    seesDashboard={can(scopes, "report.read", { tenantId, branchId })} />;
 }

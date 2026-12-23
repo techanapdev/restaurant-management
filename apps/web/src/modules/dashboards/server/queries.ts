@@ -43,6 +43,7 @@ export interface PlatformOverview {
   active_support_grants: number;
   tenants: Array<{
     id: string; name: string; slug: string; status: string; plan: string; managed_by: string;
+    self_signup: boolean; via_partner: boolean;
     created_at: string; branches: number; orders_7d: number; has_owner: boolean;
   }>;
 }

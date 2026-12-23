@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { isPinAccountEmail, pinAccountEmail, pinProblem } from "./index";
 
 describe("pinProblem", () => {
-  it.each(["4071", "58263", "902817"])("accepts %s", (pin) => expect(pinProblem(pin)).toBeNull());
-  it.each(["123", "1234567", "12a4", "", " 4071"])("rejects the format of %j", (pin) => expect(pinProblem(pin)).toBe("format"));
-  it.each(["0000", "111111", "1234", "3456", "987654", "6543"])("rejects easy %s", (pin) => expect(pinProblem(pin)).toBe("weak"));
+  it.each(["902817", "407126"])("accepts %s", (pin) => expect(pinProblem(pin)).toBeNull());
+  it.each(["4071", "58263", "1234567", "12a456", "", " 40712"])("rejects the format of %j", (pin) => expect(pinProblem(pin)).toBe("format"));
+  it.each(["000000", "111111", "123456", "345678", "987654", "654321"])("rejects easy %s", (pin) => expect(pinProblem(pin)).toBe("weak"));
 });
 
 describe("PIN account email", () => {

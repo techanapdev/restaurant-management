@@ -133,12 +133,22 @@ export function useLayoutEditor(branchId: string) {
     }
   }
 
+  /** Remove a saved table from the branch for good. */
+  async function deleteTable(id: string) {
+    const done = await call(() => floorApi.deleteTable(id));
+    if (done) {
+      dispatch({ type: "forgetTable", id });
+      reload();
+    }
+    return !!done;
+  }
+
   // Branch tables not drawn anywhere (and not already added to this drawing).
   const onPlan = new Set(editor.plan.tables.map((t) => t.id));
   const unplaced = (floor?.tables ?? []).filter((t) => !onPlan.has(t.id) && (t.areaId === null || t.areaId === area?.id));
 
   return {
     floor, area, editor, dispatch, unplaced, busy, error, conflict, stale,
-    save, discard, selectArea, createArea, deleteArea, dismissError: () => setError(null),
+    save, discard, selectArea, createArea, deleteArea, deleteTable, reload, dismissError: () => setError(null),
   };
 }

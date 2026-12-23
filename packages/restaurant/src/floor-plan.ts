@@ -5,7 +5,10 @@
 
 export type TableShape = 'rect' | 'round' | 'booth';
 export type ElementKind =
-  | 'zone' | 'wall' | 'door' | 'window' | 'counter' | 'kitchen' | 'bar' | 'restroom' | 'stairs' | 'plant' | 'label';
+  | 'zone' | 'wall' | 'door' | 'window' | 'counter' | 'kitchen' | 'bar' | 'restroom' | 'stairs' | 'plant' | 'label'
+  | 'cashier' | 'buffet' | 'sofa' | 'pillar' | 'fridge' | 'sink' | 'screen'
+  /** The shop's own model; `assetId` says which. */
+  | 'custom';
 
 export interface Box {
   x: number;
@@ -25,6 +28,7 @@ export interface PlanElement extends Box {
   kind: ElementKind;
   label: string | null;
   color: string | null;
+  assetId: string | null;
 }
 export interface Plan {
   name: string;
@@ -118,6 +122,24 @@ export function clampToArea<T extends Box>(b: T, width: number, height: number):
   return { ...b, x: Math.min(Math.max(b.x, 0), width), y: Math.min(Math.max(b.y, 0), height) };
 }
 
+/** How close (cm) a dragged item must come to another's centre line to line up with it. */
+export const ALIGN_CM = 12;
+
+/**
+ * Line a dragged item up with the tables around it: its centre jumps to theirs when it is
+ * close. Returns the point to use and the guide lines to draw (null = nothing to line up with).
+ */
+export function alignPoint(p: Point, others: readonly Point[], within = ALIGN_CM): Point & { guideX: number | null; guideY: number | null } {
+  const nearest = (v: number, axis: 'x' | 'y') =>
+    others.reduce<number | null>((best, o) => {
+      const d = Math.abs(o[axis] - v);
+      return d <= within && (best === null || d < Math.abs(best - v)) ? o[axis] : best;
+    }, null);
+  const guideX = nearest(p.x, 'x');
+  const guideY = nearest(p.y, 'y');
+  return { x: guideX ?? p.x, y: guideY ?? p.y, guideX, guideY };
+}
+
 /** A sensible table size for its seats: ~60 cm of edge per diner. */
 export function defaultTableSize(shape: TableShape, seats: number): { w: number; h: number } {
   const n = Math.max(1, seats);
@@ -148,6 +170,14 @@ export const ELEMENT_DEFAULTS: Record<ElementKind, { w: number; h: number; label
   stairs: { w: 120, h: 250, label: 'บันได' },
   plant: { w: 60, h: 60, label: null },
   label: { w: 200, h: 40, label: 'ข้อความ' },
+  cashier: { w: 160, h: 70, label: 'แคชเชียร์' },
+  buffet: { w: 300, h: 90, label: 'ไลน์บุฟเฟต์' },
+  sofa: { w: 180, h: 80, label: null },
+  pillar: { w: 40, h: 40, label: null },
+  fridge: { w: 80, h: 70, label: 'ตู้เย็น' },
+  sink: { w: 80, h: 60, label: 'อ่างล้างมือ' },
+  screen: { w: 140, h: 15, label: 'ทีวี' },
+  custom: { w: 100, h: 100, label: null },
 };
 
 // ---------------------------------------------------------------------------
@@ -168,11 +198,13 @@ export type EditorAction =
   | { type: 'saved' }
   | { type: 'select'; id: string | null }
   | { type: 'addTable'; id: string; shape: TableShape; seats: number; at: Point; label?: string }
-  | { type: 'addElement'; id: string; kind: ElementKind; at: Point }
+  | { type: 'addElement'; id: string; kind: Exclude<ElementKind, 'custom'>; at: Point }
+  | { type: 'addAsset'; id: string; asset: { id: string; w: number; h: number }; at: Point }
   /** Start of a drag/resize: one undo step for the whole gesture. */
   | { type: 'gestureStart' }
   | { type: 'moveTo'; id: string; x: number; y: number }
   | { type: 'resize'; id: string; w: number; h: number }
+  | { type: 'rotateTo'; id: string; rotation: number }
   | { type: 'nudge'; dx: number; dy: number }
   | { type: 'rotate'; by: number }
   | { type: 'patchTable'; id: string; patch: Partial<Omit<PlanTable, 'id'>> }
@@ -180,6 +212,8 @@ export type EditorAction =
   | { type: 'patchArea'; patch: Partial<Pick<Plan, 'name' | 'width' | 'height'>> }
   | { type: 'duplicate'; newId: string; label?: string }
   | { type: 'remove' }
+  /** The table no longer exists (deleted on the server): gone from the drawing and its history. */
+  | { type: 'forgetTable'; id: string }
   | { type: 'undo' }
   | { type: 'redo' };
 
@@ -231,12 +265,19 @@ export function editorReducer(s: EditorState, a: EditorAction): EditorState {
     case 'addElement': {
       const d = ELEMENT_DEFAULTS[a.kind];
       const el: PlanElement = clampToArea(
-        { id: a.id, kind: a.kind, label: d.label, color: d.color ?? null, x: snap(a.at.x), y: snap(a.at.y), w: d.w, h: d.h, rotation: 0 },
+        { id: a.id, kind: a.kind, label: d.label, color: d.color ?? null, assetId: null, x: snap(a.at.x), y: snap(a.at.y), w: d.w, h: d.h, rotation: 0 },
         s.plan.width, s.plan.height,
       );
       // Zones go under everything else.
       const elements = a.kind === 'zone' ? [el, ...s.plan.elements] : [...s.plan.elements, el];
       return commit({ ...s.plan, elements }, a.id);
+    }
+    case 'addAsset': {
+      const el: PlanElement = clampToArea(
+        { id: a.id, kind: 'custom', assetId: a.asset.id, label: null, color: null, x: snap(a.at.x), y: snap(a.at.y), w: a.asset.w, h: a.asset.h, rotation: 0 },
+        s.plan.width, s.plan.height,
+      );
+      return commit({ ...s.plan, elements: [...s.plan.elements, el] }, a.id);
     }
     case 'gestureStart':
       return { ...s, past: [...s.past, s.plan].slice(-HISTORY), future: [] };
@@ -246,6 +287,8 @@ export function editorReducer(s: EditorState, a: EditorAction): EditorState {
       const min = s.plan.tables.some((t) => t.id === a.id) ? MIN_TABLE_CM : 5;
       return live(mapItem(s.plan, a.id, (b) => ({ ...b, w: Math.max(min, snap(a.w)), h: Math.max(min, snap(a.h)) })));
     }
+    case 'rotateTo':
+      return live(mapItem(s.plan, a.id, (b) => ({ ...b, rotation: normRotation(snap(a.rotation, 15)) })));
     case 'nudge':
       if (!findItem(s.plan, s.selectedId)) return s;
       return commit(mapItem(s.plan, s.selectedId!, (b) => ({ ...b, x: b.x + a.dx, y: b.y + a.dy })));
@@ -292,6 +335,11 @@ export function editorReducer(s: EditorState, a: EditorAction): EditorState {
         },
         null,
       );
+    case 'forgetTable': {
+      const without = (p: Plan): Plan => ({ ...p, tables: p.tables.filter((t) => t.id !== a.id) });
+      return { ...s, plan: without(s.plan), past: s.past.map(without), future: s.future.map(without),
+               selectedId: s.selectedId === a.id ? null : s.selectedId };
+    }
     case 'undo': {
       const prev = s.past.at(-1);
       if (!prev) return s;

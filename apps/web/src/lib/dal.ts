@@ -42,6 +42,13 @@ export async function requireSetupTeam() {
   return access;
 }
 
+/** 404 unless the user answers requests: platform admins, and partner members for their own shops. */
+export async function requireRequestHandler() {
+  const access = await getAccess();
+  if (access.platformRole !== "admin" && access.partners.length === 0) notFound();
+  return access;
+}
+
 /**
  * Page guard for UI routes: 404 unless the user holds `perm` here. (The
  * database enforces the real rule; this avoids rendering screens that would
@@ -73,4 +80,11 @@ export const getReachableTenants = cache(async (): Promise<ReachableTenant[]> =>
   return tenants.map((t) =>
     t.brandWide ? { ...t, branches: (data ?? []).filter((b) => b.tenant_id === t.id).map(({ id, name }) => ({ id, name })) } : t,
   );
+});
+
+/** The partner who opened this shop bills it, not us: its owner sees no plans, prices or payment pages. */
+export const isPartnerBilled = cache(async (tenantId: string): Promise<boolean> => {
+  const supabase = await createClient();
+  const { data } = await supabase.from("tenants").select("managed_by").eq("id", tenantId).maybeSingle();
+  return data?.managed_by === "partner";
 });

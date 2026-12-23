@@ -33,6 +33,8 @@ export const CreateShopBody = z.object({
   firstBranchName: z.string().trim().min(1).max(80),
   /** Selling for a partner; omitted when selling as our own staff. */
   partnerId: Id.optional(),
+  /** The landing-page request this shop comes from; it is closed with the shop. */
+  requestId: Id.optional(),
 });
 export type CreateShopBody = z.infer<typeof CreateShopBody>;
 

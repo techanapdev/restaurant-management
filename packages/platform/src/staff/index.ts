@@ -2,21 +2,20 @@
  * Staff PINs for signing in to a registered branch device. Mirrors
  * app.check_pin in the database, which has the final say.
  */
-export const PIN_MIN = 4;
-export const PIN_MAX = 6;
+export const PIN_LENGTH = 6;
 
 export type PinProblem = "format" | "weak";
 
 /** Why a PIN can't be used, or null when it can. */
 export function pinProblem(pin: string): PinProblem | null {
-  if (!new RegExp(`^\\d{${PIN_MIN},${PIN_MAX}}$`).test(pin)) return "format";
+  if (!new RegExp(`^\\d{${PIN_LENGTH}}$`).test(pin)) return "format";
   if (/^(\d)\1+$/.test(pin)) return "weak";
   if ("0123456789".includes(pin) || "9876543210".includes(pin)) return "weak";
   return null;
 }
 
 export const PIN_PROBLEM_TH: Record<PinProblem, string> = {
-  format: `PIN ต้องเป็นตัวเลข ${PIN_MIN}-${PIN_MAX} หลัก`,
+  format: `PIN ต้องเป็นตัวเลข ${PIN_LENGTH} หลัก`,
   weak: "PIN เดาง่ายเกินไป (เลขซ้ำหรือเรียงกัน)",
 };
 

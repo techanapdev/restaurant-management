@@ -1,7 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, ErrorNotice } from "@/components/ui";
+import { ImagePicker } from "@/components/image-picker";
+import { resizeImage } from "@/lib/images/upload";
 import type { MenuEditorData, MenuItemBody } from "../schema";
+
+/** What to do with the photo when the form is saved. */
+export type PhotoChange = { kind: "keep" } | { kind: "set"; file: File } | { kind: "remove" };
 
 const field = "mt-1 block h-11 w-full rounded-lg border border-stone-300 bg-white px-3";
 
@@ -13,11 +18,13 @@ export const NEW_ITEM: MenuItemBody = {
 const optional = (v: string) => (v.trim() === "" ? null : Number(v));
 const shown = (v: number | null) => (v === null ? "" : String(v));
 
-/** One menu item: name, category, the three prices, kitchen station and whether it is on sale. */
-export function MenuItemEditor({ initial, data, onSave, onCancel }: {
+/** One menu item: photo, name, category, the three prices, kitchen station and whether it is on sale. */
+export function MenuItemEditor({ initial, photo, data, onSave, onCancel }: {
   initial: MenuItemBody;
+  /** The photo it has now. */
+  photo: { imageUrl: string | null; hasUpload: boolean };
   data: Pick<MenuEditorData, "categories" | "stations">;
-  onSave: (body: MenuItemBody) => Promise<void>;
+  onSave: (body: MenuItemBody, photo: PhotoChange) => Promise<void>;
   onCancel: () => void;
 }) {
   const [item, setItem] = useState(initial);
@@ -25,6 +32,10 @@ export function MenuItemEditor({ initial, data, onSave, onCancel }: {
   const [delivery, setDelivery] = useState(shown(initial.deliveryPrice));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [change, setChange] = useState<PhotoChange>({ kind: "keep" });
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  const shownPhoto = change.kind === "set" ? preview : change.kind === "remove" ? null : photo.imageUrl;
   const set = (patch: Partial<MenuItemBody>) => setItem((i) => ({ ...i, ...patch }));
 
   async function submit(e: React.FormEvent) {
@@ -32,7 +43,7 @@ export function MenuItemEditor({ initial, data, onSave, onCancel }: {
     setBusy(true);
     setError(null);
     try {
-      await onSave({ ...item, takeawayPrice: optional(takeaway), deliveryPrice: optional(delivery) });
+      await onSave({ ...item, takeawayPrice: optional(takeaway), deliveryPrice: optional(delivery) }, change);
     } catch (err) {
       setError(err instanceof Error ? err.message : "บันทึกไม่สำเร็จ");
       setBusy(false);
@@ -41,6 +52,22 @@ export function MenuItemEditor({ initial, data, onSave, onCancel }: {
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      <div>
+        <ImagePicker
+          imageUrl={shownPhoto}
+          label={item.name || "เมนูใหม่"}
+          onPick={async (file) => {
+            // Resized here only to show it and to refuse a bad file now; it is uploaded on save.
+            setPreview(URL.createObjectURL(await resizeImage(file, "menu")));
+            setChange({ kind: "set", file });
+          }}
+          onRemove={change.kind === "set" || photo.hasUpload ? async () => {
+            setPreview(null);
+            setChange(photo.hasUpload ? { kind: "remove" } : { kind: "keep" });
+          } : undefined}
+        />
+        <p className="mt-1 text-xs text-stone-500">แสดงใน POS และเมนู QR ของลูกค้า{change.kind !== "keep" && " · จะเปลี่ยนเมื่อกดบันทึก"}</p>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm text-stone-600 sm:col-span-2">ชื่อเมนู
           <input required maxLength={80} value={item.name} onChange={(e) => set({ name: e.target.value })} className={field} />

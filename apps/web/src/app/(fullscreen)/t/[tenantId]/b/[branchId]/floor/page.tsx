@@ -20,6 +20,8 @@ export default function FloorPage({ params }: Props) {
 async function Floor({ params }: { params: Props["params"] }) {
   const { tenantId, branchId } = await params;
   await requirePermission("table.read", { tenantId, branchId });
-  const canEditLayout = can((await getAccess()).scopes, "table.manage", { tenantId, branchId });
-  return <FloorScreen tenantId={tenantId} branchId={branchId} canEditLayout={canEditLayout} />;
+  const { scopes } = await getAccess();
+  const canEditLayout = can(scopes, "table.manage", { tenantId, branchId });
+  return <FloorScreen tenantId={tenantId} branchId={branchId} canEditLayout={canEditLayout}
+    seesDashboard={can(scopes, "report.read", { tenantId, branchId })} />;
 }

@@ -17,6 +17,9 @@
     "./staff": "./src/staff/index.ts",
     "./rate-limit": "./src/rate-limit/index.ts",
     "./staff-transfers": "./src/staff-transfers/index.ts",
+    "./session": "./src/session/index.ts",
+    "./contact": "./src/contact/index.ts",
+    "./requests": "./src/requests/index.ts",
     "./privacy": "./src/privacy/index.ts",
     "./http": "./src/http/index.ts"
   },

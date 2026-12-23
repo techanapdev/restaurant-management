@@ -76,7 +76,7 @@ select is((select payload -> 'items' -> 0 ->> 'name' from public.print_jobs wher
   'ผัดกะเพรา', 'the ticket lists the hot kitchen''s dishes');
 select pg_temp.logout();
 select pg_temp.login('00000000-0000-0000-0000-00000000008c');
-select is((select count(*) from public.print_jobs), 1::bigint, 'the cashier sees the branch''s print queue');
+select is((select count(*) from public.print_jobs), 0::bigint, 'a cashier does not read the print queue (it holds receipts and day reports)');
 select ok(public.branch_prints_tickets('00000000-0000-0000-0000-0000000008b0'), 'the POS learns a bridge prints its tickets');
 select is(public.branch_receipt_printer('00000000-0000-0000-0000-0000000008b0'), null, 'no receipt printer set: receipts print on the device');
 select throws_ok($$ select public.print_document('00000000-0000-0000-0000-0000000008ff', 'x') $$, 'PT404', null,

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { toBaht } from "@rm/restaurant";
 import { PageHeader, Skeleton } from "@/components/ui";
-import { requirePermission } from "@/lib/dal";
+import { isPartnerBilled, requirePermission } from "@/lib/dal";
 import { omisePublicKey } from "@/lib/omise/api";
 import { Id } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -31,7 +31,7 @@ async function Pay({ params, searchParams }: Pick<Props, "params" | "searchParam
   const [{ tenantId }, query] = await Promise.all([params, searchParams]);
   await requirePermission("tenant.update", { tenantId });
   const publicKey = omisePublicKey();
-  if (!publicKey) redirect(`/t/${tenantId}/plan`);
+  if (!publicKey || (await isPartnerBilled(tenantId))) redirect(`/t/${tenantId}/plan`);
   const [sub, plans] = await Promise.all([getSubscription(await createClient(), tenantId), publicPlans()]);
   const payment = Id.safeParse(query.payment);
   const plan = plans?.find((p) => p.key === (query.plan ?? sub.planKey));

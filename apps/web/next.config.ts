@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders(supabaseUrl, isDev) },
       { source: "/t/:tenantId/plan/pay", headers: securityHeaders(supabaseUrl, isDev, { omise: true }) },
+      { source: "/t/:tenantId/b/:branchId/customer-view/:page", headers: securityHeaders(supabaseUrl, isDev, { framed: true }) },
       // Later rules win: only these pages may load LINE's SDK.
       { source: "/liff/:path*", headers: securityHeaders(supabaseUrl, isDev, { liff: apiBase("https://static.line-scdn.net", process.env.NEXT_PUBLIC_LINE_MOCK_URL) }) },
     ];

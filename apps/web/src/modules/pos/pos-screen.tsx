@@ -2,11 +2,11 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { cartToSyncOrder, orderRef, priceFor, type ChosenModifier, type OrderChannel } from "@rm/restaurant";
-import { signOut } from "@/app/login/actions";
+import { DashboardLink, SwitchUser } from "@/components/dashboard-link";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { menuItemPrices } from "./lib/menu-prices";
-import { Button, ErrorNotice, Icon, LinkButton, Skeleton, Switch, useToast } from "@/components/ui";
+import { ErrorNotice, Icon, LinkButton, Skeleton, Switch, useToast } from "@/components/ui";
 import { useServiceWorker } from "@/hooks/use-service-worker";
 import { useCart } from "./hooks/use-cart";
 import { useKitchenPrinting } from "./hooks/use-kitchen-printing";
@@ -25,12 +25,14 @@ type MenuItem = PosMenu["items"][number];
 const CHANNEL_TICKET_LABEL: Partial<Record<OrderChannel, string>> = { takeaway: "กลับบ้าน", delivery: "เดลิเวอรี" };
 
 /** Container: wires POS hooks to presentational components. */
-export function PosScreen({ tenantId, branchId, table, canSettle }: {
+export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard }: {
   tenantId: string;
   branchId: string;
   table: PosTable | null;
   /** The user may take payment (shows "send and pay" for takeaway). */
   canSettle: boolean;
+  /** May open the branch dashboard (report.read); others get no link to it. */
+  seesDashboard: boolean;
 }) {
   const router = useRouter();
   useServiceWorker();
@@ -124,6 +126,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
       <section className="flex min-h-0 flex-col gap-4 overflow-hidden p-4">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
+            {seesDashboard && <DashboardLink tenantId={tenantId} branchId={branchId} />}
             <LinkButton href={`/t/${tenantId}/b/${branchId}/floor`} size="sm" variant="secondary">
               <Icon name="chevron-left" size={16} />ผังโต๊ะ
             </LinkButton>
@@ -143,9 +146,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle }: {
             {printing.hasPrinters && (
               <Switch label="พิมพ์ใบครัว" checked={printing.enabled} onChange={printing.setEnabled} />
             )}
-            <form action={signOut}>
-              <Button type="submit" size="sm" variant="ghost"><Icon name="users" size={16} />สลับผู้ใช้</Button>
-            </form>
+            <SwitchUser />
           </div>
         </header>
         <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />

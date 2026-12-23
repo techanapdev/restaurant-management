@@ -2,10 +2,12 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { toBaht } from "@rm/restaurant";
-import { Badge, Icon, PageHeader, Panel, Skeleton } from "@/components/ui";
-import { requirePermission } from "@/lib/dal";
+import { Badge, PageHeader, Panel, Skeleton } from "@/components/ui";
+import { isPartnerBilled, requirePermission } from "@/lib/dal";
 import { num } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { shopContact } from "@/modules/contact/server/contact-service";
+import { ContactPanel } from "@/modules/contact/ui/contact-panel";
 import { publicPlans } from "@/modules/leads/server/leads-service";
 import { getSubscription } from "@/modules/subscription/server/subscription-service";
 import { AutoRenewSwitch } from "@/modules/subscription/ui/auto-renew-switch";
@@ -22,12 +24,9 @@ const price = (satang: number) => `฿${num(toBaht(satang))}`;
 
 export default function PlanPage({ params }: Props) {
   return (
-    <>
-      <PageHeader title="แพ็กเกจ" description="แพ็กเกจที่ร้านใช้อยู่ และราคาแต่ละแพ็กเกจ" />
-      <Suspense fallback={<Skeleton className="h-96" />}>
-        <Plan params={params} />
-      </Suspense>
-    </>
+    <Suspense fallback={<><PageHeader title="แพ็กเกจ" /><Skeleton className="h-96" /></>}>
+      <Plan params={params} />
+    </Suspense>
   );
 }
 
@@ -35,13 +34,27 @@ async function Plan({ params }: { params: Props["params"] }) {
   const { tenantId } = await params;
   await requirePermission("tenant.update", { tenantId });
   const db = await createClient();
-  const [trial, plans, sub] = await Promise.all([trialStatus(db, tenantId), publicPlans(), getSubscription(db, tenantId)]);
+  if (await isPartnerBilled(tenantId)) {
+    const contact = await shopContact(db, tenantId);
+    return (
+      <>
+        <PageHeader title="ติดต่อพาร์ตเนอร์" />
+        <ContactPanel tenantId={tenantId} contact={contact} title={`${contact.partnerName ?? "พาร์ตเนอร์"} เป็นผู้ดูแลร้านนี้`}>
+          สอบถามเรื่องแพ็กเกจ ค่าบริการ หรือการตั้งค่าร้าน
+        </ContactPanel>
+      </>
+    );
+  }
+  const [trial, plans, sub, contact] = await Promise.all([
+    trialStatus(db, tenantId), publicPlans(), getSubscription(db, tenantId), shopContact(db, tenantId),
+  ]);
   if (!trial) notFound();
   const onTrial = trial.status === "trial" && trial.trialEndsAt;
   const left = trialDaysLeft(trial.trialEndsAt);
 
   return (
     <div className="space-y-6">
+      <PageHeader title="แพ็กเกจ" />
       <Panel title="ตอนนี้">
         <dl className="grid gap-4 p-5 sm:grid-cols-3">
           <div>
@@ -79,12 +92,11 @@ async function Plan({ params }: { params: Props["params"] }) {
         )}
       </Panel>
 
-      {!sub.payable && <div className="flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-700">
-        <Icon name="info" className="mt-0.5 text-stone-500" />
-        <p>
-          การชำระเงินออนไลน์ยังไม่เปิด ติดต่อทีมงานเพื่อชำระเงินหรือเปลี่ยนแพ็กเกจ เมื่อครบช่วงทดลองแล้วยังไม่ชำระ จะดูข้อมูลได้แต่เปิดบิลใหม่ไม่ได้
-        </p>
-      </div>}
+      <ContactPanel tenantId={tenantId} contact={contact} title={sub.payable ? "อยากเปลี่ยนแพ็กเกจ หรือมีคำถาม" : "ชำระเงินหรือเปลี่ยนแพ็กเกจ"}>
+        {sub.payable
+          ? "ติดต่อทีมงาน เราเปลี่ยนแพ็กเกจให้"
+          : "การชำระเงินออนไลน์ยังไม่เปิด ติดต่อทีมงานเพื่อชำระเงิน เมื่อครบช่วงทดลองแล้วยังไม่ชำระ จะดูข้อมูลได้แต่เปิดบิลใหม่ไม่ได้"}
+      </ContactPanel>
 
       {plans && plans.length > 0 && (
         <Panel title="ราคาแต่ละแพ็กเกจ">

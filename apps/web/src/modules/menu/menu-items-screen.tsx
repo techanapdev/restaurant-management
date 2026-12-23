@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Dialog, EmptyState, ErrorNotice, Panel, Icon } from "@/components/ui";
 import { thb } from "@/lib/format";
+import { uploadImage } from "@/lib/images/upload";
 import * as menuApi from "./api-client";
 import type { MenuEditorData, MenuEditorItem, MenuItemBody } from "./schema";
-import { MenuItemEditor, NEW_ITEM } from "./ui/menu-item-editor";
+import { MenuItemEditor, NEW_ITEM, type PhotoChange } from "./ui/menu-item-editor";
 
 type Editing = { kind: "new" } | { kind: "edit"; item: MenuEditorItem } | null;
 
@@ -16,9 +17,26 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
   const [category, setCategory] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const save = async (body: MenuItemBody) => {
-    if (editing?.kind === "edit") await menuApi.updateMenuItem(editing.item.id, body);
-    else await menuApi.createMenuItem(tenantId, body);
+  // A new item is created before its photo can be uploaded; if the photo fails, saving again
+  // must update that item, not create a second one.
+  const createdId = useRef<string | null>(null);
+  const open = (next: Editing) => {
+    if (createdId.current) router.refresh();
+    createdId.current = null;
+    setEditing(next);
+  };
+  const save = async (body: MenuItemBody, photo: PhotoChange) => {
+    const existing = editing?.kind === "edit" ? editing.item.id : createdId.current;
+    if (existing) await menuApi.updateMenuItem(existing, body);
+    const id = existing ?? (await menuApi.createMenuItem(tenantId, body)).id;
+    if (editing?.kind === "new") createdId.current = id;
+    try {
+      if (photo.kind === "set") await menuApi.setMenuImage(id, await uploadImage(photo.file, "menu", { tenantId, itemId: id }));
+      if (photo.kind === "remove") await menuApi.removeMenuImage(id);
+    } catch (err) {
+      throw new Error(`บันทึกเมนูแล้ว แต่เปลี่ยนรูปไม่สำเร็จ: ${err instanceof Error ? err.message : "ลองอีกครั้ง"}`);
+    }
+    createdId.current = null;
     setEditing(null);
     router.refresh();
   };
@@ -48,7 +66,7 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
             className="h-10 w-56 rounded-lg border px-3 pointer-coarse:h-12" />
           <Button type="submit" variant="secondary">เพิ่มหมวด</Button>
         </form>
-        <Button onClick={() => setEditing({ kind: "new" })}><Icon name="plus" size={16} />เพิ่มเมนู</Button>
+        <Button onClick={() => open({ kind: "new" })}><Icon name="plus" size={16} />เพิ่มเมนู</Button>
       </div>
       {error && <ErrorNotice message={error} />}
 
@@ -61,9 +79,15 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
             <ul className="divide-y divide-stone-100">
               {g.items.map((i) => (
                 <li key={i.id}>
-                  <button type="button" onClick={() => setEditing({ kind: "edit", item: i })}
+                  <button type="button" onClick={() => open({ kind: "edit", item: i })}
                     className="group -mx-5 flex w-[calc(100%+2.5rem)] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-left hover:bg-stone-50">
-                    <span className="flex items-center gap-2 font-medium">
+                    <span className="flex items-center gap-3 font-medium">
+                      {i.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- already resized WebP in Storage
+                        <img src={i.imageUrl} alt="" loading="lazy" className="size-11 rounded-md object-cover" />
+                      ) : (
+                        <span className="grid size-11 place-items-center rounded-md bg-stone-100 text-stone-400"><Icon name="utensils" size={16} /></span>
+                      )}
                       {i.name} {!i.active && <Badge tone="neutral">ปิดขาย</Badge>}
                     </span>
                     <span className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
@@ -81,13 +105,14 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
       ))}
 
       {editing && (
-        <Dialog open title={editing.kind === "new" ? "เพิ่มเมนู" : `แก้ไข ${editing.item.name}`} onClose={() => setEditing(null)} className="max-w-xl">
+        <Dialog open title={editing.kind === "new" ? "เพิ่มเมนู" : `แก้ไข ${editing.item.name}`} onClose={() => open(null)} className="max-w-xl">
           <MenuItemEditor
             key={editing.kind === "edit" ? editing.item.id : "new"}
             initial={editing.kind === "edit" ? editing.item : NEW_ITEM}
+            photo={editing.kind === "edit" ? editing.item : { imageUrl: null, hasUpload: false }}
             data={data}
             onSave={save}
-            onCancel={() => setEditing(null)}
+            onCancel={() => open(null)}
           />
         </Dialog>
       )}

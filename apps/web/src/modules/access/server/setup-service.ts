@@ -39,15 +39,18 @@ export async function listPlans(db: Db) {
 
 /** Create the shop, its first branch and the owner's invitation. */
 export async function createShop(db: Db, body: CreateShopBody): Promise<CreatedShop> {
+  const args = {
+    p_name: body.name,
+    p_slug: body.slug,
+    p_plan_key: body.planKey,
+    p_owner_email: body.ownerEmail,
+    p_business_type: body.businessType,
+    p_first_branch_name: body.firstBranchName,
+    p_partner_id: body.partnerId,
+  };
   return unwrap(
-    await db.rpc("create_tenant", {
-      p_name: body.name,
-      p_slug: body.slug,
-      p_plan_key: body.planKey,
-      p_owner_email: body.ownerEmail,
-      p_business_type: body.businessType,
-      p_first_branch_name: body.firstBranchName,
-      p_partner_id: body.partnerId,
-    }),
+    body.requestId
+      ? await db.rpc("create_tenant_from_request", { ...args, p_request: body.requestId })
+      : await db.rpc("create_tenant", args),
   ) as unknown as CreatedShop;
 }

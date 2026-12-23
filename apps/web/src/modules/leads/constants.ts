@@ -12,13 +12,3 @@ export const LEAD_NOTICE = [
   "เก็บไว้ไม่เกิน 1 ปีนับจากครั้งสุดท้ายที่เราติดต่อกัน แล้วลบทิ้ง",
   "ขอดู แก้ไข หรือลบข้อมูลได้ทุกเมื่อ โดยแจ้งทีมงานที่ติดต่อคุณ",
 ] as const;
-
-export const LEAD_STATUSES = ["new", "contacted", "won", "lost"] as const;
-export type LeadStatus = (typeof LEAD_STATUSES)[number];
-
-export const LEAD_STATUS_TH: Record<LeadStatus, string> = {
-  new: "ใหม่",
-  contacted: "ติดต่อแล้ว",
-  won: "ปิดการขาย",
-  lost: "ไม่สนใจ",
-};

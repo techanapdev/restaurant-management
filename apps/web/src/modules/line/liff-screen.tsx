@@ -1,6 +1,6 @@
 "use client";
 import { useMemo } from "react";
-import { resolveTheme, themeToCssVars } from "@rm/platform/tenancy";
+import { resolveTheme } from "@rm/platform/tenancy";
 import { Button, ErrorNotice, Skeleton, useToast } from "@/components/ui";
 import * as lineApi from "./api-client";
 import { useLineMember } from "./hooks/use-line-member";
@@ -9,6 +9,7 @@ import type { LiffShop } from "./schema";
 import { InviteFriends } from "./ui/invite-friends";
 import { JoinForm } from "./ui/join-form";
 import { MemberHome } from "./ui/member-home";
+import { MemberShell } from "./ui/member-shell";
 import { PhoneForm } from "./ui/phone-form";
 
 /** The shop's page inside LINE: join, points and coupons, invite friends, take up an invitation. */
@@ -28,15 +29,7 @@ export function LiffScreen({ tenantId, shop }: { tenantId: string; shop: LiffSho
   }
 
   return (
-    <div style={themeToCssVars(theme) as React.CSSProperties}
-      className="min-h-dvh bg-[var(--brand-bg)] font-[family-name:var(--brand-font)] text-[var(--brand-fg)]">
-      <main className="mx-auto max-w-md space-y-4 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6">
-        <header className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element -- small public logo from Storage */}
-          {shop.logoUrl && <img src={shop.logoUrl} alt="" width={48} height={48} className="size-12 rounded-[var(--brand-radius)] bg-white object-cover" />}
-          <h1 className="text-xl font-semibold">{shop.name}</h1>
-        </header>
-
+    <MemberShell shop={shop}>
         {ref && shop.invite && session.kind !== "failed" && (
           <section className="rounded-[var(--brand-radius)] border-2 border-[var(--brand-primary)] p-4">
             <p className="text-sm">เพื่อนชวนคุณมาเป็นสมาชิก</p>
@@ -86,10 +79,6 @@ export function LiffScreen({ tenantId, shop }: { tenantId: string; shop: LiffSho
             </MemberHome>
           </>
         )}
-        <p className="text-center text-sm opacity-70">
-          <a href={`/privacy/${shop.slug}`} target="_blank" rel="noopener" className="inline-block py-2 underline underline-offset-2">ประกาศความเป็นส่วนตัว</a>
-        </p>
-      </main>
-    </div>
+    </MemberShell>
   );
 }

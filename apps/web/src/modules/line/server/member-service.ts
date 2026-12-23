@@ -6,6 +6,7 @@ import { unwrap } from "@/lib/api/route";
 import { menuImageUrl } from "@/lib/images/urls";
 import { verifyLineCustomer } from "@/lib/line/api";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { SAMPLE_POINTS } from "../schema";
 import type { JoinBody, LiffShop, LineMember, MemberUpdate, Offer, RedeemBody, ScanCode } from "../schema";
 
 type Db = SupabaseClient<Database>;
@@ -19,8 +20,11 @@ type Admin = ReturnType<typeof createAdminClient>;
 
 /** Null when the shop is unknown, closed, or has not connected LINE. */
 export async function getLiffShop(db: Db, tenantId: string): Promise<LiffShop | null> {
-  const shop = unwrap(await db.rpc("liff_shop", { p_tenant: tenantId })) as unknown as
-    (Omit<LiffShop, "logoUrl"> & { logoPath: string | null }) | null;
+  return toLiffShop(unwrap(await db.rpc("liff_shop", { p_tenant: tenantId })) as unknown as LiffShopRow | null);
+}
+
+type LiffShopRow = Omit<LiffShop, "logoUrl"> & { logoPath: string | null };
+function toLiffShop(shop: LiffShopRow | null): LiffShop | null {
   if (!shop) return null;
   const { logoPath, ...rest } = shop;
   const invite = rest.invite && {
@@ -34,11 +38,24 @@ async function home(admin: Admin, tenantId: string, lineUserId: string): Promise
   const who = { p_tenant: tenantId, p_line_user_id: lineUserId };
   const m = unwrap(await admin.rpc("line_member_home", who)) as unknown as Omit<LineMember, keyof Area> | null;
   if (!m) return null;
-  const { posts, ...area } = unwrap(await admin.rpc("line_member_area", who)) as unknown as AreaRow;
+  return { ...m, coupons: m.coupons.map(amounts), ...toArea(unwrap(await admin.rpc("line_member_area", who)) as unknown as AreaRow) };
+}
+
+const toArea = ({ posts, ...area }: AreaRow): Area => ({
+  ...area, rewards: area.rewards.map(amounts), promotions: area.promotions.map(amounts),
+  posts: posts.map(({ imagePath, price, ...p }) => ({ ...p, imageUrl: imagePath && menuImageUrl(imagePath), price: price === null ? null : Number(price) })),
+});
+
+/** The member page for staff to look at: what the shop shows everyone, with a made-up new member. */
+export async function previewMember(db: Db, branchId: string): Promise<{ shop: LiffShop | null; member: LineMember }> {
+  // The function is STABLE, so PostgREST runs it in a read-only transaction.
+  const { shop, area } = unwrap(await db.rpc("customer_view_member", { p_branch: branchId })) as unknown as { shop: LiffShopRow | null; area: AreaRow };
   return {
-    ...m, ...area,
-    coupons: m.coupons.map(amounts), rewards: area.rewards.map(amounts), promotions: area.promotions.map(amounts),
-    posts: posts.map(({ imagePath, price, ...p }) => ({ ...p, imageUrl: imagePath && menuImageUrl(imagePath), price: price === null ? null : Number(price) })),
+    shop: toLiffShop(shop),
+    member: {
+      name: "สมาชิกตัวอย่าง", points: SAMPLE_POINTS, hasPhone: true, marketing: true, coupons: [],
+      referralCode: shop?.invite ? "REFXXXXXX" : null, ...toArea(area),
+    },
   };
 }
 type Area = Pick<LineMember, "history" | "rewards" | "promotions" | "posts" | "bookings" | "branches">;

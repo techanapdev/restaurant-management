@@ -10,10 +10,10 @@ type Key = (typeof KEYS)[number];
  * hardware keyboard work too. Shows dots, never the digits. Keeps the digits
  * itself (quick taps never drop one); remount with a new `key` to clear it.
  */
-export function PinPad({ onSubmit, maxLength = 6, minLength = 4, disabled, submitLabel = "ตกลง" }: {
+export function PinPad({ onSubmit, length, disabled, submitLabel = "ตกลง" }: {
   onSubmit: (pin: string) => void;
-  maxLength?: number;
-  minLength?: number;
+  /** Exactly this many digits; submitting waits for them all. */
+  length: number;
   disabled?: boolean;
   submitLabel?: string;
 }) {
@@ -26,13 +26,13 @@ export function PinPad({ onSubmit, maxLength = 6, minLength = 4, disabled, submi
   const press = useCallback(
     (key: Key) => {
       if (disabled) return;
-      setPin((p) => (key === "clear" ? "" : key === "back" ? p.slice(0, -1) : p.length < maxLength ? p + key : p));
+      setPin((p) => (key === "clear" ? "" : key === "back" ? p.slice(0, -1) : p.length < length ? p + key : p));
     },
-    [disabled, maxLength],
+    [disabled, length],
   );
   const submit = useCallback(() => {
-    if (!disabled && pinRef.current.length >= minLength) onSubmit(pinRef.current);
-  }, [disabled, minLength, onSubmit]);
+    if (!disabled && pinRef.current.length === length) onSubmit(pinRef.current);
+  }, [disabled, length, onSubmit]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -49,8 +49,8 @@ export function PinPad({ onSubmit, maxLength = 6, minLength = 4, disabled, submi
 
   return (
     <div className="mx-auto w-full max-w-xs space-y-5">
-      <div className="flex justify-center gap-3" role="status" aria-label={`ใส่แล้ว ${pin.length} หลัก`}>
-        {Array.from({ length: maxLength }, (_, i) => (
+      <div className="flex justify-center gap-3" role="status" aria-label={`ใส่แล้ว ${pin.length} จาก ${length} หลัก`}>
+        {Array.from({ length }, (_, i) => (
           <span key={i} className={cn("size-4 rounded-full ring-2 ring-stone-400", i < pin.length && "bg-stone-800 ring-stone-800")} />
         ))}
       </div>
@@ -73,7 +73,7 @@ export function PinPad({ onSubmit, maxLength = 6, minLength = 4, disabled, submi
       </div>
       <button
         type="button"
-        disabled={disabled || pin.length < minLength}
+        disabled={disabled || pin.length !== length}
         onClick={submit}
         className="h-14 w-full touch-manipulation rounded-2xl bg-brand-700 text-lg font-medium text-white active:bg-brand-800 disabled:opacity-50"
       >

@@ -4,6 +4,9 @@ import { SegmentedBar } from "@/components/charts";
 import { Badge, EmptyState, LinkButton, PageHeader, Panel, Stat, StatRow } from "@/components/ui";
 import { getAccess } from "@/lib/dal";
 import { num } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+import { contactChannels } from "@/modules/contact/server/contact-service";
+import { ContactForm } from "@/modules/contact/ui/contact-form";
 import { platformAttention, platformOverview, type PlatformAttention, type PlatformOverview } from "@/modules/dashboards/server/queries";
 import { LoadFailed } from "@/modules/dashboards/ui/load-failed";
 import {
@@ -21,7 +24,7 @@ export default function AdminPage() {
       <PageHeader
         title="ภาพรวมแพลตฟอร์ม"
         description="ร้านที่ต้องดูแล ยอดขาย และการใช้งานทั้งระบบ"
-        actions={<LinkButton href="/admin/leads" variant="secondary" size="sm">ร้านที่ขอให้ติดต่อ</LinkButton>}
+        actions={<><LinkButton href="/admin/finance" size="sm">การเงิน</LinkButton><LinkButton href="/requests" size="sm">คำขอจากร้าน</LinkButton></>}
       />
       <Suspense fallback={<AdminSkeleton />}>
         <Overview />
@@ -39,15 +42,18 @@ const settled = <T,>(r: PromiseSettledResult<T>, what: string) => {
 async function Overview() {
   const { platformRole } = await getAccess();
   if (platformRole !== "admin") notFound();
-  // Two reads; if one fails the other still shows, with a retry where the missing part would be.
-  const [oR, aR] = await Promise.allSettled([platformOverview(), platformAttention()]);
+  // Separate reads; if one fails the others still shows, with a retry where the missing part would be.
+  const [oR, aR, cR] = await Promise.allSettled([platformOverview(), platformAttention(), createClient().then(contactChannels)]);
   const o = settled(oR, "platform_overview");
   const a = settled(aR, "platform_attention");
+  const channels = settled(cR, "contact_channels");
   const total = o ? Object.values(o.tenants_by_status).reduce((x, y) => x + y, 0) : 0;
   return (
     <div className="space-y-6">
       {a ? <Attention a={a} o={o} total={total} /> : <LoadFailed what="รายการที่ต้องดูแล" />}
       {o ? <Counts o={o} total={total} /> : <LoadFailed what="ข้อมูลร้านทั้งหมด" />}
+      {channels ? <ContactForm partnerId={null} title="ช่องทางติดต่อทีมเรา" channels={channels.find((c) => c.partnerId === null)} />
+        : <LoadFailed what="ช่องทางติดต่อ" />}
     </div>
   );
 }
@@ -106,7 +112,8 @@ function Counts({ o, total }: { o: PlatformOverview; total: number }) {
                 <th className="py-2.5 pl-5 pr-4 font-medium">ร้าน</th>
                 <th className="py-3 pr-4 font-medium">สถานะ</th>
                 <th className="py-3 pr-4 font-medium">แพ็กเกจ</th>
-                <th className="py-3 pr-4 font-medium">ดูแลโดย</th>
+                <th className="py-3 pr-4 font-medium">ที่มา</th>
+                <th className="py-3 pr-4 font-medium">เก็บเงินโดย</th>
                 <th className="py-3 pr-4 text-right font-medium">สาขา</th>
                 <th className="py-3 pr-4 text-right font-medium">ออร์เดอร์ 7 วัน</th>
                 <th className="py-2.5 pr-5 font-medium">เจ้าของ</th>
@@ -118,6 +125,7 @@ function Counts({ o, total }: { o: PlatformOverview; total: number }) {
                   <td className="py-3 pl-5 pr-4"><span className="font-medium text-stone-900">{t.name}</span> <span className="text-stone-400">/{t.slug}</span></td>
                   <td className="py-3 pr-4"><Badge tone={STATUS_TONE[t.status] ?? "neutral"}>{STATUS_TH[t.status] ?? t.status}</Badge></td>
                   <td className="py-3 pr-4 capitalize">{t.plan}</td>
+                  <td className="py-3 pr-4">{t.self_signup ? "สมัครเอง" : t.via_partner ? "ผ่านพาร์ตเนอร์" : "ทีมเราเปิดให้"}</td>
                   <td className="py-3 pr-4">{t.managed_by === "partner" ? "พาร์ตเนอร์" : "เรา"}</td>
                   <td className="py-3 pr-4 text-right tabular-nums">{num(t.branches)}</td>
                   <td className="py-3 pr-4 text-right tabular-nums">{num(t.orders_7d)}</td>

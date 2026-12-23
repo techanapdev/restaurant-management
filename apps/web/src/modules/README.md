@@ -12,7 +12,7 @@ call those rules, and render.
 | `qr-order` | customer self-order by table QR / LIFF |
 | `kitchen` | station screens over Supabase Realtime — built |
 | `orders` | order sync API for staff devices — built |
-| `floor` | floor plan: seat, add table, merge, close, table QR codes; to-scale layout editor (areas, zones, fixtures) — built |
+| `floor` | floor plan: seat, add / move / remove a table, merge, split, close (buttons, or drag a table onto another), table QR codes; to-scale layout editor with drag and drop, built-in fixtures and the shop's own assets — built |
 | `qr-order` | customer self-ordering from a table QR (public) — built |
 | `checkout` | bills, split/merge, discounts, payments, receipts, scanning a member's QR — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
@@ -37,4 +37,8 @@ call those rules, and render.
 | `member-area` | what a shop puts on its members' LINE page: rewards for points, and news, new dishes and perks, which can also go out as LINE messages to members who agreed; managed in the promotions page, shown by `line` — built |
 | `line-reports` | daily close in LINE to the people and groups the owner links, a daily round-up with branches not closed yet, and the shop's bot answering in those chats — built ([setup](../../../../docs/line-setup.md)) |
 | `subscription` | the shop paying us: a month at a time by PromptPay or card (Omise, test mode only), automatic card renewal by a daily job, payment history, lock on new bills after an unpaid trial — built ([setup](../../../../docs/omise-setup.md)) |
-| `leads` | landing contact form (PDPA consent, rate limit, honeypot), admin lead list at `/admin/leads` — built |
+| `leads` | landing contact form (PDPA consent, rate limit, honeypot); answered in `requests` — built |
+| `contact` | how a shop reaches its partner or our team: channels, and sending a request — built |
+| `requests` | the inbox for those requests and landing-page leads: status, who is on it, open a shop from one — built |
+| `finance` | platform admin: plan income, due and late payments, forecast, partner commission — built |
+| `customer-view` | "มุมมองลูกค้า": the real QR ordering, member and booking pages in a phone-sized frame for owners and managers; reads through `STABLE` functions (read-only transaction), every change is refused before it leaves the page — built |

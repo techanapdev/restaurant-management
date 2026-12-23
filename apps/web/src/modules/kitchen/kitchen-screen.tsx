@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { DashboardLink, SwitchUser } from "@/components/dashboard-link";
 import { ErrorNotice, LiveBadge } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
 import { fetchPosConfig } from "@/modules/pos/api-client";
@@ -10,7 +11,13 @@ import { StationFilter } from "./ui/station-filter";
 import { TicketCard } from "./ui/ticket-card";
 
 /** Container for the kitchen display: one screen per station (or all). */
-export function KitchenScreen({ branchId, initialStation }: { branchId: string; initialStation?: string }) {
+export function KitchenScreen({ tenantId, branchId, initialStation, seesDashboard }: {
+  tenantId: string;
+  branchId: string;
+  initialStation?: string;
+  /** May open the branch dashboard (report.read); others get no link to it. */
+  seesDashboard: boolean;
+}) {
   const [station, setStation] = useState(initialStation);
   const [stations, setStations] = useState<PosStation[]>([]);
   const { items, error, live, bump, reload } = useKitchenItems(branchId, station);
@@ -28,8 +35,14 @@ export function KitchenScreen({ branchId, initialStation }: { branchId: string; 
   return (
     <div className="min-h-dvh bg-stone-900 p-4 text-stone-100">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <StationFilter stations={stations} selected={station} onSelect={setStation} />
-        <LiveBadge state={live} />
+        <div className="flex min-w-0 items-center gap-3">
+          {seesDashboard && <DashboardLink tenantId={tenantId} branchId={branchId} dark />}
+          <StationFilter stations={stations} selected={station} onSelect={setStation} />
+        </div>
+        <div className="flex items-center gap-2">
+          <LiveBadge state={live} />
+          {!seesDashboard && <SwitchUser dark />}
+        </div>
       </header>
       {error && <div className="mb-4"><ErrorNotice message={error} onRetry={reload} /></div>}
       {items === null ? (

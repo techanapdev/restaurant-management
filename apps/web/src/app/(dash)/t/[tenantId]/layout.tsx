@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { can } from "@rm/platform/rbac";
 import { SectionTabs, type SectionNavData } from "@/components/section-tabs";
-import { getAccess, getReachableTenants } from "@/lib/dal";
+import { getAccess, getReachableTenants, isPartnerBilled } from "@/lib/dal";
 
 /** Every shop page gets the shop's menu; what is in it depends on the user's roles. */
 export default function TenantLayout({ children, params }: LayoutProps<"/t/[tenantId]">) {
@@ -20,12 +20,17 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
   const [{ scopes }, tenants] = await Promise.all([getAccess(), getReachableTenants()]);
   const tenant = tenants.find((t) => t.id === tenantId);
   if (!tenant) return null;
+  // A shop opened by a partner is billed by them: no plans or prices of ours in its menu.
+  const paysUs = tenant.brandWide && !(await isPartnerBilled(tenantId));
   const base = `/t/${tenantId}`;
   // Staff pages are shop-level URLs; branch managers (no brand list) reach them from their branch tabs.
   const canAnywhere = (perms: Parameters<typeof can>[1][]) =>
     tenant.branches.some((b) => perms.some((p) => can(scopes, p, { tenantId, branchId: b.id }))) ||
     perms.some((p) => can(scopes, p, { tenantId }));
   const transfers = canAnywhere(["staff.read", "staff.loan", "staff.transfer.request", "staff.transfer.approve"]);
+
+  // The customer pages belong to a branch: from the brand menu, start with the first.
+  const preview = tenant.branches.find((b) => can(scopes, "branch.settings", { tenantId, branchId: b.id }));
 
   const data: SectionNavData = {
     brand: tenant.brandWide
@@ -35,7 +40,6 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
             title: "เมนูอาหาร",
             tabs: [
               { href: `${base}/menu/items`, label: "เมนูและราคา" },
-              { href: `${base}/menu`, label: "รูปเมนู", exact: true },
               { href: `${base}/menu/modifiers`, label: "ตัวเลือกเสริม" },
               { href: `${base}/menu/buffets`, label: "บุฟเฟต์" },
             ],
@@ -47,6 +51,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
               ...(can(scopes, "promo.manage", { tenantId }) ? [{ href: `${base}/promotions`, label: "โปรโมชัน" }] : []),
               { href: `${base}/discounts`, label: "ส่วนลดและแต้ม" },
               ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/line`, label: "เชื่อม LINE" }] : []),
+              ...(preview ? [{ href: `${base}/b/${preview.id}/customer-view`, label: "มุมมองลูกค้า" }] : []),
             ],
           },
           {
@@ -56,7 +61,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
               ...(can(scopes, "staff.manage", { tenantId }) ? [{ href: `${base}/staff`, label: "พนักงาน" }] : []),
               ...(transfers ? [{ href: `${base}/staff-transfers`, label: "ย้าย / ยืมตัวพนักงาน" }] : []),
               { href: `${base}/payout`, label: "บัญชีรับเงิน" },
-              ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/plan`, label: "แพ็กเกจ" }] : []),
+              ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/plan`, label: paysUs ? "แพ็กเกจ" : "ติดต่อพาร์ตเนอร์" }] : []),
               ...(can(scopes, "support.grant", { tenantId }) ? [{ href: `${base}/support`, label: "ทีมเซตอัป" }] : []),
             ],
           },
@@ -72,9 +77,9 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
         groups: [
           {
             tabs: [
-              { href: at, label: "ภาพรวมสาขา", exact: true },
+              ...(can(scopes, "report.read", scope) ? [{ href: at, label: "ภาพรวมสาขา", exact: true }] : []),
               ...(can(scopes, "dayclose.perform", scope) || can(scopes, "report.read", scope) ? [{ href: `${at}/day-close`, label: "ปิดรอบ" }] : []),
-              ...(settings ? [{ href: `${at}/reservations`, label: "การจองโต๊ะ" }] : []),
+              ...(settings ? [{ href: `${at}/reservations`, label: "การจองโต๊ะ" }, { href: `${at}/customer-view`, label: "มุมมองลูกค้า" }] : []),
             ],
           },
           {

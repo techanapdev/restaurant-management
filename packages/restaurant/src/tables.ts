@@ -36,11 +36,14 @@ export type FloorMode =
   | { kind: 'idle'; selectedSessionId: string | null }
   | { kind: 'seat'; tableIds: string[] }
   | { kind: 'add'; sessionId: string }
-  | { kind: 'merge'; targetId: string };
+  | { kind: 'merge'; targetId: string }
+  /** Waiting for the free table that replaces `fromTableId`. */
+  | { kind: 'move'; sessionId: string; fromTableId: string };
 
 export type FloorCommand =
   | { kind: 'addTable'; sessionId: string; tableId: string }
-  | { kind: 'merge'; targetId: string; sourceId: string };
+  | { kind: 'merge'; targetId: string; sourceId: string }
+  | { kind: 'moveTable'; sessionId: string; fromTableId: string; toTableId: string };
 
 export interface TappedTable {
   id: string;
@@ -73,6 +76,12 @@ export function floorTap(mode: FloorMode, table: TappedTable): { mode: FloorMode
         mode: { kind: 'idle', selectedSessionId: mode.sessionId },
         command: { kind: 'addTable', sessionId: mode.sessionId, tableId: table.id },
       };
+    case 'move':
+      if (table.sessionId) return stay;
+      return {
+        mode: { kind: 'idle', selectedSessionId: mode.sessionId },
+        command: { kind: 'moveTable', sessionId: mode.sessionId, fromTableId: mode.fromTableId, toTableId: table.id },
+      };
     case 'merge':
       if (!table.sessionId || table.sessionId === mode.targetId) return stay;
       return {
@@ -80,4 +89,30 @@ export function floorTap(mode: FloorMode, table: TappedTable): { mode: FloorMode
         command: { kind: 'merge', targetId: mode.targetId, sourceId: table.sessionId },
       };
   }
+}
+
+/** What dropping one table on another can mean; the first choice is the likeliest. */
+export type DropChoice =
+  | { kind: 'command'; command: FloorCommand }
+  /** Two free tables: seat a new party at both. */
+  | { kind: 'seat'; tableIds: string[] };
+
+/**
+ * Drag a table onto another on the live floor. A party goes to a free table (move, or keep both);
+ * a free table goes to a party (add); two parties become one (merge into where it was dropped).
+ */
+export function floorDrop(from: TappedTable, to: TappedTable): DropChoice[] {
+  const cmd = (command: FloorCommand): DropChoice => ({ kind: 'command', command });
+  if (from.id === to.id) return [];
+  if (from.sessionId && to.sessionId) {
+    return from.sessionId === to.sessionId ? [] : [cmd({ kind: 'merge', targetId: to.sessionId, sourceId: from.sessionId })];
+  }
+  if (from.sessionId) {
+    return [
+      cmd({ kind: 'moveTable', sessionId: from.sessionId, fromTableId: from.id, toTableId: to.id }),
+      cmd({ kind: 'addTable', sessionId: from.sessionId, tableId: to.id }),
+    ];
+  }
+  if (to.sessionId) return [cmd({ kind: 'addTable', sessionId: to.sessionId, tableId: from.id })];
+  return [{ kind: 'seat', tableIds: [from.id, to.id] }];
 }

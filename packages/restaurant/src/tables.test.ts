@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IDLE, floorTap, groupByZone, sessionClock } from './tables';
+import { IDLE, floorDrop, floorTap, groupByZone, sessionClock } from './tables';
 
 const t0 = new Date('2026-12-22T12:00:00Z');
 const at = (min: number) => new Date(t0.getTime() + min * 60_000);
@@ -57,4 +57,29 @@ describe('floorTap', () => {
     expect(floorTap(merge, busy('t1', 's1')).command).toBeNull();
     expect(floorTap(merge, busy('t5', 's2')).command).toEqual({ kind: 'merge', targetId: 's1', sourceId: 's2' });
   });
+});
+
+describe('move and drop', () => {
+  const free = (id: string) => ({ id, sessionId: null });
+  const busy = (id: string, sessionId: string) => ({ id, sessionId });
+
+  it('move mode takes a free table only', () => {
+    const m = { kind: 'move', sessionId: 's1', fromTableId: 't1' } as const;
+    expect(floorTap(m, busy('t2', 's2'))).toEqual({ mode: m, command: null });
+    expect(floorTap(m, free('t3'))).toEqual({
+      mode: { kind: 'idle', selectedSessionId: 's1' },
+      command: { kind: 'moveTable', sessionId: 's1', fromTableId: 't1', toTableId: 't3' },
+    });
+  });
+  it('offers move or keep both when a party lands on a free table', () =>
+    expect(floorDrop(busy('t1', 's1'), free('t2')).map((c) => c.kind === 'command' && c.command.kind)).toEqual(['moveTable', 'addTable']));
+  it('adds a free table to the party it lands on', () =>
+    expect(floorDrop(free('t1'), busy('t2', 's2'))).toEqual([{ kind: 'command', command: { kind: 'addTable', sessionId: 's2', tableId: 't1' } }]));
+  it('merges into the party it lands on, never into itself', () => {
+    expect(floorDrop(busy('t1', 's1'), busy('t2', 's2'))).toEqual([{ kind: 'command', command: { kind: 'merge', targetId: 's2', sourceId: 's1' } }]);
+    expect(floorDrop(busy('t1', 's1'), busy('t2', 's1'))).toEqual([]);
+    expect(floorDrop(busy('t1', 's1'), busy('t1', 's1'))).toEqual([]);
+  });
+  it('seats a new party at two free tables', () =>
+    expect(floorDrop(free('t1'), free('t2'))).toEqual([{ kind: 'seat', tableIds: ['t1', 't2'] }]));
 });

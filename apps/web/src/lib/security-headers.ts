@@ -13,7 +13,7 @@
  * `omise`: the plan payment page loads Omise.js, which sends the card straight to Omise.
  * `liff`: where the shop's page inside LINE loads LINE's SDK from; that page also talks to LINE.
  */
-export function securityHeaders(supabaseUrl: string, isDev: boolean, { liff, omise = false }: { liff?: string; omise?: boolean } = {}) {
+export function securityHeaders(supabaseUrl: string, isDev: boolean, { liff, omise = false, framed = false }: { liff?: string; omise?: boolean; /** Our own pages may show it in a frame. */ framed?: boolean } = {}) {
   const supabase = new URL(supabaseUrl);
   const realtime = `${supabase.protocol === "https:" ? "wss:" : "ws:"}//${supabase.host}`;
   const https = supabase.protocol === "https:";
@@ -31,13 +31,13 @@ export function securityHeaders(supabaseUrl: string, isDev: boolean, { liff, omi
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    `frame-ancestors ${framed ? "'self'" : "'none'"}`,
     ...(https ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 
   return [
     { key: "Content-Security-Policy", value: csp },
-    { key: "X-Frame-Options", value: "DENY" },
+    { key: "X-Frame-Options", value: framed ? "SAMEORIGIN" : "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "Permissions-Policy", value: `camera=(${liff || omise ? "" : "self"}), microphone=(), geolocation=(), payment=()` },

@@ -14,14 +14,23 @@ type Db = SupabaseClient<Database>;
  */
 
 export async function getQrMenu(db: Db, token: string): Promise<QrMenu> {
-  const menu = unwrap(await db.rpc("qr_menu", { p_token: token })) as unknown as Omit<QrMenu, "items"> & {
-    items: Array<QrMenu["items"][number] & { imagePath: string | null }>;
-  };
+  return toMenu(unwrap(await db.rpc("qr_menu", { p_token: token })) as unknown as MenuRow);
+}
+
+type MenuRow = Omit<QrMenu, "items"> & { items: Array<QrMenu["items"][number] & { imagePath: string | null }> };
+function toMenu(menu: MenuRow): QrMenu {
   // Uploaded photos are stored as paths; customers get a link.
   return {
     ...menu,
     items: menu.items.map(({ imagePath, ...i }) => ({ ...i, imageUrl: menuItemImage({ image_path: imagePath, image_url: i.imageUrl }) })),
   };
+}
+
+/** The same page for staff to look at, by table instead of by its secret token. */
+export async function previewTable(db: Db, branchId: string, tableId: string, part: "menu" | "orders" | "promo") {
+  // The function is STABLE, so PostgREST runs it in a read-only transaction.
+  const data = unwrap(await db.rpc("customer_view_table", { p_branch: branchId, p_table: tableId, p_part: part }));
+  return part === "menu" ? toMenu(data as unknown as MenuRow) : data;
 }
 
 export async function getQrOrders(db: Db, token: string): Promise<QrOrderLine[]> {

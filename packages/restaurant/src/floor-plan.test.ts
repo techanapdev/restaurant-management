@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  contains, defaultTableSize, editorReducer, initialEditor, nextTableLabel, normRotation, overlappingTables, overlaps,
+  alignPoint, contains, defaultTableSize, editorReducer, initialEditor, nextTableLabel, normRotation, overlappingTables, overlaps,
   zoneAt, type Plan, type PlanElement, type PlanTable,
 } from './floor-plan';
 
@@ -8,7 +8,7 @@ const table = (id: string, x: number, y: number, extra: Partial<PlanTable> = {})
   id, label: id, seats: 4, shape: 'rect', x, y, w: 120, h: 80, rotation: 0, ...extra,
 });
 const zone = (id: string, x: number, y: number, w: number, h: number, rotation = 0): PlanElement => ({
-  id, kind: 'zone', label: id, color: '#ffffff', x, y, w, h, rotation,
+  id, kind: 'zone', label: id, color: '#ffffff', assetId: null, x, y, w, h, rotation,
 });
 const plan = (over: Partial<Plan> = {}): Plan => ({ name: 'A', width: 1000, height: 800, tables: [], elements: [], ...over });
 
@@ -98,5 +98,26 @@ describe('editorReducer', () => {
     expect(editorReducer(start, { type: 'undo' })).toBe(start);
     const s = editorReducer(editorReducer(start, { type: 'rotate', by: 90 }), { type: 'saved' });
     expect(s.dirty).toBe(false);
+  });
+});
+
+describe('own assets, alignment and deleted tables', () => {
+  it('adds an own asset in its real size', () => {
+    const s = editorReducer(initialEditor(plan()), { type: 'addAsset', id: 'e1', asset: { id: 'as1', w: 150, h: 60 }, at: { x: 203, y: 98 } });
+    expect(s.plan.elements[0]).toMatchObject({ kind: 'custom', assetId: 'as1', x: 200, y: 100, w: 150, h: 60 });
+    expect(s.selectedId).toBe('e1');
+  });
+  it('lines up with the nearest centre line within reach', () => {
+    const others = [{ x: 200, y: 100 }, { x: 206, y: 400 }];
+    expect(alignPoint({ x: 207, y: 250 }, others)).toEqual({ x: 206, y: 250, guideX: 206, guideY: null });
+    expect(alignPoint({ x: 500, y: 109 }, others)).toEqual({ x: 500, y: 100, guideX: null, guideY: 100 });
+  });
+  it('a deleted table does not come back with undo', () => {
+    let s = initialEditor(plan({ tables: [table('a', 100, 100), table('b', 400, 100)] }));
+    s = editorReducer({ ...s, selectedId: 'a' }, { type: 'nudge', dx: 10, dy: 0 });
+    s = editorReducer(s, { type: 'forgetTable', id: 'a' });
+    expect(s.selectedId).toBeNull();
+    s = editorReducer(s, { type: 'undo' });
+    expect(s.plan.tables.map((t) => t.id)).toEqual(['b']);
   });
 });

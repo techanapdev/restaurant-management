@@ -28,7 +28,9 @@ export const recordPayment = (billId: string, body: PaymentBody) =>
   api<PaymentResult>(`/bills/${billId}/payments`, { method: "POST", body });
 
 export const voidBill = (billId: string, body: VoidBody) => api<Ref>(`/bills/${billId}/void`, { method: "POST", body });
-export const fetchDayBills = (branchId: string, signal?: AbortSignal) => api<DayBill[]>(`/branches/${branchId}/bills`, { signal });
+/** Bills of one day (YYYY-MM-DD; today when left out). */
+export const fetchDayBills = (branchId: string, date?: string, signal?: AbortSignal) =>
+  api<DayBill[]>(`/branches/${branchId}/bills${date ? `?date=${date}` : ""}`, { signal });
 
 export const confirmPayment = (paymentId: string, accept: boolean) =>
   api<PaymentResult>(`/payments/${paymentId}/confirm`, { method: "POST", body: { accept } });

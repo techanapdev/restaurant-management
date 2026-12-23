@@ -7,17 +7,6 @@ export const MenuItemParams = z.object({ itemId: Id });
 export const MenuImageBody = z.object({ path: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/) });
 export type MenuImageBody = z.infer<typeof MenuImageBody>;
 
-export interface MenuPhotoItem {
-  id: string;
-  name: string;
-  price: number;
-  category: string | null;
-  active: boolean;
-  imageUrl: string | null;
-  /** True when the photo was uploaded here (can be removed). */
-  hasUpload: boolean;
-}
-
 export const TenantParams = z.object({ tenantId: Id });
 export const ModifierGroupParams = z.object({ groupId: Id });
 
@@ -69,6 +58,9 @@ export const MenuCategoryBody = z.object({ name: z.string().trim().min(1).max(60
 export interface MenuEditorItem extends MenuItemBody {
   id: string;
   description: string | null;
+  imageUrl: string | null;
+  /** Has a photo of our own to remove (not a link from the previous POS). */
+  hasUpload: boolean;
 }
 export interface MenuEditorData {
   categories: Array<{ id: string; name: string }>;

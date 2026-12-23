@@ -85,7 +85,7 @@ export function ModifierGroupEditor({ initial, items, onSave, onCancel, onArchiv
         <Button onClick={save} disabled={busy || !g.name.trim()}>{busy ? "กำลังบันทึก…" : "บันทึกกลุ่ม"}</Button>
         <Button variant="ghost" onClick={onCancel}>ยกเลิก</Button>
         {onArchive && (
-          <Button variant="ghost" className="ml-auto text-red-700" disabled={busy}
+          <Button variant="ghost" className="ml-auto text-red-700!" disabled={busy}
             onClick={() => onArchive().catch((err: unknown) => setError(err instanceof Error ? err.message : "ลบไม่สำเร็จ"))}>
             เลิกใช้กลุ่มนี้
           </Button>

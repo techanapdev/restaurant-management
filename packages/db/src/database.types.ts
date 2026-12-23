@@ -592,6 +592,44 @@ export type Database = {
           },
         ]
       }
+      contact_channels: {
+        Row: {
+          email: string | null
+          id: string
+          line_url: string | null
+          partner_id: string | null
+          phone: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          email?: string | null
+          id?: string
+          line_url?: string | null
+          partner_id?: string | null
+          phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          email?: string | null
+          id?: string
+          line_url?: string | null
+          partner_id?: string | null
+          phone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_channels_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: true
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           display_name: string | null
@@ -867,9 +905,60 @@ export type Database = {
           },
         ]
       }
+      floor_assets: {
+        Row: {
+          active: boolean
+          color: string
+          created_at: string
+          height_cm: number
+          icon: string | null
+          id: string
+          image_path: string | null
+          name: string
+          shape: string
+          tenant_id: string
+          width_cm: number
+        }
+        Insert: {
+          active?: boolean
+          color?: string
+          created_at?: string
+          height_cm: number
+          icon?: string | null
+          id?: string
+          image_path?: string | null
+          name: string
+          shape?: string
+          tenant_id: string
+          width_cm: number
+        }
+        Update: {
+          active?: boolean
+          color?: string
+          created_at?: string
+          height_cm?: number
+          icon?: string | null
+          id?: string
+          image_path?: string | null
+          name?: string
+          shape?: string
+          tenant_id?: string
+          width_cm?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "floor_assets_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       floor_elements: {
         Row: {
           area_id: string
+          asset_id: string | null
           branch_id: string
           color: string | null
           h: number
@@ -885,6 +974,7 @@ export type Database = {
         }
         Insert: {
           area_id: string
+          asset_id?: string | null
           branch_id: string
           color?: string | null
           h: number
@@ -900,6 +990,7 @@ export type Database = {
         }
         Update: {
           area_id?: string
+          asset_id?: string | null
           branch_id?: string
           color?: string | null
           h?: number
@@ -920,6 +1011,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "floor_areas"
             referencedColumns: ["id", "branch_id"]
+          },
+          {
+            foreignKeyName: "floor_elements_asset_id_tenant_id_fkey"
+            columns: ["asset_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "floor_assets"
+            referencedColumns: ["id", "tenant_id"]
           },
           {
             foreignKeyName: "floor_elements_branch_id_tenant_id_fkey"
@@ -3341,57 +3439,96 @@ export type Database = {
       }
       sales_leads: {
         Row: {
-          branch_count: number
+          assigned_to: string | null
+          branch_count: number | null
           consented_at: string
           contact_name: string
           created_at: string
+          created_by: string | null
           email: string | null
           id: string
           message: string | null
-          phone: string
+          opened_tenant_id: string | null
+          partner_id: string | null
+          phone: string | null
           plan_key: string | null
-          privacy_notice_version: string
+          privacy_notice_version: string | null
           shop_name: string
           status: string
+          tenant_id: string | null
+          topic: string | null
           updated_at: string
         }
         Insert: {
-          branch_count: number
+          assigned_to?: string | null
+          branch_count?: number | null
           consented_at?: string
           contact_name: string
           created_at?: string
+          created_by?: string | null
           email?: string | null
           id?: string
           message?: string | null
-          phone: string
+          opened_tenant_id?: string | null
+          partner_id?: string | null
+          phone?: string | null
           plan_key?: string | null
-          privacy_notice_version: string
+          privacy_notice_version?: string | null
           shop_name: string
           status?: string
+          tenant_id?: string | null
+          topic?: string | null
           updated_at?: string
         }
         Update: {
-          branch_count?: number
+          assigned_to?: string | null
+          branch_count?: number | null
           consented_at?: string
           contact_name?: string
           created_at?: string
+          created_by?: string | null
           email?: string | null
           id?: string
           message?: string | null
-          phone?: string
+          opened_tenant_id?: string | null
+          partner_id?: string | null
+          phone?: string | null
           plan_key?: string | null
-          privacy_notice_version?: string
+          privacy_notice_version?: string | null
           shop_name?: string
           status?: string
+          tenant_id?: string | null
+          topic?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "sales_leads_opened_tenant_id_fkey"
+            columns: ["opened_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_leads_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sales_leads_plan_key_fkey"
             columns: ["plan_key"]
             isOneToOne: false
             referencedRelation: "plans"
             referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "sales_leads_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4228,7 +4365,10 @@ export type Database = {
         Returns: Json
       }
       branch_admin_overview: { Args: { p_tenant: string }; Returns: Json }
-      branch_day_bills: { Args: { p_branch: string }; Returns: Json }
+      branch_day_bills: {
+        Args: { p_branch: string; p_date?: string }
+        Returns: Json
+      }
       branch_floor: { Args: { p_branch: string }; Returns: Json }
       branch_pos_access: { Args: { p_branch: string }; Returns: Json }
       branch_printing: { Args: { p_branch: string }; Returns: Json }
@@ -4331,6 +4471,24 @@ export type Database = {
           p_plan_key: string
           p_slug: string
         }
+        Returns: Json
+      }
+      create_tenant_from_request: {
+        Args: {
+          p_business_type: Database["public"]["Enums"]["business_type"]
+          p_first_branch_name: string
+          p_name: string
+          p_owner_email: string
+          p_partner_id?: string
+          p_plan_key: string
+          p_request: string
+          p_slug: string
+        }
+        Returns: Json
+      }
+      customer_view_member: { Args: { p_branch: string }; Returns: Json }
+      customer_view_table: {
+        Args: { p_branch: string; p_part: string; p_table: string }
         Returns: Json
       }
       day_close_history: {
@@ -4494,6 +4652,10 @@ export type Database = {
         Args: { p_bill: string; p_moves: Json }
         Returns: string
       }
+      move_session_table: {
+        Args: { p_from: string; p_session: string; p_to: string }
+        Returns: undefined
+      }
       my_access: {
         Args: never
         Returns: {
@@ -4535,6 +4697,7 @@ export type Database = {
         Returns: string
       }
       platform_attention: { Args: never; Returns: Json }
+      platform_finance: { Args: never; Returns: Json }
       platform_overview: { Args: never; Returns: Json }
       pos_device_staff: {
         Args: { p_device: string; p_secret_hash: string }
@@ -4631,9 +4794,27 @@ export type Database = {
       remove_pin_staff: { Args: { p_user: string }; Returns: undefined }
       remove_promo: { Args: { p_bill: string }; Returns: undefined }
       remove_staff_role: { Args: { p_assignment: string }; Returns: undefined }
+      remove_table_from_session: {
+        Args: { p_session: string; p_table_id: string }
+        Returns: undefined
+      }
       renew_line_code: { Args: { p_chat: string }; Returns: undefined }
       renew_support_access: { Args: { p_grant: string }; Returns: string }
       reopen_session: { Args: { p_session: string }; Returns: undefined }
+      request_detail: { Args: { p_request: string }; Returns: Json }
+      request_list: {
+        Args: {
+          p_page?: number
+          p_search?: string
+          p_size?: number
+          p_status?: string
+        }
+        Returns: Json
+      }
+      request_shop_contact: {
+        Args: { p_message?: string; p_tenant: string; p_topic: string }
+        Returns: string
+      }
       request_staff_transfer: {
         Args: {
           p_ends_on?: string
@@ -4655,6 +4836,7 @@ export type Database = {
         Args: { p_pin: string; p_user: string }
         Returns: undefined
       }
+      retire_dining_table: { Args: { p_table: string }; Returns: undefined }
       retry_line_coupons: { Args: { p_promotion: string }; Returns: number }
       revoke_pos_device: { Args: { p_device: string }; Returns: undefined }
       revoke_print_bridge: { Args: { p_bridge: string }; Returns: undefined }
@@ -4667,6 +4849,15 @@ export type Database = {
       save_buffet_package: {
         Args: { p_pkg: Json; p_tenant: string }
         Returns: string
+      }
+      save_contact_channels: {
+        Args: {
+          p_email: string
+          p_line_url: string
+          p_partner: string
+          p_phone: string
+        }
+        Returns: undefined
       }
       save_floor_area: {
         Args: {
@@ -4790,10 +4981,21 @@ export type Database = {
         }
         Returns: string
       }
+      shop_contact: { Args: { p_tenant: string }; Returns: Json }
       shop_readiness: { Args: { p_tenant: string }; Returns: Json }
       split_bill_evenly: {
         Args: { p_bill: string; p_parts: number }
         Returns: string[]
+      }
+      split_table_session: {
+        Args: {
+          p_guests_adult: number
+          p_guests_child: number
+          p_order_ids?: string[]
+          p_session: string
+          p_table_ids: string[]
+        }
+        Returns: string
       }
       staff_overview: { Args: { p_tenant: string }; Returns: Json }
       staff_transfer_list: {
@@ -4886,6 +5088,7 @@ export type Database = {
         Returns: Json
       }
       take_over_tenant: { Args: { p_tenant: string }; Returns: undefined }
+      take_request: { Args: { p_request: string }; Returns: undefined }
       update_branch: {
         Args: { p_address?: string; p_branch: string; p_name: string }
         Returns: Json
@@ -4944,6 +5147,14 @@ export type Database = {
         | "stairs"
         | "plant"
         | "label"
+        | "cashier"
+        | "buffet"
+        | "sofa"
+        | "pillar"
+        | "fridge"
+        | "sink"
+        | "screen"
+        | "custom"
       order_channel: "dine_in" | "takeaway" | "qr" | "line" | "delivery"
       order_item_status:
         | "pending"
@@ -5109,6 +5320,14 @@ export const Constants = {
         "stairs",
         "plant",
         "label",
+        "cashier",
+        "buffet",
+        "sofa",
+        "pillar",
+        "fridge",
+        "sink",
+        "screen",
+        "custom",
       ],
       order_channel: ["dine_in", "takeaway", "qr", "line", "delivery"],
       order_item_status: [

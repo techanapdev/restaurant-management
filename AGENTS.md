@@ -18,3 +18,5 @@
   clients have no direct writes on those tables. Bill totals mirror `computeBill` (pgTAP checks parity).
 - `tools/migrator` (Go) imports a shop's data from its previous POS through `migration.apply_run`
   as the `migrator` role; see its README. Keep `apply_entity` joins on plain ids (no `ref_id()` in joins).
+- Locally, test only what a change touches (its vitest and pgTAP files, plus typecheck and lint); CI runs the full suite.
+  Run everything locally only when a change cuts across modules or shared database rules.

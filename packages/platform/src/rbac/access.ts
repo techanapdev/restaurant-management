@@ -69,6 +69,14 @@ export function homeFor(access: readonly AccessScope[], ctx: HomeContext): Home 
     : { kind: 'branch', tenantId: best.tenant_id, branchId: best.branch_id };
 }
 
+/** The screen someone without sales reports works on at a branch: till, floor or kitchen. */
+export function workScreen(access: readonly AccessScope[], where: { tenantId: string; branchId: string }): 'pos' | 'floor' | 'kitchen' | null {
+  const may = (perm: Permission) => can(access, perm, where);
+  if (may('order.write') && may('bill.settle')) return 'pos';
+  if (may('table.read')) return 'floor';
+  return may('kitchen.read') ? 'kitchen' : null;
+}
+
 /** Group scopes by tenant for the tenant/branch switcher. */
 export function tenantsOf(access: readonly AccessScope[]) {
   const map = new Map<string, { id: string; name: string; brandWide: boolean; branches: { id: string; name: string }[] }>();

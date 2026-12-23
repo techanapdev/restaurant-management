@@ -4,30 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { rows, unwrap } from "@/lib/api/route";
 import { menuItemImage } from "@/lib/images/urls";
-import type { MenuPhotoItem } from "../schema";
 
 type Db = SupabaseClient<Database>;
-
-/** The brand's menu with photos (RLS: menu.read). */
-export async function listMenuPhotos(db: Db, tenantId: string): Promise<MenuPhotoItem[]> {
-  const items = rows(
-    await db
-      .from("menu_items")
-      .select("id, name, price, active, image_path, image_url, sort, menu_categories(name)")
-      .eq("tenant_id", tenantId)
-      .order("sort")
-      .order("name"),
-  );
-  return items.map((r) => ({
-    id: r.id,
-    name: r.name,
-    price: Number(r.price),
-    category: r.menu_categories?.name ?? null,
-    active: r.active,
-    imageUrl: menuItemImage(r),
-    hasUpload: r.image_path !== null,
-  }));
-}
 
 /**
  * Attach an uploaded photo to a menu item (or remove it with null), then delete

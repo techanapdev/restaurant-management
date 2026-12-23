@@ -76,6 +76,8 @@ export interface TrialStatus {
   trialEndsAt: string | null;
   paidUntil: string | null;
   selfSignup: boolean;
+  /** A partner bills this shop, not us. */
+  partnerBilled: boolean;
   /** When this was read, for counting days (ms). */
   asOf: number;
 }
@@ -83,7 +85,7 @@ export interface TrialStatus {
 export async function trialStatus(db: Db, tenantId: string): Promise<TrialStatus | null> {
   const { data } = await db
     .from("tenants")
-    .select("status, trial_ends_at, paid_until, self_signup, plans(name, branch_quota)")
+    .select("status, trial_ends_at, paid_until, self_signup, managed_by, plans(name, branch_quota)")
     .eq("id", tenantId)
     .maybeSingle();
   if (!data) return null;
@@ -94,6 +96,7 @@ export async function trialStatus(db: Db, tenantId: string): Promise<TrialStatus
     trialEndsAt: data.trial_ends_at,
     paidUntil: data.paid_until,
     selfSignup: data.self_signup,
+    partnerBilled: data.managed_by === "partner",
     asOf: Date.now(),
   };
 }

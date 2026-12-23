@@ -1,5 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { parseSessionLife, sessionStep } from "@rm/platform/session";
+import { DEVICE_COOKIE } from "@/lib/device-cookie";
+import { SESSION_LIFE_COOKIE, sessionLifeCookie } from "@/lib/session-life-cookie";
 
 // Pages anyone may load (/q/ is customer QR ordering, /invite/ an invitation link, /signup self sign-up,
 // /book/ public table booking, /liff/ a shop's page inside LINE, /auth/ the email-confirmation callback). API routes answer 401 themselves.
@@ -28,18 +31,32 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getClaims();
+  let signedIn = !!(await supabase.auth.getClaims()).data?.claims;
+  if (signedIn) {
+    // Owners and managers stay signed in while they keep using it; counter staff sign in each day.
+    const step = sessionStep(parseSessionLife(request.cookies.get(SESSION_LIFE_COOKIE)?.value), Math.floor(Date.now() / 1000));
+    if (step.kind === "end") {
+      await supabase.auth.signOut({ scope: "local" }); // also clears the cookies on `response`
+      response.cookies.delete(SESSION_LIFE_COOKIE);
+      signedIn = false;
+    } else if (step.kind === "renew") {
+      const mark = sessionLifeCookie(step.life);
+      response.cookies.set(mark.name, mark.value, mark.options);
+    }
+  }
   const { pathname } = request.nextUrl;
-  if (data?.claims && pathname === "/") {
+  if (signedIn && pathname === "/") {
     const url = request.nextUrl.clone();
     url.pathname = "/home";
     return withCookies(NextResponse.redirect(url), response);
   }
   const isPublic = PUBLIC_EXACT.has(pathname) || PUBLIC_PATHS.some((p) => pathname.startsWith(p));
-  if (!data?.claims && !isPublic) {
+  if (!signedIn && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    return NextResponse.redirect(url);
+    // A device registered to a branch goes to its PIN screen (which links to /login).
+    url.pathname = request.cookies.has(DEVICE_COOKIE) ? "/pos-login" : "/login";
+    url.search = "";
+    return withCookies(NextResponse.redirect(url), response);
   }
   return response;
 }

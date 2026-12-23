@@ -1,8 +1,6 @@
 import { z } from "zod";
-import { Id } from "@/lib/schemas";
 
-export { LEAD_NOTICE, LEAD_NOTICE_VERSION, LEAD_STATUS_TH, LEAD_STATUSES, type LeadStatus } from "./constants";
-import { LEAD_STATUSES, type LeadStatus } from "./constants";
+export { LEAD_NOTICE, LEAD_NOTICE_VERSION } from "./constants";
 
 const Phone = z
   .string()
@@ -24,24 +22,6 @@ export const LeadBody = z.object({
 });
 export type LeadBody = z.input<typeof LeadBody>;
 export type LeadFieldErrors = Partial<Record<keyof LeadBody, string>>;
-
-export const LeadParams = z.object({ leadId: Id });
-
-export const LeadStatusBody = z.object({ status: z.enum(LEAD_STATUSES) });
-export type LeadStatusBody = z.infer<typeof LeadStatusBody>;
-
-export interface Lead {
-  id: string;
-  shopName: string;
-  contactName: string;
-  phone: string;
-  email: string | null;
-  branchCount: number;
-  planKey: string | null;
-  message: string | null;
-  status: LeadStatus;
-  createdAt: string;
-}
 
 /** A plan as the public landing page shows it (prices in satang). */
 export interface PublicPlan {

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Icon, Tabs, useToast } from "@/components/ui";
-import { clearPendingBooking, pendingBooking } from "@/lib/line/member-booking";
+import { bookingPath, clearPendingBooking, pendingBooking } from "@/lib/line/member-booking";
 import { num } from "@/lib/format";
 import * as lineApi from "../api-client";
 import { offerText } from "../lib/offer";
@@ -15,7 +15,7 @@ import { Wallet } from "./wallet";
 type Tab = "wallet" | "rewards" | "news" | "booking";
 
 /** Points on top; coupons, rewards, news and bookings in tabs. */
-export function MemberHome({ tenantId, member, busy, error, clearError, change, ask, children }: {
+export function MemberHome({ tenantId, member, busy, error, clearError, change, ask, bookingHref = (branchId) => bookingPath(branchId, tenantId), children }: {
   tenantId: string;
   member: LineMember;
   busy: boolean;
@@ -23,6 +23,8 @@ export function MemberHome({ tenantId, member, busy, error, clearError, change, 
   clearError: () => void;
   change: (run: (idToken: string) => Promise<MemberUpdate>) => Promise<boolean>;
   ask: <T>(run: (idToken: string) => Promise<T>) => Promise<T>;
+  /** Where booking at a branch opens. */
+  bookingHref?: (branchId: string) => string;
   /** Under the wallet: inviting friends. */
   children?: React.ReactNode;
 }) {
@@ -93,7 +95,7 @@ export function MemberHome({ tenantId, member, busy, error, clearError, change, 
           onMarketing={(on) => void change(async (t) => ({ member: await lineApi.setConsent(tenantId, t, on), problem: null }))} />
       )}
       {tab === "booking" && canBook && (
-        <Bookings tenantId={tenantId} member={member} busy={busy}
+        <Bookings bookingHref={bookingHref} member={member} busy={busy}
           onCancel={(id) => void run("ยกเลิกการจองแล้ว", (t) => lineApi.cancelBooking(tenantId, t, id))} />
       )}
     </>

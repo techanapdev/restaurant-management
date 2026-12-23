@@ -1,13 +1,13 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { DEVICE_COOKIE as COOKIE } from "./device-cookie";
 
 /**
  * A branch-registered device (iPad, POS terminal) carries `<deviceId>.<secret>`
  * in an httpOnly cookie. The database keeps only the secret's SHA-256, so a
  * leaked table can't be replayed and page scripts can never read the secret.
  */
-const COOKIE = "rm_pos_device";
 const MAX_AGE = 400 * 24 * 60 * 60; // the most browsers keep a cookie
 
 export interface DeviceKey {

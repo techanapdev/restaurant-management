@@ -1,4 +1,5 @@
 import "server-only";
+import { menuItemImage } from "@/lib/images/urls";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
@@ -17,7 +18,7 @@ export async function getMenuEditor(db: Db, tenantId: string): Promise<MenuEdito
     db.from("menu_categories").select("id, name").eq("tenant_id", tenantId).eq("active", true).order("sort").order("name").then(rows),
     db.from("kitchen_stations").select("key, name").eq("tenant_id", tenantId).order("name").then(rows),
     db.from("menu_items")
-      .select("id, name, description, category_id, price, takeaway_price, delivery_price, station_key, active")
+      .select("id, name, description, category_id, price, takeaway_price, delivery_price, station_key, active, image_path, image_url")
       .eq("tenant_id", tenantId).order("sort").order("name").then(rows),
   ]);
   const byKey = new Map(stations.map((s) => [s.key, s.name]));
@@ -34,6 +35,8 @@ export async function getMenuEditor(db: Db, tenantId: string): Promise<MenuEdito
       deliveryPrice: i.delivery_price === null ? null : Number(i.delivery_price),
       stationKey: i.station_key,
       active: i.active,
+      imageUrl: menuItemImage(i),
+      hasUpload: i.image_path !== null,
     })),
   };
 }

@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { PIN_PROBLEM_TH, pinProblem } from "@rm/platform/staff";
+import { PIN_LENGTH, PIN_PROBLEM_TH, pinProblem } from "@rm/platform/staff";
 import { Button, ErrorNotice } from "@/components/ui";
 import type { AddPinStaffBody } from "../schema";
+import { PinInput } from "./pin-input";
 import { PIN_ROLES, type PinRoleKey } from "../pin-roles";
 
 const field = "h-11 rounded-lg border border-stone-300 px-3";
@@ -43,13 +44,12 @@ export function AddPinStaffForm({ onAdd }: { onAdd: (body: AddPinStaffBody) => P
             {PIN_ROLES.map((r) => <option key={r.key} value={r.key}>{r.name}</option>)}
           </select>
         </label>
-        <label className="text-sm text-stone-600">PIN 4-6 หลัก
-          <input required inputMode="numeric" autoComplete="off" pattern="\d{4,6}" maxLength={6} value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} className={`mt-1 block w-full tracking-widest sm:w-32 ${field}`} />
+        <label className="text-sm text-stone-600">PIN {PIN_LENGTH} หลัก
+          <PinInput value={pin} onChange={setPin} className={`mt-1 block w-full tracking-widest sm:w-32 ${field}`} />
         </label>
       </div>
       {error && <ErrorNotice message={error} />}
-      <Button type="submit" disabled={busy}>{busy ? "กำลังเพิ่ม…" : "เพิ่มพนักงาน"}</Button>
+      <Button type="submit" disabled={busy || pin.length !== PIN_LENGTH}>{busy ? "กำลังเพิ่ม…" : "เพิ่มพนักงาน"}</Button>
     </form>
   );
 }

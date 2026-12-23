@@ -6,11 +6,13 @@ import type { BusinessType, CreatedShop, CreateShopBody, ShopTemplate } from "..
 const field = "mt-1 h-11 w-full rounded-lg border border-stone-300 px-3";
 
 /** Shop name, type, plan and the owner's email. Calls `onCreate`; knows nothing of the API. */
-export function CreateShopForm({ templates, plans, sellAs, onCreate }: {
+export function CreateShopForm({ templates, plans, sellAs, initial, onCreate }: {
   templates: ShopTemplate[];
   plans: Array<{ key: string; name: string }>;
   /** "Sell as" options: our team (no id) and/or the user's partners. */
   sellAs: Array<{ id: string | null; name: string }>;
+  /** What is already known; everything stays editable. */
+  initial?: { name: string; slug: string; planKey?: string; ownerEmail: string };
   onCreate: (body: CreateShopBody) => Promise<CreatedShop>;
 }) {
   const [error, setError] = useState<string | null>(null);
@@ -45,10 +47,10 @@ export function CreateShopForm({ templates, plans, sellAs, onCreate }: {
 
   return (
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-      <label className="text-sm text-stone-600">ชื่อร้าน<input name="name" required maxLength={80} className={field} /></label>
+      <label className="text-sm text-stone-600">ชื่อร้าน<input name="name" defaultValue={initial?.name} required maxLength={80} className={field} /></label>
       <label className="text-sm text-stone-600">
         ชื่อในลิงก์ (a-z 0-9 -)
-        <input name="slug" required pattern="[a-z0-9][a-z0-9\-]{2,39}" className={field} placeholder="baan-suan" />
+        <input name="slug" defaultValue={initial?.slug} required pattern="[a-z0-9][a-z0-9\-]{2,39}" className={field} placeholder="baan-suan" />
       </label>
       <label className="text-sm text-stone-600">
         ประเภทร้าน (ตั้งค่าเริ่มต้นให้ตามประเภท)
@@ -58,12 +60,12 @@ export function CreateShopForm({ templates, plans, sellAs, onCreate }: {
       </label>
       <label className="text-sm text-stone-600">
         แพ็กเกจ
-        <select name="planKey" className={field}>
+        <select name="planKey" defaultValue={initial?.planKey} className={field}>
           {plans.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}
         </select>
       </label>
       <label className="text-sm text-stone-600">ชื่อสาขาแรก<input name="firstBranchName" required defaultValue="สาขาหลัก" maxLength={80} className={field} /></label>
-      <label className="text-sm text-stone-600">อีเมลเจ้าของร้าน<input name="ownerEmail" type="email" required className={field} /></label>
+      <label className="text-sm text-stone-600">อีเมลเจ้าของร้าน<input name="ownerEmail" type="email" defaultValue={initial?.ownerEmail} required className={field} /></label>
       {sellAs.length > 1 && (
         <label className="text-sm text-stone-600">
           ขายในนาม

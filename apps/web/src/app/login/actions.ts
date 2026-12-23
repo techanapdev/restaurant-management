@@ -5,23 +5,28 @@ import { emailKey, tooManyMessage } from "@rm/platform/rate-limit";
 import { rateLimitWait, requestIp } from "@/lib/api/rate-limit";
 import { clearDeviceCookie, readDeviceKey } from "@/lib/pos-device";
 import { getDeviceStaff } from "@/modules/pos-access/server/pos-access-service";
+import { beginSession, endSession } from "@/lib/session-life";
 import { createClient } from "@/lib/supabase/server";
 
-export async function signIn(_prev: string | null, form: FormData): Promise<string | null> {
+export type SignInState = { error: string } | { ok: true } | null;
+
+/** On success the form itself loads /home: see LoginForm. */
+export async function signIn(_prev: SignInState, form: FormData): Promise<SignInState> {
   const email = String(form.get("email") ?? "");
   // 10 tries a minute from one IP, 5 for one email (whichever IP they come from).
   const wait = await rateLimitWait([
     { bucket: "login_ip", key: requestIp(await headers()) },
     { bucket: "login_email", key: emailKey(email) },
   ]);
-  if (wait > 0) return tooManyMessage(wait);
+  if (wait > 0) return { error: tooManyMessage(wait) };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email,
     password: String(form.get("password") ?? ""),
   });
-  if (error) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
-  redirect("/home");
+  if (error) return { error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" };
+  await beginSession(supabase);
+  return { ok: true };
 }
 
 /**
@@ -31,6 +36,7 @@ export async function signIn(_prev: string | null, form: FormData): Promise<stri
 export async function signOut(form?: FormData) {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
+  await endSession();
   const next = String(form?.get("next") ?? "");
   if (/^\/invite\/[0-9a-f-]{36}$/.test(next)) redirect(next);
   // A registered device goes to its PIN screen; a revoked one forgets its key.

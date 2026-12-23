@@ -32,7 +32,7 @@ export function InvitationList({ invitations, busy, onRevoke }: {
           </div>
           <div className="flex gap-2">
             {!i.expired && <CopyButton path={invitationPath(i.token)} label="คัดลอกลิงก์" />}
-            <Button size="sm" variant="ghost" className="text-red-700" disabled={busy} onClick={() => onRevoke(i)}>
+            <Button size="sm" variant="ghost" className="text-red-700!" disabled={busy} onClick={() => onRevoke(i)}>
               {i.expired ? "ลบ" : "ยกเลิกคำเชิญ"}
             </Button>
           </div>

@@ -8,7 +8,7 @@ import { ErrorNotice, Tabs, Skeleton, useToast } from "@/components/ui";
 import { useLiveQuery } from "@/hooks/use-live-query";
 import { useNow } from "@/hooks/use-now";
 import { thb } from "@/lib/format";
-import { fetchQrMenu, fetchQrOrders } from "./api-client";
+import { tableSource, type QrSource } from "./api-client";
 import type { QrMenuItem } from "./schema";
 import { useQrPromo } from "./hooks/use-qr-promo";
 import { useQrCart } from "./hooks/use-qr-cart";
@@ -21,11 +21,17 @@ type Tab = "menu" | "orders";
 
 /** Container for customer self-ordering from a table's QR code. */
 export function QrOrderScreen({ token }: { token: string }) {
+  const source = useMemo(() => tableSource(token), [token]);
+  return <QrOrderView source={source} />;
+}
+
+/** The ordering page itself; `source` must stay the same object between renders. */
+export function QrOrderView({ source }: { source: QrSource }) {
   // No login for customers, so no Realtime: poll instead.
-  const menuQuery = useLiveQuery(`menu:${token}`, (s) => fetchQrMenu(token, s), null, 30_000);
-  const ordersQuery = useLiveQuery(`orders:${token}`, (s) => fetchQrOrders(token, s), null, 15_000);
-  const { cart, dispatch, count, submitting, submit } = useQrCart(token);
-  const { promo, busy: promoBusy, error: promoError, set: setPromo } = useQrPromo(token);
+  const menuQuery = useLiveQuery(`menu:${source.key}`, source.menu, null, 30_000);
+  const ordersQuery = useLiveQuery(`orders:${source.key}`, source.orders, null, 15_000);
+  const { cart, dispatch, count, submitting, submit } = useQrCart(source.place);
+  const { promo, busy: promoBusy, error: promoError, set: setPromo } = useQrPromo(source);
   const toast = useToast();
   const now = useNow(30_000);
   const [tab, setTab] = useState<Tab>("menu");

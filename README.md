@@ -66,7 +66,7 @@ Every test account, customers included, and how to open the LINE member page loc
   digits masked). No LINE/email delivery yet.
 - PIN sign-in for staff without email: the branch manager registers each shared device (iPad,
   POS terminal) on `/t/<tenant>/b/<branch>/pos-access` (`staff.manage` / `branch.settings`) and
-  adds PIN staff (name, role, 4-6 digit PIN). On that device `/pos-login` lists the branch's PIN
+  adds PIN staff (name, role, 6-digit PIN). On that device `/pos-login` lists the branch's PIN
   staff: tap a name, type the PIN. The device holds a random secret in an httpOnly cookie (the
   database keeps its SHA-256); PINs are bcrypt-hashed; 5 wrong PINs lock the person for 5
   minutes. A PIN opens a normal session for an internal account, so RLS applies as usual.
@@ -91,7 +91,7 @@ Every test account, customers included, and how to open the LINE member page loc
   POS and QR menus ask for the choices before adding; devices send only option ids and the
   database checks them and prices the line (menu price + add-ons). The stored item name carries
   the choices, so kitchen screens, tickets, bills and receipts show them.
-- Menu photos: `/t/<tenant>/menu` (`menu.write`). Photos are resized in the browser to WebP
+- Menu photos: in the dish's own form at `/t/<tenant>/menu/items` (`menu.write`). Photos are resized in the browser to WebP
   (≤1200px) and uploaded to the public `menu-images` bucket; shown in the POS and QR menus.
 - My profile: `/me`. Name and photo (≤512px, private `avatars` bucket, signed links for
   colleagues); shown in the header.
@@ -99,7 +99,7 @@ Every test account, customers included, and how to open the LINE member page loc
   (LIFF) login: `POST /api/v1/tenants/:id/line-login` verifies the ID token with LINE for the
   tenant's `line_login_channel_id`, then records the name and LINE picture link. Needs
   `SUPABASE_SECRET_KEY` on the server (see `.env.example`).
-- Floor plan editor: `/t/<tenant>/b/<branch>/floor/layout` ("แก้ผังร้าน", needs `table.manage`).
+- Floor plan editor: `/t/<tenant>/b/<branch>/floor/layout` ("จัดผัง", needs `table.manage`).
   Draw each area (floor, terrace) to scale in cm; place tables (rect / round / booth, any rotation),
   coloured zones and fixtures (walls, doors, kitchen, bar, counter, ...). Drag to move, corner handle
   to resize; arrows nudge 10 cm, R rotates, ⌘Z undo, ⌘D duplicate. Saving sends the version it
@@ -114,6 +114,26 @@ Every test account, customers included, and how to open the LINE member page loc
   tax id (check digit verified), branch and address. Numbers run without gaps per branch and month
   (`TI-<branch>-YYMM-00001`); one invoice per bill, reprints show the same one. Needs the tenant's
   `vat_registered`, `tax_id` (and `legal_name`) and the branch's `settings.tax.address`.
+- Customer view: `/t/<tenant>/b/<branch>/customer-view` (`branch.settings`). The real ordering,
+  member and booking pages in a phone-sized frame. Nothing pressed there is sent.
+- Who pays for the plan: `tenants.managed_by`. `platform`: the owner pays us and sees the plan page.
+  `partner`: the partner bills the shop, so its owner sees no plans or prices, cannot pay us and is
+  never locked. Handing the shop over to us (`take_over_tenant`) switches it.
+- Contact buttons on the plan page: LINE, phone and email from `contact_channels`, plus "contact me back", which
+  puts a request in the partner's inbox (or ours). Partner members fill theirs in on `/setup`, platform
+  admins fill ours in on `/admin`; a channel left empty has no button.
+- Bills and orders from earlier days: owners and managers only (RLS, `app.my_history_since()`). Cashiers, waiters and the
+  kitchen see today's (or the last 12 hours, for shops open past midnight) and anything still open. Managers pick a day
+  in the day-close page to reprint or issue a tax invoice.
+- Requests: `/requests` lists landing-page leads and shops asking to be contacted (`sales_leads`), 20 a page, searched
+  in the database. Platform admins see all, partners their own shops'. The shop sees the status on its plan page. A
+  landing-page request opens a shop with the form filled in from what the customer typed.
+- Platform income: `/admin/finance` (admins): recurring income, payments due, late shops, a six-month forecast and
+  partner commission. Payments run on Omise test keys only for now.
+- Sales summaries (branch and shop dashboards) need `report.read`: branch managers and up. Cashiers land on the
+  POS, waiters on the floor plan and the kitchen on its screen (`workScreen` in `packages/platform/src/rbac`).
+- How long a sign-in lasts (`packages/platform/src/session`): branch managers and up 30 days from the
+  last use; cashiers, waiters, kitchen and every PIN sign-in 16 hours from signing in.
 - Checkout: `/t/<tenant>/b/<branch>/checkout/<session>` (from the floor plan's "เช็กบิล"). Bill the
   party (items, buffet per head, overtime), split evenly or by item, merge bills back, discount
   (managers, with a reason), take cash / card / PromptPay QR / transfer, confirm transfers, print a
@@ -215,6 +235,13 @@ Every test account, customers included, and how to open the LINE member page loc
 | PATCH | `/api/v1/table-sessions/:id` | guest counts |
 | POST | `/api/v1/table-sessions/:id/tables` | add a table to the party |
 | POST | `/api/v1/table-sessions/:id/merge` | merge another party in |
+| PATCH/DELETE | `/api/v1/table-sessions/:id/tables/:tableId` | swap a party's table for a free one / take it away |
+| GET | `/api/v1/table-sessions/:id/orders` | the party's orders (to choose from when splitting) |
+| POST | `/api/v1/table-sessions/:id/split` | part of the party becomes its own: tables, guests, whole orders |
+| DELETE | `/api/v1/dining-tables/:id` | remove a table from the branch (not while seated or booked) |
+| POST | `/api/v1/tenants/:id/floor-assets` | add the shop's own floor plan asset |
+| PUT/DELETE | `/api/v1/floor-assets/:id` | change it / take it out of the list |
+| GET | `/api/v1/branches/:id/customer-view/:part?tableId=` | a table's ordering page for owners and managers (`menu`, `orders`, `promo`); read only |
 | POST | `/api/v1/table-sessions/:id/close` | free the tables |
 | POST | `/api/v1/dining-tables/:id/rotate-qr` | new QR code (old stickers stop working) |
 | GET | `/api/v1/table-sessions/:id/checkout` | the party's bills, lines, payments |

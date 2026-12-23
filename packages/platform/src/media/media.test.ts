@@ -20,6 +20,8 @@ describe('media', () => {
     expect(imagePath('logo', { tenantId: 't' }, 'x')).toBe('t/logo/x.png');
     expect(imagePath('avatar', { userId: 'u' }, 'x')).toBe('u/x.webp');
     expect(() => imagePath('menu', { tenantId: 't' }, 'x')).toThrow();
+    expect(imagePath('floor', { tenantId: 't' }, 'x')).toBe('t/floor-assets/x.webp');
+    expect(() => imagePath('floor', {}, 'x')).toThrow();
   });
   it('makes initials', () => {
     expect(initials('สมชาย ใจดี')).toBe('สจ'); // leading vowels (เ แ โ ใ ไ) are skipped

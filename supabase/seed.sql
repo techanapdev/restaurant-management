@@ -12,8 +12,10 @@ begin
     ('a0000000-0000-0000-0000-000000000003'::uuid, 'manager@demo.local', 'ผู้จัดการสยาม'),
     ('a0000000-0000-0000-0000-000000000004'::uuid, 'cashier@demo.local', 'แคชเชียร์สยาม'),
     ('a0000000-0000-0000-0000-000000000005'::uuid, 'setup@demo.local',   'ทีมเซตอัป'),
-    -- PIN-only staff: internal address, signs in on a registered device with PIN 2580.
-    ('a0000000-0000-0000-0000-000000000006'::uuid, 'pin-a0000000-0000-0000-0000-000000000006@pin.local', 'น้องมิว')
+    -- PIN-only staff: internal address, signs in on a registered device with PIN 258046.
+    ('a0000000-0000-0000-0000-000000000006'::uuid, 'pin-a0000000-0000-0000-0000-000000000006@pin.local', 'น้องมิว'),
+    ('a0000000-0000-0000-0000-000000000007'::uuid, 'partner@demo.local', 'พาร์ตเนอร์ภาคเหนือ'),
+    ('a0000000-0000-0000-0000-000000000008'::uuid, 'shabu@demo.local',   'เจ้าของชาบูนางนวล')
   ) as t(id, email, display_name)
   loop
     insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -261,7 +263,30 @@ insert into public.partners (id, name, commission_rate) values ('90000000-0000-0
 insert into public.tenants (id, name, slug, plan_key, business_type, sold_by_partner_id, managed_by, status)
 values ('b0000000-0000-0000-0000-000000000002', 'ชาบูนางนวล', 'shabu-nangnuan', 'starter', 'shabu',
         '90000000-0000-0000-0000-000000000001', 'partner', 'trial');
-insert into public.branches (tenant_id, name, code) values ('b0000000-0000-0000-0000-000000000002', 'สาขาเชียงใหม่', 'CNX');
+insert into public.branches (id, tenant_id, name, code) values
+  ('c0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000002', 'สาขาเชียงใหม่', 'CNX');
+
+-- The partner's own account: it opened that shop, and its owner let it in for 30 days to set things up.
+-- seed: partner begin
+insert into public.partner_members (partner_id, user_id) values ('90000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000007');
+update public.tenants set owner_user_id = 'a0000000-0000-0000-0000-000000000008' where id = 'b0000000-0000-0000-0000-000000000002';
+select app.apply_shop_template('b0000000-0000-0000-0000-000000000002', (select id from public.branches where tenant_id = 'b0000000-0000-0000-0000-000000000002' limit 1), 'shabu');
+insert into public.tenant_invitations (id, tenant_id, email, role_key, invited_by, setup_user_id, expires_at, accepted_at, accepted_by) values
+  ('91000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002', 'shabu@demo.local', 'owner',
+   'a0000000-0000-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000007', now() + interval '14 days', now(), 'a0000000-0000-0000-0000-000000000008');
+insert into public.support_grants (tenant_id, user_id, role_key, reason, granted_by, expires_at, invitation_id) values
+  ('b0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000007', 'brand_manager', 'เจ้าของยินยอมให้ตั้งค่าร้านตอนรับคำเชิญ',
+   'a0000000-0000-0000-0000-000000000008', now() + interval '30 days', '91000000-0000-0000-0000-000000000001');
+insert into public.contact_channels (partner_id, phone, email) values
+  ('90000000-0000-0000-0000-000000000001', '0800000090', 'partner@demo.local');
+-- One request from that shop to its partner, and two from the landing page to us (made-up people).
+insert into public.sales_leads (tenant_id, partner_id, topic, created_by, shop_name, contact_name, email, plan_key, message) values
+  ('b0000000-0000-0000-0000-000000000002', '90000000-0000-0000-0000-000000000001', 'branches', 'a0000000-0000-0000-0000-000000000008',
+   'ชาบูนางนวล', 'เจ้าของชาบูนางนวล', 'shabu@demo.local', 'starter', 'จะเปิดสาขาที่สองเดือนหน้า');
+insert into public.sales_leads (shop_name, contact_name, phone, email, branch_count, plan_key, message, privacy_notice_version, created_at) values
+  ('Mali Cafe', 'คุณมะลิ (เดโม)', '0800000091', 'mali@demo.local', 1, 'starter', 'เปิดร้านกาแฟเดือนหน้า อยากเห็นตัวอย่าง', 'lead-2026-12', now() - interval '2 hours'),
+  ('ก๋วยเตี๋ยวลุงชัย', 'คุณชัย (เดโม)', '0800000092', null, 4, null, null, 'lead-2026-12', now() - interval '1 day');
+-- seed: partner end
 
 -- A few customers (as if they had come in through LINE; no pictures in the demo).
 insert into public.customers (tenant_id, line_user_id, display_name, phone, first_seen_at, last_seen_at) values
@@ -269,12 +294,12 @@ insert into public.customers (tenant_id, line_user_id, display_name, phone, firs
   ('b0000000-0000-0000-0000-000000000001', 'U' || md5('demo-2'), 'คุณต้น', null, now() - interval '12 days', now() - interval '3 hours'),
   ('b0000000-0000-0000-0000-000000000001', null, 'คุณมาลี', '0812345003', now() - interval '90 days', now() - interval '20 days');
 
--- PIN staff at Siam (PIN 2580). Register a device on /t/<tenant>/b/<branch>/pos-access, then use /pos-login.
+-- PIN staff at Siam (PIN 258046). Register a device on /t/<tenant>/b/<branch>/pos-access, then use /pos-login.
 insert into public.role_assignments (tenant_id, user_id, role_key, branch_id)
 values ('b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000006', 'cashier', 'c0000000-0000-0000-0000-000000000001');
 insert into public.staff_pins (user_id, tenant_id, branch_id, pin_hash)
 values ('a0000000-0000-0000-0000-000000000006', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001',
-        extensions.crypt('2580', extensions.gen_salt('bf', 8)));
+        extensions.crypt('258046', extensions.gen_salt('bf', 8)));
 
 -- Preset discount buttons, points (25 baht = 1 point, 1 point = 1 baht, from 10 points)
 -- and one member with an opening balance (recorded in the ledger so it adds up).

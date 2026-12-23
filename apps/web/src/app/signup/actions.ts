@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { tooManyMessage } from "@rm/platform/rate-limit";
 import { rateLimitWait, requestIp } from "@/lib/api/rate-limit";
 import { SITE } from "@/lib/site";
+import { beginSession } from "@/lib/session-life";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrors, ShopForm, SignupForm, type SignupState } from "@/modules/signup/schema";
 import { startTrial } from "@/modules/signup/server/signup-service";
@@ -50,6 +51,7 @@ export async function signUp(_prev: SignupState, form: FormData): Promise<Signup
     return { values, error: "สมัครไม่สำเร็จ ลองใหม่อีกครั้ง" };
   }
   if (!data.session) return { sentTo: email };
+  await beginSession(supabase, "long");
 
   const result = await startTrial(supabase, shop);
   // The account exists either way; the shop page lets the owner fix and retry.

@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button, Card, ErrorNotice } from "@/components/ui";
 import { date } from "@/lib/format";
 import * as accessApi from "./api-client";
@@ -18,7 +17,6 @@ export function InvitationScreen({ token, invitation, signedInEmail, signOut }: 
   signedInEmail: string | null;
   signOut: (form: FormData) => Promise<void>;
 }) {
-  const router = useRouter();
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,8 +27,10 @@ export function InvitationScreen({ token, invitation, signedInEmail, signOut }: 
     setBusy(true);
     setError(null);
     try {
-      const { tenantId } = await accessApi.acceptInvitation(token, { setupConsent: isOwner && consent });
-      router.push(`/t/${tenantId}`);
+      await accessApi.acceptInvitation(token, { setupConsent: isOwner && consent });
+      // /home knows which page the new role opens on; a full load drops what was cached before joining.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load on purpose, see above
+      window.location.assign("/home");
     } catch (err) {
       setError(err instanceof Error ? err.message : "รับคำเชิญไม่สำเร็จ");
       setBusy(false);

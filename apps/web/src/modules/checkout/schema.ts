@@ -30,6 +30,8 @@ export const VoidBody = z.object({
 });
 export type VoidBody = z.infer<typeof VoidBody>;
 export const BranchParams = z.object({ branchId: Id });
+/** Left out = today. */
+export const DayBillsQuery = z.object({ date: z.iso.date().optional() });
 
 /** A bill paid today, as the day's list shows it (amounts in baht). */
 export interface DayBill {

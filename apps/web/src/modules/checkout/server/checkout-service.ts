@@ -141,8 +141,8 @@ export async function voidBill(db: Db, billId: string, body: VoidBody) {
   return { id: billId };
 }
 
-export async function dayBills(db: Db, branchId: string): Promise<DayBill[]> {
-  const list = unwrap(await db.rpc("branch_day_bills", { p_branch: branchId })) as unknown as DayBill[];
+export async function dayBills(db: Db, branchId: string, date?: string): Promise<DayBill[]> {
+  const list = unwrap(await db.rpc("branch_day_bills", { p_branch: branchId, p_date: date })) as unknown as DayBill[];
   return list.map((b) => ({ ...b, total: Number(b.total) }));
 }
 

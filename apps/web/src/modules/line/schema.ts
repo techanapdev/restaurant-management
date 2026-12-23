@@ -44,6 +44,9 @@ export type LineSettingsBody = z.infer<typeof LineSettingsBody>;
 export const LineTokenBody = z.object({ token: z.string().trim().min(50).max(400).nullable() });
 export const LogoBody = z.object({ path: z.string().max(200).nullable() });
 
+/** Points of the made-up member in "มุมมองลูกค้า". */
+export const SAMPLE_POINTS = 100;
+
 /** What a discount gives (baht or percent). */
 export interface Offer {
   promotion: string;

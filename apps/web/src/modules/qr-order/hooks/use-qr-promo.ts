@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 import { useLiveQuery } from "@/hooks/use-live-query";
-import { fetchQrPromo, setQrPromoCode } from "../api-client";
+import type { QrSource } from "../api-client";
 
 /** The table's promotion code: what was entered, and entering or removing one. */
-export function useQrPromo(token: string) {
-  const { data, setData, reload } = useLiveQuery(`promo:${token}`, (s) => fetchQrPromo(token, s), null, 30_000);
+export function useQrPromo(source: QrSource) {
+  const { data, setData, reload } = useLiveQuery(`promo:${source.key}`, source.promo, null, 30_000);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,7 +15,7 @@ export function useQrPromo(token: string) {
     setBusy(true);
     setError(null);
     try {
-      const result = await setQrPromoCode(token, code);
+      const result = await source.setPromo(code);
       if (!result.ok) {
         setError(result.message);
         return false;

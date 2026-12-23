@@ -1,6 +1,5 @@
 "use client";
 import { Button, Icon, useConfirm } from "@/components/ui";
-import { bookingPath } from "@/lib/line/member-booking";
 import type { LineMember } from "../schema";
 import { MemberCard } from "./card";
 
@@ -8,8 +7,8 @@ const when = (iso: string) =>
   new Intl.DateTimeFormat("th-TH", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" }).format(new Date(iso));
 
 /** Their coming bookings, and the branches that take new ones. */
-export function Bookings({ tenantId, member, busy, onCancel }: {
-  tenantId: string;
+export function Bookings({ bookingHref, member, busy, onCancel }: {
+  bookingHref: (branchId: string) => string;
   member: Pick<LineMember, "bookings" | "branches">;
   busy: boolean;
   onCancel: (bookingId: string) => void;
@@ -38,7 +37,7 @@ export function Bookings({ tenantId, member, busy, onCancel }: {
             {member.branches.map((b) => (
               <li key={b.id}>
                 {/* A full page load: the booking page has its own content security policy. */}
-                <a href={bookingPath(b.id, tenantId)} className="flex min-h-12 items-center justify-between gap-3 py-2 font-medium">
+                <a href={bookingHref(b.id)} className="flex min-h-12 items-center justify-between gap-3 py-2 font-medium">
                   {b.name}<Icon name="chevron-right" />
                 </a>
               </li>

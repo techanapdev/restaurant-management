@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { can, workScreen } from "@rm/platform/rbac";
 import { BarList, ColumnChart, SegmentedBar } from "@/components/charts";
 import { Icon, LinkButton, PageHeader, Panel, Skeleton, Stat, StatRow } from "@/components/ui";
-import { requirePermission } from "@/lib/dal";
+import { getAccess, requirePermission } from "@/lib/dal";
 import { num, thb, time } from "@/lib/format";
 import { branchName, branchToday } from "@/modules/dashboards/server/queries";
 import { PAYMENT_LABEL, change } from "@/modules/dashboards/ui/format";
@@ -22,6 +23,13 @@ async function Branch({ params }: { params: Params }) {
   const { tenantId, branchId } = await params;
   // Every role at a branch has branch.read; anyone else (another branch's staff, a mismatched URL) gets a 404.
   await requirePermission("branch.read", { tenantId, branchId });
+  // Sales are for managers and up; everyone else goes on to the screen they work on.
+  const { scopes } = await getAccess();
+  if (!can(scopes, "report.read", { tenantId, branchId })) {
+    const screen = workScreen(scopes, { tenantId, branchId });
+    if (!screen) notFound();
+    redirect(`/t/${tenantId}/b/${branchId}/${screen}`);
+  }
   const [name, d] = await Promise.all([branchName(branchId), branchToday(branchId)]);
   if (!name || !d) notFound();
   const base = `/t/${tenantId}/b/${branchId}`;

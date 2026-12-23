@@ -10,6 +10,7 @@ begin
   execute 'set local role authenticated';
 end $$;
 
+delete from public.sales_leads; -- the seed's examples
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000e1', 'admin@lead.test'),
   ('00000000-0000-0000-0000-0000000000e2', 'setup@lead.test'),

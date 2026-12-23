@@ -67,3 +67,8 @@ Say what a page does instead of praising it. An error says what happened and wha
 
 Density comes first: more dishes on screen beats bigger tiles. Touch targets stay at least
 44px on touch screens. No entrance animation; a press answers at once.
+
+The floor plan: free tables are white, tables in use are the light green, and amber, red and dark are
+kept for "time is nearly up", "over time" and "paying". Fixtures are grey with an icon and a name, so
+they never compete with tables. New kinds go in `ui/plan/element-kinds.ts` and `fixture-art.tsx`.
+Dropping a table on another always asks before anything changes.

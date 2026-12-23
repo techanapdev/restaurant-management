@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { PIN_LENGTH } from "@rm/platform/staff";
 import { PinPad } from "@/components/pin-pad";
 import { Avatar, ErrorNotice } from "@/components/ui";
 import { pinLogin } from "./api-client";
@@ -48,10 +49,11 @@ export function PosLoginScreen({ device }: { device: DeviceStaff }) {
           <div className="flex flex-col items-center gap-2">
             <Avatar src={person.avatarUrl} name={person.name} size="lg" decorative />
             <p className="text-xl font-medium">{person.name}</p>
-            <p className="text-sm text-stone-500">{person.roleName} · ใส่ PIN</p>
+            <p className="text-sm text-stone-500">{person.roleName} · ใส่ PIN {PIN_LENGTH} หลัก</p>
           </div>
           {error && <ErrorNotice message={error} />}
-          <PinPad key={attempt} onSubmit={submit} disabled={busy} submitLabel={busy ? "กำลังเข้า…" : "เข้าสู่ระบบ"} />
+          <PinPad key={attempt} length={PIN_LENGTH} onSubmit={submit} disabled={busy} submitLabel={busy ? "กำลังเข้า…" : "เข้าสู่ระบบ"} />
+          <p className="text-center text-sm text-stone-500">PIN เดิมสั้นกว่า {PIN_LENGTH} หลัก ให้ผู้จัดการตั้งใหม่</p>
           <button type="button" onClick={() => choose(null)} className="mx-auto block h-12 px-4 text-stone-600 underline">
             ไม่ใช่ฉัน
           </button>

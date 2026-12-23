@@ -9,7 +9,7 @@ import { SITE } from "@/lib/site";
 import { BrandMark, Icon } from "./ui";
 
 export async function Header() {
-  const [user, { platformRole, isSetupTeam }, tenants] = await Promise.all([getUser(), getAccess(), getReachableTenants()]);
+  const [user, { platformRole, partners, isSetupTeam }, tenants] = await Promise.all([getUser(), getAccess(), getReachableTenants()]);
   const db = await createClient();
   const [profile, unread] = await Promise.all([getMyProfile(db, user), countUnread(db)]);
   const navLink = "rounded-lg px-2.5 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900";
@@ -24,6 +24,8 @@ export async function Header() {
         <ContextSwitcher tenants={tenants} />
         <nav className="hidden items-center gap-0.5 md:flex">
           {platformRole === "admin" && <Link href="/admin" className={navLink}>แพลตฟอร์ม</Link>}
+          {platformRole === "admin" && <Link href="/admin/finance" className={navLink}>การเงิน</Link>}
+          {(platformRole === "admin" || partners.length > 0) && <Link href="/requests" className={navLink}>คำขอ</Link>}
           {isSetupTeam && <Link href="/setup" className={navLink}>ร้านที่เซตอัป</Link>}
         </nav>
         <div className="ml-auto flex items-center gap-1">

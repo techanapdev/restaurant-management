@@ -5,6 +5,7 @@ import { Button, EmptyState, ErrorNotice, Field, Icon, Input, Skeleton, Stepper,
 import { ApiRequestError, NetworkError } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { returnToMember } from "@/lib/line/member-booking";
+import { refuseInPreview } from "@/lib/preview";
 import * as bookApi from "./api-client";
 import { BOOKING_NOTICE, bkkDate, clock, longDate } from "./constants";
 import type { Availability } from "./schema";
@@ -19,11 +20,13 @@ const addDays = (date: string, n: number) => new Date(new Date(`${date}T00:00:00
 const isoDow = (date: string) => ((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
 
 /** Public booking: day, party, zone and time, then name and phone with the privacy notice. */
-export function BookingScreen({ branchId, branchName, memberOf }: {
+export function BookingScreen({ branchId, branchName, memberOf, preview }: {
   branchId: string;
   branchName: string;
   /** The shop whose member page they came from. */
   memberOf: string | null;
+  /** Shown to staff as an example: everything works except booking. */
+  preview?: boolean;
 }) {
   const [date, setDate] = useState(() => bkkDate(new Date()));
   const [party, setParty] = useState(2);
@@ -57,7 +60,7 @@ export function BookingScreen({ branchId, branchName, memberOf }: {
     setFailure(null);
     setPhase({ kind: "sending" });
     try {
-      const done = await bookApi.bookOnline(branchId, {
+      const done = await (preview ? refuseInPreview : bookApi.bookOnline)(branchId, {
         startsAt: slot, party, areaId, name: form.name, phone: form.phone, note: form.note || undefined,
         consent: true, website: form.website || undefined,
       });
@@ -193,7 +196,7 @@ export function BookingScreen({ branchId, branchName, memberOf }: {
                   <input type="checkbox" checked={consent} className="mt-0.5 size-5 shrink-0 accent-brand-700"
                     aria-invalid={errors.consent ? true : undefined}
                     onChange={(e) => { setConsent(e.target.checked); setErrors((x) => ({ ...x, consent: undefined })); }} />
-                  <span>ยอมรับให้ร้านเก็บชื่อและเบอร์โทรตามข้างต้น (<Link href="/privacy" className="underline">นโยบายความเป็นส่วนตัว</Link>)</span>
+                  <span>ยอมรับให้ร้านเก็บชื่อและเบอร์โทรตามข้างต้น (<Link href="/privacy" target="_blank" className="underline">นโยบายความเป็นส่วนตัว</Link>)</span>
                 </label>
                 {errors.consent && <p className="mt-2 text-sm text-red-700" role="alert">{errors.consent}</p>}
               </div>

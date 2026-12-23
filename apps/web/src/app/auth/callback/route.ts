@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { internalPath } from "@rm/platform/http";
+import { beginSession } from "@/lib/session-life";
 import { createClient } from "@/lib/supabase/server";
 
 const OTP_TYPES = new Set<EmailOtpType>(["signup", "email", "invite", "magiclink", "recovery", "email_change"]);
@@ -23,6 +24,8 @@ export async function GET(request: NextRequest) {
   } else if (tokenHash && type && OTP_TYPES.has(type)) {
     ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
   }
+
+  if (ok) await beginSession(supabase);
 
   const target = url.clone();
   target.search = "";

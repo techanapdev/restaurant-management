@@ -28,11 +28,11 @@ export function TableTile({ table, session, now, selected, disabled, onTap, book
       aria-pressed={selected}
       aria-label={`โต๊ะ ${table.label} ${session ? `มีลูกค้า ${guests} คน` : "ว่าง"}${bookedAt ? ` จองไว้ ${bookedAt}` : ""}`}
       className={cn(
-        "flex h-28 w-full flex-col justify-between rounded-xl p-3 text-left ring-1 transition active:scale-[0.98]",
-        session ? "bg-amber-50 ring-amber-300" : "bg-white ring-stone-200",
-        clock?.state === "ending" && "bg-orange-50 ring-orange-400",
-        clock?.state === "overdue" && "bg-red-50 ring-red-500",
-        selected && "ring-4 ring-stone-900",
+        "flex h-28 w-full flex-col justify-between rounded-lg border p-3 text-left",
+        session ? "border-brand-100 bg-brand-100" : "border-stone-300 bg-white",
+        clock?.state === "ending" && "border-amber-200 bg-amber-100",
+        clock?.state === "overdue" && "border-red-200 bg-red-100",
+        selected && "outline-3 outline-offset-1 outline-brand-600",
         disabled && "opacity-40",
       )}
     >
@@ -45,7 +45,7 @@ export function TableTile({ table, session, now, selected, disabled, onTap, book
           <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">จอง {bookedAt}</span>
         )}
         {session && session.status !== "billing" && session.readyCount > 0 && (
-          <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">พร้อมเสิร์ฟ {session.readyCount}</span>
+          <span className="rounded-md bg-brand-700 px-2 py-0.5 text-xs font-medium text-white">พร้อมเสิร์ฟ {session.readyCount}</span>
         )}
       </div>
       {session && clock ? (

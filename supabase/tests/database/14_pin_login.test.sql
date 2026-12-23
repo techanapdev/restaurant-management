@@ -2,7 +2,7 @@
 -- PIN checks (device secret, lockout) usable only by the server.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 
 create function pg_temp.login(p_uid uuid) returns void language plpgsql as $$
 begin
@@ -38,13 +38,15 @@ grant select on secret to authenticated, service_role;
 select pg_temp.login('00000000-0000-0000-0000-00000000009b');
 select lives_ok($$ insert into ids values ('device', public.register_pos_device('00000000-0000-0000-0000-0000000009b0', 'iPad หน้าร้าน', (select h from secret))) $$,
   'the branch manager registers a device');
-select throws_ok($$ select public.add_pin_staff('00000000-0000-0000-0000-0000000009b0', '00000000-0000-0000-0000-00000000009c', 'cashier', '1234') $$,
+select throws_ok($$ select public.add_pin_staff('00000000-0000-0000-0000-0000000009b0', '00000000-0000-0000-0000-00000000009c', 'cashier', '40712') $$,
+  'P0001', 'PIN ต้องเป็นตัวเลข 6 หลัก', 'a PIN is six digits, not five');
+select throws_ok($$ select public.add_pin_staff('00000000-0000-0000-0000-0000000009b0', '00000000-0000-0000-0000-00000000009c', 'cashier', '123456') $$,
   'P0001', null, 'a PIN in a straight run is refused');
-select throws_ok($$ select public.add_pin_staff('00000000-0000-0000-0000-0000000009b0', '00000000-0000-0000-0000-00000000009c', 'branch_manager', '4071') $$,
+select throws_ok($$ select public.add_pin_staff('00000000-0000-0000-0000-0000000009b0', '00000000-0000-0000-0000-00000000009c', 'branch_manager', '407126') $$,
   'PT403', null, 'a manager cannot give their own rank');
-select throws_ok($$ select public.add_pin_staff('00000000-0000-0000-0000-0000000009b0', '00000000-0000-0000-0000-00000000009d', 'cashier', '4071') $$,
+select throws_ok($$ select public.add_pin_staff('00000000-0000-0000-0000-0000000009b0', '00000000-0000-0000-0000-00000000009d', 'cashier', '407126') $$,
   'P0001', null, 'a PIN is never attached to a real person''s login');
-select lives_ok($$ select public.add_pin_staff('00000000-0000-0000-0000-0000000009b0', '00000000-0000-0000-0000-00000000009c', 'cashier', '4071') $$,
+select lives_ok($$ select public.add_pin_staff('00000000-0000-0000-0000-0000000009b0', '00000000-0000-0000-0000-00000000009c', 'cashier', '407126') $$,
   'the manager adds a cashier with a PIN');
 select is((select jsonb_array_length(public.branch_pos_access('00000000-0000-0000-0000-0000000009b0') -> 'staff')), 1,
   'and sees them in the branch list');
@@ -59,22 +61,22 @@ select is((public.pos_device_staff((select v from ids where k = 'device'), (sele
   'a registered device lists its branch''s PIN staff');
 select throws_ok($$ select public.pos_device_staff((select v from ids where k = 'device'), repeat('0', 64)) $$,
   'PT403', null, 'a wrong device secret gets nothing');
-select is((public.pos_pin_check((select v from ids where k = 'device'), (select h from secret), '00000000-0000-0000-0000-00000000009c', '4071') ->> 'email'),
+select is((public.pos_pin_check((select v from ids where k = 'device'), (select h from secret), '00000000-0000-0000-0000-00000000009c', '407126') ->> 'email'),
   'pin-00000000-0000-0000-0000-00000000009c@pin.local', 'the right PIN opens the account');
-select is((public.pos_pin_check((select v from ids where k = 'device'), (select h from secret), '00000000-0000-0000-0000-00000000009c', '0000') ->> 'ok'),
+select is((public.pos_pin_check((select v from ids where k = 'device'), (select h from secret), '00000000-0000-0000-0000-00000000009c', '000000') ->> 'ok'),
   'false', 'a wrong PIN does not');
-select pos_pin_check((select v from ids where k = 'device'), (select h from secret), '00000000-0000-0000-0000-00000000009c', '1111') from generate_series(1, 4);
-select throws_like($$ select public.pos_pin_check((select v from ids where k = 'device'), (select h from secret), '00000000-0000-0000-0000-00000000009c', '4071') $$,
+select pos_pin_check((select v from ids where k = 'device'), (select h from secret), '00000000-0000-0000-0000-00000000009c', '111111') from generate_series(1, 4);
+select throws_like($$ select public.pos_pin_check((select v from ids where k = 'device'), (select h from secret), '00000000-0000-0000-0000-00000000009c', '407126') $$,
   '%ใส่ PIN ผิดหลายครั้ง%', 'five wrong PINs lock the account, even for the right PIN');
 reset role;
 
 select pg_temp.login('00000000-0000-0000-0000-00000000009b');
-select lives_ok($$ select public.reset_staff_pin('00000000-0000-0000-0000-00000000009c', '5826') $$, 'the manager resets the PIN (and unlocks)');
+select lives_ok($$ select public.reset_staff_pin('00000000-0000-0000-0000-00000000009c', '582639') $$, 'the manager resets the PIN (and unlocks)');
 select lives_ok($$ select public.revoke_pos_device((select v from ids where k = 'device')) $$, 'and can revoke the device');
 select pg_temp.logout();
 
 set local role service_role;
-select throws_ok($$ select public.pos_pin_check((select v from ids where k = 'device'), (select h from secret), '00000000-0000-0000-0000-00000000009c', '5826') $$,
+select throws_ok($$ select public.pos_pin_check((select v from ids where k = 'device'), (select h from secret), '00000000-0000-0000-0000-00000000009c', '582639') $$,
   'PT403', null, 'a revoked device cannot sign anyone in');
 reset role;
 

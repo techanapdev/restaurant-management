@@ -2,7 +2,7 @@
 import { useCallback, useReducer, useRef, useState } from "react";
 import { cartCount, cartReducer, cartToQrItems, emptyCart, newId, type CartAction } from "@rm/restaurant";
 import { failureStatus } from "@/lib/api/client";
-import { placeQrOrder } from "../api-client";
+import type { QrSource } from "../api-client";
 
 export type SubmitResult = { ok: true } | { ok: false; message: string; closed: boolean };
 
@@ -11,7 +11,7 @@ export type SubmitResult = { ok: true } | { ok: false; message: string; closed: 
  * retries of the same cart, so a lost response never orders twice; editing
  * the cart starts a new order.
  */
-export function useQrCart(token: string) {
+export function useQrCart(place: QrSource["place"]) {
   const [cart, dispatchCart] = useReducer((c: ReturnType<typeof emptyCart>, a: CartAction) => cartReducer(c, a), undefined, () =>
     emptyCart("qr"),
   );
@@ -28,7 +28,7 @@ export function useQrCart(token: string) {
     orderId.current ??= newId();
     setSubmitting(true);
     try {
-      await placeQrOrder(token, { orderId: orderId.current, items: cartToQrItems(cart), note: cart.note || null });
+      await place({ orderId: orderId.current, items: cartToQrItems(cart), note: cart.note || null });
       orderId.current = null;
       dispatchCart({ type: "clear" });
       return { ok: true };
@@ -43,7 +43,7 @@ export function useQrCart(token: string) {
     } finally {
       setSubmitting(false);
     }
-  }, [cart, token]);
+  }, [cart, place]);
 
   return { cart, dispatch, count: cartCount(cart), submitting, submit };
 }
