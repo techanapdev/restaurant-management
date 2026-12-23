@@ -15,7 +15,7 @@ export function InviteAuthForm({ token, email }: { token: string; email: string 
       <div role="tablist" className="flex gap-2 text-sm">
         {(["signup", "signin"] as const).map((m) => (
           <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
-            className={mode === m ? "rounded-full bg-stone-900 px-3 py-1 text-white" : "rounded-full px-3 py-1 text-stone-600 hover:bg-stone-100"}>
+            className={mode === m ? "rounded-lg bg-stone-900 px-3 py-1 text-white" : "rounded-lg px-3 py-1 text-stone-600 hover:bg-stone-100"}>
             {m === "signup" ? "สร้างบัญชีใหม่" : "มีบัญชีแล้ว"}
           </button>
         ))}

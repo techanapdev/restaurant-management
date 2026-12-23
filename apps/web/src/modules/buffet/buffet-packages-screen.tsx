@@ -33,7 +33,7 @@ export function BuffetPackagesScreen({ tenantId, data }: { tenantId: string; dat
           <PackageSummary pkg={p} />
           {data.branches.length > 0 && (
             <div className="mt-3 border-t border-stone-100 pt-3">
-              <button type="button" className="text-sm font-medium text-amber-800 underline pointer-coarse:py-2"
+              <button type="button" className="text-sm font-medium text-brand-800 underline pointer-coarse:py-2"
                 onClick={() => setPricesFor(pricesFor === p.id ? null : p.id)}>
                 ราคาแต่ละสาขา ({Object.keys(p.branchPrices).length} สาขาตั้งเอง)
               </button>

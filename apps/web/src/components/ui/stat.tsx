@@ -1,8 +1,16 @@
 import { cn } from "@/lib/cn";
-import { Card } from "./card";
 import { Icon } from "./icon";
 
-/** A headline number. `delta` compares with an earlier period, e.g. { value: 0.12, label: "จากเมื่อวาน" }. */
+/** A row of headline numbers in one ruled strip (two across on phones). */
+export function StatRow({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-stone-200 bg-stone-200 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none", className)}>
+      {children}
+    </div>
+  );
+}
+
+/** A headline number, inside a StatRow. `delta` compares with an earlier period, e.g. { value: 0.12, label: "จากเมื่อวาน" }. */
 export function Stat({ label, value, hint, tone = "default", delta, children }: {
   label: string;
   value: React.ReactNode;
@@ -15,13 +23,13 @@ export function Stat({ label, value, hint, tone = "default", delta, children }: 
   const up = delta && delta.value > 0;
   const flat = !delta || Math.abs(delta.value) < 0.005;
   return (
-    <Card className="flex flex-col p-5">
-      <p className="text-sm font-medium text-stone-500">{label}</p>
-      <p className={cn("mt-1.5 text-[1.75rem] font-semibold leading-none tracking-tight tabular-nums", tone === "warn" ? "text-amber-700" : "text-stone-900")}>
+    <div className="flex min-w-0 flex-col bg-white px-4 py-4 sm:px-5">
+      <p className="text-sm text-stone-600">{label}</p>
+      <p className={cn("mt-1 text-2xl font-semibold tabular-nums", tone === "warn" ? "text-amber-700" : "text-stone-900")}>
         {value}
       </p>
       {delta && (
-        <p className="mt-2 flex items-center gap-1 text-xs text-stone-500">
+        <p className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-stone-500">
           <span className={cn("inline-flex items-center gap-0.5 font-medium tabular-nums", flat ? "text-stone-500" : up ? "text-emerald-700" : "text-red-700")}>
             {!flat && <Icon name={up ? "trend-up" : "trend-down"} size={14} />}
             {flat ? "±0%" : `${up ? "+" : "−"}${Math.abs(delta.value * 100).toFixed(Math.abs(delta.value) < 0.1 ? 1 : 0)}%`}
@@ -29,8 +37,8 @@ export function Stat({ label, value, hint, tone = "default", delta, children }: 
           {delta.label}
         </p>
       )}
-      {hint && <p className="mt-2 text-xs text-stone-400">{hint}</p>}
+      {hint && <p className="mt-1 text-sm text-stone-500">{hint}</p>}
       {children && <div className="mt-3">{children}</div>}
-    </Card>
+    </div>
   );
 }

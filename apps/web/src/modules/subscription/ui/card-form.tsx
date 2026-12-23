@@ -45,7 +45,7 @@ export function CardForm({ amountLabel, busy, onPay }: { amountLabel: string; bu
         </Field>
       </div>
       <label className="flex min-h-11 items-start gap-3 py-1 text-sm text-stone-700">
-        <input type="checkbox" checked={autoRenew} onChange={(e) => setAutoRenew(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-stone-900" />
+        <input type="checkbox" checked={autoRenew} onChange={(e) => setAutoRenew(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-brand-700" />
         <span>ตัดบัตรใบนี้ทุกเดือน <span className="text-stone-500">(ปิดได้ทุกเมื่อที่หน้าแพ็กเกจ)</span></span>
       </label>
       <Button type="submit" size="lg" className="w-full" loading={busy}>ชำระ {amountLabel}</Button>

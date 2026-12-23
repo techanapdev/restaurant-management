@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AreaChart, BarList, SegmentedBar, Sparkline } from "@/components/charts";
-import { Icon, PageHeader, Panel, Skeleton, Stat } from "@/components/ui";
+import { Icon, PageHeader, Panel, Skeleton, Stat, StatRow } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { num, thb } from "@/lib/format";
 import { brandOverview, tenantHeader } from "@/modules/dashboards/server/queries";
@@ -49,7 +49,7 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="ภาพรวมร้าน" title={header.name} description={`ทุกสาขารวมกัน ${o.days} วันล่าสุด`} />
+      <PageHeader title={header.name} description={`ทุกสาขารวมกัน ${o.days} วันล่าสุด`} />
 
       {trial && <TrialBanner tenantId={tenantId} trial={trial} />}
 
@@ -62,7 +62,7 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
         </Link>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <StatRow>
         <Stat label="ยอดขายวันนี้" value={thb(today)}>
           <Sparkline values={daily.map((d) => d.value)} label={`แนวโน้มยอดขาย ${o.days} วัน`} />
         </Stat>
@@ -75,7 +75,7 @@ async function Owner({ params }: { params: PageProps<"/t/[tenantId]">["params"] 
         ) : (
           <Stat label="สาขาที่เปิดอยู่" value={num(o.branches.filter((b) => b.active).length)} />
         )}
-      </div>
+      </StatRow>
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Panel title="ยอดขายรายวัน" description="บิลที่ชำระแล้ว ทุกสาขา">

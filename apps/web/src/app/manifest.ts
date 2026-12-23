@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "POS และระบบจัดการร้านอาหาร",
     start_url: "/",
     display: "standalone",
-    background_color: "#fafaf9",
-    theme_color: "#b45309",
+    background_color: "#ffffff",
+    theme_color: "#155c37",
     lang: "th",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
   };

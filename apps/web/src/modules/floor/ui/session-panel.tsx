@@ -48,7 +48,7 @@ export function SessionPanel({ session, posHref, checkoutHref, now, busy, onAddT
       </dl>
 
       <div className="grid grid-cols-2 gap-2">
-        <Link href={posHref} className="inline-flex h-12 items-center justify-center rounded-lg bg-amber-700 text-lg font-medium text-white hover:bg-amber-800">
+        <Link href={posHref} className="inline-flex h-12 items-center justify-center rounded-lg bg-brand-700 text-lg font-medium text-white hover:bg-brand-800">
           สั่งอาหาร
         </Link>
         <Link href={checkoutHref} className="inline-flex h-12 items-center justify-center rounded-lg bg-stone-900 text-lg font-medium text-white hover:bg-stone-800">

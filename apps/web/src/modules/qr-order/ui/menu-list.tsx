@@ -15,11 +15,11 @@ export interface MenuListProps {
 export function MenuList({ items, included, inCart, canOrder, onAdd }: MenuListProps) {
   if (items.length === 0) return <EmptyState title="ไม่มีเมนูในหมวดนี้" />;
   return (
-    <ul className="space-y-2.5">
+    <ul className="divide-y divide-current/10">
       {items.map((item) => {
         const qty = inCart.get(item.menuItemId) ?? 0;
         return (
-          <li key={item.menuItemId} className="flex gap-3 rounded-[var(--brand-radius)] bg-white/80 p-3 ring-1 ring-black/5">
+          <li key={item.menuItemId} className="flex gap-3 py-4">
             {item.imageUrl && (
               // eslint-disable-next-line @next/next/no-img-element -- shop-provided image URLs, any host
               <img src={item.imageUrl} alt="" loading="lazy" className="size-24 shrink-0 rounded-[calc(var(--brand-radius)*0.75)] bg-black/5 object-cover" />
@@ -38,7 +38,7 @@ export function MenuList({ items, included, inCart, canOrder, onAdd }: MenuListP
                     type="button"
                     onClick={() => onAdd(item)}
                     aria-label={`เพิ่ม ${item.name}`}
-                    className="relative grid size-11 place-items-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] shadow-card transition-transform active:scale-95"
+                    className="relative grid size-11 place-items-center rounded-[var(--brand-radius)] bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] active:opacity-80"
                   >
                     <Icon name="plus" size={20} />
                     {qty > 0 && (

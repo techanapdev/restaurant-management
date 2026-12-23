@@ -95,8 +95,8 @@ export function SignupForm({ action, shopTypes, plans, initial, withAccount }: P
 
 function CheckEmail({ email }: { email: string }) {
   return (
-    <div role="status" className="py-4 text-center">
-      <span className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-emerald-50 text-emerald-700">
+    <div role="status" className="py-4">
+      <span className="mb-3 block text-emerald-700">
         <Icon name="check" size={22} />
       </span>
       <h2 className="text-lg font-semibold text-stone-900">ยืนยันอีเมลเพื่อเปิดร้าน</h2>

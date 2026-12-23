@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import { baht, cashDifference, expectedCash, newId, paperColumns } from "@rm/restaurant";
-import { Badge, Button, ErrorNotice, Field, Panel, Stat, Textarea, useConfirm, useToast } from "@/components/ui";
+import { Badge, Button, ErrorNotice, Field, Panel, Stat, StatRow, Textarea, useConfirm, useToast } from "@/components/ui";
 import { num, thb } from "@/lib/format";
 import { printText } from "@/lib/print";
 import { DayBillsPanel } from "@/modules/checkout/day-bills-panel";
@@ -93,14 +93,14 @@ export function DayCloseScreen({ branchId, initial, bills }: {
     <div className="space-y-6">
       {error && <ErrorNotice message={error} onRetry={() => void reload()} />}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <StatRow>
         <Stat label="รับเงินวันนี้" value={thb(totals.paymentsTotal)} hint={`${num(totals.billsCount)} บิลที่ชำระแล้ว`} />
         <Stat label="เงินสด" value={thb(totals.byMethod.cash ?? 0)} hint="ยืนยันแล้ววันนี้" />
         <Stat label="เงินสดที่ควรมีในลิ้นชัก" value={expected === null ? "-" : thb(expected / 100)}
           hint={drawer ? "อัปเดตเองเมื่อมีการขาย" : "ยังไม่ได้เปิดลิ้นชัก"} />
         <Stat label="ส่วนลด / ยกเลิก" value={thb(totals.discountsTotal + totals.voidsTotal)}
           hint={`ยกเลิก ${num(totals.voidsCount)} รายการ`} />
-      </div>
+      </StatRow>
 
       <div className="grid gap-6 md:grid-cols-2">
         <DrawerPanel drawer={drawer} expected={expected === null ? null : expected / 100} canClose={canClose} busy={busy}

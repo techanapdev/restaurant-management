@@ -25,6 +25,8 @@ export const PromotionBody = z
     usageLimit: z.number().int().positive().max(1_000_000).nullable().default(null),
     perCustomerLimit: z.number().int().positive().max(1000).nullable().default(null),
     membersOnly: z.boolean().default(false),
+    /** On the member page in LINE (public codes only). */
+    showToMembers: z.boolean().default(false),
     combineWithDiscount: z.boolean().default(false),
     combineWithPoints: z.boolean().default(true),
     /** Empty: every branch. */
@@ -34,7 +36,7 @@ export const PromotionBody = z
   .refine((p) => p.kind !== "percent" || p.value <= 100, { message: "เปอร์เซ็นต์ต้องไม่เกิน 100", path: ["value"] })
   .refine((p) => p.kind === "percent" || p.maxDiscount === null, { message: "ใส่เพดานได้เฉพาะส่วนลดเป็นเปอร์เซ็นต์", path: ["maxDiscount"] })
   .refine((p) => !p.startsAt || !p.endsAt || p.endsAt > p.startsAt, { message: "วันสิ้นสุดต้องหลังวันเริ่ม", path: ["endsAt"] })
-  .transform((p) => ({ ...p, membersOnly: p.membersOnly || p.audience.startsWith("referral") }));
+  .transform((p) => ({ ...p, showToMembers: p.showToMembers && p.audience === "code", membersOnly: p.membersOnly || p.audience.startsWith("referral") }));
 export type PromotionBody = z.input<typeof PromotionBody>;
 export type PromotionInput = z.output<typeof PromotionBody>;
 
@@ -80,6 +82,7 @@ export interface Promotion {
   usageLimit: number | null;
   perCustomerLimit: number | null;
   membersOnly: boolean;
+  showToMembers: boolean;
   combineWithDiscount: boolean;
   combineWithPoints: boolean;
   branchIds: string[];

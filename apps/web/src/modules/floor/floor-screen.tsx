@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { IDLE, floorTap, type FloorMode } from "@rm/restaurant";
-import { Button, ErrorNotice, LiveBadge, PillTabs, Skeleton } from "@/components/ui";
+import { Button, ErrorNotice, LiveBadge, Tabs, Skeleton } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
 import * as floorApi from "./api-client";
 import { useFloor } from "./hooks/use-floor";
@@ -97,12 +97,12 @@ export function FloorScreen({ tenantId, branchId, canEditLayout }: {
             <span className="text-sm text-stone-500">{floor.tables.filter((t) => t.sessionId).length}/{floor.tables.length} โต๊ะมีลูกค้า</span>
             <LiveBadge state={live} />
             <Button variant="secondary" size="sm" onClick={() => setBookings(true)}>
-              การจอง{waiting > 0 && <span className="rounded-full bg-sky-100 px-1.5 text-xs font-semibold text-sky-800">{waiting}</span>}
+              การจอง{waiting > 0 && <span className="rounded-md bg-sky-100 px-1.5 text-xs font-semibold text-sky-800">{waiting}</span>}
             </Button>
             {canEditLayout && (
               <Link href={`/t/${tenantId}/b/${branchId}/floor/layout`} className="rounded-lg px-3 py-1.5 text-sm text-stone-700 ring-1 ring-stone-300 hover:bg-stone-100">แก้ผังร้าน</Link>
             )}
-            <Link href={`/t/${tenantId}/b/${branchId}/pos`} className="rounded-lg bg-amber-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-800">POS กลับบ้าน</Link>
+            <Link href={`/t/${tenantId}/b/${branchId}/pos`} className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-800">POS กลับบ้าน</Link>
           </div>
         </header>
 
@@ -121,7 +121,7 @@ export function FloorScreen({ tenantId, branchId, canEditLayout }: {
         )}
 
         {areas.length > 0 && (
-          <PillTabs
+          <Tabs
             label="พื้นที่"
             options={[...areas.map((a) => ({ value: a.id, label: a.name })), { value: "list", label: "รายการโต๊ะ" }]}
             value={currentView}

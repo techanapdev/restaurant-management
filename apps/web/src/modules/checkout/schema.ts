@@ -149,6 +149,8 @@ export interface Checkout {
   loyalty: { bahtPerPoint: number; pointValue: number; minRedeem: number } | null;
   /** The brand has a referral program on: members can be given a code to share. */
   referrals: boolean;
+  /** The brand has connected LINE: members can show a QR to scan. */
+  memberQr: boolean;
   /** A promotion code the customers entered from the QR page, waiting for staff to apply. */
   customerCode: string | null;
   /** Methods this branch takes (its bill policy); never empty. */
@@ -160,6 +162,10 @@ export const BillMemberBody = z.object({ customerId: Id.nullable() });
 /** A promotion code, coupon or member referral code; spaces and case don't matter. */
 export const PromoCodeBody = z.object({ code: z.string().trim().min(1, "ใส่โค้ด").max(40) });
 export type PromoCodeBody = z.infer<typeof PromoCodeBody>;
+/** The digits in the QR a member shows at the counter. */
+export const ScanBody = z.object({ code: z.string().regex(/^\d{8}$/, "รหัสเป็นเลข 8 หลัก") });
+/** Who was put on the bill, and the coupon used (or why it could not be). */
+export interface ScanResult { member: string | null; promotion: string | null; amount: number; problem: string | null }
 export const RedeemBody = z.object({ points: z.number().int().min(0).max(10_000_000) });
 
 export const LeftoverBody = z.object({ grams: z.number().int().min(0).max(100000) });

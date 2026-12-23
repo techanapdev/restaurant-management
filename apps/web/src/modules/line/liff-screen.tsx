@@ -13,7 +13,7 @@ import { PhoneForm } from "./ui/phone-form";
 
 /** The shop's page inside LINE: join, points and coupons, invite friends, take up an invitation. */
 export function LiffScreen({ tenantId, shop }: { tenantId: string; shop: LiffShop }) {
-  const { session, liff, invitedBy, dropInvite, canShare, busy, error, setError, signIn, retry, change } = useLineMember(tenantId, shop.liffId);
+  const { session, liff, invitedBy, dropInvite, canShare, busy, error, setError, signIn, retry, change, ask } = useLineMember(tenantId, shop.liffId);
   const toast = useToast();
   const theme = useMemo(() => resolveTheme(shop.theme), [shop.theme]);
   const member = session.kind === "ready" ? session.member : null;
@@ -22,7 +22,7 @@ export function LiffScreen({ tenantId, shop }: { tenantId: string; shop: LiffSho
 
   async function claimed(run: Parameters<typeof change>[0]) {
     if (await change(run)) {
-      toast.success(ref ? "รับส่วนลดแล้ว" : "บันทึกแล้ว", ref ? "แจ้งเบอร์โทรกับพนักงานตอนเช็กบิล" : undefined);
+      toast.success(ref ? "รับส่วนลดแล้ว" : "บันทึกแล้ว", ref ? "แสดง QR หรือแจ้งเบอร์โทรกับพนักงานตอนเช็กบิล" : undefined);
       if (ref) dropInvite();
     }
   }
@@ -33,12 +33,12 @@ export function LiffScreen({ tenantId, shop }: { tenantId: string; shop: LiffSho
       <main className="mx-auto max-w-md space-y-4 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6">
         <header className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- small public logo from Storage */}
-          {shop.logoUrl && <img src={shop.logoUrl} alt="" width={48} height={48} className="size-12 rounded-xl bg-white object-cover" />}
+          {shop.logoUrl && <img src={shop.logoUrl} alt="" width={48} height={48} className="size-12 rounded-[var(--brand-radius)] bg-white object-cover" />}
           <h1 className="text-xl font-semibold">{shop.name}</h1>
         </header>
 
         {ref && shop.invite && session.kind !== "failed" && (
-          <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950">
+          <section className="rounded-[var(--brand-radius)] border-2 border-[var(--brand-primary)] p-4">
             <p className="text-sm">เพื่อนชวนคุณมาเป็นสมาชิก</p>
             <p className="text-2xl font-semibold">{offerText(shop.invite)}</p>
             <p className="mt-1 text-sm">{["บิลแรกของสมาชิกใหม่", ...offerNotes(shop.invite)].join(" · ")}</p>
@@ -50,7 +50,7 @@ export function LiffScreen({ tenantId, shop }: { tenantId: string; shop: LiffSho
         )}
         {session.kind === "failed" && <ErrorNotice message={session.message} onRetry={retry} />}
         {session.kind === "signed-out" && (
-          <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 text-stone-900">
+          <section className="space-y-3">
             <p>เข้าสู่ระบบด้วย LINE เพื่อดูแต้ม คูปอง และรับส่วนลด</p>
             <Button size="lg" className="w-full bg-[#06C755]! text-black! hover:opacity-90" onClick={signIn}>เข้าสู่ระบบด้วย LINE</Button>
           </section>
@@ -65,9 +65,9 @@ export function LiffScreen({ tenantId, shop }: { tenantId: string; shop: LiffSho
           <>
             {error && <ErrorNotice message={error} />}
             {ref ? (
-              <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 text-stone-900">
+              <section className="space-y-3">
                 {member.hasPhone ? (
-                  <Button size="lg" className="w-full" loading={busy}
+                  <Button size="lg" variant="themed" className="w-full" loading={busy}
                     onClick={() => void claimed((idToken) => lineApi.claim(tenantId, { idToken, ref }))}>รับส่วนลด</Button>
                 ) : (
                   <PhoneForm label="รับส่วนลด" busy={busy} onSave={(phone) => void claimed((idToken) => lineApi.claim(tenantId, { idToken, ref, phone }))} />
@@ -75,15 +75,15 @@ export function LiffScreen({ tenantId, shop }: { tenantId: string; shop: LiffSho
                 <Button variant="ghost" className="w-full" disabled={busy} onClick={() => { setError(null); dropInvite(); }}>ไม่ใช้คำชวนนี้</Button>
               </section>
             ) : !member.hasPhone && (
-              <section className="rounded-2xl border border-stone-200 bg-white p-5 text-stone-900">
+              <section className="border-b border-stone-200 pb-5">
                 <PhoneForm label="บันทึกเบอร์โทร" busy={busy} onSave={(phone) => void claimed((idToken) => lineApi.claim(tenantId, { idToken, phone }))} />
               </section>
             )}
-            <MemberHome member={member} busy={busy}
-              onMarketing={(on) => void change(async (t) => ({ member: await lineApi.setConsent(tenantId, t, on), problem: null }))} />
-            {shop.invite && member.referralCode && (
-              <InviteFriends shop={shop} offer={shop.invite} code={member.referralCode} color={theme.primary} canShare={canShare} liff={liff} />
-            )}
+            <MemberHome tenantId={tenantId} member={member} busy={busy} error={error} clearError={() => setError(null)} change={change} ask={ask}>
+              {shop.invite && member.referralCode && (
+                <InviteFriends shop={shop} offer={shop.invite} code={member.referralCode} color={theme.primary} canShare={canShare} liff={liff} />
+              )}
+            </MemberHome>
           </>
         )}
         <p className="text-center text-sm opacity-70">

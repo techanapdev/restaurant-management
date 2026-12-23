@@ -1,36 +1,54 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. One accent (brand, a deep amber) on warm neutrals; status colours are
- * reserved for status. Components use these names, not raw palette steps, so the look
- * can be tuned here.
+ * Design tokens. See docs/design-system.md.
+ * One accent: brand, the green of a banana leaf. Neutrals are plain greys with a trace of
+ * the same green. Amber, red and sky mean something is waiting, wrong or informative, and
+ * are never decoration. Corners are nearly square and nothing floats unless it is above
+ * the page. Components use these names, so the look is tuned here.
  */
 @theme inline {
   --font-sans: var(--font-thai), ui-sans-serif, system-ui, sans-serif;
 
-  /* Amber is retuned to a muted ochre (Tailwind's default reads as "template"); brand aliases it. */
-  --color-amber-50: #fbf7f0;
-  --color-amber-100: #f5e9d5;
-  --color-amber-200: #ebd1a8;
-  --color-amber-300: #ddb274;
-  --color-amber-400: #cf964b;
-  --color-amber-500: #c17f31;
-  --color-amber-600: #a86823;
-  --color-amber-700: #8c531c;
-  --color-amber-800: #71431a;
-  --color-amber-900: #573417;
-  --color-brand-50: var(--color-amber-50);
-  --color-brand-100: var(--color-amber-100);
-  --color-brand-200: var(--color-amber-200);
-  --color-brand-500: var(--color-amber-500);
-  --color-brand-600: var(--color-amber-600);
-  --color-brand-700: var(--color-amber-700);
-  --color-brand-800: var(--color-amber-800);
-  --color-brand-900: var(--color-amber-900);
+  --color-stone-50: #f6f7f6;
+  --color-stone-100: #edefed;
+  --color-stone-200: #dde0dd;
+  --color-stone-300: #c2c7c3;
+  --color-stone-400: #757c77;
+  --color-stone-500: #5c635e;
+  --color-stone-600: #4a514c;
+  --color-stone-700: #383e3a;
+  --color-stone-800: #262b28;
+  --color-stone-900: #161a18;
 
-  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 1px 1px rgb(28 25 23 / 0.03);
-  --shadow-pop: 0 12px 32px -8px rgb(28 25 23 / 0.18), 0 2px 6px rgb(28 25 23 / 0.08);
-  --shadow-modal: 0 24px 64px -12px rgb(28 25 23 / 0.32);
+  --color-brand-50: #edf5f0;
+  --color-brand-100: #d5e7db;
+  --color-brand-200: #aecfb9;
+  --color-brand-500: #3d8a5c;
+  --color-brand-600: #247247;
+  --color-brand-700: #155c37;
+  --color-brand-800: #0f4a2c;
+  --color-brand-900: #0b3620;
+
+  /* Waiting or needs a look. */
+  --color-amber-50: #fff8e6;
+  --color-amber-100: #ffedbf;
+  --color-amber-200: #f7d67c;
+  --color-amber-300: #efba3c;
+  --color-amber-400: #dfa01a;
+  --color-amber-500: #c48605;
+  --color-amber-600: #a36c00;
+  --color-amber-700: #855700;
+  --color-amber-800: #684400;
+  --color-amber-900: #4b3100;
+
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+
+  --shadow-pop: 0 6px 20px -6px rgb(22 26 24 / 0.25);
+  --shadow-modal: 0 16px 48px -12px rgb(22 26 24 / 0.4);
 
   --animate-pop-in: pop-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1);
   --animate-toast-in: toast-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
@@ -38,11 +56,11 @@
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  from { opacity: 0; transform: translateY(-4px) scale(1); }
   to { opacity: 1; transform: none; }
 }
 @keyframes toast-in {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  from { opacity: 0; transform: translateY(12px) scale(1); }
   to { opacity: 1; transform: none; }
 }
 @keyframes fade-in {
@@ -62,7 +80,6 @@
   }
 
   h1, h2, h3 {
-    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -84,7 +101,7 @@
   textarea:focus-visible {
     outline: none;
     border-color: var(--color-brand-600);
-    box-shadow: 0 0 0 3px rgb(193 127 49 / 0.25);
+    box-shadow: 0 0 0 3px rgb(36 114 71 / 0.22);
   }
   input:disabled,
   select:disabled,
@@ -99,13 +116,15 @@
   }
   ::placeholder {
     color: var(--color-stone-400);
+    /* Code fields are monospaced, which breaks Thai marks: hints stay in the page font. */
+    font-family: var(--font-sans);
   }
 
   /* Native selects keep the platform picker (best on iPad) with our own chevron. */
   select:not([multiple]) {
     appearance: none;
     padding-right: 2.25rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2378716c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%235c635e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.6rem center;
     background-size: 1.1rem;
@@ -116,13 +135,12 @@
     accent-color: var(--color-brand-600);
   }
 
-  /* Native <dialog> modals: soft backdrop and an entrance. */
+  /* Native <dialog> modals: a plain backdrop and an entrance. */
   dialog[open] {
     animation: var(--animate-pop-in);
   }
   dialog::backdrop {
-    background: rgb(28 25 23 / 0.45);
-    backdrop-filter: blur(2px);
+    background: rgb(22 26 24 / 0.5);
     animation: var(--animate-fade-in);
   }
 
@@ -155,6 +173,6 @@ label {
  * so every page stays light whatever the device's dark mode.
  */
 html body {
-  background-color: var(--color-stone-50);
+  background-color: white;
   color: var(--color-stone-900);
 }

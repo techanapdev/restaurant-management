@@ -25,7 +25,7 @@ export function CartSheet({ open, cart, subtotal, submitting, error, promoCode, 
             <span>รวม</span>
             <span className="tabular-nums">{thb(toBaht(subtotal))}</span>
           </div>
-          <Button size="lg" className="w-full bg-[var(--brand-primary)]! text-[var(--brand-primary-fg)]! hover:opacity-90" loading={submitting} onClick={onSubmit}>
+          <Button size="lg" variant="themed" className="w-full" loading={submitting} onClick={onSubmit}>
             {submitting ? "กำลังส่ง…" : "ยืนยันสั่งอาหาร"}
           </Button>
         </div>

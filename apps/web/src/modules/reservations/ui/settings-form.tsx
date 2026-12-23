@@ -38,7 +38,7 @@ export function SettingsForm({ initial, busy, error, onSave }: {
             return (
               <button key={d.value} type="button" aria-pressed={on}
                 onClick={() => set("days", on ? f.days.filter((x) => x !== d.value) : [...f.days, d.value].sort())}
-                className={cn("size-11 rounded-full text-sm ring-1", on ? "bg-stone-900 text-white ring-stone-900" : "bg-white text-stone-600 ring-stone-200")}>
+                className={cn("size-11 rounded-lg text-sm ring-1", on ? "bg-stone-900 text-white ring-stone-900" : "bg-white text-stone-600 ring-stone-200")}>
                 {d.label}
               </button>
             );

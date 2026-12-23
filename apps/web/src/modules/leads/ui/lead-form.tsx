@@ -74,10 +74,8 @@ export function LeadForm({ plans }: { plans: readonly { key: string; name: strin
 
   if (phase.kind === "sent") {
     return (
-      <div role="status" className="flex flex-col items-center rounded-xl border border-stone-200 bg-white px-6 py-12 text-center shadow-card">
-        <span className="mb-4 grid size-12 place-items-center rounded-full bg-emerald-50 text-emerald-700">
-          <Icon name="check" size={24} />
-        </span>
+      <div role="status" className="flex flex-col items-start rounded-2xl bg-white p-6">
+        <Icon name="check" size={28} className="mb-3 text-emerald-700" />
         <p className="text-lg font-semibold text-stone-900">ได้รับข้อมูลแล้ว</p>
         <p className="mt-2 max-w-sm text-stone-600">
           ทีมงานจะโทรกลับที่เบอร์ {values.phone} ในวันทำการ ถ้าต้องการแก้ข้อมูล แจ้งทีมงานตอนที่ติดต่อไปได้เลย
@@ -91,7 +89,7 @@ export function LeadForm({ plans }: { plans: readonly { key: string; name: strin
 
   const sending = phase.kind === "sending";
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void send(); }} noValidate className="space-y-5 rounded-xl border border-stone-200 bg-white p-5 shadow-card sm:p-6" aria-busy={sending}>
+    <form onSubmit={(e) => { e.preventDefault(); void send(); }} noValidate className="space-y-5 rounded-2xl bg-white p-5 sm:p-6" aria-busy={sending}>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="ชื่อร้าน" error={errors.shopName}>
           <Input ref={firstField} name="shopName" autoComplete="organization" value={values.shopName} onChange={set("shopName")} maxLength={120} required />

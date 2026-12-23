@@ -27,7 +27,7 @@ export function LoyaltyForm({ initial, busy, disabled, onSave }: {
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (ok) onSave(body); }}>
       <fieldset disabled={disabled} className="space-y-4">
         <label className="flex items-center gap-2 text-sm font-medium">
-          <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} className="size-5 accent-amber-700" />
+          <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} className="size-5 accent-brand-700" />
           เปิดใช้แต้มสะสม
         </label>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

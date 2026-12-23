@@ -1,5 +1,5 @@
 import { sessionClock } from "@rm/restaurant";
-import { thb } from "@/lib/format";
+import { num } from "@/lib/format";
 import { placedTable } from "../../lib/plan";
 import type { FloorArea, FloorSession, FloorTable } from "../../schema";
 import { FloorPlanCanvas, type CanvasTable, type TableTone } from "./floor-plan-canvas";
@@ -34,7 +34,7 @@ export function LiveFloorPlan({ area, tables, sessions, now, isSelected, isDisab
     const caption = !session ? (booked ? `จอง ${booked}` : `${t.seats} ที่`)
       : session.status === "billing" ? "เช็กบิล"
       : clock?.remainingMinutes != null ? (clock.remainingMinutes >= 0 ? `เหลือ ${clock.remainingMinutes} น.` : `เกิน ${-clock.remainingMinutes} น.`)
-      : `${guests} คน · ${thb(session.amount)}`;
+      : `${guests} คน ฿${num(Math.round(session.amount))}`;
     return [{
       ...placed, tone, caption,
       badge: session && session.status !== "billing" && session.readyCount > 0 ? `พร้อมเสิร์ฟ ${session.readyCount}` : undefined,

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button, EmptyState, ErrorNotice, Field, Icon, Input, Skeleton, Stepper, Textarea } from "@/components/ui";
 import { ApiRequestError, NetworkError } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
+import { returnToMember } from "@/lib/line/member-booking";
 import * as bookApi from "./api-client";
 import { BOOKING_NOTICE, bkkDate, clock, longDate } from "./constants";
 import type { Availability } from "./schema";
@@ -18,7 +19,12 @@ const addDays = (date: string, n: number) => new Date(new Date(`${date}T00:00:00
 const isoDow = (date: string) => ((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
 
 /** Public booking: day, party, zone and time, then name and phone with the privacy notice. */
-export function BookingScreen({ branchId, branchName }: { branchId: string; branchName: string }) {
+export function BookingScreen({ branchId, branchName, memberOf }: {
+  branchId: string;
+  branchName: string;
+  /** The shop whose member page they came from. */
+  memberOf: string | null;
+}) {
   const [date, setDate] = useState(() => bkkDate(new Date()));
   const [party, setParty] = useState(2);
   const [areaId, setAreaId] = useState<string | null>(null);
@@ -56,6 +62,7 @@ export function BookingScreen({ branchId, branchName }: { branchId: string; bran
         consent: true, website: form.website || undefined,
       });
       setPhase({ kind: "done", ...done });
+      if (memberOf && done.token) returnToMember(memberOf, done.token);
     } catch (err) {
       setPhase({ kind: "editing" });
       if (err instanceof ApiRequestError && err.body.issues?.length) {
@@ -86,8 +93,7 @@ export function BookingScreen({ branchId, branchName }: { branchId: string; bran
   return (
     <div className="mx-auto max-w-xl space-y-6 px-4 py-8">
       <header>
-        <p className="text-sm font-medium text-brand-700">จองโต๊ะ</p>
-        <h1 className="text-2xl font-semibold text-stone-900">{branchName}</h1>
+        <h1 className="text-2xl font-semibold text-stone-900">จองโต๊ะ {branchName}</h1>
         {data?.settings.note && <p className="mt-2 text-sm text-stone-600">{data.settings.note}</p>}
       </header>
 
@@ -101,7 +107,7 @@ export function BookingScreen({ branchId, branchName }: { branchId: string; bran
 
       {data?.enabled && (
         <form className="space-y-6" noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }} aria-busy={phase.kind === "sending"}>
-          <section className="space-y-3 rounded-xl border border-stone-200 bg-white p-4 shadow-card">
+          <section className="space-y-2 border-y border-stone-200 py-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-medium text-stone-900">จำนวนคน</h2>
               <Stepper label="จำนวนคน" value={party} min={1} max={data.settings.maxParty} onChange={(v) => reload(() => setParty(v))} />
@@ -133,7 +139,7 @@ export function BookingScreen({ branchId, branchName }: { branchId: string; bran
                 {[{ id: null, name: "ที่ไหนก็ได้" }, ...data.areas].map((a) => (
                   <button key={a.id ?? "any"} type="button" aria-pressed={areaId === a.id}
                     onClick={() => { setAreaId(a.id); setSlot(null); }}
-                    className={cn("rounded-full px-4 py-2 text-sm ring-1",
+                    className={cn("rounded-lg px-4 py-2.5 text-sm ring-1",
                       areaId === a.id ? "bg-stone-900 text-white ring-stone-900" : "bg-white text-stone-700 ring-stone-200 hover:bg-stone-50")}>
                     {a.name}
                   </button>
@@ -147,7 +153,7 @@ export function BookingScreen({ branchId, branchName }: { branchId: string; bran
             {load.kind === "loading" ? (
               <div className="grid grid-cols-4 gap-2" aria-busy="true">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-11" />)}</div>
             ) : slots.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-stone-300 bg-white/60 p-4 text-sm text-stone-600">
+              <p className="rounded-lg bg-stone-100 p-4 text-sm text-stone-600">
                 ไม่มีเวลาว่างสำหรับ {party} คน{areaId ? "ในโซนนี้" : ""}ในวันนี้ ลองวัน{areaId ? " โซน" : ""} หรือจำนวนคนอื่น
               </p>
             ) : (
@@ -164,7 +170,7 @@ export function BookingScreen({ branchId, branchName }: { branchId: string; bran
           </section>
 
           {slot && (
-            <section className="space-y-4 rounded-xl border border-stone-200 bg-white p-4 shadow-card">
+            <section className="space-y-4 border-t border-stone-200 pt-6">
               <p className="text-sm text-stone-700">
                 <Icon name="clock" size={16} className="mr-1 inline" />
                 {longDate(slot)} เวลา {clock(slot)} น. · {party} คน
@@ -206,8 +212,8 @@ function Booked({ branchName, token, startsAt, party }: { branchName: string; to
   const link = token ? `${window.location.origin}/book/r/${token}` : null;
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
-      <div role="status" className="flex flex-col items-center rounded-xl border border-stone-200 bg-white px-6 py-10 text-center shadow-card">
-        <span className="mb-4 grid size-12 place-items-center rounded-full bg-emerald-50 text-emerald-700"><Icon name="check" size={24} /></span>
+      <div role="status" className="flex flex-col items-start">
+        <Icon name="check" size={28} className="mb-3 text-emerald-700" />
         <p className="text-lg font-semibold text-stone-900">จองโต๊ะแล้ว</p>
         <p className="mt-2 text-stone-700">{branchName}</p>
         <p className="text-stone-700">{longDate(startsAt)} เวลา {clock(startsAt)} น. · {party} คน</p>

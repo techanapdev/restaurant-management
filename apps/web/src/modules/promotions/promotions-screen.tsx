@@ -1,20 +1,23 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Button, Dialog, EmptyState, PillTabs, useToast } from "@/components/ui";
+import { Badge, Button, Dialog, EmptyState, Tabs, useToast } from "@/components/ui";
+import { PostsPanel } from "@/modules/member-area/posts-panel";
+import { RewardsPanel } from "@/modules/member-area/rewards-panel";
+import type { MemberAreaPage } from "@/modules/member-area/schema";
 import * as promoApi from "./api-client";
-import type { Audience } from "./constants";
+import { describeDiscount, promotionState, type Audience } from "./constants";
 import type { Promotion, PromotionBody, PromotionsPage } from "./schema";
 import { PromotionCard } from "./ui/promotion-card";
 import { PromotionForm } from "./ui/promotion-form";
 import { PromotionReportView } from "./ui/promotion-report";
 import { ReferralSettings } from "./ui/referral-settings";
 
-type Tab = "promotions" | "referral" | "report";
+type Tab = "promotions" | "rewards" | "posts" | "referral" | "report";
 type Editing = { kind: "new"; audience?: Audience } | { kind: "edit"; promotion: Promotion } | null;
 
-/** Brand: promotions, coupons and the referral program, plus how they were used. */
-export function PromotionsScreen({ tenantId, data }: { tenantId: string; data: PromotionsPage }) {
+/** Brand: promotions, coupons, what members see in LINE, and the referral program, plus how they were used. */
+export function PromotionsScreen({ tenantId, data, area, now }: { tenantId: string; data: PromotionsPage; area: MemberAreaPage; now: string }) {
   const router = useRouter();
   const toast = useToast();
   const [tab, setTab] = useState<Tab>("promotions");
@@ -46,8 +49,10 @@ export function PromotionsScreen({ tenantId, data }: { tenantId: string; data: P
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PillTabs label="ส่วนของหน้า" value={tab} onChange={setTab} options={[
+        <Tabs label="ส่วนของหน้า" value={tab} onChange={setTab} options={[
           { value: "promotions", label: "โปรโมชัน" },
+          { value: "rewards", label: "แลกแต้ม" },
+          { value: "posts", label: "ข่าวถึงสมาชิก" },
           { value: "referral", label: "ชวนเพื่อน" },
           { value: "report", label: "รายงานการใช้" },
         ]} />
@@ -66,6 +71,15 @@ export function PromotionsScreen({ tenantId, data }: { tenantId: string; data: P
           ))}
         </ul>
       ))}
+
+      {tab === "rewards" && (
+        <RewardsPanel tenantId={tenantId} rewards={area.rewards} onNewCoupon={() => open({ kind: "new", audience: "coupon" })}
+          coupons={regular.filter((p) => p.audience === "coupon").map((p) => ({
+            id: p.id, name: p.name, offer: describeDiscount(p), usable: ["active", "scheduled"].includes(promotionState(p)),
+          }))} />
+      )}
+
+      {tab === "posts" && <PostsPanel tenantId={tenantId} posts={area.posts} menuItems={area.menuItems} now={now} />}
 
       {tab === "referral" && (
         <ReferralSettings tenantId={tenantId} initial={data.referral} promotions={referralPromos} branches={data.branches}

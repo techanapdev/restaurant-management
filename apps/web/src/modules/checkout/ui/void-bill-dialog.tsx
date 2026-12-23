@@ -28,7 +28,7 @@ export function VoidBillDialog({ total, cashOnly, busy, error, onClose, onVoid }
             <legend className="mb-1.5 text-sm font-medium text-stone-700">คืนเงินทางไหน</legend>
             {([["original", "คืนทางเดิม", "เช่น โอนคืน หรือยกเลิกรายการที่เครื่องรูดบัตร"], ["cash", "คืนเป็นเงินสด", "หักจากเงินในลิ้นชัก"]] as const).map(([value, label, hint]) => (
               <label key={value} className={cn("flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm", refund === value ? "border-brand-600 bg-brand-50" : "border-stone-200")}>
-                <input type="radio" name="refund" checked={refund === value} onChange={() => setRefund(value)} className="mt-0.5 size-4 accent-stone-900" />
+                <input type="radio" name="refund" checked={refund === value} onChange={() => setRefund(value)} className="mt-0.5 size-4 accent-brand-700" />
                 <span><span className="font-medium text-stone-900">{label}</span><span className="block text-stone-500">{hint}</span></span>
               </label>
             ))}
@@ -40,7 +40,7 @@ export function VoidBillDialog({ total, cashOnly, busy, error, onClose, onVoid }
         <div className="flex flex-wrap gap-2">
           {REASONS.map((r) => (
             <button key={r} type="button" onClick={() => setReason(r)}
-              className="h-9 rounded-full bg-white px-3 text-sm text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 pointer-coarse:h-11">{r}</button>
+              className="h-9 rounded-lg bg-white px-3 text-sm text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 pointer-coarse:h-11">{r}</button>
           ))}
         </div>
         <ul className="list-disc space-y-1 rounded-lg bg-stone-50 py-3 pl-8 pr-3 text-sm text-stone-600">

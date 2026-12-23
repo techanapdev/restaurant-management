@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button, PillTabs } from "@/components/ui";
+import { Button, Tabs } from "@/components/ui";
 import type { BranchPrinting, Printer, StationPrinterBody } from "../schema";
 import { PrinterForm } from "./printer-form";
 
@@ -27,7 +27,7 @@ export function StationPrinter({ station, busy, onSave, onTest }: {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">{station.name}</p>
-        <PillTabs<Output> label={`ใบครัวของ ${station.name}`} value={output} options={OUTPUTS}
+        <Tabs<Output> label={`ใบครัวของ ${station.name}`} value={output} options={OUTPUTS}
           onChange={(o) => {
             setOutput(o);
             if (o === "screen" || station.printer) save(o, station.printer);

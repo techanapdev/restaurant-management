@@ -4,6 +4,7 @@ import { PageHeader, Skeleton } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { LoadFailed } from "@/modules/dashboards/ui/load-failed";
+import { getMemberAreaPage } from "@/modules/member-area/server/member-area-service";
 import { getPromotionsPage } from "@/modules/promotions/server/promotions-service";
 import { PromotionsScreen } from "@/modules/promotions/promotions-screen";
 
@@ -14,7 +15,7 @@ type Props = PageProps<"/t/[tenantId]/promotions">;
 export default function PromotionsPage({ params }: Props) {
   return (
     <>
-      <PageHeader title="โปรโมชันและชวนเพื่อน" description="โค้ดส่วนลด คูปอง และส่วนลดเมื่อสมาชิกชวนเพื่อน ใช้ที่หน้าชำระเงินทุกสาขา" />
+      <PageHeader title="โปรโมชันและสมาชิก" description="โค้ดส่วนลด คูปอง แลกแต้ม ข่าวถึงสมาชิก และการชวนเพื่อน" />
       <Suspense fallback={<div className="space-y-4"><Skeleton className="h-10 w-72" /><Skeleton className="h-40" /><Skeleton className="h-40" /></div>}>
         <Promotions params={params} />
       </Suspense>
@@ -25,9 +26,10 @@ export default function PromotionsPage({ params }: Props) {
 async function Promotions({ params }: { params: Props["params"] }) {
   const { tenantId } = await params;
   await requirePermission("promo.manage", { tenantId });
-  const data = await getPromotionsPage(await createClient(), tenantId).catch((err: unknown) => {
+  const db = await createClient();
+  const data = await Promise.all([getPromotionsPage(db, tenantId), getMemberAreaPage(db, tenantId)]).catch((err: unknown) => {
     console.error("promotions: load failed", err instanceof Error ? err.message : err);
     return null;
   });
-  return data ? <PromotionsScreen tenantId={tenantId} data={data} /> : <LoadFailed what="โปรโมชัน" />;
+  return data ? <PromotionsScreen tenantId={tenantId} data={data[0]} area={data[1]} now={new Date().toISOString()} /> : <LoadFailed what="โปรโมชัน" />;
 }

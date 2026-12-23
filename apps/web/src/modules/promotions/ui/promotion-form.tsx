@@ -36,6 +36,7 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
     usageLimit: initial?.usageLimit != null ? String(initial.usageLimit) : "",
     perCustomerLimit: initial?.perCustomerLimit != null ? String(initial.perCustomerLimit) : "",
     membersOnly: initial?.membersOnly ?? false,
+    showToMembers: initial?.showToMembers ?? false,
     combineWithDiscount: initial?.combineWithDiscount ?? false,
     combineWithPoints: initial?.combineWithPoints ?? true,
     branchIds: initial?.branchIds ?? ([] as string[]),
@@ -60,6 +61,7 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
       usageLimit: num(f.usageLimit),
       perCustomerLimit: num(f.perCustomerLimit),
       membersOnly: referral || f.membersOnly,
+      showToMembers: f.audience === "code" && f.showToMembers,
       combineWithDiscount: f.combineWithDiscount,
       combineWithPoints: f.combineWithPoints,
       branchIds: f.branchIds,
@@ -129,7 +131,7 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
                 return (
                   <button key={b.id} type="button" aria-pressed={on}
                     onClick={() => set("branchIds", on ? f.branchIds.filter((x) => x !== b.id) : [...f.branchIds, b.id])}
-                    className={`h-10 rounded-full px-4 text-sm ring-1 ${on ? "bg-stone-900 text-white ring-stone-900" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50"}`}>
+                    className={`h-10 rounded-lg px-4 text-sm ring-1 ${on ? "bg-stone-900 text-white ring-stone-900" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50"}`}>
                     {b.name}
                   </button>
                 );
@@ -142,6 +144,9 @@ export function PromotionForm({ branches, initial, audience: presetAudience, bus
       <Field label="รายละเอียด (ไม่บังคับ)" hint="เช่น ใช้ได้เฉพาะทานที่ร้าน">
         <Input value={f.description} onChange={(e) => set("description", e.target.value)} maxLength={300} />
       </Field>
+      {f.audience === "code" && (
+        <div><Switch label="แสดงในหน้าสมาชิก LINE (ทุกคนเห็นโค้ด)" checked={f.showToMembers} onChange={(v) => set("showToMembers", v)} /></div>
+      )}
       <div><Switch label="เปิดใช้งาน" checked={f.active} onChange={(v) => set("active", v)} /></div>
 
       {error && <ErrorNotice message={error} />}

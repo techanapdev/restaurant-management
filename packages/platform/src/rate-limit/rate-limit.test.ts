@@ -26,6 +26,16 @@ describe('keys', () => {
   });
 });
 
+describe('buckets', () => {
+  it('stay within what rate_limit_hit accepts, else they would never count', () => {
+    for (const [name, r] of Object.entries(RATE_LIMITS)) {
+      expect(name).toMatch(/^[a-z_]{1,40}$/);
+      expect(r.limit).toBeGreaterThan(0);
+      expect(r.windowSeconds).toBeLessThanOrEqual(86400);
+    }
+  });
+});
+
 describe('waits', () => {
   it('uses the longest wait', () => expect(longestWait([0, 12, 3])).toBe(12));
   it('is 0 when nothing is limited', () => expect(longestWait([])).toBe(0));

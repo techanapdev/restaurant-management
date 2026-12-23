@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { addDays, loanDatesProblem } from "@rm/platform/staff-transfers";
-import { Button, Dialog, Field, Input, PillTabs, Select, Textarea } from "@/components/ui";
+import { Button, Dialog, Field, Input, Tabs, Select, Textarea } from "@/components/ui";
 import type { RequestTransferBody, TransferKind, TransferOptions } from "../schema";
 
 const KINDS = [
@@ -70,7 +70,7 @@ export function RequestDialog({ open, options, today, busy, onClose, onSubmit }:
       }
     >
       <form id="transfer-request" onSubmit={submit} className="space-y-4" noValidate>
-        <PillTabs label="ประเภท" options={KINDS} value={kind} onChange={setKind} />
+        <Tabs label="ประเภท" options={KINDS} value={kind} onChange={setKind} />
 
         {options.fromBranches.length > 1 && (
           <Field label="จากสาขา">

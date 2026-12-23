@@ -63,7 +63,7 @@ export function PinPad({ onSubmit, maxLength = 6, minLength = 4, disabled, submi
             onClick={() => press(k)}
             aria-label={k === "back" ? "ลบตัวสุดท้าย" : k === "clear" ? "ล้าง" : k}
             className={cn(
-              "h-16 touch-manipulation select-none rounded-2xl bg-white text-2xl font-medium ring-1 ring-stone-200 active:bg-stone-200 disabled:opacity-50",
+              "h-16 touch-manipulation select-none rounded-2xl bg-white text-2xl font-medium ring-1 ring-stone-300 active:bg-stone-200 disabled:opacity-50",
               (k === "clear" || k === "back") && "text-base text-stone-600",
             )}
           >
@@ -75,7 +75,7 @@ export function PinPad({ onSubmit, maxLength = 6, minLength = 4, disabled, submi
         type="button"
         disabled={disabled || pin.length < minLength}
         onClick={submit}
-        className="h-14 w-full touch-manipulation rounded-2xl bg-amber-700 text-lg font-medium text-white active:bg-amber-800 disabled:opacity-50"
+        className="h-14 w-full touch-manipulation rounded-2xl bg-brand-700 text-lg font-medium text-white active:bg-brand-800 disabled:opacity-50"
       >
         {submitLabel}
       </button>

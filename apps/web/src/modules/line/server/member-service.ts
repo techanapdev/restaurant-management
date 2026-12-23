@@ -6,7 +6,7 @@ import { unwrap } from "@/lib/api/route";
 import { menuImageUrl } from "@/lib/images/urls";
 import { verifyLineCustomer } from "@/lib/line/api";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { JoinBody, LiffShop, LineMember, MemberUpdate } from "../schema";
+import type { JoinBody, LiffShop, LineMember, MemberUpdate, Offer, RedeemBody, ScanCode } from "../schema";
 
 type Db = SupabaseClient<Database>;
 type Admin = ReturnType<typeof createAdminClient>;
@@ -31,14 +31,20 @@ export async function getLiffShop(db: Db, tenantId: string): Promise<LiffShop | 
 }
 
 async function home(admin: Admin, tenantId: string, lineUserId: string): Promise<LineMember | null> {
-  const m = unwrap(await admin.rpc("line_member_home", { p_tenant: tenantId, p_line_user_id: lineUserId })) as unknown as LineMember | null;
-  return m && {
-    ...m,
-    coupons: m.coupons.map((c) => ({
-      ...c, value: Number(c.value), minSubtotal: Number(c.minSubtotal), maxDiscount: c.maxDiscount == null ? null : Number(c.maxDiscount),
-    })),
+  const who = { p_tenant: tenantId, p_line_user_id: lineUserId };
+  const m = unwrap(await admin.rpc("line_member_home", who)) as unknown as Omit<LineMember, keyof Area> | null;
+  if (!m) return null;
+  const { posts, ...area } = unwrap(await admin.rpc("line_member_area", who)) as unknown as AreaRow;
+  return {
+    ...m, ...area,
+    coupons: m.coupons.map(amounts), rewards: area.rewards.map(amounts), promotions: area.promotions.map(amounts),
+    posts: posts.map(({ imagePath, price, ...p }) => ({ ...p, imageUrl: imagePath && menuImageUrl(imagePath), price: price === null ? null : Number(price) })),
   };
 }
+type Area = Pick<LineMember, "history" | "rewards" | "promotions" | "posts" | "bookings" | "branches">;
+type AreaRow = Omit<Area, "posts"> & { posts: Array<Omit<LineMember["posts"][number], "imageUrl"> & { imagePath: string | null }> };
+const amounts = <T extends Pick<Offer, "value" | "minSubtotal"> & { maxDiscount?: number | null }>(o: T) =>
+  ({ ...o, value: Number(o.value), minSubtotal: Number(o.minSubtotal), maxDiscount: o.maxDiscount == null ? null : Number(o.maxDiscount) });
 
 const notJoined = () => new ApiError(422, "rule_violation", "สมัครสมาชิกก่อน");
 
@@ -63,7 +69,7 @@ async function phoneAndClaim(admin: Admin, tenantId: string, userId: string, pho
   return null;
 }
 function refusal(error: { code?: string; message?: string }) {
-  if (error.code !== "P0001") throw error;
+  if (error.code !== "P0001" && error.code !== "PT404") throw error;
   return fromDatabaseError(error).message;
 }
 
@@ -98,3 +104,36 @@ export async function setMarketing(tenantId: string, idToken: string, on: boolea
   if (!member) throw notJoined();
   return member;
 }
+
+/** Verify who is calling, do one thing as them, and answer with their page as it is now. */
+async function asMember(tenantId: string, idToken: string,
+  act: (admin: Admin, who: { p_tenant: string; p_line_user_id: string }) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>): Promise<MemberUpdate> {
+  const admin = createAdminClient();
+  const { userId } = await verifyLineCustomer(admin, tenantId, idToken);
+  const { data, error } = await act(admin, { p_tenant: tenantId, p_line_user_id: userId });
+  const problem = error ? refusal(error) : typeof data === "string" ? data : null;
+  const member = await home(admin, tenantId, userId);
+  if (!member) throw notJoined();
+  return { member, problem };
+}
+
+export const redeemReward = (tenantId: string, b: RedeemBody) =>
+  asMember(tenantId, b.idToken, (admin, who) => admin.rpc("line_redeem_reward", { ...who, p_reward: b.rewardId, p_request: b.requestId }));
+
+/** Keep a promotion code in the wallet. The function answers with the reason when it can't. */
+export const saveCode = (tenantId: string, b: { idToken: string; code: string }) =>
+  asMember(tenantId, b.idToken, (admin, who) => admin.rpc("line_save_code", { ...who, p_code: b.code }));
+
+/** A new code for the counter; it replaces the one shown before. */
+export async function newScanCode(tenantId: string, b: { idToken: string; coupon?: string }): Promise<ScanCode> {
+  const admin = createAdminClient();
+  const { userId } = await verifyLineCustomer(admin, tenantId, b.idToken);
+  return unwrap(await admin.rpc("line_scan_code", { p_tenant: tenantId, p_line_user_id: userId, p_coupon: b.coupon })) as unknown as ScanCode;
+}
+
+/** The booking they just made on the booking page; its token proves it is theirs. */
+export const attachBooking = (tenantId: string, b: { idToken: string; token: string }) =>
+  asMember(tenantId, b.idToken, (admin, who) => admin.rpc("line_attach_booking", { ...who, p_token: b.token }));
+
+export const cancelBooking = (tenantId: string, bookingId: string, idToken: string) =>
+  asMember(tenantId, idToken, (admin, who) => admin.rpc("line_cancel_booking", { ...who, p_booking: bookingId }));

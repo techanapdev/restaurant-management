@@ -71,7 +71,7 @@ export function ModifierGroupEditor({ initial, items, onSave, onCancel, onArchiv
         <div className="grid max-h-56 gap-1 overflow-y-auto rounded-lg p-2 ring-1 ring-stone-200 sm:grid-cols-2">
           {items.map((it) => (
             <label key={it.id} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={g.itemIds.includes(it.id)} className="size-4 accent-amber-700"
+              <input type="checkbox" checked={g.itemIds.includes(it.id)} className="size-4 accent-brand-700"
                 onChange={(e) => set({ itemIds: e.target.checked ? [...g.itemIds, it.id] : g.itemIds.filter((x) => x !== it.id) })} />
               <span>{it.name}</span>
               {it.category && <span className="text-xs text-stone-400">{it.category}</span>}

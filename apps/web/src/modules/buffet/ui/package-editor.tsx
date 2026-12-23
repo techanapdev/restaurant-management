@@ -96,7 +96,7 @@ export function PackageEditor({ initial, items, onSave, onCancel }: {
         <div className="grid max-h-56 gap-1 overflow-y-auto rounded-lg p-2 ring-1 ring-stone-200 sm:grid-cols-2">
           {items.map((it) => (
             <label key={it.id} className="flex min-h-9 items-center gap-2 text-sm pointer-coarse:min-h-11">
-              <input type="checkbox" checked={itemIds.includes(it.id)} className="size-4 accent-amber-700"
+              <input type="checkbox" checked={itemIds.includes(it.id)} className="size-4 accent-brand-700"
                 onChange={(e) => setItemIds((ids) => (e.target.checked ? [...ids, it.id] : ids.filter((x) => x !== it.id)))} />
               <span>{it.name}</span>
               {it.category && <span className="text-xs text-stone-400">{it.category}</span>}
@@ -106,7 +106,7 @@ export function PackageEditor({ initial, items, onSave, onCancel }: {
       </fieldset>
 
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-5 accent-amber-700" />
+        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-5 accent-brand-700" />
         เปิดขาย
       </label>
       {error && <ErrorNotice message={error} />}

@@ -19,7 +19,7 @@ export function SetupConsent({ team, checked, onChange }: {
         <li>คุณต่ออายุหรือยกเลิกได้ทุกเมื่อที่หน้า “สิทธิ์ทีมเซตอัป”</li>
       </ul>
       <label className="flex items-start gap-3 text-sm font-medium text-stone-900">
-        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 accent-amber-700" />
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 accent-brand-700" />
         ยินยอมให้ทีมเซตอัปตั้งค่าร้านแทนฉัน {team.days} วัน
       </label>
     </fieldset>

@@ -1,8 +1,10 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { Icon, LinkButton } from "@/components/ui";
+import { BrandMark, Icon, LinkButton } from "@/components/ui";
 import { TRIAL_DAYS } from "@/modules/signup/constants";
+import { cn } from "@/lib/cn";
 import { SITE } from "@/lib/site";
+import checkoutShot from "../assets/checkout.png";
 import floorShot from "../assets/floor.png";
 import kitchenShot from "../assets/kitchen.png";
 import ownerShot from "../assets/owner.png";
@@ -11,27 +13,23 @@ import qrShot from "../assets/qr.png";
 import { FAQS, FEATURES, STEPS } from "../content";
 
 const NAV = [
+  { href: "#day", label: "หนึ่งโต๊ะในระบบ" },
   { href: "#features", label: "ฟีเจอร์" },
-  { href: "#how", label: "เริ่มใช้งาน" },
-  { href: "#pricing", label: "แพ็กเกจ" },
+  { href: "#pricing", label: "ราคา" },
   { href: "#faq", label: "คำถาม" },
 ] as const;
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
+    <header className="sticky top-0 z-30 border-b border-stone-200 bg-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 rounded-lg" aria-label={`${SITE.name} หน้าแรก`}>
-          <span className="grid size-8 place-items-center rounded-lg bg-stone-900 text-white">
-            <Icon name="utensils" size={16} />
-          </span>
-          <span className="text-[0.95rem] font-semibold tracking-tight text-stone-900">{SITE.shortName}</span>
+        <Link href="/" className="flex items-center gap-2.5" aria-label={`${SITE.name} หน้าแรก`}>
+          <BrandMark size={30} />
+          <span className="font-semibold text-stone-900">{SITE.shortName}</span>
         </Link>
-        <nav aria-label="หัวข้อในหน้า" className="hidden flex-1 items-center gap-1 md:flex">
+        <nav aria-label="หัวข้อในหน้า" className="hidden flex-1 items-center md:flex">
           {NAV.map((n) => (
-            <a key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900">
-              {n.label}
-            </a>
+            <a key={n.href} href={n.href} className="px-3 py-2 text-sm text-stone-700 underline-offset-4 hover:underline">{n.label}</a>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
@@ -45,138 +43,107 @@ export function SiteHeader() {
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-stone-200 bg-brand-50/50">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1fr_1.15fr]">
-        <div>
-          <p className="text-sm font-medium text-brand-700">ระบบร้านอาหารบนคลาวด์ สำหรับร้านเดียวถึงหลายสาขา</p>
-          <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-stone-900 sm:text-5xl">
-            หน้าร้าน ครัว และ<span className="whitespace-nowrap">หลังร้าน</span><br className="hidden sm:block" /> อยู่ในระบบเดียว
+    <section className="bg-brand-800 text-white">
+      <div className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 md:pt-20">
+        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
+          <h1 className="text-4xl font-semibold leading-[1.25] sm:text-5xl sm:leading-[1.2] lg:text-6xl lg:leading-[1.2]">
+            ระบบร้านอาหาร<br />ตั้งแต่เปิดโต๊ะ<span className="whitespace-nowrap">จนปิดร้าน</span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600">
-            POS ผังโต๊ะ จอครัว ลูกค้าสแกน QR สั่งเอง บุฟเฟต์ และสมาชิกสะสมแต้มผ่าน LINE ใช้บน iPad หรือคอมพิวเตอร์ที่มีอยู่
-            สมัครแล้วเปิดร้านได้เองในไม่กี่นาที หรือให้ทีมงานช่วยตั้งร้านก็ได้
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <LinkButton href="/signup" variant="primary" size="lg">ทดลองใช้ฟรี {TRIAL_DAYS} วัน</LinkButton>
-            <LinkButton href="#contact" variant="secondary" size="lg">ให้ทีมงานติดต่อกลับ</LinkButton>
+          <div>
+            <p className="max-w-md text-lg leading-relaxed text-brand-100">
+              POS จอครัว QR สั่งอาหาร และสมาชิกใน LINE ใช้บน iPad หรือคอมพิวเตอร์ที่ร้านมีอยู่แล้ว
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <LinkButton href="/signup" size="lg" className="border-white bg-white text-brand-800 hover:bg-brand-50">ทดลองใช้ฟรี {TRIAL_DAYS} วัน</LinkButton>
+              <LinkButton href="#contact" variant="ghost" size="lg" className="border border-brand-200/50 text-white hover:bg-brand-700 active:bg-brand-900">ให้ทีมงานติดต่อกลับ</LinkButton>
+            </div>
+            <p className="mt-3 text-sm text-brand-100">ไม่ต้องใส่บัตร</p>
           </div>
-          <p className="mt-3 text-sm text-stone-500">ไม่ต้องใส่บัตร ใช้ได้ครบทุกฟีเจอร์ระหว่างทดลอง</p>
         </div>
-        <Screen shot={posShot} alt="หน้าจอ POS บน iPad แนวนอน รายการเมนูและตะกร้าออร์เดอร์ (ข้อมูลตัวอย่าง)" priority />
+        <Shot shot={posShot} priority sizes="(min-width: 1152px) 1104px, 100vw" className="mt-12 rounded-b-none border-b-0 md:mt-16"
+          alt="หน้าจอ POS บน iPad รายการเมนูและตะกร้าออร์เดอร์ (ข้อมูลตัวอย่าง)" />
       </div>
     </section>
   );
 }
 
-/** A real screenshot in a quiet device frame. Shots use demo data only. */
-function Screen({ shot, alt, priority, className }: { shot: StaticImageData; alt: string; priority?: boolean; className?: string }) {
+/** A real screen of the product, with demo data. */
+function Shot({ shot, alt, priority, sizes = "(min-width: 1024px) 720px, 100vw", className }: {
+  shot: StaticImageData; alt: string; priority?: boolean; sizes?: string; className?: string;
+}) {
+  return <Image src={shot} alt={alt} priority={priority} placeholder="blur" sizes={sizes} className={cn("h-auto w-full rounded-2xl border border-stone-300", className)} />;
+}
+
+/** One table's evening, in the order it happens. */
+export function Showcase() {
   return (
-    <figure className={className}>
-      <div className="overflow-hidden rounded-2xl border border-stone-300 bg-white p-1.5 shadow-[0_20px_50px_-20px_rgb(41_37_36/0.35)]">
-        <Image
-          src={shot}
-          alt={alt}
-          priority={priority}
-          placeholder="blur"
-          sizes="(min-width: 1024px) 600px, 100vw"
-          className="h-auto w-full rounded-xl"
-        />
+    <section id="day" aria-labelledby="day-title" className="scroll-mt-16 py-16 md:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionHeading id="day-title" title="หนึ่งโต๊ะ ผ่านระบบอย่างไร">ภาพทุกภาพมาจากระบบจริง ใช้ข้อมูลตัวอย่าง</SectionHeading>
+        <ol className="mt-10">
+          <Moment title="เปิดโต๊ะจากผังร้าน" shot={floorShot} alt="ผังโต๊ะของสาขา สีบอกสถานะโต๊ะ (ข้อมูลตัวอย่าง)">
+            ผังวาดตามขนาดจริงของร้าน มองครั้งเดียวรู้ว่าโต๊ะไหนว่าง มีลูกค้า หรือรอเช็กบิล ย้ายและรวมโต๊ะได้จากหน้านี้
+          </Moment>
+          <Moment title="พนักงานจด หรือลูกค้าสแกนสั่งเอง" shot={qrShot} phone alt="เมนูบนมือถือลูกค้าหลังสแกน QR ที่โต๊ะ (ข้อมูลตัวอย่าง)">
+            QR ประจำโต๊ะเปิดเมนูในสีของร้าน ลูกค้าเลือกตัวเลือกเสริมแล้วส่งเข้าครัวได้เลย ไม่ต้องลงแอป
+          </Moment>
+          <Moment title="ครัวเห็นทันที" shot={kitchenShot} alt="จอครัว ออร์เดอร์แยกตามโต๊ะ เรียงตามเวลา (ข้อมูลตัวอย่าง)">
+            ออร์เดอร์แยกตามสถานีและเรียงตามเวลา ใบที่รอนานเปลี่ยนสีเตือน กดเสร็จแล้วหน้าร้านรู้ว่าพร้อมเสิร์ฟ
+          </Moment>
+          <Moment title="เช็กบิลในหน้าเดียว" shot={checkoutShot} alt="หน้าเช็กบิล รายการอาหาร ส่วนลด และการรับเงิน (ข้อมูลตัวอย่าง)">
+            แยกหรือรวมบิล สแกน QR สมาชิกเพื่อใช้คูปอง รับเงินสด บัตร หรือ PromptPay และออกใบกำกับภาษี
+          </Moment>
+          <Moment title="ปิดร้านแล้วดูยอด" shot={ownerShot} alt="ภาพรวมของเจ้าของร้าน ยอดขายเทียบสาขาและเมนูขายดี (ข้อมูลตัวอย่าง)">
+            นับเงินในลิ้นชักเทียบกับยอดที่ควรมี เจ้าของดูยอดทุกสาขาได้จากที่บ้าน ส่วนผู้จัดการเห็นเฉพาะสาขาของตัวเอง
+          </Moment>
+        </ol>
       </div>
-      <figcaption className="mt-2 text-center text-xs text-stone-400">ภาพจากระบบจริง ใช้ข้อมูลตัวอย่าง</figcaption>
-    </figure>
+    </section>
+  );
+}
+
+function Moment({ title, shot, alt, phone, children }: { title: string; shot: StaticImageData; alt: string; phone?: boolean; children: React.ReactNode }) {
+  return (
+    <li className="grid gap-6 border-t border-stone-300 py-8 md:py-12 lg:grid-cols-[1fr_2fr] lg:gap-12">
+      <div>
+        <h3 className="text-xl font-semibold text-stone-900">{title}</h3>
+        <p className="mt-2 max-w-md leading-relaxed text-stone-700">{children}</p>
+      </div>
+      {phone
+        ? <div className="flex justify-center rounded-2xl bg-stone-100 pt-8"><Shot shot={shot} alt={alt} sizes="280px" className="max-w-70 rounded-b-none border-b-0" /></div>
+        : <Shot shot={shot} alt={alt} />}
+    </li>
   );
 }
 
 export function Features() {
   return (
-    <section id="features" className="scroll-mt-20 py-16 md:py-24">
+    <section id="features" aria-labelledby="features-title" className="scroll-mt-16 bg-stone-100 py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading eyebrow="ฟีเจอร์" title="ครบตั้งแต่รับออร์เดอร์จนปิดรอบ">
-          ทุกอย่างที่ร้านใช้ในแต่ละวัน ทำงานร่วมกันแบบสด ไม่ต้องต่อหลายระบบ
-        </SectionHeading>
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <SectionHeading id="features-title" title="และงานอื่นของร้าน" />
+        <dl className="mt-8 grid gap-x-12 md:grid-cols-2">
           {FEATURES.map((f) => (
-            <li key={f.title} className="rounded-xl border border-stone-200 bg-white p-5 shadow-card">
-              <span className="grid size-10 place-items-center rounded-lg bg-brand-50 text-brand-700">
-                <Icon name={f.icon} size={20} />
-              </span>
-              <h3 className="mt-4 font-semibold text-stone-900">{f.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{f.body}</p>
-            </li>
+            <div key={f.title} className="border-t border-stone-300 py-5">
+              <dt className="font-semibold text-stone-900">{f.title}</dt>
+              <dd className="mt-1 leading-relaxed text-stone-700">{f.body}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
       </div>
     </section>
-  );
-}
-
-export function Showcase() {
-  return (
-    <section aria-labelledby="showcase-title" className="border-y border-stone-200 bg-white py-16 md:py-24">
-      <div className="mx-auto max-w-6xl space-y-20 px-4 sm:px-6">
-        <h2 id="showcase-title" className="sr-only">ตัวอย่างหน้าจอ</h2>
-        <Row
-          shot={floorShot}
-          alt="ผังโต๊ะของสาขา สีบอกสถานะโต๊ะ (ข้อมูลตัวอย่าง)"
-          title="เห็นทั้งร้านในผังเดียว"
-          body="ผังวาดตามขนาดจริง สีของโต๊ะบอกว่าว่าง มีลูกค้า หรือรอเช็กบิล กดที่โต๊ะเพื่อเปิด สั่ง ย้าย หรือรวมโต๊ะ ใช้ได้ทั้ง iPad แนวตั้งและแนวนอน"
-        />
-        <Row
-          shot={kitchenShot}
-          alt="จอครัว ออร์เดอร์แยกตามสถานี เรียงตามเวลา (ข้อมูลตัวอย่าง)"
-          title="ครัวเห็นออร์เดอร์ทันที"
-          body="ออร์เดอร์จาก POS และจาก QR ของลูกค้าเข้าจอครัวของแต่ละสถานีแบบสด เรียงตามเวลา หรือพิมพ์ออกเครื่องพิมพ์ในครัวก็ได้"
-          flip
-        />
-        <Row
-          shot={ownerShot}
-          alt="Dashboard เจ้าของร้าน ยอดขายเทียบสาขาและเมนูขายดี (ข้อมูลตัวอย่าง)"
-          title="เจ้าของดูทุกสาขาจากที่ไหนก็ได้"
-          body="ยอดขายวันนี้และย้อนหลัง เทียบสาขา เมนูขายดี และสิ่งที่ต้องดูแล ผู้จัดการแต่ละสาขาเห็นเฉพาะสาขาของตัวเอง"
-        />
-        <div className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
-          <TextBlock
-            title="ลูกค้าสั่งเองจากมือถือ"
-            body="สแกน QR ที่โต๊ะ เห็นเมนูตามธีมร้านพร้อมรูป เลือกตัวเลือกเสริม แล้วส่งเข้าครัว สำหรับบุฟเฟต์ ระบบนับเวลาและจำกัดจานต่อรอบให้"
-          />
-          <Screen shot={qrShot} alt="เมนูบนมือถือลูกค้าหลังสแกน QR ที่โต๊ะ (ข้อมูลตัวอย่าง)" className="mx-auto w-64" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Row({ shot, alt, title, body, flip }: { shot: StaticImageData; alt: string; title: string; body: string; flip?: boolean }) {
-  return (
-    <div className="grid items-center gap-10 lg:grid-cols-2">
-      <TextBlock title={title} body={body} className={flip ? "lg:order-2" : undefined} />
-      <Screen shot={shot} alt={alt} />
-    </div>
-  );
-}
-
-function TextBlock({ title, body, className }: { title: string; body: string; className?: string }) {
-  return (
-    <div className={className}>
-      <h3 className="text-2xl font-semibold tracking-tight text-stone-900">{title}</h3>
-      <p className="mt-3 max-w-lg leading-relaxed text-stone-600">{body}</p>
-    </div>
   );
 }
 
 export function HowItWorks() {
   return (
-    <section id="how" className="scroll-mt-20 py-16 md:py-24">
+    <section id="how" aria-labelledby="how-title" className="scroll-mt-16 py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading eyebrow="เริ่มใช้งาน" title="ไม่ต้องตั้งค่าเองทั้งหมด">
-          ทีมงานเตรียมร้านให้พร้อมขาย เจ้าของร้านแค่ตรวจและกดเปิด
-        </SectionHeading>
-        <ol className="mt-12 grid gap-4 md:grid-cols-3">
+        <SectionHeading id="how-title" title="เริ่มใช้อย่างไร" />
+        <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-12">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="rounded-xl border border-stone-200 bg-white p-5 shadow-card">
-              <span className="grid size-8 place-items-center rounded-full bg-stone-900 text-sm font-semibold text-white">{i + 1}</span>
-              <h3 className="mt-4 font-semibold text-stone-900">{s.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{s.body}</p>
+            <li key={s.title}>
+              <h3 className="font-semibold text-stone-900">{i + 1}. {s.title}</h3>
+              <p className="mt-1 leading-relaxed text-stone-700">{s.body}</p>
             </li>
           ))}
         </ol>
@@ -187,17 +154,17 @@ export function HowItWorks() {
 
 export function Faq() {
   return (
-    <section id="faq" className="scroll-mt-20 border-t border-stone-200 bg-white py-16 md:py-24">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <SectionHeading eyebrow="คำถามที่พบบ่อย" title="ก่อนเริ่มใช้" />
-        <div className="mt-10 divide-y divide-stone-200 rounded-xl border border-stone-200">
+    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 border-t border-stone-200 py-16 md:py-20">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_2fr] lg:gap-12">
+        <SectionHeading id="faq-title" title="คำถามก่อนเริ่มใช้" />
+        <div className="divide-y divide-stone-200 border-y border-stone-200">
           {FAQS.map((f) => (
-            <details key={f.q} className="group px-5 [&_summary::-webkit-details-marker]:hidden">
+            <details key={f.q} className="group [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium text-stone-900">
                 {f.q}
-                <Icon name="chevron-down" className="text-stone-400 transition-transform group-open:rotate-180" />
+                <Icon name="chevron-down" className="text-stone-500 transition-transform group-open:rotate-180" />
               </summary>
-              <p className="pb-5 leading-relaxed text-stone-600">{f.a}</p>
+              <p className="max-w-2xl pb-5 leading-relaxed text-stone-700">{f.a}</p>
             </details>
           ))}
         </div>
@@ -208,8 +175,8 @@ export function Faq() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-stone-200 bg-stone-50">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <footer className="border-t border-stone-200">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-stone-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>{SITE.name}</p>
         <nav aria-label="ลิงก์ท้ายหน้า" className="flex flex-wrap gap-x-5 gap-y-2">
           <a href="#pricing" className="hover:text-stone-900">แพ็กเกจ</a>
@@ -223,12 +190,11 @@ export function SiteFooter() {
   );
 }
 
-export function SectionHeading({ eyebrow, title, children }: { eyebrow: string; title: string; children?: React.ReactNode }) {
+export function SectionHeading({ id, title, children }: { id?: string; title: string; children?: React.ReactNode }) {
   return (
     <div className="max-w-2xl">
-      <p className="text-sm font-medium text-brand-700">{eyebrow}</p>
-      <h2 className="mt-2 text-3xl font-semibold tracking-tight text-stone-900">{title}</h2>
-      {children && <p className="mt-3 text-lg leading-relaxed text-stone-600">{children}</p>}
+      <h2 id={id} className="text-3xl font-semibold text-stone-900">{title}</h2>
+      {children && <p className="mt-2 leading-relaxed text-stone-700">{children}</p>}
     </div>
   );
 }

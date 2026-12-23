@@ -17,7 +17,7 @@ export function Avatar({ src, name, size = "md", className, decorative = false }
   const [failed, setFailed] = useState<string | null>(null);
   const show = src && failed !== src;
   return (
-    <span className={cn("inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-amber-100 font-semibold text-amber-900", SIZES[size], className)}>
+    <span className={cn("inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-stone-200 font-medium text-stone-700", SIZES[size], className)}>
       {show ? (
         // eslint-disable-next-line @next/next/no-img-element -- already resized WebP or LINE's CDN; no optimizer needed
         <img src={src} alt="" referrerPolicy="no-referrer" loading="lazy" decoding="async"

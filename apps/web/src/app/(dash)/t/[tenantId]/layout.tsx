@@ -3,15 +3,15 @@ import { can } from "@rm/platform/rbac";
 import { SectionTabs, type SectionNavData } from "@/components/section-tabs";
 import { getAccess, getReachableTenants } from "@/lib/dal";
 
-/** Every shop page gets the section tabs; which tabs depends on the user's roles. */
+/** Every shop page gets the shop's menu; what is in it depends on the user's roles. */
 export default function TenantLayout({ children, params }: LayoutProps<"/t/[tenantId]">) {
   return (
-    <>
-      <Suspense fallback={<div className="h-12 border-b border-stone-200 bg-white" />}>
+    <div className="lg:flex">
+      <Suspense fallback={<div className="h-12 border-b border-stone-200 lg:h-[calc(100dvh-3.5rem)] lg:w-56 lg:shrink-0 lg:border-b-0 lg:border-r" />}>
         <TenantNav params={params} />
       </Suspense>
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</div>
-    </>
+      <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"><div className="mx-auto max-w-6xl">{children}</div></div>
+    </div>
   );
 }
 
@@ -30,45 +30,71 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
   const data: SectionNavData = {
     brand: tenant.brandWide
       ? [
-          { href: base, label: "ภาพรวม", exact: true },
-          { href: `${base}/menu/items`, label: "เมนูและราคา" },
-          { href: `${base}/menu`, label: "รูปเมนู", exact: true },
-          { href: `${base}/menu/modifiers`, label: "ตัวเลือกเสริม" },
-          { href: `${base}/menu/buffets`, label: "บุฟเฟต์" },
-          { href: `${base}/discounts`, label: "ส่วนลดและแต้ม" },
-          ...(can(scopes, "promo.manage", { tenantId }) ? [{ href: `${base}/promotions`, label: "โปรโมชัน" }] : []),
-          { href: `${base}/members`, label: "ลูกค้า" },
-          ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/line`, label: "เชื่อม LINE" }] : []),
-          { href: `${base}/payout`, label: "บัญชีรับเงิน" },
-          ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/plan`, label: "แพ็กเกจ" }] : []),
-          ...(can(scopes, "branch.manage", { tenantId }) ? [{ href: `${base}/branches`, label: "สาขา" }] : []),
-          ...(can(scopes, "staff.manage", { tenantId }) ? [{ href: `${base}/staff`, label: "พนักงาน" }] : []),
-          ...(transfers ? [{ href: `${base}/staff-transfers`, label: "ย้าย / ยืมตัวพนักงาน" }] : []),
-          ...(can(scopes, "support.grant", { tenantId }) ? [{ href: `${base}/support`, label: "ทีมเซตอัป" }] : []),
+          { tabs: [{ href: base, label: "ภาพรวม", exact: true }] },
+          {
+            title: "เมนูอาหาร",
+            tabs: [
+              { href: `${base}/menu/items`, label: "เมนูและราคา" },
+              { href: `${base}/menu`, label: "รูปเมนู", exact: true },
+              { href: `${base}/menu/modifiers`, label: "ตัวเลือกเสริม" },
+              { href: `${base}/menu/buffets`, label: "บุฟเฟต์" },
+            ],
+          },
+          {
+            title: "ลูกค้า",
+            tabs: [
+              { href: `${base}/members`, label: "ลูกค้า" },
+              ...(can(scopes, "promo.manage", { tenantId }) ? [{ href: `${base}/promotions`, label: "โปรโมชัน" }] : []),
+              { href: `${base}/discounts`, label: "ส่วนลดและแต้ม" },
+              ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/line`, label: "เชื่อม LINE" }] : []),
+            ],
+          },
+          {
+            title: "ร้านและทีม",
+            tabs: [
+              ...(can(scopes, "branch.manage", { tenantId }) ? [{ href: `${base}/branches`, label: "สาขา" }] : []),
+              ...(can(scopes, "staff.manage", { tenantId }) ? [{ href: `${base}/staff`, label: "พนักงาน" }] : []),
+              ...(transfers ? [{ href: `${base}/staff-transfers`, label: "ย้าย / ยืมตัวพนักงาน" }] : []),
+              { href: `${base}/payout`, label: "บัญชีรับเงิน" },
+              ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/plan`, label: "แพ็กเกจ" }] : []),
+              ...(can(scopes, "support.grant", { tenantId }) ? [{ href: `${base}/support`, label: "ทีมเซตอัป" }] : []),
+            ],
+          },
         ]
       : null,
     branches: tenant.branches.map((b) => {
       const at = `${base}/b/${b.id}`;
       const scope = { tenantId, branchId: b.id };
+      const settings = can(scopes, "branch.settings", scope);
       return {
         id: b.id,
         name: b.name,
-        tabs: [
-          { href: at, label: "ภาพรวมสาขา", exact: true },
-          ...(can(scopes, "dayclose.perform", scope) || can(scopes, "report.read", scope)
-            ? [{ href: `${at}/day-close`, label: "ปิดรอบ" }]
-            : []),
-          ...(can(scopes, "branch.settings", scope)
-            ? [
-                { href: `${at}/reservations`, label: "การจองโต๊ะ" },
-                { href: `${at}/billing`, label: "นโยบายบิล" },
-                { href: `${at}/buffet-prices`, label: "ราคาบุฟเฟต์" },
-                { href: `${at}/printers`, label: "เครื่องพิมพ์" },
-              ]
-            : []),
-          ...(can(scopes, "staff.manage", scope) ? [{ href: `${at}/pos-access`, label: "พนักงาน PIN และเครื่อง" }] : []),
-          ...(!tenant.brandWide && can(scopes, "staff.manage", scope) ? [{ href: `${base}/staff`, label: "พนักงาน" }] : []),
-          ...(!tenant.brandWide && transfers ? [{ href: `${base}/staff-transfers`, label: "ย้าย / ยืมตัวพนักงาน" }] : []),
+        groups: [
+          {
+            tabs: [
+              { href: at, label: "ภาพรวมสาขา", exact: true },
+              ...(can(scopes, "dayclose.perform", scope) || can(scopes, "report.read", scope) ? [{ href: `${at}/day-close`, label: "ปิดรอบ" }] : []),
+              ...(settings ? [{ href: `${at}/reservations`, label: "การจองโต๊ะ" }] : []),
+            ],
+          },
+          {
+            title: "ตั้งค่าสาขา",
+            tabs: settings
+              ? [
+                  { href: `${at}/billing`, label: "นโยบายบิล" },
+                  { href: `${at}/buffet-prices`, label: "ราคาบุฟเฟต์" },
+                  { href: `${at}/printers`, label: "เครื่องพิมพ์" },
+                ]
+              : [],
+          },
+          {
+            title: "พนักงาน",
+            tabs: [
+              ...(can(scopes, "staff.manage", scope) ? [{ href: `${at}/pos-access`, label: "พนักงาน PIN และเครื่อง" }] : []),
+              ...(!tenant.brandWide && can(scopes, "staff.manage", scope) ? [{ href: `${base}/staff`, label: "พนักงาน" }] : []),
+              ...(!tenant.brandWide && transfers ? [{ href: `${base}/staff-transfers`, label: "ย้าย / ยืมตัวพนักงาน" }] : []),
+            ],
+          },
         ],
       };
     }),

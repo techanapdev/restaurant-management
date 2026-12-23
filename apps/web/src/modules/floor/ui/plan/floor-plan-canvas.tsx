@@ -7,7 +7,7 @@ export type TableTone = "free" | "occupied" | "ending" | "overdue" | "billing";
 
 export interface CanvasTable extends PlanTable {
   tone?: TableTone;
-  /** Second line under the label, e.g. "4 คน · ฿284". */
+  /** Second line under the label, e.g. "4 คน ฿284". */
   caption?: string;
   /** Small pill above the table, e.g. "พร้อมเสิร์ฟ 2". */
   badge?: string;
@@ -37,7 +37,7 @@ export interface FloorPlanCanvasProps {
 
 const TONES: Record<TableTone, { fill: string; stroke: string; text: string }> = {
   free: { fill: "#ffffff", stroke: "#a8a29e", text: "#1c1917" },
-  occupied: { fill: "#fef3c7", stroke: "#d97706", text: "#1c1917" },
+  occupied: { fill: "#ffedbf", stroke: "#a36c00", text: "#1c1917" },
   ending: { fill: "#ffedd5", stroke: "#ea580c", text: "#7c2d12" },
   overdue: { fill: "#fee2e2", stroke: "#dc2626", text: "#7f1d1d" },
   billing: { fill: "#292524", stroke: "#0c0a09", text: "#ffffff" },
@@ -45,8 +45,8 @@ const TONES: Record<TableTone, { fill: string; stroke: string; text: string }> =
 
 const FIXTURE: Partial<Record<PlanElement["kind"], { fill: string; stroke: string }>> = {
   wall: { fill: "#44403c", stroke: "#44403c" },
-  window: { fill: "#bae6fd", stroke: "#0284c7" },
-  door: { fill: "#ffffff", stroke: "#b45309" },
+  window: { fill: "#dbe7ec", stroke: "#7b929c" },
+  door: { fill: "#ffffff", stroke: "#5c635e" },
   counter: { fill: "#e7e5e4", stroke: "#78716c" },
   kitchen: { fill: "#f5f5f4", stroke: "#78716c" },
   bar: { fill: "#e7e5e4", stroke: "#78716c" },
@@ -55,6 +55,8 @@ const FIXTURE: Partial<Record<PlanElement["kind"], { fill: string; stroke: strin
 };
 
 const rotate = (b: { x: number; y: number; rotation: number }) => `translate(${b.x} ${b.y}) rotate(${b.rotation})`;
+/** Shrinks a caption that would run past the table's edge. */
+const captionFont = (text: string, w: number, font: number) => Math.max(13, Math.min(Math.max(17, font * 0.6), (w * 1.5) / text.length));
 const fontFor = (w: number, h: number, scale = 0.32) => Math.max(22, Math.min(44, Math.min(w, h) * scale));
 
 /**
@@ -81,7 +83,7 @@ export const FloorPlanCanvas = forwardRef<SVGSVGElement, FloorPlanCanvasProps>(f
           <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#e7e5e4" strokeWidth="1" />
         </pattern>
       </defs>
-      <rect x={0} y={0} width={width} height={height} fill={grid ? "url(#plan-grid)" : "#fafaf9"}
+      <rect x={0} y={0} width={width} height={height} fill={grid ? "url(#plan-grid)" : "#ffffff"}
         stroke="#292524" strokeWidth={10} onPointerDown={onBackgroundPointerDown} />
 
       {elements.map((e) => (
@@ -118,7 +120,7 @@ function Element({ element: e, selected, onPointerDown }: {
   if (e.kind === "zone") {
     return (
       <g transform={rotate(e)} onPointerDown={down} className={cursor}>
-        <rect x={-e.w / 2} y={-e.h / 2} width={e.w} height={e.h} fill={e.color ?? "#e0f2fe"} fillOpacity={0.55}
+        <rect x={-e.w / 2} y={-e.h / 2} width={e.w} height={e.h} fill={e.color ?? "#e0f2fe"} fillOpacity={0.25}
           stroke="#a8a29e" strokeWidth={3} strokeDasharray="16 10" {...outline} />
       </g>
     );
@@ -126,7 +128,7 @@ function Element({ element: e, selected, onPointerDown }: {
   if (e.kind === "plant") {
     return (
       <g transform={rotate(e)} onPointerDown={down} className={cursor}>
-        <ellipse rx={e.w / 2} ry={e.h / 2} fill="#86efac" stroke="#16a34a" strokeWidth={3} {...outline} />
+        <ellipse rx={e.w / 2} ry={e.h / 2} fill="#b9d6c2" stroke="#5f8f70" strokeWidth={3} {...outline} />
       </g>
     );
   }
@@ -193,7 +195,7 @@ function Table({ table: t, onPointerDown, onActivate }: {
       onClick={onActivate ? () => onActivate(t.id) : undefined}
       onKeyDown={onActivate ? (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onActivate(t.id)) : undefined}
       opacity={t.dimmed ? 0.35 : 1}
-      className={cn(interactive && "cursor-pointer outline-none focus-visible:[&_.body]:stroke-amber-600")}
+      className={cn(interactive && "cursor-pointer outline-none focus-visible:[&_.body]:stroke-brand-600")}
     >
       <g transform={rotate(t)}>
         {chairs(t).map((c, i) => (
@@ -219,7 +221,7 @@ function Table({ table: t, onPointerDown, onActivate }: {
       <text x={t.x} y={t.caption ? t.y - font * 0.35 : t.y} textAnchor="middle" dominantBaseline="central"
         fontSize={font} fontWeight={700} fill={tone.text} pointerEvents="none">{t.label}</text>
       {t.caption && (
-        <text x={t.x} y={t.y + font * 0.6} textAnchor="middle" dominantBaseline="central" fontSize={Math.max(17, font * 0.6)}
+        <text x={t.x} y={t.y + font * 0.6} textAnchor="middle" dominantBaseline="central" fontSize={captionFont(t.caption, t.w, font)}
           fill={tone.text} pointerEvents="none">{t.caption}</text>
       )}
       {t.badge && (

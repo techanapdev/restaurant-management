@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { EmptyState, ErrorNotice, Input, Panel, Skeleton, Stat } from "@/components/ui";
+import { EmptyState, ErrorNotice, Input, Panel, Skeleton, Stat, StatRow } from "@/components/ui";
 import { thb } from "@/lib/format";
 import * as promoApi from "../api-client";
 import { AUDIENCE_LABEL } from "../constants";
@@ -71,13 +71,13 @@ function Report({ data }: { data: PromotionReport }) {
   }
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <StatRow>
         <Stat label="บิลที่ใช้โปรโมชัน" value={uses.toLocaleString("th-TH")} />
         <Stat label="ส่วนลดที่ให้ไป" value={thb(discount)} />
         <Stat label="ยอดขายของบิลเหล่านั้น" value={thb(sales)} />
         <Stat label="เพื่อนที่ถูกชวน" value={data.referrals.total.toLocaleString("th-TH")}
           hint={`ได้รางวัล ${data.referrals.rewarded} · เกินเพดาน ${data.referrals.capped} · คนชวน ${data.referrals.referrers} คน`} />
-      </div>
+      </StatRow>
 
       <Panel title="แยกตามโปรโมชัน">
         <div className="overflow-x-auto">

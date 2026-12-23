@@ -79,7 +79,7 @@ export function MenuItemEditor({ initial, data, onSave, onCancel }: {
       </fieldset>
 
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={item.active} onChange={(e) => set({ active: e.target.checked })} className="size-5 accent-amber-700" />
+        <input type="checkbox" checked={item.active} onChange={(e) => set({ active: e.target.checked })} className="size-5 accent-brand-700" />
         เปิดขาย
       </label>
 

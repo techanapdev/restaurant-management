@@ -79,7 +79,7 @@ export function PosLoginScreen({ device }: { device: DeviceStaff }) {
       )}
 
       <p className="mt-auto text-center text-sm">
-        <Link href="/login" className="text-amber-800 underline">เข้าด้วยอีเมล</Link>
+        <Link href="/login" className="text-brand-800 underline">เข้าด้วยอีเมล</Link>
       </p>
     </main>
   );

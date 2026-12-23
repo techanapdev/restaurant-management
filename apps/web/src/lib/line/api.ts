@@ -1,5 +1,5 @@
 import "server-only";
-import { LINE_VERIFY_PATH, lineApiBase, profileFromVerifiedToken, pushOutcome, type FlexMessage, type LineProfile, type PushOutcome } from "@rm/platform/line";
+import { LINE_VERIFY_PATH, lineApiBase, profileFromVerifiedToken, pushOutcome, type BotMessage, type LineProfile, type PushOutcome } from "@rm/platform/line";
 import { ApiError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
 import type { createAdminClient } from "@/lib/supabase/admin";
@@ -33,7 +33,7 @@ export async function verifyLineCustomer(admin: ReturnType<typeof createAdminCli
 }
 
 /** Push one message. The retry key makes a repeat of the same send harmless for 24 hours. */
-export async function pushLineMessage(token: string, to: string, message: FlexMessage, retryKey: string): Promise<PushOutcome> {
+export async function pushLineMessage(token: string, to: string, message: BotMessage, retryKey: string): Promise<PushOutcome> {
   const res = await fetch(`${base()}/v2/bot/message/push`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${token}`, "x-line-retry-key": retryKey },
@@ -43,4 +43,15 @@ export async function pushLineMessage(token: string, to: string, message: FlexMe
   if (!res) return pushOutcome(null);
   const body = res.ok ? null : ((await res.json().catch(() => null)) as { message?: string } | null);
   return pushOutcome(res.status, body?.message);
+}
+
+/** Answer a webhook event: free of charge, once, within a minute. Not retried: LINE takes no retry key here. */
+export async function replyLineMessage(token: string, replyToken: string, message: BotMessage): Promise<void> {
+  const res = await fetch(`${base()}/v2/bot/message/reply`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    body: JSON.stringify({ replyToken, messages: [message] }),
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => null);
+  if (!res?.ok) console.error(JSON.stringify({ level: "warn", event: "line_reply_failed", status: res?.status ?? null }));
 }

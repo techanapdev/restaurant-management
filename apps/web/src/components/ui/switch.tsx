@@ -25,7 +25,7 @@ export function Switch({ label, checked, onChange, disabled, className }: {
           checked ? "bg-brand-700" : "bg-stone-300",
         )}
       >
-        <span aria-hidden className={cn("absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow-card transition-transform duration-150", checked && "translate-x-4")} />
+        <span aria-hidden className={cn("absolute left-0.5 top-0.5 size-5 rounded-full bg-white transition-transform duration-150", checked && "translate-x-4")} />
       </button>
       <label htmlFor={id} className="cursor-pointer select-none text-sm text-stone-700">{label}</label>
     </span>

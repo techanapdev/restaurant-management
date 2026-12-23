@@ -35,7 +35,7 @@ export function BillCard({ bill, title, vatMode, active, picking, busy, canMerge
   const canMove = bill.lines.length > 1 || Number(bill.lines[0]?.qty ?? 0) > 1;
 
   return (
-    <Card className={cn("space-y-3 p-4", active && "ring-2 ring-amber-600")}>
+    <Card className={cn("space-y-3 p-4", active && "border-brand-700")}>
       <header className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">{title}</h3>
         {bill.status === "paid" ? <Badge tone="success">ชำระแล้ว</Badge>

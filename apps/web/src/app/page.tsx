@@ -38,8 +38,8 @@ export default function LandingPage() {
       <SiteHeader />
       <main>
         <Hero />
-        <Features />
         <Showcase />
+        <Features />
         <HowItWorks />
         <Suspense fallback={<PricingSkeleton />}>
           <PlansAndContact />
@@ -65,16 +65,16 @@ async function PlansAndContact() {
 
 function Contact({ plans }: { plans: readonly PublicPlan[] }) {
   return (
-    <section id="contact" className="scroll-mt-20 border-t border-stone-200 bg-brand-50/50 py-16 md:py-24">
+    <section id="contact" className="scroll-mt-16 bg-stone-100 py-16 md:py-20">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
         <div>
-          <SectionHeading eyebrow="ขอติดต่อ" title="ให้ทีมงานติดต่อกลับ">
-            อยากให้ทีมงานช่วยตั้งร้าน ย้ายข้อมูลจากระบบเดิม หรือขอดูการสาธิตก่อน บอกเราว่าร้านของคุณเป็นแบบไหน ทีมงานจะโทรกลับ
+          <SectionHeading title="ให้ทีมงานติดต่อกลับ">
+            สำหรับร้านที่อยากให้ช่วยตั้งร้าน ย้ายข้อมูลจากระบบเดิม หรือขอดูการสาธิตก่อน
           </SectionHeading>
           <p className="mt-6 text-sm text-stone-600">
             อยากลองเองก่อน? <a href="/signup" className="font-medium text-brand-700 underline underline-offset-2">สมัครทดลองใช้ฟรี</a>
           </p>
-          <p className="mt-2 text-sm text-stone-500">
+          <p className="mt-2 text-sm text-stone-600">
             มีบัญชีอยู่แล้ว? <a href="/login" className="font-medium text-brand-700 underline underline-offset-2">เข้าสู่ระบบ</a>
           </p>
         </div>

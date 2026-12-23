@@ -45,7 +45,7 @@ export function SeatDialog({ open, tableLabels, packages, busy, onClose, onSeat 
                   key={o.id ?? "alacarte"}
                   className={cn(
                     "flex cursor-pointer items-center justify-between gap-3 rounded-lg p-3 ring-1",
-                    packageId === o.id ? "bg-amber-50 ring-amber-500" : "ring-stone-200",
+                    packageId === o.id ? "bg-brand-50 ring-brand-600" : "ring-stone-200",
                   )}
                 >
                   <span className="flex items-center gap-2">

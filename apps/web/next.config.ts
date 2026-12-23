@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
+import { apiBase } from "../../packages/platform/src/http/index";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
+  // `pnpm preview` serves its own folder, so a build never replaces files under a running server.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
   // Workspace packages ship TypeScript source.
@@ -13,7 +16,7 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders(supabaseUrl, isDev) },
       { source: "/t/:tenantId/plan/pay", headers: securityHeaders(supabaseUrl, isDev, { omise: true }) },
       // Later rules win: only these pages may load LINE's SDK.
-      { source: "/liff/:path*", headers: securityHeaders(supabaseUrl, isDev, { liff: true }) },
+      { source: "/liff/:path*", headers: securityHeaders(supabaseUrl, isDev, { liff: apiBase("https://static.line-scdn.net", process.env.NEXT_PUBLIC_LINE_MOCK_URL) }) },
     ];
   },
   turbopack: {

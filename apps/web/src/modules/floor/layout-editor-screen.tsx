@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { nextTableLabel, overlappingTables, zoneAt } from "@rm/restaurant";
-import { Button, Dialog, ErrorNotice, Icon, LinkButton, PillTabs, Skeleton } from "@/components/ui";
+import { Button, Dialog, ErrorNotice, Icon, LinkButton, Tabs, Skeleton } from "@/components/ui";
 import { useLayoutEditor } from "./hooks/use-layout-editor";
 import { EditorCanvas } from "./ui/plan/editor-canvas";
 import { EditorInspector } from "./ui/plan/editor-inspector";
@@ -59,7 +59,7 @@ export function LayoutEditorScreen({ tenantId, branchId }: { tenantId: string; b
         <h1 className="text-lg font-semibold">{ed.floor.branchName} · แก้ผังร้าน</h1>
         <div className="min-w-0 flex-1">
           {ed.floor.areas.length > 0 && (
-            <PillTabs label="พื้นที่" options={ed.floor.areas.map((a) => ({ value: a.id, label: a.name }))}
+            <Tabs label="พื้นที่" options={ed.floor.areas.map((a) => ({ value: a.id, label: a.name }))}
               value={ed.area?.id ?? ""} onChange={(id) => id && ed.selectArea(id)} />
           )}
         </div>

@@ -47,7 +47,7 @@ export function SetupShopsScreen({ shops, templates, plans, sellAs }: {
                 </Badge>
                 {s.invitationToken && s.invitationStatus === "open" && <CopyLink path={invitationPath(s.invitationToken)} />}
                 {s.accessUntil ? (
-                  <Link href={`/t/${s.tenantId}`} className="text-sm font-medium text-amber-800 hover:underline">
+                  <Link href={`/t/${s.tenantId}`} className="text-sm font-medium text-brand-800 hover:underline">
                     ตั้งค่าร้าน (ถึง {date(s.accessUntil)})
                   </Link>
                 ) : s.invitationStatus === "accepted" && (

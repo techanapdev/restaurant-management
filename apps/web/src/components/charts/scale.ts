@@ -4,13 +4,13 @@ export const CHART = {
   accent: "var(--color-brand-600)",
   accentWash: "var(--color-brand-500)",
   muted: "var(--color-stone-300)",
-  grid: "#ebe8e4",
-  axis: "#c9c4bd",
-  ink2: "#6b645d",
+  grid: "#e6e9e6",
+  axis: "#c2c7c3",
+  ink2: "#5c635e",
 } as const;
 
-/** Categorical order for identities (payment methods). Validated: adjacent CVD ΔE ≥ 11.8. */
-export const CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"] as const;
+/** Categorical order for identities (payment methods). Validated: adjacent CVD ΔE ≥ 11.7. */
+export const CATEGORICAL = ["#1f7a4d", "#d98a1f", "#4d86c6", "#a8437a", "#8a7a2a"] as const;
 
 /** Round max up to a clean axis top and give `count` evenly spaced ticks from 0. */
 export function niceTicks(max: number, count = 4): number[] {

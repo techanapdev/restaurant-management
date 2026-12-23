@@ -3,7 +3,7 @@
 -- receiving branch, cancel by the asker, and access that follows the loan dates.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(41);
 
 create function pg_temp.login(p_uid uuid) returns void language plpgsql as $$
 begin
@@ -37,6 +37,8 @@ select cmp_ok(public.rate_limit_hit('test_bucket', '203.0.113.7', 3), '<=', 60, 
 select is(public.rate_limit_hit('test_bucket', '198.51.100.9', 3), 0, 'another key has its own counter');
 select is(public.rate_limit_hit('other_bucket', '203.0.113.7', 3), 0, 'another bucket has its own counter');
 select throws_ok($$ select public.rate_limit_hit('Bad Bucket!', 'x', 3) $$, '22023', null, 'bucket names are checked');
+select is(public.rate_limit_hit('day_bucket', 'x', 1, 86400), 0, 'a limit may count over a day');
+select throws_ok($$ select public.rate_limit_hit('day_bucket', 'x', 1, 86401) $$, '22023', null, 'but no longer');
 select throws_ok($$ select public.rate_limit_hit('test_bucket', 'x', 0) $$, '22023', null, 'the limit must be positive');
 reset role;
 

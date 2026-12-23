@@ -46,14 +46,14 @@ export function ModifierDialog({ open, itemName, basePrice, groups, onConfirm, o
                     <label key={o.id}
                       className={cn("flex cursor-pointer items-center gap-3 rounded-lg px-3 ring-1",
                         size === "lg" ? "h-14" : "h-11",
-                        on ? "bg-amber-50 ring-amber-500" : "ring-stone-200 hover:bg-stone-50")}>
+                        on ? "bg-brand-50 ring-brand-600" : "ring-stone-200 hover:bg-stone-50")}>
                       <input type={single ? "radio" : "checkbox"} name={g.id} checked={on}
                         onChange={() => setChosen((c) => toggleModifier(g, c, o.id))}
                         onClick={(e) => {
                           // A second tap on a chosen radio clears it (optional single-choice groups).
                           if (single && on) { e.preventDefault(); setChosen((c) => toggleModifier(g, c, o.id)); }
                         }}
-                        className="size-5 accent-amber-700" />
+                        className="size-5 accent-brand-700" />
                       <span className="flex-1">{o.name}</span>
                       {o.price > 0 && <span className="text-sm tabular-nums text-stone-600">+{formatTHB(o.price)}</span>}
                     </label>

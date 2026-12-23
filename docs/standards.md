@@ -65,6 +65,9 @@ src/modules/<feature>/
   verified the customer's ID token, `lib/line/api.ts`).
   `modules/line/server/coupon-service.ts` (reads the shop's LINE token and records results, only after
   `take_line_coupons` ran as the signed-in user, which checks `promo.manage`).
+  `modules/member-area/server/member-area-service.ts` (the same for news messages, after `take_line_post`).
+  `modules/line-reports/server/{report,bot}-service.ts` and `lib/line/shop.ts` (the LINE token, and
+  what a linked chat may see; after a day close, a webhook signed with the shop's secret, or the job).
   `modules/subscription/server/subscription-service.ts` (records a plan payment after reading the
   charge back from Omise; started only by `start_subscription_payment` as the owner, a signed webhook
   or the daily job with its secret).
@@ -118,10 +121,11 @@ Staff use iPads as POS, floor and kitchen screens; customers use phones for QR.
 
 One visual language, from `src/app/globals.css` (tokens) and `src/components/ui`:
 
-- Colour: warm stone neutrals and one accent (`brand-*`, a muted ochre). Status colours
-  (emerald, amber, red, sky) mean status only. No gradients, no emoji or text glyphs as
-  icons: use `<Icon>`.
-- Page tops use `PageHeader`; sections use `Panel`; numbers use `Stat`.
+- Read [design-system.md](design-system.md) before styling anything: one green accent, plain
+  greys, nearly square corners, rules instead of cards. Status colours (emerald, amber, red,
+  sky) mean status only. No gradients, no emoji or text glyphs as icons: use `<Icon>`.
+- Page tops use `PageHeader`; sections use `Panel`; numbers use
+  `StatRow` + `Stat`; switching views uses `Tabs`.
 - Feedback has one home per kind:
   - a transient result ("saved", "sent to kitchen") → `useToast().success/info/error`;
   - a form or load error the user must act on → inline `ErrorNotice`;

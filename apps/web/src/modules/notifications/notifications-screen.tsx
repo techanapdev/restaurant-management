@@ -26,7 +26,7 @@ export function NotificationsScreen({ items }: { items: AppNotification[] }) {
           <div className="flex items-center gap-2">
             {!n.readAt && (
               <>
-                <span aria-hidden className="size-2 rounded-full bg-amber-600" />
+                <span aria-hidden className="size-2 rounded-full bg-brand-600" />
                 <span className="sr-only">ใหม่</span>
               </>
             )}

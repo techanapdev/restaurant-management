@@ -1,4 +1,4 @@
-import { PillTabs } from "@/components/ui";
+import { Tabs } from "@/components/ui";
 
 export interface StationFilterProps {
   stations: Array<{ key: string; name: string }>;
@@ -8,7 +8,7 @@ export interface StationFilterProps {
 
 export function StationFilter({ stations, selected, onSelect }: StationFilterProps) {
   return (
-    <PillTabs<string | null>
+    <Tabs<string | null>
       label="สถานีครัว"
       tone="dark"
       options={[{ value: null, label: "ทุกสถานี" }, ...stations.map((s) => ({ value: s.key, label: s.name }))]}

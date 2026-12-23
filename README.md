@@ -33,10 +33,12 @@ supabase start            # local Postgres/Auth on ports 553xx (see supabase/con
 supabase db reset         # migrations + seed
 cp apps/web/.env.example apps/web/.env.local   # paste the publishable key from `supabase status`
 pnpm dev                  # http://localhost:3000
+pnpm preview              # production build on http://localhost:3100, in its own folder
 ```
 
 Demo logins come from `supabase/seed.sql` (password is in that file):
 `admin@demo.local` (platform), `owner@demo.local` (brand), `manager@demo.local` and `cashier@demo.local` (Siam branch).
+Every test account, customers included, and how to open the LINE member page locally: [docs/test-accounts.md](docs/test-accounts.md).
 
 ## Device screens
 
@@ -121,6 +123,8 @@ Demo logins come from `supabase/seed.sql` (password is in that file):
     checkout; free-form amounts stay with managers (`order.void`). A percent preset is
     recomputed whenever the bill's lines change.
   - Points program (`member.manage`): baht per point, value of a point, minimum redemption.
+  - Or scans the QR on the member's LINE page ("สแกน QR ลูกค้า"; camera, USB/Bluetooth scanner or 8 typed
+    digits). It works once, for 2 minutes, and can carry a coupon (`scan_member_code`).
   - At checkout the cashier finds a member by phone (`0812345678`, `081-234-5678` and
     `+66 81 234 5678` are the same) or adds one with a name, and can use points as a discount.
   - Points move only when the bill is paid, in the same transaction: redeemed points are taken

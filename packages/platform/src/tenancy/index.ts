@@ -12,16 +12,16 @@ export interface ThemeTokens {
 
 export const PRESET_THEMES = {
   classic: {
-    primary: '#b45309', primaryForeground: '#ffffff', accent: '#f59e0b',
-    background: '#fffbeb', foreground: '#1c1917', radius: '0.75rem', fontFamily: 'Noto Sans Thai, sans-serif',
+    primary: '#a3231c', primaryForeground: '#ffffff', accent: '#f7d67c',
+    background: '#ffffff', foreground: '#161a18', radius: '0.25rem', fontFamily: 'var(--font-thai), sans-serif',
   },
   fresh: {
     primary: '#15803d', primaryForeground: '#ffffff', accent: '#84cc16',
-    background: '#f7fee7', foreground: '#14532d', radius: '1rem', fontFamily: 'Noto Sans Thai, sans-serif',
+    background: '#ffffff', foreground: '#14301f', radius: '0.25rem', fontFamily: 'var(--font-thai), sans-serif',
   },
   night: {
     primary: '#e11d48', primaryForeground: '#ffffff', accent: '#fb7185',
-    background: '#0f0f12', foreground: '#f4f4f5', radius: '0.5rem', fontFamily: 'Noto Sans Thai, sans-serif',
+    background: '#0f0f12', foreground: '#f4f4f5', radius: '0.25rem', fontFamily: 'var(--font-thai), sans-serif',
   },
 } as const satisfies Record<string, ThemeTokens>;
 export type PresetTheme = keyof typeof PRESET_THEMES;

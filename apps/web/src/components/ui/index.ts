@@ -1,15 +1,16 @@
 export { Button, LinkButton, type ButtonProps } from "./button";
 export { Card, Panel } from "./card";
-export { Stat } from "./stat";
+export { Stat, StatRow } from "./stat";
 export { Badge } from "./badge";
 export { Skeleton, EmptyState, ErrorNotice } from "./feedback";
 export { Dialog, type DialogProps } from "./dialog";
-export { PillTabs, type PillTabsProps } from "./pill-tabs";
+export { Tabs, type TabsProps } from "./tabs";
 export { Stepper, type StepperProps } from "./stepper";
 export { LiveBadge } from "./live-badge";
 export { useToast, type ToastApi } from "./toast";
 export { useConfirm, type ConfirmOptions } from "./confirm";
 export { Avatar } from "./avatar";
+export { BrandMark } from "./brand-mark";
 export { Icon, type IconName } from "./icon";
 export { Field, Input, Textarea, Select, type SelectOption } from "./field";
 export { DropdownMenu, type MenuItem } from "./dropdown-menu";

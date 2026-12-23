@@ -1,43 +1,101 @@
 "use client";
-import { EmptyState, Switch } from "@/components/ui";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button, Icon, Tabs, useToast } from "@/components/ui";
+import { clearPendingBooking, pendingBooking } from "@/lib/line/member-booking";
 import { num } from "@/lib/format";
-import { offerNotes, offerText } from "../lib/offer";
-import type { LineMember } from "../schema";
+import * as lineApi from "../api-client";
+import { offerText } from "../lib/offer";
+import type { LineMember, MemberUpdate } from "../schema";
+import { Bookings } from "./bookings";
+import { MemberQr } from "./member-qr";
+import { Rewards } from "./rewards";
+import { ShopNews } from "./shop-news";
+import { Wallet } from "./wallet";
 
-/** Points, coupons (with their codes) and the news switch. */
-export function MemberHome({ member, busy, onMarketing }: { member: LineMember; busy: boolean; onMarketing: (on: boolean) => void }) {
+type Tab = "wallet" | "rewards" | "news" | "booking";
+
+/** Points on top; coupons, rewards, news and bookings in tabs. */
+export function MemberHome({ tenantId, member, busy, error, clearError, change, ask, children }: {
+  tenantId: string;
+  member: LineMember;
+  busy: boolean;
+  error: string | null;
+  clearError: () => void;
+  change: (run: (idToken: string) => Promise<MemberUpdate>) => Promise<boolean>;
+  ask: <T>(run: (idToken: string) => Promise<T>) => Promise<T>;
+  /** Under the wallet: inviting friends. */
+  children?: React.ReactNode;
+}) {
+  const toast = useToast();
+  const [tab, setTab] = useState<Tab>("wallet");
+  /** The QR on screen: for the member alone (`coupon` null) or with a coupon. */
+  const [qr, setQr] = useState<{ coupon: LineMember["coupons"][number] | null } | null>(null);
+  const couponCode = qr?.coupon?.code;
+  const loadQr = useCallback(() => ask((t) => lineApi.newScanCode(tenantId, t, couponCode)), [ask, tenantId, couponCode]);
+  const canBook = member.branches.length > 0 || member.bookings.length > 0;
+
+  async function run(done: string, act: (idToken: string) => Promise<MemberUpdate>) {
+    const ok = await change(act);
+    if (ok) toast.success(done);
+    return ok;
+  }
+
+  // Back from the booking page: add the new booking to this member, once.
+  const attached = useRef(false);
+  useEffect(() => {
+    const token = pendingBooking();
+    if (!token || attached.current) return;
+    attached.current = true;
+    void change((t) => lineApi.attachBooking(tenantId, t, token)).then((ok) => {
+      if (!ok) return; // still in storage: the next visit tries again
+      clearPendingBooking();
+      setTab("booking");
+      toast.success("จองโต๊ะแล้ว");
+    });
+  }, [change, tenantId, toast]);
+
   return (
     <>
-      <section className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--brand-primary)] p-5 text-[var(--brand-primary-fg)]">
-        <p className="min-w-0 truncate font-medium">{member.name ?? "สมาชิก"}</p>
-        <p className="shrink-0 text-right"><span className="text-3xl font-semibold tabular-nums">{num(member.points)}</span> แต้ม</p>
+      <section className="space-y-5 rounded-[var(--brand-radius)] bg-[var(--brand-primary)] p-5 text-[var(--brand-primary-fg)]">
+        <div>
+          <p className="truncate">{member.name ?? "สมาชิก"}</p>
+          <p><span className="text-5xl font-semibold leading-tight tabular-nums">{num(member.points)}</span> แต้ม</p>
+        </div>
+        <Button size="lg" variant="secondary" className="w-full border-white" onClick={() => setQr({ coupon: null })}><Icon name="qr" size={18} />แสดง QR สมาชิก</Button>
       </section>
-      <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 text-stone-900">
-        <h2 className="text-lg font-semibold">คูปองของฉัน</h2>
-        {member.coupons.length === 0 ? (
-          <EmptyState icon="receipt" title="ยังไม่มีคูปอง">คูปองจากร้านและจากการชวนเพื่อนจะอยู่ที่นี่</EmptyState>
-        ) : (
-          <ul className="space-y-2">
-            {member.coupons.map((c) => {
-              const offer = { ...c, maxDiscount: c.maxDiscount ?? null };
-              return (
-                <li key={c.code} className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-stone-300 p-3">
-                  <div className="min-w-0">
-                    <p className="font-semibold">{offerText(offer)}</p>
-                    <p className="text-sm text-stone-600">{[c.promotion, ...offerNotes(offer, c.endsAt)].join(" · ")}</p>
-                  </div>
-                  <span className="shrink-0 font-mono text-sm font-semibold tracking-wider">{c.code}</span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {member.coupons.length > 0 && <p className="text-sm text-stone-500">แจ้งเบอร์โทรหรือโค้ดกับพนักงานตอนเช็กบิล</p>}
-      </section>
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 text-stone-900">
-        <Switch label="รับข่าวสารและคูปองทาง LINE" checked={member.marketing} disabled={busy} onChange={onMarketing} className="min-h-11" />
-        <p className="text-sm text-stone-500">ปิดแล้วร้านจะไม่ส่งข้อความโปรโมชันหาคุณ แต้มและคูปองที่มียังใช้ได้</p>
-      </section>
+      {qr && (
+        <MemberQr load={loadQr} onClose={() => setQr(null)}
+          title={qr.coupon ? offerText({ ...qr.coupon, maxDiscount: qr.coupon.maxDiscount ?? null }) : "QR สมาชิก"}
+          description={qr.coupon ? `${qr.coupon.promotion} · ให้พนักงานสแกนตอนเช็กบิล` : "ให้พนักงานสแกนตอนเช็กบิล เพื่อสะสมและใช้แต้ม"} />
+      )}
+      <Tabs tone="themed" label="ส่วนของหน้าสมาชิก" value={tab} onChange={(t) => { clearError(); setTab(t); }} options={[
+        { value: "wallet", label: "คูปอง" },
+        { value: "rewards", label: "แลกแต้ม" },
+        { value: "news", label: "ข่าวและโปร" },
+        ...(canBook ? [{ value: "booking" as const, label: "จองโต๊ะ" }] : []),
+      ]} />
+      {tab === "wallet" && (
+        <>
+          <Wallet coupons={member.coupons} busy={busy} onShow={(coupon) => setQr({ coupon })} onAdd={(code) => run("เก็บโค้ดแล้ว", (t) => lineApi.saveCode(tenantId, t, code))} />
+          {children}
+        </>
+      )}
+      {tab === "rewards" && (
+        <Rewards member={member} busy={busy} error={error} onRedeem={async (r, requestId) => {
+          const ok = await run("แลกแล้ว คูปองอยู่ในแท็บคูปอง", (idToken) => lineApi.redeem(tenantId, { idToken, rewardId: r.id, requestId }));
+          if (ok) setTab("wallet");
+          return ok;
+        }} />
+      )}
+      {tab === "news" && (
+        <ShopNews member={member} busy={busy}
+          onKeep={(code) => void run("เก็บโค้ดไว้ในคูปองแล้ว", (t) => lineApi.saveCode(tenantId, t, code))}
+          onMarketing={(on) => void change(async (t) => ({ member: await lineApi.setConsent(tenantId, t, on), problem: null }))} />
+      )}
+      {tab === "booking" && canBook && (
+        <Bookings tenantId={tenantId} member={member} busy={busy}
+          onCancel={(id) => void run("ยกเลิกการจองแล้ว", (t) => lineApi.cancelBooking(tenantId, t, id))} />
+      )}
     </>
   );
 }

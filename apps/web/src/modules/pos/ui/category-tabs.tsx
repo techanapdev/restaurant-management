@@ -1,4 +1,4 @@
-import { PillTabs } from "@/components/ui";
+import { Tabs } from "@/components/ui";
 
 export interface CategoryTabsProps {
   categories: Array<{ id: string; name: string }>;
@@ -9,7 +9,7 @@ export interface CategoryTabsProps {
 
 export function CategoryTabs({ categories, selected, onSelect }: CategoryTabsProps) {
   return (
-    <PillTabs<string | null>
+    <Tabs<string | null>
       label="หมวดเมนู"
       options={[{ value: null, label: "ทั้งหมด" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
       value={selected}

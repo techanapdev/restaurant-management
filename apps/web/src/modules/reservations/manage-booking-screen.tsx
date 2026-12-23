@@ -49,7 +49,7 @@ export function ManageBookingScreen({ token }: { token: string }) {
         <ErrorNotice message={load.message} onRetry={load.missing ? undefined : () => { setLoad({ kind: "loading" }); setAttempt((n) => n + 1); }} />
       )}
       {load.kind === "ready" && (
-        <article className="space-y-4 rounded-xl border border-stone-200 bg-white p-6 shadow-card">
+        <article className="space-y-4 rounded-xl border border-stone-200 bg-white p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm text-stone-500">การจองโต๊ะ</p>

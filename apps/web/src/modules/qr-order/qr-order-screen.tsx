@@ -4,7 +4,7 @@ import { baht, sessionClock, toBaht, type ChosenModifier } from "@rm/restaurant"
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { resolveTheme, themeToCssVars } from "@rm/platform/tenancy";
-import { ErrorNotice, PillTabs, Skeleton, useToast } from "@/components/ui";
+import { ErrorNotice, Tabs, Skeleton, useToast } from "@/components/ui";
 import { useLiveQuery } from "@/hooks/use-live-query";
 import { useNow } from "@/hooks/use-now";
 import { thb } from "@/lib/format";
@@ -94,15 +94,15 @@ export function QrOrderScreen({ token }: { token: string }) {
 
   return (
     <div style={style} className="min-h-dvh bg-[var(--brand-bg)] pb-28 font-[family-name:var(--brand-font)] text-[var(--brand-fg)]">
-      <header className="sticky top-0 z-10 border-b border-black/5 bg-[var(--brand-bg)]/95 px-4 pb-3 pt-4 backdrop-blur">
+      <header className="sticky top-0 z-10 bg-[var(--brand-bg)] px-4 pt-4">
         <div className="mx-auto max-w-2xl space-y-3">
         <div className="flex items-baseline justify-between gap-2">
           <div>
-            <h1 className="text-xl font-semibold tracking-tight">{menu.shop.name}</h1>
+            <h1 className="text-xl font-semibold">{menu.shop.name}</h1>
             <p className="text-sm opacity-70">{menu.branch.name} · โต๊ะ {menu.session?.label ?? menu.table}</p>
           </div>
           {clock?.remainingMinutes != null && (
-            <span className="rounded-full bg-[var(--brand-accent)] px-3 py-1 text-sm font-medium text-black">
+            <span className="rounded-lg bg-[var(--brand-accent)] px-3 py-1 text-sm font-medium text-black">
               {clock.remainingMinutes >= 0 ? `เหลือ ${clock.remainingMinutes} นาที` : "หมดเวลาบุฟเฟต์"}
             </span>
           )}
@@ -113,7 +113,8 @@ export function QrOrderScreen({ token }: { token: string }) {
             {" "}(รอบละ {round.max} จาน · รอบใหม่ {round.endsAtLocal} น.)
           </p>
         )}
-        <PillTabs<Tab>
+        <Tabs<Tab>
+          tone="themed"
           label="หน้า"
           options={[{ value: "menu", label: "เมนู" }, { value: "orders", label: "รายการที่สั่ง" }]}
           value={tab}
@@ -130,7 +131,8 @@ export function QrOrderScreen({ token }: { token: string }) {
         )}
         {tab === "menu" ? (
           <>
-            <PillTabs<string | null>
+            <Tabs<string | null>
+              tone="themed"
               label="หมวดเมนู"
               options={[{ value: null, label: "ทั้งหมด" }, ...menu.categories.map((c) => ({ value: c.id, label: c.name }))]}
               value={category}
@@ -156,11 +158,11 @@ export function QrOrderScreen({ token }: { token: string }) {
       </main>
 
       {count > 0 && (
-        <div className="fixed inset-x-0 bottom-0 bg-[var(--brand-bg)]/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="fixed inset-x-0 bottom-0 bg-[var(--brand-bg)] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between rounded-[var(--brand-radius)] bg-[var(--brand-primary)] px-5 text-lg font-medium text-[var(--brand-primary-fg)] shadow-lg"
+            className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between rounded-[var(--brand-radius)] bg-[var(--brand-primary)] px-5 text-lg font-medium text-[var(--brand-primary-fg)]"
           >
             <span>ตะกร้า ({count})</span>
             <span className="tabular-nums">{thb(toBaht(subtotal))}</span>

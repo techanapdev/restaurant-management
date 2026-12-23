@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "themed";
 type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-brand-700 text-white shadow-card hover:bg-brand-800 active:bg-brand-900",
-  secondary: "border border-stone-300 bg-white text-stone-800 shadow-card hover:border-stone-400 hover:bg-stone-50 active:bg-stone-100",
+  primary: "bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900",
+  secondary: "border border-stone-300 bg-white text-stone-800 hover:border-stone-400 hover:bg-stone-50 active:bg-stone-100",
   ghost: "text-stone-700 hover:bg-stone-100 active:bg-stone-200",
-  danger: "bg-red-700 text-white shadow-card hover:bg-red-800 active:bg-red-900",
+  danger: "bg-red-700 text-white hover:bg-red-800 active:bg-red-900",
+  // The shop's own colour, on pages its customers see.
+  themed: "bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:opacity-90 active:opacity-80",
 };
 const SIZES: Record<Size, string> = {
   sm: "h-8 px-3 text-sm pointer-coarse:h-11 pointer-coarse:px-3.5",

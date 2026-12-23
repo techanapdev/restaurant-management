@@ -33,11 +33,11 @@ export interface EditorPaletteProps {
 
 /** What can be put on the plan: new tables, zones and fixtures, and tables not placed yet. */
 export function EditorPalette({ unplaced, onAddTable, onAddElement, onPlace }: EditorPaletteProps) {
-  const item = "w-full rounded-lg px-3 py-2 text-left text-sm ring-1 ring-stone-200 hover:bg-amber-50 hover:ring-amber-400";
+  const item = "w-full rounded-lg px-3 py-2 text-left text-sm ring-1 ring-stone-200 hover:bg-brand-50 hover:ring-brand-500";
   return (
     <nav aria-label="เพิ่มลงผัง" className="space-y-5 overflow-y-auto p-3">
       <section>
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">โต๊ะใหม่</h2>
+        <h2 className="mb-2 text-sm font-semibold text-stone-700">โต๊ะใหม่</h2>
         <div className="grid gap-1.5">
           {TABLES.map((t) => (
             <button key={t.label} type="button" className={item} onClick={() => onAddTable(t.shape, t.seats)}>+ {t.label}</button>
@@ -46,7 +46,7 @@ export function EditorPalette({ unplaced, onAddTable, onAddElement, onPlace }: E
       </section>
       {unplaced.length > 0 && (
         <section>
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">ยังไม่ได้วาง ({unplaced.length})</h2>
+          <h2 className="mb-2 text-sm font-semibold text-stone-700">ยังไม่ได้วาง ({unplaced.length})</h2>
           <div className="grid grid-cols-3 gap-1.5">
             {unplaced.map((t) => (
               <button key={t.id} type="button" className={`${item} text-center`} onClick={() => onPlace(t)} title={`วางโต๊ะ ${t.label}`}>
@@ -57,7 +57,7 @@ export function EditorPalette({ unplaced, onAddTable, onAddElement, onPlace }: E
         </section>
       )}
       <section>
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">โซนและสิ่งของ</h2>
+        <h2 className="mb-2 text-sm font-semibold text-stone-700">โซนและสิ่งของ</h2>
         <div className="grid gap-1.5">
           {(Object.keys(ELEMENT_LABELS) as ElementKind[]).map((k) => (
             <button key={k} type="button" className={item} onClick={() => onAddElement(k)}>+ {ELEMENT_LABELS[k]}</button>

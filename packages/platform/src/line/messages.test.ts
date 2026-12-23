@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { claimUrl, couponMessage, flexImageUrl, inviteMessage, lineApiBase, pushOutcome, referralFromQuery } from './index';
+import { claimUrl, liffSdkHost, couponMessage, flexImageUrl, inviteMessage, postMessage, lineApiBase, pushOutcome, referralFromQuery } from './index';
 
 const LIFF = '1234567890-AbCdEfGh';
 const shop = { shopName: 'ครัวทดสอบ', logoUrl: 'https://cdn.example/logo.png', color: '#15803d' };
@@ -39,7 +39,7 @@ describe('invite card', () => {
   it('leaves out a logo LINE cannot show, and a colour that is not one', () => {
     const plain = nodes(inviteMessage({ ...shop, logoUrl: 'http://x/logo.png', color: 'red' }, { liffId: LIFF, code: 'REFABC234', offer: 'x', notes: [] }));
     expect(plain.some((n) => n.type === 'image')).toBe(false);
-    expect(plain.find((n) => n.type === 'button')?.color).toBe('#b45309');
+    expect(plain.find((n) => n.type === 'button')?.color).toBe('#a3231c');
     expect(flexImageUrl('https://x/logo.webp')).toBeNull();
     expect(flexImageUrl('https://x/logo.JPG')).toBe('https://x/logo.JPG');
   });
@@ -81,5 +81,27 @@ describe('API address', () => {
     expect(lineApiBase('https://evil.example')).toBe('https://api.line.me');
     expect(lineApiBase('http://localhost.evil.example')).toBe('https://api.line.me');
     expect(lineApiBase('junk')).toBe('https://api.line.me');
+  });
+});
+
+describe('postMessage', () => {
+  const post = { kind: 'menu' as const, title: 'ชาไทยปั่น', body: 'หวานน้อยได้' };
+  it('opens the member page and says how to stop', () => {
+    const m = JSON.stringify(postMessage({ shopName: 'ร้าน' }, { ...post, liffId: '1234567890-AbCdEfGh' }));
+    expect(m).toContain('https://liff.line.me/1234567890-AbCdEfGh');
+    expect(m).toContain('ปิดได้ในหน้าสมาชิก');
+  });
+  it('has no button without a LIFF page, and still says how to stop', () => {
+    const m = postMessage({ shopName: 'ร้าน' }, { ...post, body: null });
+    expect(m.contents).not.toHaveProperty('footer');
+    expect(JSON.stringify(m)).toContain('แจ้งร้าน');
+  });
+});
+
+describe('SDK address', () => {
+  it('is LINE unless the stand-in runs on this machine', () => {
+    expect(liffSdkHost(undefined)).toBe('https://static.line-scdn.net');
+    expect(liffSdkHost('http://127.0.0.1:3399')).toBe('http://127.0.0.1:3399');
+    expect(liffSdkHost('https://evil.example')).toBe('https://static.line-scdn.net');
   });
 });

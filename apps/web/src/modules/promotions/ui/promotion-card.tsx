@@ -27,21 +27,21 @@ export function PromotionCard({ promotion: p, branches, onEdit }: {
     p.endsAt && `ถึง ${day(p.endsAt)}`,
     p.perCustomerLimit && `คนละ ${p.perCustomerLimit} ครั้ง`,
     p.membersOnly && "เฉพาะสมาชิก",
+    p.showToMembers && "แสดงในหน้าสมาชิก LINE",
     !p.combineWithDiscount && "ไม่ร่วมกับส่วนลดอื่น",
     !p.combineWithPoints && "ไม่ร่วมกับแต้ม",
     p.branchIds.length > 0 && `สาขา: ${branches.filter((b) => p.branchIds.includes(b.id)).map((b) => b.name).join(", ")}`,
   ].filter(Boolean) as string[];
 
   return (
-    <article className="rounded-xl border border-stone-200 bg-white p-5 shadow-card">
+    <article className="border-t border-stone-300 py-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-semibold text-stone-900">{p.name}</h3>
             <Badge tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Badge>
-            <Badge tone="brand">{AUDIENCE_LABEL[p.audience]}</Badge>
           </div>
-          <p className="mt-1 text-sm text-stone-700">{describeDiscount(p)}</p>
+          <p className="mt-1 text-sm text-stone-700">{describeDiscount(p)} · {AUDIENCE_LABEL[p.audience]}</p>
           {rules.length > 0 && <p className="mt-1 text-sm text-stone-500">{rules.join(" · ")}</p>}
           {p.description && <p className="mt-1 text-sm text-stone-500">{p.description}</p>}
         </div>

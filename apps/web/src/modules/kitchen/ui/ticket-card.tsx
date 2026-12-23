@@ -20,9 +20,9 @@ export function TicketCard({ ticket, now, onBump }: TicketCardProps) {
   const waited = minutesSince(ticket.since, now);
   const urgency = waited >= 20 ? "danger" : waited >= 10 ? "warn" : "ok";
   return (
-    <Card className={cn("flex flex-col overflow-hidden", urgency === "danger" && "ring-2 ring-red-500")}>
+    <Card className={cn("flex flex-col overflow-hidden border-0")}>
       <header className={cn("flex items-center justify-between px-3 py-2 text-sm",
-        urgency === "danger" ? "bg-red-600 text-white" : urgency === "warn" ? "bg-amber-100" : "bg-stone-100")}>
+        urgency === "danger" ? "bg-red-700 text-white" : urgency === "warn" ? "bg-amber-200" : "bg-stone-200")}>
         <span className="font-semibold">{ticket.table ?? (ticket.channel === "takeaway" ? "กลับบ้าน" : "หน้าร้าน")}</span>
         <span className="tabular-nums">#{orderRef(ticket.orderId)} · {waited} นาที</span>
       </header>

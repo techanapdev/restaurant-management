@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Thai } from "next/font/google";
+import { Anuphan } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const notoThai = Noto_Sans_Thai({ variable: "--font-thai", subsets: ["thai", "latin"] });
+const thai = Anuphan({ variable: "--font-thai", subsets: ["thai", "latin"] });
 
 export const metadata: Metadata = {
   title: "Restaurant Management",
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="th" className={`${notoThai.variable} h-full antialiased`}>
-      <body className="min-h-full bg-stone-50 text-stone-900">
+    <html lang="th" className={`${thai.variable} h-full antialiased`}>
+      <body className="min-h-full text-stone-900">
         <Providers>{children}</Providers>
       </body>
     </html>

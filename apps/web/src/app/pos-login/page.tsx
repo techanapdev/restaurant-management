@@ -24,7 +24,7 @@ async function DeviceLogin() {
         <p className="text-stone-600">
           ให้ผู้จัดการสาขาเข้าระบบบนเครื่องนี้ แล้วกด “ลงทะเบียนเครื่องนี้” ที่หน้า พนักงาน PIN และเครื่อง
         </p>
-        <Link href="/login" className="inline-block text-amber-800 underline">เข้าด้วยอีเมล</Link>
+        <Link href="/login" className="inline-block text-brand-800 underline">เข้าด้วยอีเมล</Link>
       </main>
     );
   }

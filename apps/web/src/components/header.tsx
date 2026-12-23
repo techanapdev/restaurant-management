@@ -5,7 +5,8 @@ import { countUnread } from "@/modules/notifications/server/notification-service
 import { getMyProfile } from "@/modules/profile/server/profile-service";
 import { AccountMenu } from "./account-menu";
 import { ContextSwitcher } from "./context-switcher";
-import { Icon } from "./ui";
+import { SITE } from "@/lib/site";
+import { BrandMark, Icon } from "./ui";
 
 export async function Header() {
   const [user, { platformRole, isSetupTeam }, tenants] = await Promise.all([getUser(), getAccess(), getReachableTenants()]);
@@ -13,13 +14,11 @@ export async function Header() {
   const [profile, unread] = await Promise.all([getMyProfile(db, user), countUnread(db)]);
   const navLink = "rounded-lg px-2.5 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900";
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6 pointer-coarse:h-16">
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white">
+      <div className="flex h-14 items-center gap-2 px-4 sm:px-6 pointer-coarse:h-16">
         <Link href="/home" className="mr-1 flex items-center gap-2 rounded-lg pr-1" aria-label="หน้าแรก">
-          <span className="grid size-8 place-items-center rounded-lg bg-stone-900 text-white">
-            <Icon name="utensils" size={16} />
-          </span>
-          <span className="hidden text-[0.95rem] font-semibold tracking-tight text-stone-900 lg:inline">Restaurant</span>
+          <BrandMark size={28} />
+          <span className="hidden font-semibold text-stone-900 lg:inline">{SITE.shortName}</span>
         </Link>
         <span aria-hidden className="hidden h-5 w-px bg-stone-200 sm:block" />
         <ContextSwitcher tenants={tenants} />

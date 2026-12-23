@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BarList, ColumnChart, SegmentedBar } from "@/components/charts";
-import { Icon, LinkButton, PageHeader, Panel, Skeleton, Stat } from "@/components/ui";
+import { Icon, LinkButton, PageHeader, Panel, Skeleton, Stat, StatRow } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { num, thb, time } from "@/lib/format";
 import { branchName, branchToday } from "@/modules/dashboards/server/queries";
@@ -39,7 +39,6 @@ async function Branch({ params }: { params: Params }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="ภาพรวมสาขา"
         title={name}
         description={`วันนี้ ตั้งแต่ ${time(d.since)} น.`}
         actions={
@@ -51,7 +50,7 @@ async function Branch({ params }: { params: Params }) {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <StatRow>
         <Stat label="ยอดขายวันนี้" value={thb(d.sales)} hint={`${num(d.bills_paid)} บิลที่ชำระแล้ว`}
           delta={vsYesterday === null ? null : { value: vsYesterday, label: "จากเวลาเดียวกันเมื่อวาน" }} />
         <Stat label="โต๊ะที่เปิดอยู่" value={num(d.open_sessions)} hint={`ลูกค้า ${num(d.guests_seated)} คน`} />
@@ -59,7 +58,7 @@ async function Branch({ params }: { params: Params }) {
           tone={d.kitchen_backlog > 10 ? "warn" : "default"} />
         <Stat label="การจ่ายรอยืนยัน" value={num(d.pending_payments)} hint={`บิลเปิดอยู่ ${num(d.bills_open)}`}
           tone={d.pending_payments > 0 ? "warn" : "default"} />
-      </div>
+      </StatRow>
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Panel title="ยอดขายรายชั่วโมง"

@@ -47,12 +47,12 @@ export function InviteFriends({ shop, offer, code, color, canShare, liff }: {
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 text-stone-900">
+    <section className="space-y-3 border-t border-stone-200 pt-5">
       <h2 className="text-lg font-semibold">ชวนเพื่อน</h2>
       <p className="text-sm text-stone-600">เพื่อนที่เป็นสมาชิกใหม่ได้ {offerText(offer)} ในบิลแรก และคุณได้คูปองเมื่อเพื่อนจ่ายบิลนั้น</p>
       <p className="rounded-lg bg-stone-100 py-2 text-center font-mono text-lg font-semibold tracking-wider">{code}</p>
       {canShare && (
-        <Button size="lg" className="w-full bg-[var(--brand-primary)]! text-[var(--brand-primary-fg)]! hover:opacity-90" loading={busy} onClick={() => void share()}>
+        <Button size="lg" variant="themed" className="w-full" loading={busy} onClick={() => void share()}>
           <Icon name="users" size={18} />ชวนเพื่อนใน LINE
         </Button>
       )}

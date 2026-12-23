@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SegmentedBar } from "@/components/charts";
-import { Badge, EmptyState, LinkButton, PageHeader, Panel, Stat } from "@/components/ui";
+import { Badge, EmptyState, LinkButton, PageHeader, Panel, Stat, StatRow } from "@/components/ui";
 import { getAccess } from "@/lib/dal";
 import { num } from "@/lib/format";
 import { platformAttention, platformOverview, type PlatformAttention, type PlatformOverview } from "@/modules/dashboards/server/queries";
@@ -57,7 +57,7 @@ function Attention({ a, o, total }: { a: PlatformAttention; o: PlatformOverview 
   return (
     <>
       {/* What needs us first; the counts that are fine stay calm. */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <StatRow>
         <Stat label="ร้านที่ยังไม่เปิด" value={num(a.setup.length)} tone={a.setup.length ? "warn" : "default"}
           hint={o ? `จากทั้งหมด ${num(total)} ร้าน · ใหม่ 30 วัน ${num(o.new_tenants_30d)}` : undefined} />
         <Stat label="สาขาที่เครื่องมีปัญหา" value={num(a.devices.length)} tone={a.devices.length ? "warn" : "default"}
@@ -66,7 +66,7 @@ function Attention({ a, o, total }: { a: PlatformAttention; o: PlatformOverview 
           hint={o ? `ออร์เดอร์ 24 ชม. ${num(o.orders_24h)}` : undefined} />
         <Stat label="สิทธิ์ทีมเซตอัปที่ใช้อยู่" value={num(a.support.length)}
           hint={o ? `ร้านที่พาร์ตเนอร์ดูแล ${num(o.partner_managed)}` : undefined} />
-      </div>
+      </StatRow>
       <div className="grid gap-6 xl:grid-cols-2">
         <SetupPipeline rows={a.setup} now={now} />
         <DeviceHealth rows={a.devices} now={now} />

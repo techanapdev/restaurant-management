@@ -10,7 +10,7 @@ import { apiBase } from '../http';
 const LIFF_ID = /^\d{6,20}-[A-Za-z0-9]{8}$/;
 const REFERRAL_CODE = /^REF[A-Z0-9]{6}$/;
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-const DEFAULT_COLOR = '#b45309';
+const DEFAULT_COLOR = '#a3231c';
 
 export const isLiffId = (id: string) => LIFF_ID.test(id);
 
@@ -43,8 +43,24 @@ export function flexImageUrl(url: string | null | undefined): string | null {
   }
 }
 
-const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
-const text = (value: string, style: Record<string, unknown> = {}) => ({ type: 'text', text: value, wrap: true, ...style });
+export const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
+/** A text line of a card. */
+export const line = (value: string, style: Record<string, unknown> = {}) => ({ type: 'text', text: value, wrap: true, ...style });
+
+/** The shop's logo and name, and a rule under them. */
+export function cardHeader(shop: ShopLook) {
+  const logo = flexImageUrl(shop.logoUrl);
+  return [
+    {
+      type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center',
+      contents: [
+        ...(logo ? [{ type: 'image', url: logo, size: '44px', aspectRatio: '1:1', aspectMode: 'cover', flex: 0 }] : []),
+        line(cut(shop.shopName.trim() || 'ร้านอาหาร', 60), { weight: 'bold', size: 'md', color: '#1c1917' }),
+      ],
+    },
+    { type: 'separator' },
+  ];
+}
 
 interface CardInput {
   shopName: string;
@@ -70,8 +86,6 @@ export interface FlexMessage {
 
 function card(c: CardInput): FlexMessage {
   const color = c.color && HEX_COLOR.test(c.color) ? c.color : DEFAULT_COLOR;
-  const logo = flexImageUrl(c.logoUrl);
-  const shop = cut(c.shopName.trim() || 'ร้านอาหาร', 60);
   return {
     type: 'flex',
     altText: cut(c.altText, 400),
@@ -80,24 +94,17 @@ function card(c: CardInput): FlexMessage {
       body: {
         type: 'box', layout: 'vertical', spacing: 'md',
         contents: [
-          {
-            type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center',
-            contents: [
-              ...(logo ? [{ type: 'image', url: logo, size: '44px', aspectRatio: '1:1', aspectMode: 'cover', flex: 0 }] : []),
-              text(shop, { weight: 'bold', size: 'md', color: '#1c1917' }),
-            ],
-          },
-          { type: 'separator' },
-          text(c.title, { size: 'sm', color: '#57534e' }),
-          text(c.offer, { weight: 'bold', size: 'xxl', color }),
+          ...cardHeader(c),
+          line(c.title, { size: 'sm', color: '#57534e' }),
+          line(c.offer, { weight: 'bold', size: 'xxl', color }),
           ...(c.code ? [{
             type: 'box', layout: 'vertical', backgroundColor: '#f5f5f4', cornerRadius: 'md', paddingAll: 'md',
             contents: [
-              text(c.code.label, { size: 'xs', color: '#78716c', align: 'center' }),
-              text(c.code.value, { size: 'xl', weight: 'bold', align: 'center', color: '#1c1917' }),
+              line(c.code.label, { size: 'xs', color: '#78716c', align: 'center' }),
+              line(c.code.value, { size: 'xl', weight: 'bold', align: 'center', color: '#1c1917' }),
             ],
           }] : []),
-          ...c.notes.filter(Boolean).map((n) => text(n, { size: 'xs', color: '#78716c' })),
+          ...c.notes.filter(Boolean).map((n) => line(n, { size: 'xs', color: '#78716c' })),
         ],
       },
       ...(c.button && {
@@ -138,6 +145,22 @@ export function couponMessage(shop: ShopLook, coupon: { name: string; code: stri
   });
 }
 
+export type PostKind = 'news' | 'menu' | 'perk';
+export const POST_LABEL: Record<PostKind, string> = { news: 'ข่าวจากร้าน', menu: 'เมนูใหม่', perk: 'สิทธิพิเศษสมาชิก' };
+
+/** News from the shop, sent to a member who agreed to news; always says how to stop. */
+export function postMessage(shop: ShopLook, post: { kind: PostKind; title: string; body?: string | null; liffId?: string | null }): FlexMessage {
+  const liffId = post.liffId && isLiffId(post.liffId) ? post.liffId : null;
+  return card({
+    ...shop,
+    altText: `${POST_LABEL[post.kind]} ${shop.shopName}: ${post.title}`,
+    title: POST_LABEL[post.kind],
+    offer: cut(post.title, 80),
+    notes: [post.body ?? '', liffId ? 'ไม่อยากรับข่าวสาร ปิดได้ในหน้าสมาชิก' : 'ไม่อยากรับข่าวสาร แจ้งร้านได้ทุกเมื่อ'],
+    button: liffId ? { label: 'ดูในหน้าสมาชิก', url: `https://liff.line.me/${liffId}` } : undefined,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Sending (Messaging API push)
 // ---------------------------------------------------------------------------
@@ -161,6 +184,9 @@ export function pushOutcome(status: number | null, message = ''): PushOutcome {
   if (status >= 500) return { kind: 'retry', error: `http_${status}` };
   return { kind: 'failed', error: `http_${status}` };
 }
+
+/** Where the member page loads LINE's SDK from; only this machine can stand in for LINE. */
+export const liffSdkHost = (override: string | undefined) => apiBase('https://static.line-scdn.net', override);
 
 /** LINE's API address, or a local stand-in for tests. */
 export const lineApiBase = (override: string | undefined) => apiBase('https://api.line.me', override);

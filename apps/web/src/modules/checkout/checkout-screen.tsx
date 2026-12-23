@@ -14,12 +14,13 @@ import { BillDiscounts } from "./ui/bill-discounts";
 import { lookupMember } from "@/modules/members/api-client";
 import { DiscountDialog } from "./ui/discount-dialog";
 import { PaymentPanel } from "./ui/payment-panel";
+import { ScanDialog } from "./ui/scan-dialog";
 import { SplitDialog } from "./ui/split-dialog";
 import { VoidBillDialog } from "./ui/void-bill-dialog";
 import { TaxInvoiceDialog } from "./ui/tax-invoice-dialog";
 import type { Bill, TaxInvoiceBody } from "./schema";
 
-type DialogState = { kind: "split" | "discount" | "taxInvoice" | "void"; billId: string } | null;
+type DialogState = { kind: "split" | "discount" | "taxInvoice" | "void" | "scan"; billId: string } | null;
 
 /** Container for checking out a party: bills, splitting, discounts and payment. */
 export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false, canVoid = false }: {
@@ -72,6 +73,17 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
     if (p.method === "cash") setChangeByBill((m) => ({ ...m, [billId]: (m[billId] ?? 0) + p.change }));
     if (result.status === "pending") toast.info("บันทึกแล้ว", "รอยืนยันว่าได้รับเงิน");
     else toast.success(result.billStatus === "paid" ? "ชำระครบแล้ว" : "รับชำระแล้ว");
+  }
+
+  /** A member's QR: they go on the bill, with the coupon they chose. Failures are shown in the dialog. */
+  async function scan(billId: string, code: string) {
+    const r = await checkoutApi.scanMember(billId, code);
+    setDialog(null);
+    reload();
+    const who = r.member ?? "สมาชิก";
+    if (r.problem) toast.error("ใช้คูปองไม่ได้", `${r.problem} (เลือก ${who} ในบิลแล้ว)`);
+    else if (r.promotion) toast.success(`ใช้ ${r.promotion} แล้ว`, `${who} · ลด ${thb(r.amount)}`);
+    else toast.success(`เลือก ${who} แล้ว`);
   }
 
   /** Issue the tax invoice (or fetch the issued one, for a reprint) and print it. */
@@ -199,7 +211,8 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
               onRedeem={(points) => void run(() => checkoutApi.redeemPoints(active.id, points))}
               referrals={checkout.referrals} customerCode={checkout.customerCode}
               onApplyCode={async (code) => (await run(() => checkoutApi.applyPromoCode(active.id, code))) !== undefined}
-              onRemovePromo={() => void run(() => checkoutApi.removePromo(active.id))} />
+              onRemovePromo={() => void run(() => checkoutApi.removePromo(active.id))}
+              onScan={checkout.memberQr ? () => setDialog({ kind: "scan", billId: active.id }) : undefined} />
           </div>
         )}
         {active ? (
@@ -216,11 +229,8 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
         ) : (
           <div className="grid h-full place-items-center text-center">
             <div className="flex flex-col items-center">
-              <span className="mb-3 grid size-11 place-items-center rounded-full bg-stone-100 text-stone-400">
-                <Icon name={closed ? "check-circle" : "receipt"} size={20} />
-              </span>
               <p className="text-sm font-medium text-stone-600">{closed ? "ไม่มียอดค้างชำระ" : "ยังไม่มีบิลให้ชำระ"}</p>
-              {!closed && <p className="text-sm text-stone-400">ออกบิลก่อน แล้วรับชำระที่นี่</p>}
+              {!closed && <p className="text-sm text-stone-600">ออกบิลก่อน แล้วรับชำระที่นี่</p>}
             </div>
           </div>
         )}
@@ -234,6 +244,9 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
         <DiscountDialog subtotal={dialogBill.subtotal} current={{ amount: dialogBill.discount, reason: dialogBill.discountReason }}
           busy={busy} onClose={() => setDialog(null)}
           onSave={(body) => { setDialog(null); void run(() => checkoutApi.setDiscount(dialogBill.id, body)); }} />
+      )}
+      {dialog?.kind === "scan" && dialogBill && (
+        <ScanDialog onClose={() => setDialog(null)} onScan={(code) => scan(dialogBill.id, code)} />
       )}
       {dialog?.kind === "void" && dialogBill && (
         <VoidBillDialog total={dialogBill.total} busy={busy}

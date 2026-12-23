@@ -10,9 +10,7 @@ export function StatusView({ icon, title, children, actions, footnote }: {
 }) {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6 py-16 text-center">
-      <span className="mb-4 grid size-12 place-items-center rounded-full bg-stone-100 text-stone-500">
-        <Icon name={icon} size={24} />
-      </span>
+      <Icon name={icon} size={28} className="mb-4 text-stone-400" />
       <h1 className="text-lg font-semibold text-stone-900">{title}</h1>
       {children && <p className="mt-1.5 text-sm text-stone-500">{children}</p>}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2">

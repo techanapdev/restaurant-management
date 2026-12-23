@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { transferTab, type TransferTab } from "@rm/platform/staff-transfers";
-import { Button, EmptyState, ErrorNotice, Icon, PillTabs, Skeleton, useConfirm } from "@/components/ui";
+import { Button, EmptyState, ErrorNotice, Icon, Tabs, Skeleton, useConfirm } from "@/components/ui";
 import * as transfersApi from "./api-client";
 import { useStaffTransfers } from "./hooks/use-staff-transfers";
 import type { StaffTransfer, StaffTransfersData } from "./schema";
@@ -59,7 +59,7 @@ export function StaffTransfersScreen({ tenantId, today, initial }: {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PillTabs
+        <Tabs
           label="คำขอ"
           value={tab}
           onChange={setTab}
@@ -127,7 +127,7 @@ export function TransfersSkeleton() {
   return (
     <div className="space-y-4" aria-busy>
       <div className="flex justify-between gap-3">
-        <Skeleton className="h-9 w-72 rounded-full" />
+        <Skeleton className="h-11 w-72" />
         <Skeleton className="h-10 w-36" />
       </div>
       <Skeleton className="h-64" />

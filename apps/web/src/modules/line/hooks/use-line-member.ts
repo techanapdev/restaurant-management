@@ -87,11 +87,23 @@ export function useLineMember(tenantId: string, liffId: string) {
     }
   }
 
+  /** Ask for something with a fresh ID token; rejects with the reason. */
+  const ask = useCallback(async <T,>(run: (idToken: string) => Promise<T>): Promise<T> => {
+    const token = liff.current?.getIDToken();
+    if (!token) throw new Error("เข้าสู่ระบบ LINE อีกครั้ง");
+    try {
+      return await run(token);
+    } catch (err) {
+      if (failureStatus(err) === 401) setSession({ kind: "failed", message: (err as Error).message, expired: true });
+      throw err;
+    }
+  }, []);
+
   /** The invitation was used, or can't be: stop offering it. */
   const dropInvite = useCallback(() => {
     sessionStorage.removeItem(REF_KEY);
     setInvitedBy(null);
   }, []);
 
-  return { session, liff, invitedBy, dropInvite, canShare, busy, error, setError, signIn, retry, change };
+  return { session, liff, invitedBy, dropInvite, canShare, busy, error, setError, signIn, retry, change, ask };
 }

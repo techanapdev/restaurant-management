@@ -11,7 +11,7 @@ export function CounterStrip({ sessions, checkoutHref }: { sessions: FloorSessio
       <ul className="flex gap-2 overflow-x-auto pb-1">
         {sessions.map((s) => (
           <li key={s.id} className="shrink-0">
-            <Link href={checkoutHref(s)} className="flex flex-col rounded-xl bg-white px-4 py-2 ring-1 ring-stone-200 hover:ring-amber-500">
+            <Link href={checkoutHref(s)} className="flex flex-col rounded-xl bg-white px-4 py-2 ring-1 ring-stone-200 hover:ring-brand-600">
               <span className="font-medium">{s.label}</span>
               <span className="text-sm tabular-nums text-stone-600">{s.itemCount} รายการ · {thb(s.amount)}</span>
             </Link>

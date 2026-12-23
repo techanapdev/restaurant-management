@@ -39,13 +39,13 @@ export function TableTile({ table, session, now, selected, disabled, onTap, book
       <div className="flex items-start justify-between gap-2">
         <span className="text-xl font-semibold">{table.label}</span>
         {session?.status === "billing" && (
-          <span className="rounded-full bg-stone-900 px-2 py-0.5 text-xs font-medium text-white">เช็กบิล</span>
+          <span className="rounded-md bg-stone-900 px-2 py-0.5 text-xs font-medium text-white">เช็กบิล</span>
         )}
         {!session && bookedAt && (
-          <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">จอง {bookedAt}</span>
+          <span className="rounded-md bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">จอง {bookedAt}</span>
         )}
         {session && session.status !== "billing" && session.readyCount > 0 && (
-          <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">พร้อมเสิร์ฟ {session.readyCount}</span>
+          <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">พร้อมเสิร์ฟ {session.readyCount}</span>
         )}
       </div>
       {session && clock ? (

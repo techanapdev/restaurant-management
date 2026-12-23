@@ -6,17 +6,21 @@
  * "Without Nonces"). It still blocks framing, plugins, foreign scripts,
  * <base> hijacking and forms posting off-site.
  *
+ * The camera is allowed for our own pages (staff scan a member's QR); the browser still asks
+ * first. A page keeps the policy it was loaded with, so allowing only checkout would not work.
+ * Pages that load someone else's script don't get it.
+ *
  * `omise`: the plan payment page loads Omise.js, which sends the card straight to Omise.
- * `liff`: the shop's page inside LINE also loads LINE's SDK and talks to LINE.
+ * `liff`: where the shop's page inside LINE loads LINE's SDK from; that page also talks to LINE.
  */
-export function securityHeaders(supabaseUrl: string, isDev: boolean, { liff = false, omise = false } = {}) {
+export function securityHeaders(supabaseUrl: string, isDev: boolean, { liff, omise = false }: { liff?: string; omise?: boolean } = {}) {
   const supabase = new URL(supabaseUrl);
   const realtime = `${supabase.protocol === "https:" ? "wss:" : "ws:"}//${supabase.host}`;
   const https = supabase.protocol === "https:";
 
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${liff ? " https://static.line-scdn.net" : ""}${omise ? " https://cdn.omise.co" : ""}`,
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${liff ? ` ${liff}` : ""}${omise ? " https://cdn.omise.co" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     // Menu photos and avatars come from Supabase Storage; members' LINE pictures from LINE's CDN.
     `img-src 'self' blob: data: ${supabase.origin} https://*.line-scdn.net${omise ? " https://*.omise.co" : ""}`,
@@ -36,7 +40,7 @@ export function securityHeaders(supabaseUrl: string, isDev: boolean, { liff = fa
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+    { key: "Permissions-Policy", value: `camera=(${liff || omise ? "" : "self"}), microphone=(), geolocation=(), payment=()` },
     ...(https ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }] : []),
   ];
 }

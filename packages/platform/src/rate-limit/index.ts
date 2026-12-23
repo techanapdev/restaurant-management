@@ -23,6 +23,8 @@ export const RATE_LIMITS = {
   qr_ip: { limit: 600, windowSeconds: 60 },
   /** Customer sign-in with LINE from a shop's LIFF page, per client IP (public, calls LINE). */
   line_login_ip: { limit: 20, windowSeconds: 60 },
+  /** What members do on that page (rewards, codes, bookings), per client IP: several phones share a shop's Wi-Fi. */
+  line_member_ip: { limit: 60, windowSeconds: 60 },
   /** Entering a promotion code from a table's QR page, per table (the database also stops a table after 10 wrong codes). */
   qr_promo_table: { limit: 10, windowSeconds: 60 },
   /** Landing-page contact form, per client IP: a person sends a few, a bot many. */
@@ -37,6 +39,8 @@ export const RATE_LIMITS = {
   booking_read_ip: { limit: 120, windowSeconds: 60 },
   /** Payment provider webhooks, per sender IP: far above real traffic. */
   omise_webhook_ip: { limit: 300, windowSeconds: 60 },
+  /** A shop's LINE bot webhook, per sender IP and shop: busy groups included. */
+  line_webhook: { limit: 600, windowSeconds: 60 },
   /** Print bridge polling, per bridge token. */
   print_bridge: { limit: 120, windowSeconds: 60 },
 } as const satisfies Record<string, { limit: number; windowSeconds: number }>;

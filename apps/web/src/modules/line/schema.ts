@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
+import type { PostKind } from "@rm/platform/line";
 import type { MemberCoupon } from "@/modules/promotions/constants";
 
 export const TenantParams = z.object({ tenantId: Id });
@@ -24,6 +25,16 @@ export const ClaimBody = z.object({ idToken: IdToken, ref: ReferralCode.optional
   .refine((b) => b.ref || b.phone, "ใส่เบอร์โทรหรือโค้ด");
 export type ClaimBody = z.input<typeof ClaimBody>;
 export const ConsentBody = z.object({ idToken: IdToken, marketing: z.boolean() });
+
+/** `requestId` is made once per tap on "swap", so a retry never takes points twice. */
+export const RedeemBody = z.object({ idToken: IdToken, rewardId: Id, requestId: Id });
+export type RedeemBody = z.infer<typeof RedeemBody>;
+export const SaveCodeBody = z.object({ idToken: IdToken, code: z.string().trim().min(1, "ใส่โค้ด").max(30) });
+/** A code to show at the counter: for the member alone, or with one of their coupons. */
+export const ScanCodeBody = z.object({ idToken: IdToken, coupon: z.string().trim().min(1).max(30).optional() });
+export interface ScanCode { code: string; /** Seconds it still works. */ expiresIn: number }
+export const AttachBookingBody = z.object({ idToken: IdToken, token: Id });
+export const BookingParams = z.object({ tenantId: Id, bookingId: Id });
 
 export const LineSettingsBody = z.object({
   channelId: z.string().trim().regex(/^\d{6,20}$/, "Channel ID เป็นตัวเลขเท่านั้น").nullable(),
@@ -64,7 +75,19 @@ export interface LineMember {
   /** Null while the referral program is off. */
   referralCode: string | null;
   coupons: MemberCoupon[];
+  /** Newest first, up to 30. */
+  history: Array<{ id: string; at: string; points: number; kind: "earn" | "redeem" | "adjust"; note: string | null }>;
+  rewards: MemberReward[];
+  /** Codes anyone may use, that the shop shows its members. */
+  promotions: Array<Offer & { code: string; description: string | null; endsAt: string | null; saved: boolean }>;
+  posts: Array<{ id: string; kind: PostKind; title: string; body: string | null; at: string; endsAt: string | null; imageUrl: string | null; price: number | null }>;
+  /** Coming bookings made from this page. */
+  bookings: Array<{ id: string; branch: string; startsAt: string; party: number }>;
+  /** Branches that take online bookings. */
+  branches: Array<{ id: string; name: string }>;
 }
+/** A coupon for points. `left` null: no limit. */
+export type MemberReward = Offer & { id: string; points: number; left: number | null; endsAt: string | null };
 
 /** The member after a change, and anything that was refused along the way. */
 export interface MemberUpdate { member: LineMember; problem: string | null }
@@ -77,7 +100,8 @@ export interface LineSettings {
   logoPath: string | null;
 }
 
-export interface LineCouponStatus {
+/** How sending something to members on LINE is going. */
+export interface LineSendStatus {
   connected: boolean;
   eligible: number;
   waiting: number;
@@ -87,5 +111,4 @@ export interface LineCouponStatus {
   lastSentAt: string | null;
 }
 
-/** One round of sending. `stopped`: nothing more can be sent until the owner fixes it. */
-export interface SendRound { sent: number; failed: number; more: boolean; stopped: "token" | "quota" | null }
+export type { SendRound } from "@/lib/line/deliver";

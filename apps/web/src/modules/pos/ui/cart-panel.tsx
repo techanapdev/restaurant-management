@@ -1,6 +1,6 @@
 import type { BillTotals, Cart, CartAction } from "@rm/restaurant";
 import { lineLabel, toBaht } from "@rm/restaurant";
-import { Button, Icon } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { thb } from "@/lib/format";
 import { ChannelSwitch } from "./channel-switch";
 
@@ -23,20 +23,14 @@ export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, canPa
   return (
     <aside aria-label="ตะกร้า" className="flex h-full max-h-[50dvh] flex-col gap-3 border-t border-stone-200 bg-white p-4 md:max-h-none md:border-l md:border-t-0">
       {tableLabel ? (
-        <div className="flex items-center justify-center gap-2 rounded-lg bg-brand-50 px-3 py-2.5 font-medium text-brand-900 ring-1 ring-inset ring-brand-200">
-          <Icon name="utensils" size={16} />ทานที่ร้าน · โต๊ะ {tableLabel}
-        </div>
+        <p className="text-lg font-semibold">โต๊ะ {tableLabel} <span className="text-sm font-normal text-stone-600">ทานที่ร้าน</span></p>
       ) : (
         <ChannelSwitch value={cart.channel} onChange={(channel) => onAction({ type: "setChannel", channel })} />
       )}
 
       <ul className="-mx-4 flex-1 divide-y divide-stone-100 overflow-y-auto border-y border-stone-100 px-4">
         {empty && (
-          <li className="flex flex-col items-center py-14 text-center">
-            <span className="mb-3 grid size-11 place-items-center rounded-full bg-stone-100 text-stone-400"><Icon name="receipt" size={20} /></span>
-            <span className="text-sm font-medium text-stone-600">ยังไม่มีรายการ</span>
-            <span className="text-sm text-stone-400">แตะเมนูทางซ้ายเพื่อเพิ่ม</span>
-          </li>
+          <li className="py-10 text-center text-sm text-stone-600">แตะเมนูเพื่อเพิ่มรายการ</li>
         )}
         {cart.lines.map((line) => (
           <li key={line.id} className="py-3">
@@ -66,7 +60,7 @@ export function CartPanel({ cart, totals, vatMode, tableLabel, submitting, canPa
       <dl className="space-y-1.5 text-sm">
         {totals.serviceCharge > 0 && <Row label="ค่าบริการ" value={totals.serviceCharge} />}
         {vatMode !== "none" && <Row label={vatMode === "inclusive" ? "VAT (รวมในราคา)" : "VAT"} value={totals.vat} />}
-        <div className="flex items-baseline justify-between pt-1 text-xl font-semibold tracking-tight">
+        <div className="flex items-baseline justify-between pt-1 text-xl font-semibold">
           <dt>รวม</dt>
           <dd className="tabular-nums">{thb(toBaht(totals.total))}</dd>
         </div>
@@ -101,7 +95,7 @@ function Row({ label, value }: { label: string; value: number }) {
 function QtyButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" aria-label={label} onClick={onClick}
-      className="grid size-8 place-items-center rounded-md text-lg text-stone-700 hover:bg-white hover:shadow-card pointer-coarse:size-10">
+      className="grid size-8 place-items-center rounded-md text-lg text-stone-700 hover:bg-white pointer-coarse:size-10">
       {children}
     </button>
   );

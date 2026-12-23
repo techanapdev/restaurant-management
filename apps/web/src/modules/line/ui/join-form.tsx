@@ -9,7 +9,7 @@ export interface JoinValues { privacyNoticeVersion: string; marketing: boolean; 
 
 const Check = ({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) => (
   <label className="flex min-h-11 items-start gap-3 py-1 text-sm text-stone-700">
-    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-6 shrink-0 accent-stone-900" />
+    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-6 shrink-0 accent-brand-700" />
     <span>{children}</span>
   </label>
 );
@@ -32,7 +32,7 @@ export function JoinForm({ shop, invited, busy, error, onJoin }: {
   const consent = canSignUp({ keepData, marketing });
 
   return (
-    <form className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5 text-stone-900" noValidate
+    <form className="space-y-4" noValidate
       onSubmit={(e) => {
         e.preventDefault();
         setTried(true);
@@ -53,7 +53,7 @@ export function JoinForm({ shop, invited, busy, error, onJoin }: {
         <Check checked={marketing} onChange={setMarketing}>รับข่าวสารและคูปองทาง LINE <span className="text-stone-500">(ไม่บังคับ ปิดได้ทุกเมื่อ)</span></Check>
       </div>
       {error && <ErrorNotice message={error} />}
-      <Button type="submit" size="lg" className="w-full bg-[var(--brand-primary)]! text-[var(--brand-primary-fg)]! hover:opacity-90" loading={busy}>
+      <Button type="submit" size="lg" variant="themed" className="w-full" loading={busy}>
         {invited ? "สมัครและรับส่วนลด" : "สมัครสมาชิก"}
       </Button>
     </form>

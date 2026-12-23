@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
 import { acceptedPaymentMethods } from "../payment-methods";
-import type { Checkout, DayBill, DiscountBody, MoveBody, PaymentBody, PaymentResult, TaxInvoice, TaxInvoiceBody, VoidBody } from "../schema";
+import type { Checkout, DayBill, DiscountBody, MoveBody, PaymentBody, PaymentResult, ScanResult, TaxInvoice, TaxInvoiceBody, VoidBody } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -17,7 +17,7 @@ const NO_EXTRAS: Pick<Checkout["bills"][number], BillExtras> = {
 async function discountsAndMembers(db: Db, sessionId: string, branchId: string) {
   const branch = unwrap(await db.from("branches").select("tenant_id, settings").eq("id", branchId).maybeSingle());
   if (!branch) throw ApiError.notFound("ไม่พบสาขา");
-  const [bills, presets, program, referral, entered] = await Promise.all([
+  const [bills, presets, program, referral, entered, brand] = await Promise.all([
     db.from("bills")
       .select(`id, discount_preset_id, points_redeemed, points_discount, points_earned, promotion_discount, referrer_id,
                customers!bills_customer_id_tenant_id_fkey(id, display_name, phone, points),
@@ -29,6 +29,7 @@ async function discountsAndMembers(db: Db, sessionId: string, branchId: string) 
       .eq("enabled", true).maybeSingle(),
     db.from("referral_programs").select("enabled").eq("tenant_id", branch.tenant_id).eq("enabled", true).maybeSingle(),
     db.from("session_promo_codes").select("code").eq("session_id", sessionId).maybeSingle(),
+    db.from("tenants").select("line_login_channel_id").eq("id", branch.tenant_id).maybeSingle(),
   ]);
   const byBill = new Map((unwrap(bills) ?? []).map((b) => [b.id, {
     presetId: b.discount_preset_id,
@@ -51,6 +52,7 @@ async function discountsAndMembers(db: Db, sessionId: string, branchId: string) 
       loyalty: p ? { bahtPerPoint: Number(p.baht_per_point), pointValue: Number(p.point_value), minRedeem: p.min_redeem } : null,
       paymentMethods: acceptedPaymentMethods(branch.settings),
       referrals: Boolean(unwrap(referral)),
+      memberQr: Boolean(unwrap(brand)?.line_login_channel_id),
       customerCode: unwrap(entered)?.code ?? null,
     },
   };
@@ -67,7 +69,7 @@ export async function getCheckout(db: Db, sessionId: string): Promise<Checkout> 
     db.rpc("session_checkout", { p_session: sessionId }),
     db.from("table_sessions").select("leftover_grams, buffet_packages(rules)").eq("id", sessionId).maybeSingle(),
   ]);
-  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty" | "paymentMethods" | "referrals" | "customerCode">;
+  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty" | "paymentMethods" | "referrals" | "memberQr" | "customerCode">;
   const data = unwrap(res) as unknown as (Omit<Core, "bills"> & { bills: Array<Omit<Checkout["bills"][number], BillExtras>> }) | null;
   if (!data) throw ApiError.notFound("ไม่พบโต๊ะ");
   const extras = await discountsAndMembers(db, sessionId, data.session.branchId);
@@ -177,6 +179,12 @@ export async function redeemPoints(db: Db, billId: string, points: number) {
 /** Apply a promotion code, coupon or referral code (replaces any promotion on the bill). */
 export async function applyPromoCode(db: Db, billId: string, code: string) {
   return unwrap(await db.rpc("apply_promo_code", { p_bill: billId, p_code: code })) as unknown as { promotion: string; amount: number };
+}
+
+/** The member who showed this code goes on the bill, then their coupon if it holds one. */
+export async function scanMember(db: Db, billId: string, code: string): Promise<ScanResult> {
+  const r = unwrap(await db.rpc("scan_member_code", { p_bill: billId, p_code: code })) as unknown as ScanResult;
+  return { ...r, amount: Number(r.amount ?? 0) };
 }
 
 /** Take the promotion off the bill. */

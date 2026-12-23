@@ -1,6 +1,6 @@
 "use client";
 import { BANKNOTES, type Satang } from "@rm/restaurant";
-import { Field, Input, PillTabs } from "@/components/ui";
+import { Field, Input, Tabs } from "@/components/ui";
 import type { CashCountState, CountMode } from "../hooks/use-cash-count";
 
 const MODES = [
@@ -16,7 +16,7 @@ export function CashCount({ state, onChange, counted }: {
 }) {
   return (
     <div className="space-y-3">
-      <PillTabs label="วิธีนับเงิน" options={MODES} value={state.mode} onChange={(mode) => onChange({ ...state, mode })} />
+      <Tabs label="วิธีนับเงิน" options={MODES} value={state.mode} onChange={(mode) => onChange({ ...state, mode })} />
       {state.mode === "total" ? (
         <Field label="เงินสดที่นับได้ (บาท)">
           <Input inputMode="decimal" placeholder="0.00" value={state.total}

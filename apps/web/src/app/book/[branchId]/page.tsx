@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Skeleton } from "@/components/ui";
+import { Id } from "@/lib/schemas";
 import { BookingScreen } from "@/modules/reservations/booking-screen";
 import { BranchParams } from "@/modules/reservations/schema";
 import { bookingBranchName } from "@/modules/reservations/server/booking-service";
@@ -12,19 +13,21 @@ export const metadata: Metadata = { title: "จองโต๊ะ", robots: { in
 
 type Props = PageProps<"/book/[branchId]">;
 
-export default function BookPage({ params }: Props) {
+export default function BookPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<div className="mx-auto max-w-xl space-y-4 px-4 py-8"><Skeleton className="h-12" /><Skeleton className="h-64" /></div>}>
-      <Book params={params} />
+      <Book params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Book({ params }: { params: Props["params"] }) {
+async function Book({ params, searchParams }: Props) {
   await connection();
   const parsed = BranchParams.safeParse(await params);
   if (!parsed.success) notFound();
   const name = await bookingBranchName(parsed.data.branchId);
   if (!name) notFound();
-  return <BookingScreen branchId={parsed.data.branchId} branchName={name} />;
+  // Opened from a shop's member page in LINE: go back there after booking.
+  const member = Id.safeParse((await searchParams).member);
+  return <BookingScreen memberOf={member.success ? member.data : null} branchId={parsed.data.branchId} branchName={name} />;
 }

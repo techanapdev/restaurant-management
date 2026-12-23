@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { baht, formatThaiPhone, maxRedeemable, normalizeThaiPhone, pointsEarned } from "@rm/restaurant";
 import { canSignUp, memberPrivacyNotice } from "@rm/platform/privacy";
-import { Button } from "@/components/ui";
+import { Button, Icon } from "@/components/ui";
 import { thb } from "@/lib/format";
 import type { Bill, BillMember, Checkout } from "../schema";
 import { PromoBox, type PromoBoxProps } from "./promo-box";
@@ -24,13 +24,15 @@ export interface BillDiscountsProps {
   onRemovePromo: () => void;
   /** A code the customers entered on their phone. */
   customerCode: string | null;
+  /** Opens the scanner for a member's QR; absent when the shop has not connected LINE. */
+  onScan?: () => void;
 }
 
 /** A new member's name and the consent they gave after seeing the notice. */
 export interface MemberSignUp { name: string; noticeVersion: string; marketing: boolean }
 
 const pill = (on: boolean) =>
-  `h-10 rounded-full px-4 text-sm font-medium ring-1 pointer-coarse:h-11 ${
+  `h-10 rounded-lg px-4 text-sm font-medium ring-1 pointer-coarse:h-11 ${
     on ? "bg-stone-900 text-white ring-stone-900" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50"}`;
 
 /**
@@ -38,13 +40,16 @@ const pill = (on: boolean) =>
  * payment: after that the database refuses changes, so this shows them read-only.
  */
 export function BillDiscounts({
-  bill, presets, loyalty, shopName, busy, onPreset, onFindMember, onMember, onRedeem, referrals, onApplyCode, onRemovePromo, customerCode,
+  bill, presets, loyalty, shopName, busy, onPreset, onFindMember, onMember, onRedeem, referrals, onApplyCode, onRemovePromo, customerCode, onScan,
 }: BillDiscountsProps) {
   const locked = bill.status !== "open" || bill.paid > 0 || bill.pending > 0;
   if (locked && presets.length === 0 && !loyalty && !bill.promotion) return null;
 
   return (
     <section aria-label="ส่วนลดและสมาชิก" className="space-y-4 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
+      {onScan && !locked && (
+        <Button variant="secondary" className="w-full" disabled={busy} onClick={onScan}><Icon name="qr" size={18} />สแกน QR ลูกค้า</Button>
+      )}
       {presets.length > 0 && (
         <div className="space-y-2">
           <p className="text-sm font-medium text-stone-700">ส่วนลด</p>
@@ -192,12 +197,12 @@ function FindMember({ shopName, busy, onFind, onPick }: {
           </div>
           <label className="flex items-start gap-3 text-sm text-stone-700">
             <input type="checkbox" checked={keepData} onChange={(e) => setKeepData(e.target.checked)}
-              className="mt-0.5 size-5 shrink-0 accent-stone-900 pointer-coarse:size-6" />
+              className="mt-0.5 size-5 shrink-0 accent-brand-700 pointer-coarse:size-6" />
             <span>ลูกค้ายินยอมให้ร้านเก็บเบอร์โทร ชื่อ และประวัติแต้ม <span className="text-stone-500">(จำเป็นสำหรับสมาชิก)</span></span>
           </label>
           <label className="flex items-start gap-3 text-sm text-stone-700">
             <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)}
-              className="mt-0.5 size-5 shrink-0 accent-stone-900 pointer-coarse:size-6" />
+              className="mt-0.5 size-5 shrink-0 accent-brand-700 pointer-coarse:size-6" />
             <span>ลูกค้าต้องการรับข่าวสารและโปรโมชัน <span className="text-stone-500">(ไม่บังคับ)</span></span>
           </label>
           <Button type="submit" disabled={busy || !ready}>สมัครและใช้กับบิลนี้</Button>

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { baht, cashSuggestions, changeDue, isPromptPayId, promptPayPayload, toBaht } from "@rm/restaurant";
-import { Badge, Button, PillTabs } from "@/components/ui";
+import { Badge, Button, Tabs } from "@/components/ui";
 import { useQrImage } from "@/hooks/use-qr-image";
 import { thb, time } from "@/lib/format";
 import type { Bill, BillPayment } from "../schema";
@@ -70,7 +70,7 @@ export function PaymentPanel({ bill, title, promptPayId, methods, busy, onPay, o
             setReference("");
           }}
         >
-          <PillTabs<PaymentMethod>
+          <Tabs<PaymentMethod>
             label="วิธีชำระ"
             options={(methods.length > 0 ? methods : PAYMENT_METHODS).map((m) => ({ value: m, label: PAYMENT_LABELS[m] }))}
             value={method}

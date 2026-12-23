@@ -40,7 +40,7 @@ async function Notice({ params }: { params: PageProps<"/privacy/[tenantSlug]">["
   return (
     <article className="space-y-6 text-stone-800">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">{notice.title}</h1>
+        <h1 className="text-2xl font-semibold text-stone-900">{notice.title}</h1>
         <p className="mt-1 text-sm text-stone-500">ฉบับ {notice.version}</p>
       </header>
       <ul className="list-disc space-y-1.5 rounded-xl bg-white p-5 pl-9 ring-1 ring-stone-200">

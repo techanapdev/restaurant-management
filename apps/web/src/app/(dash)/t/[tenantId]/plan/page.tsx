@@ -105,7 +105,7 @@ async function Plan({ params }: { params: Props["params"] }) {
                 {sub.payable && (trial.status === "trial" || (trial.status === "active" && p.key === sub.planKey)) && (
                   // A full page load: the payment page has its own Content-Security-Policy.
                   <a href={`/t/${tenantId}/plan/pay?plan=${p.key}`}
-                    className="inline-flex h-11 items-center rounded-lg bg-brand-700 px-4 text-[0.95rem] font-medium text-white shadow-card hover:bg-brand-800">
+                    className="inline-flex h-11 items-center rounded-lg bg-brand-700 px-4 text-[0.95rem] font-medium text-white hover:bg-brand-800">
                     {sub.paidUntil ? "จ่ายเดือนถัดไป" : "ชำระรายเดือน"}
                   </a>
                 )}

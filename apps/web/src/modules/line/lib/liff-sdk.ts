@@ -1,5 +1,5 @@
 "use client";
-import type { FlexMessage } from "@rm/platform/line";
+import { liffSdkHost, type FlexMessage } from "@rm/platform/line";
 
 /** The parts of LINE's LIFF SDK this app uses. */
 export interface Liff {
@@ -14,7 +14,8 @@ export interface Liff {
   shareTargetPicker(messages: FlexMessage[], options?: { isMultiple?: boolean }): Promise<{ status: string } | void>;
 }
 
-const SDK = "https://static.line-scdn.net/liff/edge/2/sdk.js";
+/** LINE's own, or the stand-in on this machine (tools/line-mock). */
+const SDK = `${liffSdkHost(process.env.NEXT_PUBLIC_LINE_MOCK_URL)}/liff/edge/2/sdk.js`;
 let loading: Promise<Liff> | null = null;
 
 /** Load LINE's SDK on the LIFF page only (the page's CSP allows its host) and start it. */

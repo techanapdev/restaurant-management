@@ -1,5 +1,5 @@
 import { api } from "@/lib/api/client";
-import type { Checkout, DayBill, DiscountBody, MoveBody, PaymentBody, PaymentResult, TaxInvoice, TaxInvoiceBody, VoidBody } from "./schema";
+import type { Checkout, DayBill, DiscountBody, MoveBody, PaymentBody, PaymentResult, ScanResult, TaxInvoice, TaxInvoiceBody, VoidBody } from "./schema";
 
 type Ref = { id: string };
 
@@ -47,4 +47,6 @@ export const redeemPoints = (billId: string, points: number) =>
   api<{ id: string }>(`/bills/${billId}/points`, { method: "PUT", body: { points } });
 export const applyPromoCode = (billId: string, code: string) =>
   api<{ promotion: string; amount: number }>(`/bills/${billId}/promotion`, { method: "PUT", body: { code } });
+export const scanMember = (billId: string, code: string) =>
+  api<ScanResult>(`/bills/${billId}/scan`, { method: "POST", body: { code } });
 export const removePromo = (billId: string) => api<{ id: string }>(`/bills/${billId}/promotion`, { method: "DELETE" });

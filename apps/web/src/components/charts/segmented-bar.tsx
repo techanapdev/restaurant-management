@@ -21,9 +21,9 @@ export function SegmentedBar({ parts, format, label }: {
             key={p.key}
             title={`${p.label} ${format(p.value)} (${pct(p.value)})`}
             className="flex min-w-0 items-center rounded px-2 text-xs font-semibold"
-            style={{ flexGrow: p.value, flexBasis: 0, background: CATEGORICAL[i % CATEGORICAL.length], color: i === 3 ? "#0b0b0b" : "#fff" }}
+            style={{ flexGrow: p.value, flexBasis: 0, background: CATEGORICAL[i % CATEGORICAL.length], color: i === 1 ? "#161a18" : "#fff" }}
           >
-            {share(p.value) >= 0.12 && <span className="truncate">{pct(p.value)}</span>}
+            {share(p.value) >= 0.14 && <span className="truncate">{pct(p.value)}</span>}
           </div>
         ))}
       </div>

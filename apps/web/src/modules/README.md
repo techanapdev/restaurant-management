@@ -14,7 +14,7 @@ call those rules, and render.
 | `orders` | order sync API for staff devices — built |
 | `floor` | floor plan: seat, add table, merge, close, table QR codes; to-scale layout editor (areas, zones, fixtures) — built |
 | `qr-order` | customer self-ordering from a table QR (public) — built |
-| `checkout` | bills, split/merge, discounts, payments, receipts — built |
+| `checkout` | bills, split/merge, discounts, payments, receipts, scanning a member's QR — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
 | `buffet` | packages (weekday/weekend, rules, included dishes), branch prices — built |
 | `discounts` | preset discount buttons and the points program (brand settings) — built |
@@ -33,6 +33,8 @@ call those rules, and render.
 | `signup` | self sign-up at `/signup`: account + 14-day trial shop (`start_trial`), email-confirmation callback, trial banner and `/t/<id>/plan` — built |
 | `reservations` | table booking: public link `/book/<branch>` (customer picks day, time, party, zone; the system picks the smallest free table), customer link to view/cancel, staff phone bookings and seat / cancel / no-show from the floor screen, branch rules at `/t/<id>/b/<branch>/reservations`; no double booking (database exclusion constraint) — built |
 | `promotions` | promotion codes, single-use coupons, member referrals (friend discount + reward coupon), owner page `/t/<id>/promotions` with usage report; applied at checkout — built |
-| `line` | the shop's page inside LINE (LIFF) at `/liff/<id>`: join with consent, points and coupons, "ชวนเพื่อน" cards through `shareTargetPicker`, claiming an invitation, news on/off; owner settings at `/t/<id>/line`; coupons sent as LINE messages from the promotions page — built, needs each shop's LINE channels ([setup](../../../../docs/line-setup.md)) |
+| `line` | the shop's page inside LINE (LIFF) at `/liff/<id>`: join with consent, points and their history, a coupon wallet, swapping points, news, own bookings, "ชวนเพื่อน" cards through `shareTargetPicker`, claiming an invitation, news on/off; owner settings at `/t/<id>/line`; coupons sent as LINE messages from the promotions page — built, needs each shop's LINE channels ([setup](../../../../docs/line-setup.md)) |
+| `member-area` | what a shop puts on its members' LINE page: rewards for points, and news, new dishes and perks, which can also go out as LINE messages to members who agreed; managed in the promotions page, shown by `line` — built |
+| `line-reports` | daily close in LINE to the people and groups the owner links, a daily round-up with branches not closed yet, and the shop's bot answering in those chats — built ([setup](../../../../docs/line-setup.md)) |
 | `subscription` | the shop paying us: a month at a time by PromptPay or card (Omise, test mode only), automatic card renewal by a daily job, payment history, lock on new bills after an unpaid trial — built ([setup](../../../../docs/omise-setup.md)) |
 | `leads` | landing contact form (PDPA consent, rate limit, honeypot), admin lead list at `/admin/leads` — built |
