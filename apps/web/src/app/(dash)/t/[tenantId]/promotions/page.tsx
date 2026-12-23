@@ -5,6 +5,8 @@ import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { LoadFailed } from "@/modules/dashboards/ui/load-failed";
 import { getMemberAreaPage } from "@/modules/member-area/server/member-area-service";
+import { NotInPlan } from "@/modules/plans/server/not-in-plan";
+import { planHas } from "@/modules/plans/server/plan-service";
 import { getPromotionsPage } from "@/modules/promotions/server/promotions-service";
 import { PromotionsScreen } from "@/modules/promotions/promotions-screen";
 
@@ -31,5 +33,13 @@ async function Promotions({ params }: { params: Props["params"] }) {
     console.error("promotions: load failed", err instanceof Error ? err.message : err);
     return null;
   });
-  return data ? <PromotionsScreen tenantId={tenantId} data={data[0]} area={data[1]} now={new Date().toISOString()} /> : <LoadFailed what="โปรโมชัน" />;
+  if (!data) return <LoadFailed what="โปรโมชัน" />;
+  return (
+    <>
+      {!(await planHas(db, tenantId, "promotions")) && (
+        <NotInPlan tenantId={tenantId} what="โปรโมชันและคูปอง" still="สร้างหรือเปิดโปรโมชันใหม่ไม่ได้ ของที่เปิดอยู่และคูปองที่ลูกค้าถือยังใช้ได้" />
+      )}
+      <PromotionsScreen tenantId={tenantId} data={data[0]} area={data[1]} now={new Date().toISOString()} />
+    </>
+  );
 }

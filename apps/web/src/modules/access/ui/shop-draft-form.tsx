@@ -7,7 +7,7 @@ import { CreateShopForm } from "./create-shop-form";
 
 export interface ShopFormOptions {
   templates: ShopTemplate[];
-  plans: Array<{ key: string; name: string }>;
+  plans: Array<{ key: string; name: string; published: boolean }>;
   sellAs: Array<{ id: string | null; name: string }>;
 }
 

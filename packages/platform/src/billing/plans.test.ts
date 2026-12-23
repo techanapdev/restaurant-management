@@ -1,0 +1,37 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { monthsSaved, PLAN_FEATURES, planFeatures, termChanges } from './plans';
+
+describe('plan features', () => {
+  it('match the database', () => {
+    const dir = join(__dirname, '../../../../supabase/migrations');
+    const sql = readdirSync(dir).sort().map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+    const last = [...sql.matchAll(/function app\.plan_features\(\)[\s\S]*?array\[([^\]]+)\]/g)].at(-1)![1]!;
+    expect([...last.matchAll(/'(\w+)'/g)].map((m) => m[1])).toEqual(PLAN_FEATURES.map((f) => f.key));
+  });
+  it('are included unless switched off', () => {
+    expect(planFeatures({ line: false })).toEqual({ online_booking: true, promotions: true, line: false, history: true });
+    expect(planFeatures(null).history).toBe(true);
+  });
+});
+
+describe('termChanges', () => {
+  const now = { branches: 3, monthly: 100, yearly: 1000, features: planFeatures({}) };
+  it('is empty when nothing changes, or only the other cycle does', () => {
+    expect(termChanges(now, { ...now, yearly: 1200 }, 'monthly')).toEqual([]);
+  });
+  it('lists price, branches and features', () => {
+    expect(termChanges(now, { branches: 2, monthly: 150, yearly: 1000, features: planFeatures({ line: false }) }, 'monthly')).toEqual([
+      { kind: 'price', from: 100, to: 150 },
+      { kind: 'branches', from: 3, to: 2 },
+      { kind: 'feature', label: 'สมาชิกและสรุปปิดยอดใน LINE', on: false },
+    ]);
+  });
+});
+
+it('counts free months only when whole', () => {
+  expect(monthsSaved(590, 5900)).toBe(2);
+  expect(monthsSaved(100, 1150)).toBe(0);
+  expect(monthsSaved(null, 5900)).toBe(0);
+});

@@ -18,7 +18,7 @@ const EMPTY = { shopName: "", contactName: "", phone: "", email: "", branchCount
  * The landing contact form. Validates with the same schema as the API, keeps what was
  * typed when sending fails, and says plainly what happens next once sent.
  */
-export function LeadForm({ plans }: { plans: readonly { key: string; name: string; branchQuota: number }[] }) {
+export function LeadForm({ plans }: { plans: readonly { key: string; name: string; branches: number }[] }) {
   const [values, setValues] = useState(EMPTY);
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<LeadFieldErrors>({});
@@ -111,7 +111,7 @@ export function LeadForm({ plans }: { plans: readonly { key: string; name: strin
             name="planKey"
             value={values.planKey}
             onChange={set("planKey")}
-            options={[{ value: "", label: "ยังไม่แน่ใจ ให้ทีมงานแนะนำ" }, ...plans.map((p) => ({ value: p.key, label: `${p.name} (${p.branchQuota} สาขา)` }))]}
+            options={[{ value: "", label: "ยังไม่แน่ใจ ให้ทีมงานแนะนำ" }, ...plans.map((p) => ({ value: p.key, label: `${p.name} (${p.branches} สาขา)` }))]}
           />
         </Field>
       </div>

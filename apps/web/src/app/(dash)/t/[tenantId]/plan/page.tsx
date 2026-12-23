@@ -1,14 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { toBaht } from "@rm/restaurant";
 import { Badge, PageHeader, Panel, Skeleton } from "@/components/ui";
 import { isPartnerBilled, requirePermission } from "@/lib/dal";
-import { num } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { shopContact } from "@/modules/contact/server/contact-service";
 import { ContactPanel } from "@/modules/contact/ui/contact-panel";
-import { publicPlans } from "@/modules/leads/server/leads-service";
+import { branchText, priceText } from "@/modules/plans/format";
+import { getShopTerms, planChoices } from "@/modules/plans/server/plan-service";
+import { PlanChoices } from "@/modules/plans/ui/plan-choices";
+import { TermChanges } from "@/modules/plans/ui/term-changes";
 import { getSubscription } from "@/modules/subscription/server/subscription-service";
 import { AutoRenewSwitch } from "@/modules/subscription/ui/auto-renew-switch";
 import { PaymentHistory } from "@/modules/subscription/ui/payment-history";
@@ -20,7 +21,6 @@ type Props = PageProps<"/t/[tenantId]/plan">;
 
 const dateTh = (iso: string) =>
   new Intl.DateTimeFormat("th-TH", { dateStyle: "long", timeZone: "Asia/Bangkok" }).format(new Date(iso));
-const price = (satang: number) => `฿${num(toBaht(satang))}`;
 
 export default function PlanPage({ params }: Props) {
   return (
@@ -45,10 +45,11 @@ async function Plan({ params }: { params: Props["params"] }) {
       </>
     );
   }
-  const [trial, plans, sub, contact] = await Promise.all([
-    trialStatus(db, tenantId), publicPlans(), getSubscription(db, tenantId), shopContact(db, tenantId),
+  const [trial, terms, sub, contact] = await Promise.all([
+    trialStatus(db, tenantId), getShopTerms(db, tenantId), getSubscription(db, tenantId), shopContact(db, tenantId),
   ]);
   if (!trial) notFound();
+  const choices = await planChoices(terms);
   const onTrial = trial.status === "trial" && trial.trialEndsAt;
   const left = trialDaysLeft(trial.trialEndsAt);
 
@@ -56,14 +57,18 @@ async function Plan({ params }: { params: Props["params"] }) {
     <div className="space-y-6">
       <PageHeader title="แพ็กเกจ" />
       <Panel title="ตอนนี้">
-        <dl className="grid gap-4 p-5 sm:grid-cols-3">
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <dt className="text-sm text-stone-500">แพ็กเกจ</dt>
-            <dd className="mt-1 font-medium text-stone-900">{trial.planName ?? "ยังไม่ได้เลือก"}</dd>
+            <dd className="mt-1 font-medium text-stone-900">{terms.planName}</dd>
           </div>
           <div>
-            <dt className="text-sm text-stone-500">จำนวนสาขาสูงสุด</dt>
-            <dd className="mt-1 font-medium text-stone-900">{trial.branchQuota ?? "—"}</dd>
+            <dt className="text-sm text-stone-500">จำนวนสาขา</dt>
+            <dd className="mt-1 font-medium text-stone-900">{branchText(terms.now.branches)}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-stone-500">ราคา{terms.special && "พิเศษของร้าน"}</dt>
+            <dd className="mt-1 font-medium text-stone-900">{priceText(terms.now)}</dd>
           </div>
           <div>
             <dt className="text-sm text-stone-500">สถานะ</dt>
@@ -84,10 +89,11 @@ async function Plan({ params }: { params: Props["params"] }) {
             </dd>
           </div>
         </dl>
+        <div className="mt-4 empty:hidden"><TermChanges terms={terms} /></div>
         {sub.card && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 px-5 pt-4 text-sm text-stone-700">
+          <div className="flex flex-wrap items-center justify-between gap-3 mt-4 border-t border-stone-100 pt-4 text-sm text-stone-700">
             <span>{sub.card.brand} ลงท้าย {sub.card.lastDigits}</span>
-            <AutoRenewSwitch tenantId={tenantId} on={sub.card.autoRenew} />
+            <AutoRenewSwitch tenantId={tenantId} cycle={terms.cycle} on={sub.card.autoRenew} />
           </div>
         )}
       </Panel>
@@ -98,34 +104,8 @@ async function Plan({ params }: { params: Props["params"] }) {
           : "การชำระเงินออนไลน์ยังไม่เปิด ติดต่อทีมงานเพื่อชำระเงิน เมื่อครบช่วงทดลองแล้วยังไม่ชำระ จะดูข้อมูลได้แต่เปิดบิลใหม่ไม่ได้"}
       </ContactPanel>
 
-      {plans && plans.length > 0 && (
-        <Panel title="ราคาแต่ละแพ็กเกจ">
-          <ul className="divide-y divide-stone-100">
-            {plans.map((p) => (
-              <li key={p.key} className="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
-                <div>
-                  <p className="font-medium text-stone-900">
-                    {p.name}
-                    {p.name === trial.planName && <span className="ml-2 text-sm font-normal text-brand-700">แพ็กเกจของร้าน</span>}
-                  </p>
-                  <p className="text-sm text-stone-500">สูงสุด {num(p.branchQuota)} สาขา</p>
-                </div>
-                <p className="text-right text-sm text-stone-600">
-                  <span className="text-base font-semibold text-stone-900 tabular-nums">{price(p.monthly)}</span> / เดือน
-                  <span className="block">หรือ {price(p.yearly)} / ปี</span>
-                </p>
-                {sub.payable && (trial.status === "trial" || (trial.status === "active" && p.key === sub.planKey)) && (
-                  // A full page load: the payment page has its own Content-Security-Policy.
-                  <a href={`/t/${tenantId}/plan/pay?plan=${p.key}`}
-                    className="inline-flex h-11 items-center rounded-lg bg-brand-700 px-4 text-[0.95rem] font-medium text-white hover:bg-brand-800">
-                    {sub.paidUntil ? "จ่ายเดือนถัดไป" : "ชำระรายเดือน"}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      )}
+      <PlanChoices tenantId={tenantId} choices={choices} cycle={terms.cycle}
+        pay={(c) => sub.payable && (trial.status === "trial" || (trial.status === "active" && c.own))} />
       {(sub.payable || sub.payments.length > 0) && <PaymentHistory payments={sub.payments} />}
     </div>
   );

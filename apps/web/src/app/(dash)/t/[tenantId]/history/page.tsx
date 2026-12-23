@@ -9,6 +9,8 @@ import { HistoryList } from "@/modules/history/history-list";
 import { filterParams } from "@/modules/history/constants";
 import { parseFilter } from "@/modules/history/schema";
 import { getHistoryPage, getHistorySummary } from "@/modules/history/server/history-service";
+import { NotInPlan } from "@/modules/plans/server/not-in-plan";
+import { planHas } from "@/modules/plans/server/plan-service";
 import { HistoryFilters } from "@/modules/history/ui/history-filters";
 import { HistorySummary } from "@/modules/history/ui/history-summary";
 
@@ -30,9 +32,12 @@ export default function HistoryPage(props: Props) {
 async function History({ params, searchParams }: Props) {
   const { tenantId } = await params;
   await requirePermission("audit.read", { tenantId });
+  const db = await createClient();
+  if (!(await planHas(db, tenantId, "history"))) {
+    return <NotInPlan tenantId={tenantId} what="ประวัติการแก้ไข" still="ระบบยังบันทึกไว้ตามปกติ เปลี่ยนแพ็กเกจแล้วดูย้อนหลังได้" />;
+  }
   const today = todayIn();
   const filter = parseFilter(await searchParams, today);
-  const db = await createClient();
   const [tenants, data] = await Promise.all([
     getReachableTenants(),
     Promise.all([getHistoryPage(db, tenantId, filter), getHistorySummary(db, tenantId, filter)]).catch((err: unknown) => {

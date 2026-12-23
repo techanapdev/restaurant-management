@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function SignupPage({ searchParams }: PageProps<"/signup">) {
   return (
-    <SignupShell title={`ทดลองใช้ฟรี ${TRIAL_DAYS} วัน`} subtitle="สมัครแล้วเปิดร้านได้ทันที ไม่ต้องใส่บัตร ใช้ได้ครบทุกฟีเจอร์">
+    <SignupShell title={`ทดลองใช้ฟรี ${TRIAL_DAYS} วัน`} subtitle="สมัครแล้วเปิดร้านได้ทันที ไม่ต้องใส่บัตร">
       <Suspense fallback={<FormSkeleton />}>
         <Signup searchParams={searchParams} />
       </Suspense>

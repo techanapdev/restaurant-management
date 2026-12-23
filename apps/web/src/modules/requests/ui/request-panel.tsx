@@ -28,7 +28,7 @@ export function RequestPanel({ request: r }: { request: RequestDetail }) {
     ["อีเมล", r.email && <a href={`mailto:${r.email}`} className={link}>{r.email}</a>],
     ["เรื่อง", r.topic && TOPIC_LABEL[r.topic]],
     ["จำนวนสาขา", r.branchCount && num(r.branchCount)],
-    [r.fromShop ? "แพ็กเกจตอนนี้" : "แพ็กเกจที่สนใจ", r.planKey && <span className="capitalize">{r.planKey}</span>],
+    [r.fromShop ? "แพ็กเกจตอนนี้" : "แพ็กเกจที่สนใจ", r.planName],
     ["พาร์ตเนอร์", r.partnerName],
     ["ส่งเมื่อ", `${date(r.createdAt)} ${time(r.createdAt)}`],
   ];

@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { baht } from "@rm/restaurant";
+import { planFeatures } from "@rm/platform/billing";
 import { rows as listOf, unwrap } from "@/lib/api/route";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LEAD_NOTICE_VERSION } from "../constants";
@@ -41,15 +41,17 @@ export async function publicPlans(): Promise<PublicPlan[] | null> {
   try {
     const admin = createAdminClient();
     const rows = listOf(
-      await admin.from("plans").select("key, name, branch_quota, monthly_price, yearly_price").order("branch_quota"),
+      await admin.from("plans").select("key, name, branch_quota, monthly_price, yearly_price, features").eq("published", true)
+        .order("branch_quota").order("monthly_price").order("key"),
     );
     cacheLife("hours");
     return rows.map((p) => ({
       key: p.key,
       name: p.name,
-      branchQuota: p.branch_quota,
-      monthly: baht(Number(p.monthly_price)),
-      yearly: baht(Number(p.yearly_price)),
+      branches: p.branch_quota,
+      monthly: p.monthly_price,
+      yearly: p.yearly_price,
+      features: planFeatures(p.features),
     }));
   } catch (err) {
     console.error("landing: plans unavailable", err instanceof Error ? err.message : err);

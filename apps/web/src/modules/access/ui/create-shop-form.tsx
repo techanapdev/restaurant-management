@@ -11,7 +11,7 @@ const field = "mt-1 h-11 w-full rounded-lg border border-stone-300 px-3";
  */
 export function CreateShopForm({ templates, plans, sellAs, initial, onCreate, onSave }: {
   templates: ShopTemplate[];
-  plans: Array<{ key: string; name: string }>;
+  plans: Array<{ key: string; name: string; published: boolean }>;
   /** "Sell as" options: our team (no id) and/or the user's partners. */
   sellAs: Array<{ id: string | null; name: string }>;
   /** What is already known; everything stays editable. */
@@ -82,7 +82,7 @@ export function CreateShopForm({ templates, plans, sellAs, initial, onCreate, on
       <label className="text-sm text-stone-600">
         แพ็กเกจ
         <select name="planKey" defaultValue={initial?.planKey} className={field}>
-          {plans.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}
+          {plans.map((p) => <option key={p.key} value={p.key}>{p.name}{!p.published && " (ซ่อนอยู่)"}</option>)}
         </select>
       </label>
       <label className="text-sm text-stone-600">ชื่อสาขาแรก<input name="firstBranchName" required defaultValue={initial?.firstBranchName ?? "สาขาหลัก"} maxLength={80} className={field} /></label>

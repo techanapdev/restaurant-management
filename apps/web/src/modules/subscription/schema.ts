@@ -4,15 +4,20 @@ import { Id } from "@/lib/schemas";
 export const TenantParams = z.object({ tenantId: Id });
 export const SubscriptionPaymentParams = z.object({ paymentId: Id });
 
-const Plan = z.string().regex(/^[a-z0-9_-]{1,40}$/);
+const chosen = {
+  planKey: z.string().regex(/^[a-z0-9_-]{1,40}$/),
+  cycle: z.enum(["monthly", "yearly"]),
+  /** The price on the page (baht); the payment is refused when it has changed since. */
+  amount: z.number().positive(),
+};
 export const PayBody = z.discriminatedUnion("method", [
-  z.object({ method: z.literal("promptpay"), planKey: Plan }),
+  z.object({ method: z.literal("promptpay"), ...chosen }),
   z.object({
     method: z.literal("card"),
-    planKey: Plan,
+    ...chosen,
     /** One-time token from Omise.js: card numbers never reach our server. */
     token: z.string().regex(/^tokn_[a-z0-9_]{5,60}$/),
-    /** Keep the card with Omise and charge it every month. */
+    /** Keep the card with Omise and charge it every month or year. */
     autoRenew: z.boolean(),
   }),
 ]);

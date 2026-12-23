@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SegmentedBar } from "@/components/charts";
 import { Badge, EmptyState, LinkButton, PageHeader, Panel, Stat, StatRow } from "@/components/ui";
@@ -24,7 +25,7 @@ export default function AdminPage() {
       <PageHeader
         title="ภาพรวมแพลตฟอร์ม"
         description="ร้านที่ต้องดูแล ยอดขาย และการใช้งานทั้งระบบ"
-        actions={<><LinkButton href="/admin/partners" size="sm">พาร์ตเนอร์</LinkButton><LinkButton href="/admin/finance" size="sm">การเงิน</LinkButton><LinkButton href="/requests" size="sm">คำขอจากร้าน</LinkButton></>}
+        actions={<><LinkButton href="/admin/plans" size="sm">แพ็กเกจ</LinkButton><LinkButton href="/admin/partners" size="sm">พาร์ตเนอร์</LinkButton><LinkButton href="/admin/finance" size="sm">การเงิน</LinkButton><LinkButton href="/requests" size="sm">คำขอจากร้าน</LinkButton></>}
       />
       <Suspense fallback={<AdminSkeleton />}>
         <Overview />
@@ -101,7 +102,7 @@ function Counts({ o, total }: { o: PlatformOverview; total: number }) {
           <SegmentedBar label="ร้านตามสถานะ" format={(n) => `${num(n)} ร้าน`} parts={byCount(o.tenants_by_status, (k) => STATUS_TH[k] ?? k)} />
         </Panel>
         <Panel title="ร้านตามแพ็กเกจ">
-          <SegmentedBar label="ร้านตามแพ็กเกจ" format={(n) => `${num(n)} ร้าน`} parts={byCount(o.tenants_by_plan, (k) => k.charAt(0).toUpperCase() + k.slice(1))} />
+          <SegmentedBar label="ร้านตามแพ็กเกจ" format={(n) => `${num(n)} ร้าน`} parts={byCount(o.tenants_by_plan, (k) => k)} />
         </Panel>
       </div>
       <Panel title="ร้านค้า" description={`${num(o.tenants.length)} ร้าน`}>
@@ -122,12 +123,12 @@ function Counts({ o, total }: { o: PlatformOverview; total: number }) {
             <tbody className="divide-y divide-stone-100">
               {o.tenants.map((t) => (
                 <tr key={t.id} className="hover:bg-stone-50/70">
-                  <td className="py-3 pl-5 pr-4"><span className="font-medium text-stone-900">{t.name}</span> <span className="text-stone-400">/{t.slug}</span></td>
+                  <td className="py-3 pl-5 pr-4"><Link href={`/admin/shops/${t.id}`} className="inline-flex min-h-11 items-center font-medium text-stone-900 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-900">{t.name}</Link> <span className="text-stone-400">/{t.slug}</span></td>
                   <td className="py-3 pr-4"><Badge tone={STATUS_TONE[t.status] ?? "neutral"}>{STATUS_TH[t.status] ?? t.status}</Badge></td>
-                  <td className="py-3 pr-4 capitalize">{t.plan}</td>
+                  <td className="py-3 pr-4">{t.plan}</td>
                   <td className="py-3 pr-4">{t.self_signup ? "สมัครเอง" : t.via_partner ? "ผ่านพาร์ตเนอร์" : "ทีมเราเปิดให้"}</td>
                   <td className="py-3 pr-4">{t.managed_by === "partner" ? "พาร์ตเนอร์" : "เรา"}</td>
-                  <td className="py-3 pr-4 text-right tabular-nums">{num(t.branches)}</td>
+                  <td className="py-3 pr-4 text-right tabular-nums">{num(t.branches)} / {num(t.limit)}</td>
                   <td className="py-3 pr-4 text-right tabular-nums">{num(t.orders_7d)}</td>
                   <td className="py-3 pr-5">{t.has_owner ? <Badge tone="success" dot>มีเจ้าของ</Badge> : <Badge tone="warn" dot>รอตอบรับคำเชิญ</Badge>}</td>
                 </tr>

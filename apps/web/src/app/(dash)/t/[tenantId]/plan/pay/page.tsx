@@ -1,15 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { toBaht } from "@rm/restaurant";
 import { PageHeader, Skeleton } from "@/components/ui";
 import { isPartnerBilled, requirePermission } from "@/lib/dal";
 import { omisePublicKey } from "@/lib/omise/api";
 import { Id } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
-import { publicPlans } from "@/modules/leads/server/leads-service";
+import { offers } from "@/modules/plans/format";
+import { getShopTerms, planChoices } from "@/modules/plans/server/plan-service";
 import { PayScreen } from "@/modules/subscription/pay-screen";
-import { getSubscription } from "@/modules/subscription/server/subscription-service";
 
 export const metadata: Metadata = { title: "ชำระค่าแพ็กเกจ" };
 
@@ -32,12 +31,14 @@ async function Pay({ params, searchParams }: Pick<Props, "params" | "searchParam
   await requirePermission("tenant.update", { tenantId });
   const publicKey = omisePublicKey();
   if (!publicKey || (await isPartnerBilled(tenantId))) redirect(`/t/${tenantId}/plan`);
-  const [sub, plans] = await Promise.all([getSubscription(await createClient(), tenantId), publicPlans()]);
+  const terms = await getShopTerms(await createClient(), tenantId);
   const payment = Id.safeParse(query.payment);
-  const plan = plans?.find((p) => p.key === (query.plan ?? sub.planKey));
-  if (!plan) notFound();
+  const plan = (await planChoices(terms)).find((p) => p.key === (query.plan ?? terms.planKey));
+  const sold = plan ? offers(plan) : [];
+  const offer = sold.find((o) => o.key === (query.cycle ?? terms.cycle)) ?? sold[0];
+  if (!plan || !offer) notFound();
   return (
     <PayScreen tenantId={tenantId} publicKey={publicKey} paymentId={payment.success ? payment.data : null}
-      plan={{ key: plan.key, name: plan.name, amount: toBaht(plan.monthly) }} />
+      plan={{ key: plan.key, name: plan.name, amount: offer.amount, cycle: offer.key }} />
   );
 }

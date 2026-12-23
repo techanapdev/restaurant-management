@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PlanTerms } from "@rm/platform/billing";
 
 export { LEAD_NOTICE, LEAD_NOTICE_VERSION } from "./constants";
 
@@ -15,7 +16,7 @@ export const LeadBody = z.object({
   phone: Phone,
   email: z.union([z.literal(""), z.email("อีเมลไม่ถูกต้อง").max(200)]).optional(),
   branchCount: z.coerce.number().int().min(1, "อย่างน้อย 1 สาขา").max(500, "ไม่เกิน 500 สาขา"),
-  planKey: z.string().regex(/^[a-z_]{1,30}$/).optional(),
+  planKey: z.string().regex(/^[a-z0-9_-]{1,40}$/).optional(),
   message: z.string().trim().max(1000, "ไม่เกิน 1,000 ตัวอักษร").optional(),
   consent: z.literal(true, { error: "ต้องยอมรับก่อนส่ง" }),
   website: z.string().max(200).optional(),
@@ -23,11 +24,8 @@ export const LeadBody = z.object({
 export type LeadBody = z.input<typeof LeadBody>;
 export type LeadFieldErrors = Partial<Record<keyof LeadBody, string>>;
 
-/** A plan as the public landing page shows it (prices in satang). */
-export interface PublicPlan {
+/** A plan as the public landing page shows it (prices in baht). */
+export interface PublicPlan extends PlanTerms {
   key: string;
   name: string;
-  branchQuota: number;
-  monthly: number;
-  yearly: number;
 }

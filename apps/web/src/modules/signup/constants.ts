@@ -31,5 +31,5 @@ export interface ShopTypeOption {
 export interface PlanOption {
   key: string;
   name: string;
-  branchQuota: number;
+  branches: number;
 }

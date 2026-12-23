@@ -7,7 +7,7 @@ import { Faq, Features, Hero, HowItWorks, SectionHeading, Showcase, SiteFooter, 
 import type { PublicPlan } from "@/modules/leads/schema";
 import { publicPlans } from "@/modules/leads/server/leads-service";
 import { LeadForm } from "@/modules/leads/ui/lead-form";
-import { toBaht } from "@rm/restaurant";
+import { branchText, offers } from "@/modules/plans/format";
 
 const TITLE = `${SITE.name} | ระบบ POS และจัดการร้านอาหาร หลายสาขา`;
 
@@ -105,13 +105,13 @@ function StructuredData({ plans, offersOnly }: { plans: readonly PublicPlan[] | 
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web, iPadOS, Android, Windows, macOS",
       inLanguage: "th",
-      offers: plans.map((p) => ({
+      offers: plans.flatMap((p) => offers(p).slice(0, 1).map((o) => ({
         "@type": "Offer",
         name: p.name,
-        price: toBaht(p.monthly).toFixed(2),
+        price: o.amount.toFixed(2),
         priceCurrency: "THB",
-        description: `สูงสุด ${p.branchQuota} สาขา ราคาต่อเดือน`,
-      })),
+        description: `${branchText(p.branches)} ราคาต่อ${o.per}`,
+      }))),
     });
   }
   if (graph.length === 0) return null;

@@ -2,7 +2,7 @@ import "server-only";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { rows, unwrap } from "@/lib/api/route";
-import { fillDraft } from "@rm/platform/requests";
+import { type OfferedPlan, fillDraft } from "@rm/platform/requests";
 import type { CreatedShop, CreateShopBody, ReissuedInvitation, SetupShop, ShopDraft, ShopDraftBody, ShopTemplate } from "../schema";
 
 type Db = SupabaseClient<Database>;
@@ -39,13 +39,13 @@ export async function listShopTemplates(db: Db): Promise<ShopTemplate[]> {
 }
 
 export async function listPlans(db: Db) {
-  return rows(await db.from("plans").select("key, name, branch_quota").order("branch_quota"));
+  return rows(await db.from("plans").select("key, name, branch_quota, published").order("branch_quota"));
 }
 
 type SavedDraft = Omit<ShopDraft, "slug" | "planKey"> & { slug: string | null; planKey: string | null };
 
 /** Shops being prepared from accepted requests, oldest first (our own team only). */
-export async function listShopDrafts(db: Db, plans: Array<{ key: string; branch_quota: number }>): Promise<ShopDraft[]> {
+export async function listShopDrafts(db: Db, plans: OfferedPlan[]): Promise<ShopDraft[]> {
   const saved = unwrap(await db.rpc("shop_draft_list")) as unknown as SavedDraft[];
   return saved.map((d) => fillDraft(d, plans));
 }

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Badge, Button, ErrorNotice, Icon, LinkButton, Panel, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { thb } from "@/lib/format";
+import { cycleOf } from "@/modules/plans/format";
 import * as subscriptionApi from "./api-client";
 import { usePayment } from "./hooks/use-payment";
 import { tokenizeCard, type CardInput } from "./lib/omise-js";
@@ -10,10 +11,10 @@ import { REFUND_POLICY } from "./lib/refund-policy";
 import type { SubscriptionPayment } from "./schema";
 import { CardForm } from "./ui/card-form";
 
-/** Pay one month of a plan, or follow a payment the bank sent the owner back from. */
+/** Pay a month or a year of a plan, or follow a payment the bank sent the owner back from. */
 export function PayScreen({ tenantId, plan, publicKey, paymentId }: {
   tenantId: string;
-  plan: { key: string; name: string; amount: number };
+  plan: { key: string; name: string; amount: number; cycle: "monthly" | "yearly" };
   publicKey: string;
   paymentId: string | null;
 }) {
@@ -21,6 +22,8 @@ export function PayScreen({ tenantId, plan, publicKey, paymentId }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const current = usePayment(paymentId);
+  const { per } = cycleOf(plan.cycle);
+  const chosen = { planKey: plan.key, cycle: plan.cycle, amount: plan.amount };
   const back = `/t/${tenantId}/plan`;
 
   async function start(make: () => Promise<SubscriptionPayment>) {
@@ -40,13 +43,13 @@ export function PayScreen({ tenantId, plan, publicKey, paymentId }: {
     setBusy(false);
   }
   const payCard = (card: CardInput, autoRenew: boolean) =>
-    start(async () => subscriptionApi.pay(tenantId, { method: "card", planKey: plan.key, token: await tokenizeCard(publicKey, card), autoRenew }));
+    start(async () => subscriptionApi.pay(tenantId, { method: "card", ...chosen, token: await tokenizeCard(publicKey, card), autoRenew }));
 
   if (current.payment?.status === "successful") {
     return (
       <Panel title="ชำระเรียบร้อย">
         <div className="space-y-4">
-          <p className="flex items-center gap-2 text-stone-700"><Icon name="check-circle" className="text-emerald-600" />ร้านใช้งานได้ต่ออีก 1 เดือน</p>
+          <p className="flex items-center gap-2 text-stone-700"><Icon name="check-circle" className="text-emerald-600" />ร้านใช้งานได้ต่ออีก 1 {per}</p>
           <LinkButton href={back} variant="primary">กลับหน้าแพ็กเกจ</LinkButton>
         </div>
       </Panel>
@@ -55,7 +58,7 @@ export function PayScreen({ tenantId, plan, publicKey, paymentId }: {
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
-      <Panel title={`แพ็กเกจ ${plan.name}`} action={<Badge tone="warn">โหมดทดสอบ</Badge>} description="1 เดือน เริ่มนับเมื่อครบช่วงทดลองหรือเดือนที่จ่ายไว้">
+      <Panel title={`แพ็กเกจ ${plan.name}`} action={<Badge tone="warn">โหมดทดสอบ</Badge>} description={`1 ${per} เริ่มนับเมื่อครบช่วงทดลองหรือรอบที่จ่ายไว้`}>
         <p className="text-3xl font-semibold tabular-nums">{thb(plan.amount)}</p>
       </Panel>
 
@@ -83,11 +86,11 @@ export function PayScreen({ tenantId, plan, publicKey, paymentId }: {
             {(error ?? current.payment?.message) && <ErrorNotice message={(error ?? current.payment?.message)!} />}
             {method === "promptpay" ? (
               <>
-                <p className="text-sm text-stone-600">จ่ายทีละเดือน ระบบไม่ตัดเงินอัตโนมัติ</p>
+                <p className="text-sm text-stone-600">จ่ายทีละ{per} ระบบไม่ตัดเงินอัตโนมัติ</p>
                 <Button size="lg" className="w-full" loading={busy}
-                  onClick={() => void start(() => subscriptionApi.pay(tenantId, { method: "promptpay", planKey: plan.key }))}>สร้าง QR {thb(plan.amount)}</Button>
+                  onClick={() => void start(() => subscriptionApi.pay(tenantId, { method: "promptpay", ...chosen }))}>สร้าง QR {thb(plan.amount)}</Button>
               </>
-            ) : <CardForm amountLabel={thb(plan.amount)} busy={busy} onPay={(c, r) => void payCard(c, r)} />}
+            ) : <CardForm per={per} amountLabel={thb(plan.amount)} busy={busy} onPay={(c, r) => void payCard(c, r)} />}
             <section aria-labelledby="refund" className="rounded-lg bg-stone-50 p-4 text-sm text-stone-700">
               <h3 id="refund" className="font-medium text-stone-900">การยกเลิกและคืนเงิน</h3>
               <ul className="mt-1.5 list-disc space-y-1 pl-5">{REFUND_POLICY.map((l) => <li key={l}>{l}</li>)}</ul>

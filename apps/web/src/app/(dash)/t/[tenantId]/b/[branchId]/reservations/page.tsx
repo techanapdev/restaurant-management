@@ -4,6 +4,8 @@ import { unstable_rethrow } from "next/navigation";
 import { ErrorNotice, PageHeader, Skeleton } from "@/components/ui";
 import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
+import { NotInPlan } from "@/modules/plans/server/not-in-plan";
+import { planHas } from "@/modules/plans/server/plan-service";
 import { ReservationsAdminScreen } from "@/modules/reservations/reservations-admin-screen";
 import { getReservationsPage } from "@/modules/reservations/server/reservations-service";
 
@@ -25,11 +27,19 @@ export default function ReservationsPage({ params }: Props) {
 async function Reservations({ params }: { params: Props["params"] }) {
   const { tenantId, branchId } = await params;
   await requirePermission("branch.settings", { tenantId, branchId });
-  const data = await getReservationsPage(await createClient(), branchId).catch((err: unknown) => {
+  const db = await createClient();
+  const data = await getReservationsPage(db, branchId).catch((err: unknown) => {
     unstable_rethrow(err);
     console.error("reservations page: load failed", err);
     return null;
   });
   if (!data) return <ErrorNotice message="โหลดข้อมูลการจองไม่สำเร็จ ลองโหลดหน้านี้ใหม่" />;
-  return <ReservationsAdminScreen branchId={branchId} data={data} />;
+  return (
+    <>
+      {!(await planHas(db, tenantId, "online_booking")) && (
+        <NotInPlan tenantId={tenantId} what="การจองโต๊ะออนไลน์" still="ลิงก์จองปิดอยู่ พนักงานรับจองทางโทรศัพท์ได้ตามปกติ" />
+      )}
+      <ReservationsAdminScreen branchId={branchId} data={data} />
+    </>
+  );
 }

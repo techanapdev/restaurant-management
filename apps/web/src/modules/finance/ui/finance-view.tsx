@@ -43,7 +43,7 @@ export function FinanceView({ f }: { f: PlatformFinance }) {
         <Stat label="ค้างชำระ" value={`${num(late)} ร้าน`} tone={late ? "warn" : "default"} hint={`หยุดจ่ายใน 30 วันที่ผ่านมา ${num(f.lapsed30)} ร้าน`} />
       </StatRow>
 
-      <Panel title="เงินที่คาดว่าจะเข้า 6 เดือน" description="คิดจากร้านที่จ่ายอยู่ตอนนี้ โดยถือว่าทุกร้านจ่ายต่อทุกเดือนและไม่เปลี่ยนแพ็กเกจ">
+      <Panel title="เงินที่คาดว่าจะเข้า 6 เดือน" description="คิดจากร้านที่จ่ายอยู่ตอนนี้ โดยถือว่าทุกร้านจ่ายต่อตามรอบและไม่เปลี่ยนแพ็กเกจ">
         <ColumnChart label="เงินที่คาดว่าจะเข้าต่อเดือน" valueLabel="คาดว่าจะเข้า" data={forecast.map((m) => column(m.month, m.auto + m.manual))} />
         <div className="mt-5">
           <Table head={["เดือน", "ตัดบัตรเอง", "ร้านต้องกดจ่าย", "รวม", "ถ้าร้านทดลองจ่ายต่อ"]}>
@@ -72,7 +72,7 @@ export function FinanceView({ f }: { f: PlatformFinance }) {
         </Panel>
         <Panel title="ร้านที่ต้องตามเก็บ" description="ผ่อนผันได้ 7 วันหลังครบกำหนด แล้วเปิดบิลใหม่ไม่ได้">
           {f.late.length === 0 ? <None>ไม่มีร้านค้างชำระ</None> : (
-            <Table head={["ร้าน", "ตั้งแต่", "ยอดต่อเดือน"]}>
+            <Table head={["ร้าน", "ตั้งแต่", "ยอดต่อรอบ"]}>
               {f.late.map((l) => (
                 <tr key={l.id}>
                   <td><span className="font-medium text-stone-900">{l.name}</span> <Badge tone={LATE[l.state][1]}>{LATE[l.state][0]}</Badge></td>

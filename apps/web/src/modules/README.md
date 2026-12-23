@@ -36,10 +36,11 @@ call those rules, and render.
 | `line` | the shop's page inside LINE (LIFF) at `/liff/<id>`: join with consent, points and their history, a coupon wallet, swapping points, news, own bookings, "ชวนเพื่อน" cards through `shareTargetPicker`, claiming an invitation, news on/off; owner settings at `/t/<id>/line`; coupons sent as LINE messages from the promotions page — built, needs each shop's LINE channels ([setup](../../../../docs/line-setup.md)) |
 | `member-area` | what a shop puts on its members' LINE page: rewards for points, and news, new dishes and perks, which can also go out as LINE messages to members who agreed; managed in the promotions page, shown by `line` — built |
 | `line-reports` | daily close in LINE to the people and groups the owner links, a daily round-up with branches not closed yet, and the shop's bot answering in those chats — built ([setup](../../../../docs/line-setup.md)) |
-| `subscription` | the shop paying us: a month at a time by PromptPay or card (Omise, test mode only), automatic card renewal by a daily job, payment history, lock on new bills after an unpaid trial — built ([setup](../../../../docs/omise-setup.md)) |
+| `subscription` | the shop paying us: a month or a year at a time by PromptPay or card (Omise, test mode only), automatic card renewal by a daily job, payment history, lock on new bills after an unpaid trial — built ([setup](../../../../docs/omise-setup.md)) |
 | `leads` | landing contact form (PDPA consent, rate limit, honeypot); answered in `requests` — built |
 | `contact` | how a shop reaches its partner or our team: channels, and sending a request — built |
 | `requests` | the inbox for those requests and landing-page leads: status, who is on it; accepting a landing-page one drafts its shop — built |
+| `plans` | packages set by platform admins at `/admin/plans`, one shop's own terms at `/admin/shops/<id>`, what a shop's plan leaves out (`NotInPlan`) — built |
 | `finance` | platform admin: plan income, due and late payments, forecast, partner commission — built |
 | `sold-out` | marking a dish sold out at one branch (today, or until brought back) from POS, kitchen and the branch menu — built |
 | `history` | who cancelled or changed bills, items, payments, prices and roles, with before / after (`audit.read`) — built |

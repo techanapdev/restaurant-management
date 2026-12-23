@@ -12,7 +12,7 @@ import type { PayBody, Subscription, SubscriptionPayment } from "../schema";
 
 type Db = SupabaseClient<Database>;
 type Admin = ReturnType<typeof createAdminClient>;
-interface Started { id: string; tenantId: string; amount: number; planName: string }
+interface Started { id: string; tenantId: string; amount: number; planName: string; cycle: "monthly" | "yearly" }
 
 /*
  * The database sets the price and decides who may pay. Omise holds the money and the cards.
@@ -72,7 +72,7 @@ async function charge(admin: Admin, p: Started, how: Record<string, unknown>): P
   let made: OmiseCharge;
   try {
     made = await createCharge({
-      amount: baht(p.amount), currency: "THB", description: `${SITE.name} ${p.planName} 1 month`,
+      amount: baht(p.amount), currency: "THB", description: `${SITE.name} ${p.planName} 1 ${p.cycle === "yearly" ? "year" : "month"}`,
       // One-time reference: Omise refuses a second charge for the same payment.
       ref_id: p.id, metadata: { payment_id: p.id }, ...how,
     });
@@ -97,11 +97,11 @@ async function fail(admin: Admin, paymentId: string, code: string) {
 const findCharge = async (paymentId: string, since: string) =>
   (await chargesSince(since)).find((c) => c.metadata?.payment_id === paymentId) ?? null;
 
-/** Pay one month of a plan. Card payments may come back with the bank's page to visit first. */
+/** Pay a month or a year of a plan. Card payments may come back with the bank's page to visit first. */
 export async function startPayment(db: Db, tenantId: string, body: PayBody): Promise<SubscriptionPayment> {
   if (!omiseReady()) throw new ApiError(503, "unavailable", "ยังไม่เปิดชำระเงินออนไลน์");
   const started = unwrap(await db.rpc("start_subscription_payment", {
-    p_tenant: tenantId, p_plan: body.planKey, p_method: body.method,
+    p_tenant: tenantId, p_plan: body.planKey, p_method: body.method, p_cycle: body.cycle, p_expected: body.amount,
   })) as unknown as Started;
   const p = { ...started, amount: Number(started.amount) };
   const admin = createAdminClient();
@@ -118,7 +118,7 @@ export async function startPayment(db: Db, tenantId: string, body: PayBody): Pro
   }
   const result = await charge(admin, p, { customer: customer.id, return_uri });
   const card = customer.cards.data[0];
-  // Kept even while the bank confirms: renewals start only from a month that was paid.
+  // Kept even while the bank confirms: renewals start only from a period that was paid.
   if (card && result.status !== "failed") {
     unwrap(await admin.rpc("save_subscription_card", { p_tenant: tenantId, p_customer: customer.id, p_brand: card.brand, p_last: card.last_digits }));
   }
@@ -162,7 +162,7 @@ export async function setAutoRenew(db: Db, tenantId: string, on: boolean) {
   return { on };
 }
 
-/** Daily job: settle payments left undecided (missed webhooks), then charge cards for months about to end. */
+/** Daily job: settle payments left undecided (missed webhooks), then charge cards for periods about to end. */
 export async function renewSubscriptions() {
   const admin = createAdminClient();
   const count = { settled: 0, charged: 0, failed: 0, undecided: 0 };

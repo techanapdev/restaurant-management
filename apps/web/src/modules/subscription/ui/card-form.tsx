@@ -8,7 +8,7 @@ const spaced = (s: string) => digits(s).slice(0, 19).replace(/(\d{4})(?=\d)/g, "
 const slashed = (s: string) => { const d = digits(s).slice(0, 4); return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; };
 
 /** Card details stay in this form until Omise.js takes them; inputs have no `name` so they can't be posted. */
-export function CardForm({ amountLabel, busy, onPay }: { amountLabel: string; busy: boolean; onPay: (card: CardInput, autoRenew: boolean) => void }) {
+export function CardForm({ amountLabel, per, busy, onPay }: { amountLabel: string; per: string; busy: boolean; onPay: (card: CardInput, autoRenew: boolean) => void }) {
   const [name, setName] = useState("");
   const [number, setNumber] = useState("");
   const [expiry, setExpiry] = useState("");
@@ -46,7 +46,7 @@ export function CardForm({ amountLabel, busy, onPay }: { amountLabel: string; bu
       </div>
       <label className="flex min-h-11 items-start gap-3 py-1 text-sm text-stone-700">
         <input type="checkbox" checked={autoRenew} onChange={(e) => setAutoRenew(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-brand-700" />
-        <span>ตัดบัตรใบนี้ทุกเดือน <span className="text-stone-500">(ปิดได้ทุกเมื่อที่หน้าแพ็กเกจ)</span></span>
+        <span>ตัดบัตรใบนี้ทุก{per} <span className="text-stone-500">(ปิดได้ทุกเมื่อที่หน้าแพ็กเกจ)</span></span>
       </label>
       <Button type="submit" size="lg" className="w-full" loading={busy}>ชำระ {amountLabel}</Button>
       <p className="text-sm text-stone-500">ข้อมูลบัตรส่งตรงไปที่ Omise ระบบของเราไม่เห็นและไม่เก็บหมายเลขบัตร</p>

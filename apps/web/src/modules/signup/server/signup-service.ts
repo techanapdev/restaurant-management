@@ -72,7 +72,6 @@ export async function hasOwnTrial(db: Db, userId: string): Promise<boolean> {
 export interface TrialStatus {
   status: Database["public"]["Enums"]["tenant_status"];
   planName: string | null;
-  branchQuota: number | null;
   trialEndsAt: string | null;
   paidUntil: string | null;
   selfSignup: boolean;
@@ -85,14 +84,13 @@ export interface TrialStatus {
 export async function trialStatus(db: Db, tenantId: string): Promise<TrialStatus | null> {
   const { data } = await db
     .from("tenants")
-    .select("status, trial_ends_at, paid_until, self_signup, managed_by, plans(name, branch_quota)")
+    .select("status, trial_ends_at, paid_until, self_signup, managed_by, plans(name)")
     .eq("id", tenantId)
     .maybeSingle();
   if (!data) return null;
   return {
     status: data.status,
     planName: data.plans?.name ?? null,
-    branchQuota: data.plans?.branch_quota ?? null,
     trialEndsAt: data.trial_ends_at,
     paidUntil: data.paid_until,
     selfSignup: data.self_signup,

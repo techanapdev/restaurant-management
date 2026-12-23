@@ -22,7 +22,6 @@ export interface RequestRow {
   shopName: string;
   contactName: string;
   topic: RequestTopic | null;
-  planKey: string | null;
   status: RequestStatus;
   createdAt: string;
   partnerName: string | null;
@@ -38,6 +37,7 @@ export interface RequestDetail extends RequestRow {
   phone: string | null;
   email: string | null;
   branchCount: number | null;
+  planName: string | null;
   message: string | null;
   updatedAt: string;
   /** Assigned to the person looking. */

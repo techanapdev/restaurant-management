@@ -15,7 +15,7 @@ export function SetupShopsScreen({ shops, drafts, templates, plans, sellAs }: {
   shops: SetupShop[];
   drafts: ShopDraft[];
   templates: ShopTemplate[];
-  plans: Array<{ key: string; name: string }>;
+  plans: Array<{ key: string; name: string; published: boolean }>;
   sellAs: Array<{ id: string | null; name: string }>;
 }) {
   const router = useRouter();

@@ -86,7 +86,7 @@ select ok(not has_function_privilege('authenticated', 'public.settle_subscriptio
 select ok(not has_function_privilege('authenticated', 'public.due_subscription_renewals(int)', 'execute'), 'so is renewing');
 select ok(not has_function_privilege('authenticated', 'public.attach_subscription_charge(uuid, text)', 'execute'), 'and attaching a charge');
 select ok(not has_function_privilege('authenticated', 'public.save_subscription_card(uuid, text, text, text)', 'execute'), 'and saving a card');
-select ok(not has_function_privilege('anon', 'public.start_subscription_payment(uuid, text, text)', 'execute'), 'paying needs sign-in');
+select ok(not has_function_privilege('anon', 'public.start_subscription_payment(uuid, text, text, text, numeric)', 'execute'), 'paying needs sign-in');
 select pg_temp.logout();
 
 -- Settling.

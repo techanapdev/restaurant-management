@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button, ErrorNotice, Field, Icon, Input, Select } from "@/components/ui";
+import { branchText } from "@/modules/plans/format";
 import { SIGNUP_NOTICE, type PlanOption, type ShopTypeOption, type SignupState } from "../constants";
 
 type Action = (prev: SignupState, form: FormData) => Promise<SignupState>;
@@ -56,7 +57,7 @@ export function SignupForm({ action, shopTypes, plans, initial, withAccount }: P
             <Select
               name="planKey"
               defaultValue={v.planKey || plans[0]?.key}
-              options={plans.map((p) => ({ value: p.key, label: `${p.name} · สูงสุด ${p.branchQuota} สาขา` }))}
+              options={plans.map((p) => ({ value: p.key, label: `${p.name} · ${branchText(p.branches)}` }))}
             />
           </Field>
         </div>

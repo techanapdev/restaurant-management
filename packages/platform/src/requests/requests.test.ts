@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fillDraft, planFor, slugFrom } from './index';
 
-const plans = [{ key: 'chain', branch_quota: 20 }, { key: 'starter', branch_quota: 1 }, { key: 'growth', branch_quota: 3 }];
+const plans = [{ key: 'chain', branch_quota: 20, published: true }, { key: 'starter', branch_quota: 1, published: true }, { key: 'growth', branch_quota: 3, published: true }, { key: 'deal', branch_quota: 2, published: false }];
 
 describe('slugFrom', () => {
   it('uses the Latin letters of a name', () => expect(slugFrom(' Baan Suan Café! ')).toBe('baan-suan-cafe'));

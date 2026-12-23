@@ -2646,6 +2646,44 @@ export type Database = {
         }
         Relationships: []
       }
+      plan_log: {
+        Row: {
+          after: Json
+          at: string
+          before: Json | null
+          by_user: string | null
+          id: number
+          plan_key: string
+          tenant_id: string | null
+        }
+        Insert: {
+          after: Json
+          at?: string
+          before?: Json | null
+          by_user?: string | null
+          id?: never
+          plan_key: string
+          tenant_id?: string | null
+        }
+        Update: {
+          after?: Json
+          at?: string
+          before?: Json | null
+          by_user?: string | null
+          id?: never
+          plan_key?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plans: {
         Row: {
           branch_quota: number
@@ -2653,6 +2691,9 @@ export type Database = {
           key: string
           monthly_price: number | null
           name: string
+          price_raised_at: string | null
+          published: boolean
+          updated_at: string
           yearly_price: number | null
         }
         Insert: {
@@ -2661,6 +2702,9 @@ export type Database = {
           key: string
           monthly_price?: number | null
           name: string
+          price_raised_at?: string | null
+          published?: boolean
+          updated_at?: string
           yearly_price?: number | null
         }
         Update: {
@@ -2669,6 +2713,9 @@ export type Database = {
           key?: string
           monthly_price?: number | null
           name?: string
+          price_raised_at?: string | null
+          published?: boolean
+          updated_at?: string
           yearly_price?: number | null
         }
         Relationships: []
@@ -4173,6 +4220,7 @@ export type Database = {
           charge_id: string | null
           created_at: string
           created_by: string | null
+          cycle: string
           failure_code: string | null
           id: string
           method: string
@@ -4189,6 +4237,7 @@ export type Database = {
           charge_id?: string | null
           created_at?: string
           created_by?: string | null
+          cycle?: string
           failure_code?: string | null
           id?: string
           method: string
@@ -4205,6 +4254,7 @@ export type Database = {
           charge_id?: string | null
           created_at?: string
           created_by?: string | null
+          cycle?: string
           failure_code?: string | null
           id?: string
           method?: string
@@ -4637,6 +4687,66 @@ export type Database = {
           },
         ]
       }
+      tenant_terms: {
+        Row: {
+          agreed_at: string
+          branch_quota: number
+          cycle: string
+          deal_features: Json
+          deal_monthly: number | null
+          deal_note: string | null
+          deal_yearly: number | null
+          features: Json
+          monthly_price: number | null
+          plan_key: string
+          tenant_id: string
+          yearly_price: number | null
+        }
+        Insert: {
+          agreed_at?: string
+          branch_quota: number
+          cycle?: string
+          deal_features?: Json
+          deal_monthly?: number | null
+          deal_note?: string | null
+          deal_yearly?: number | null
+          features?: Json
+          monthly_price?: number | null
+          plan_key: string
+          tenant_id: string
+          yearly_price?: number | null
+        }
+        Update: {
+          agreed_at?: string
+          branch_quota?: number
+          cycle?: string
+          deal_features?: Json
+          deal_monthly?: number | null
+          deal_note?: string | null
+          deal_yearly?: number | null
+          features?: Json
+          monthly_price?: number | null
+          plan_key?: string
+          tenant_id?: string
+          yearly_price?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_terms_plan_key_fkey"
+            columns: ["plan_key"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "tenant_terms_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenants: {
         Row: {
           branch_quota_override: number | null
@@ -4805,6 +4915,8 @@ export type Database = {
         Args: { p_customer: string; p_delta: number; p_note: string }
         Returns: number
       }
+      admin_plans: { Args: never; Returns: Json }
+      admin_shop_terms: { Args: { p_tenant: string }; Returns: Json }
       apply_discount_preset: {
         Args: { p_bill: string; p_preset: string }
         Returns: undefined
@@ -5471,6 +5583,18 @@ export type Database = {
         Args: { p_group: Json; p_tenant: string }
         Returns: string
       }
+      save_plan: {
+        Args: {
+          p_branches: number
+          p_features: Json
+          p_key: string
+          p_monthly: number
+          p_name: string
+          p_published: boolean
+          p_yearly: number
+        }
+        Returns: Json
+      }
       save_reservation_settings: {
         Args: { p_branch: string; p_settings: Json }
         Returns: undefined
@@ -5560,6 +5684,20 @@ export type Database = {
         Args: { p_lead: string; p_status: string }
         Returns: undefined
       }
+      set_shop_terms: {
+        Args: {
+          p_branches: number
+          p_cycle: string
+          p_features: Json
+          p_monthly: number
+          p_note: string
+          p_plan: string
+          p_tenant: string
+          p_update?: boolean
+          p_yearly: number
+        }
+        Returns: undefined
+      }
       set_station_printer: {
         Args: {
           p_output: Database["public"]["Enums"]["station_output"]
@@ -5581,7 +5719,9 @@ export type Database = {
       }
       shop_contact: { Args: { p_tenant: string }; Returns: Json }
       shop_draft_list: { Args: never; Returns: Json }
+      shop_features: { Args: { p_tenant: string }; Returns: Json }
       shop_readiness: { Args: { p_tenant: string }; Returns: Json }
+      shop_terms: { Args: { p_tenant: string }; Returns: Json }
       split_bill_evenly: {
         Args: { p_bill: string; p_parts: number }
         Returns: string[]
@@ -5625,7 +5765,13 @@ export type Database = {
       }
       staff_transfer_options: { Args: { p_tenant: string }; Returns: Json }
       start_subscription_payment: {
-        Args: { p_method: string; p_plan: string; p_tenant: string }
+        Args: {
+          p_cycle?: string
+          p_expected?: number
+          p_method: string
+          p_plan: string
+          p_tenant: string
+        }
         Returns: Json
       }
       start_trial: {

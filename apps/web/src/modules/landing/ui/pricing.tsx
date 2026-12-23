@@ -1,52 +1,62 @@
-import { toBaht } from "@rm/restaurant";
-import { LinkButton, Skeleton } from "@/components/ui";
-import { num } from "@/lib/format";
+import { monthsSaved, PLAN_FEATURES } from "@rm/platform/billing";
+import { Icon, LinkButton, Skeleton } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import type { PublicPlan } from "@/modules/leads/schema";
 import { ChoosePlan } from "@/modules/leads/ui/choose-plan";
+import { bahtText, branchText, offers } from "@/modules/plans/format";
 import { TRIAL_DAYS } from "@/modules/signup/constants";
 import { SectionHeading } from "./sections";
 
-const price = (satang: number) => `฿${num(toBaht(satang))}`;
-
-/** Months free when paying yearly, if the yearly price is a whole number of months less. */
-const monthsSaved = (p: PublicPlan) => {
-  if (p.monthly <= 0) return 0;
-  const months = 12 - p.yearly / p.monthly;
-  return Number.isInteger(months) && months > 0 ? months : 0;
-};
-
-/** Plans from the catalogue (`plans` table). They differ only in branches, so that and the price is all there is to compare. */
+/** Plans as the platform admins configured them. Features are compared only when the plans differ in them. */
 export function Pricing({ plans }: { plans: readonly PublicPlan[] | null }) {
+  const differ = (plans ?? []).some((p) => PLAN_FEATURES.some((f) => !p.features[f.key]));
   return (
     <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-16 border-t border-stone-200 py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading id="pricing-title" title="ราคาตามจำนวนสาขา">
-          ทุกแพ็กเกจใช้ได้ครบทุกฟีเจอร์ เพิ่มสาขาภายหลังได้โดยเปลี่ยนแพ็กเกจ
+        <SectionHeading id="pricing-title" title={differ ? "แพ็กเกจและราคา" : "ราคาตามจำนวนสาขา"}>
+          {differ ? "ขายหน้าร้าน ครัว โต๊ะ เมนู พนักงาน และรายงาน มีในทุกแพ็กเกจ เปลี่ยนแพ็กเกจภายหลังได้"
+            : "ทุกแพ็กเกจใช้ได้ครบทุกฟีเจอร์ เพิ่มสาขาภายหลังได้โดยเปลี่ยนแพ็กเกจ"}
         </SectionHeading>
-        {plans && plans.length > 0 ? <PlanCards plans={plans} /> : <NoPrices />}
+        {plans && plans.length > 0 ? <PlanCards plans={plans} differ={differ} /> : <NoPrices />}
       </div>
     </section>
   );
 }
 
-function PlanCards({ plans }: { plans: readonly PublicPlan[] }) {
+function PlanCards({ plans, differ }: { plans: readonly PublicPlan[]; differ: boolean }) {
   const main = plans.length === 3 ? plans[1].key : null;
   return (
     <>
-      <ul className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-stone-300 bg-stone-300 md:auto-cols-fr md:grid-flow-col">
+      <ul className={cn("mt-8 grid gap-px overflow-hidden rounded-2xl border border-stone-300 bg-white",
+        plans.length <= 4 ? "md:auto-cols-fr md:grid-flow-col" : "sm:grid-cols-2 lg:grid-cols-3")}>
         {plans.map((p) => {
-          const saved = monthsSaved(p);
+          const [first, second] = offers(p);
+          const saved = monthsSaved(p.monthly, p.yearly);
           return (
-            <li key={p.key} className="flex flex-col bg-white p-6">
+            <li key={p.key} className="flex flex-col bg-white p-6 ring-1 ring-stone-300">
               <h3 className="font-semibold text-stone-900">{p.name}</h3>
-              <p className="text-stone-700">สูงสุด {num(p.branchQuota)} สาขา</p>
-              <p className="mt-5 text-stone-700">
-                <span className="text-3xl font-semibold text-stone-900 tabular-nums">{price(p.monthly)}</span> / เดือน
-              </p>
-              <p className="mt-1 text-sm text-stone-600">
-                หรือ {price(p.yearly)} / ปี{saved > 0 && ` (ประหยัด ${saved} เดือน)`}
-              </p>
-              <div className="mt-6">
+              <p className="text-stone-700">{branchText(p.branches)}</p>
+              {first && (
+                <p className="mt-5 text-stone-700">
+                  <span className="text-3xl font-semibold text-stone-900 tabular-nums">{bahtText(first.amount)}</span> / {first.per}
+                </p>
+              )}
+              {second && (
+                <p className="mt-1 text-sm text-stone-600">
+                  หรือ {bahtText(second.amount)} / {second.per}{saved > 0 && ` (ประหยัด ${saved} เดือน)`}
+                </p>
+              )}
+              {differ && (
+                <ul className="mt-5 space-y-1.5 text-sm">
+                  {PLAN_FEATURES.map((f) => (
+                    <li key={f.key} className={cn("flex items-start gap-2", p.features[f.key] ? "text-stone-800" : "text-stone-500")}>
+                      <Icon name={p.features[f.key] ? "check" : "x"} size={16} className="mt-0.5 shrink-0" />
+                      <span>{!p.features[f.key] && "ไม่มี"}{f.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-auto pt-6">
                 <LinkButton href={`/signup?plan=${encodeURIComponent(p.key)}`} variant={p.key === main ? "primary" : "secondary"} size="lg" className="w-full">
                   เริ่มทดลองแพ็กเกจนี้
                 </LinkButton>

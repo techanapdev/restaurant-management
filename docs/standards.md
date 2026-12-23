@@ -86,6 +86,9 @@ src/modules/<feature>/
 - Where money goes (branch payout details) is guarded by a trigger, not only by the API: after
   the shop opens only the owner may change it, and every change notifies the owners. Refusals
   meant for the user use SQLSTATE `PT403` (message shown); plain `42501` gets a generic text.
+- Plans are configuration, not code: a shop's limit, price and features come from `app.branch_quota_of`,
+  `app.plan_price` and `app.has_feature`, never from `plans` directly. `tenant_terms` holds what the shop agreed to
+  until its next payment, plus its own deal.
 - Never trust the device for money: prices, buffet inclusion and `placed_by` are decided by
   the database (`sync_orders`).
 - Validate every input at the boundary (zod). Cap lengths and batch sizes.
