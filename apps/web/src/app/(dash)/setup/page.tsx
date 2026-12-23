@@ -24,7 +24,13 @@ export default function SetupPage() {
 /** Phones have no header menu, so partners reach their requests from here. */
 async function RequestsLink() {
   const { platformRole, partners } = await getAccess();
-  return platformRole === "admin" || partners.length > 0 ? <LinkButton href="/requests" size="sm">คำขอจากร้าน</LinkButton> : null;
+  if (platformRole !== "admin" && partners.length === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {partners.length > 0 && <LinkButton href="/partner" size="sm">ภาพรวมพาร์ตเนอร์</LinkButton>}
+      <LinkButton href="/requests" size="sm">คำขอจากร้าน</LinkButton>
+    </div>
+  );
 }
 
 async function Setup() {

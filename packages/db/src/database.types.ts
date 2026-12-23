@@ -2676,6 +2676,57 @@ export type Database = {
           },
         ]
       }
+      partner_billing: {
+        Row: {
+          cycle: string
+          due_day: number
+          due_on: string
+          fee: number
+          last_paid_at: string | null
+          partner_id: string
+          tenant_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cycle: string
+          due_day: number
+          due_on: string
+          fee: number
+          last_paid_at?: string | null
+          partner_id: string
+          tenant_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cycle?: string
+          due_day?: number
+          due_on?: string
+          fee?: number
+          last_paid_at?: string | null
+          partner_id?: string
+          tenant_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_billing_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_billing_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partner_invitations: {
         Row: {
           accepted_at: string | null
@@ -5602,9 +5653,14 @@ export type Database = {
         }
         Returns: string
       }
+      partner_dashboard: { Args: never; Returns: Json }
       partner_detail: { Args: { p_partner: string }; Returns: Json }
       partner_invitation_preview: { Args: { p_token: string }; Returns: Json }
       partner_list: { Args: never; Returns: Json }
+      partner_payment_received: {
+        Args: { p_due: string; p_tenant: string }
+        Returns: string
+      }
       platform_attention: { Args: never; Returns: Json }
       platform_finance: { Args: never; Returns: Json }
       platform_overview: { Args: never; Returns: Json }
@@ -5934,6 +5990,15 @@ export type Database = {
       }
       set_partner_active: {
         Args: { p_active: boolean; p_partner: string }
+        Returns: undefined
+      }
+      set_partner_billing: {
+        Args: {
+          p_cycle: string
+          p_due: string
+          p_fee: number
+          p_tenant: string
+        }
         Returns: undefined
       }
       set_printer_backup: {

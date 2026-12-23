@@ -21,6 +21,7 @@
     "./contact": "./src/contact/index.ts",
     "./requests": "./src/requests/index.ts",
     "./privacy": "./src/privacy/index.ts",
+    "./partners": "./src/partners/index.ts",
     "./segment": "./src/segment/index.ts",
     "./http": "./src/http/index.ts"
   },

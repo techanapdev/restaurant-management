@@ -48,4 +48,5 @@ call those rules, and render.
 | `tax-info` | VAT registration, tax ID and each branch's tax address at `/t/<id>/tax` — built |
 | `offline-cash` | cash without internet: device snapshot, payment outbox, manager review of what does not match — built |
 | `partners` | partners, their teams and invitation links (platform admins) — built |
+| `partner-home` | a partner's first page: the shops it looks after, when each next pays it (written down by the partner; nothing is charged), and which need a call — built |
 | `customer-view` | "มุมมองลูกค้า": the real QR ordering, member and booking pages in a phone-sized frame for owners and managers; reads through `STABLE` functions (read-only transaction), every change is refused before it leaves the page — built |

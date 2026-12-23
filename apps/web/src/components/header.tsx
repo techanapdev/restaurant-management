@@ -25,6 +25,7 @@ export async function Header() {
         <nav className="hidden items-center gap-0.5 md:flex">
           {platformRole === "admin" && <Link href="/admin" className={navLink}>แพลตฟอร์ม</Link>}
           {platformRole === "admin" && <Link href="/admin/finance" className={navLink}>การเงิน</Link>}
+          {partners.length > 0 && <Link href="/partner" className={navLink}>ภาพรวมพาร์ตเนอร์</Link>}
           {(platformRole === "admin" || partners.length > 0) && <Link href="/requests" className={navLink}>คำขอ</Link>}
           {isSetupTeam && <Link href="/setup" className={navLink}>ร้านที่เซตอัป</Link>}
         </nav>
