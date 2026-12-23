@@ -1,3 +1,4 @@
+import { segmentQuery, type Segment } from "@rm/platform/segment";
 import { api } from "@/lib/api/client";
 import type { LineSendStatus, SendRound } from "@/modules/line/schema";
 import type { NewRewardBody, PostBody, RewardBody } from "./schema";
@@ -10,8 +11,8 @@ export const createPost = (tenantId: string, body: PostBody) => api<Ref>(`/tenan
 export const updatePost = (postId: string, body: PostBody) => api<Ref>(`/member-posts/${postId}`, { method: "PUT", body });
 export const deletePost = (postId: string) => api<Ref>(`/member-posts/${postId}`, { method: "DELETE" });
 
-export const fetchPostStatus = (postId: string, signal?: AbortSignal) => api<LineSendStatus>(`/member-posts/${postId}/line`, { signal });
-export const queuePost = (postId: string) => api<{ queued: number }>(`/member-posts/${postId}/line`, { method: "POST" });
+export const fetchPostStatus = (postId: string, segment: Segment, signal?: AbortSignal) => api<LineSendStatus>(`/member-posts/${postId}/line?${segmentQuery(segment)}`, { signal });
+export const queuePost = (postId: string, segment: Segment) => api<{ queued: number }>(`/member-posts/${postId}/line`, { method: "POST", body: segment });
 /** Send the next messages; call until `more` is false. */
 export const sendPost = (postId: string, retryFailed = false) =>
   api<SendRound>(`/member-posts/${postId}/line/send`, { method: "POST", body: { retryFailed }, timeoutMs: 60_000 });

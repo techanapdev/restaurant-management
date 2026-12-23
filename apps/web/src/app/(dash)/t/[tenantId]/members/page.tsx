@@ -43,7 +43,8 @@ async function Members({ params }: { params: Props["params"] }) {
   return (
     <div className="space-y-4">
       <MemberSummary overview={overview} />
-      <MembersScreen tenantId={tenantId} initial={customers} canManage={canManage} />
+      <MembersScreen tenantId={tenantId} initial={customers} canManage={canManage}
+        canSend={canManage && can(scopes, "promo.manage", { tenantId })} />
       {canManage && <PrivacyPanel slug={slug} />}
     </div>
   );

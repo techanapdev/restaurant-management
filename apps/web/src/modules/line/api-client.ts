@@ -1,3 +1,4 @@
+import { segmentQuery, type Segment } from "@rm/platform/segment";
 import { api } from "@/lib/api/client";
 import type { ClaimBody, RedeemBody, JoinBody, ProfileBody, LineSendStatus, LineMember, LineSettingsBody, MemberUpdate, ScanCode, SendRound } from "./schema";
 
@@ -24,10 +25,10 @@ export const saveSettings = (tenantId: string, body: LineSettingsBody) =>
 export const saveToken = (tenantId: string, token: string | null) =>
   api<{ tenantId: string }>(`/tenants/${tenantId}/line-settings/token`, { method: "PUT", body: { token } });
 
-export const fetchCouponStatus = (promotionId: string, signal?: AbortSignal) =>
-  api<LineSendStatus>(`/promotions/${promotionId}/line-coupons`, { signal });
-/** Issue coupons to the members who may get one and queue the messages. */
-export const queueCoupons = (promotionId: string) => api<{ queued: number }>(`/promotions/${promotionId}/line-coupons`, { method: "POST" });
+export const fetchCouponStatus = (promotionId: string, segment: Segment, signal?: AbortSignal) =>
+  api<LineSendStatus>(`/promotions/${promotionId}/line-coupons?${segmentQuery(segment)}`, { signal });
+/** Issue coupons to the members of the group who may get one and queue the messages. */
+export const queueCoupons = (promotionId: string, segment: Segment) => api<{ queued: number }>(`/promotions/${promotionId}/line-coupons`, { method: "POST", body: segment });
 /** Send the next messages; `retryFailed` first puts failed ones back. Call until `more` is false. */
 export const sendCoupons = (promotionId: string, retryFailed = false) =>
   api<SendRound>(`/promotions/${promotionId}/line-coupons/send`, { method: "POST", body: { retryFailed }, timeoutMs: 60_000 });

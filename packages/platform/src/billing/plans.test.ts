@@ -7,7 +7,7 @@ describe('plan features', () => {
   it('match the database', () => {
     const dir = join(__dirname, '../../../../supabase/migrations');
     const sql = readdirSync(dir).sort().map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
-    const last = [...sql.matchAll(/function app\.plan_features\(\)[\s\S]*?array\[([^\]]+)\]/g)].at(-1)![1]!;
+    const last = [...sql.matchAll(/function app\.plan_features\(\) returns[\s\S]*?array\[([^\]]+)\]/g)].at(-1)![1]!;
     expect([...last.matchAll(/'(\w+)'/g)].map((m) => m[1])).toEqual(PLAN_FEATURES.map((f) => f.key));
   });
   it('are included unless switched off', () => {

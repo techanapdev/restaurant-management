@@ -1,6 +1,6 @@
 import { Avatar, Badge, EmptyState } from "@/components/ui";
 import { formatThaiPhone } from "@rm/restaurant";
-import { GENDER_LABEL } from "@/lib/members/profile";
+import { GENDER_LABEL } from "@rm/platform/segment";
 import type { Customer } from "../schema";
 import { MemberRequests } from "../member-requests";
 import { AdjustPoints } from "./adjust-points";

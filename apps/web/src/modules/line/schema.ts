@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
 import type { PostKind } from "@rm/platform/line";
-import { GENDERS } from "@/lib/members/profile";
+import { GENDERS } from "@rm/platform/segment";
 import type { MemberCoupon } from "@/modules/promotions/constants";
 
 export const TenantParams = z.object({ tenantId: Id });

@@ -1,8 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { describeSegment, isEveryone, monthNow, segmentFromParams, type Segment } from "@rm/platform/segment";
 import { Button, ErrorNotice, useConfirm, useToast } from "@/components/ui";
 import { num } from "@/lib/format";
 import type { LineSendStatus, SendRound } from "./schema";
+import { SegmentPicker } from "./ui/segment-picker";
 
 const STOPPED: Record<NonNullable<SendRound["stopped"]>, string> = {
   token: "LINE ไม่รับ token ของร้าน ใส่ token ใหม่ที่หน้าเชื่อม LINE แล้วกดส่งต่อ",
@@ -19,29 +22,38 @@ export interface LineSenderProps {
   confirmation: (count: number) => { title: string; description: string };
   /** Why nobody can be sent to right now. */
   noneLeft: string;
-  fetchStatus: (id: string, signal: AbortSignal) => Promise<LineSendStatus>;
-  queue: (id: string) => Promise<{ queued: number }>;
+  fetchStatus: (id: string, segment: Segment, signal: AbortSignal) => Promise<LineSendStatus>;
+  queue: (id: string, segment: Segment) => Promise<{ queued: number }>;
   sendRound: (id: string, retryFailed: boolean) => Promise<SendRound>;
   /** At most this many are queued at once. */
   maxQueued?: number;
   onSent?: () => void;
 }
 
-/** Send something to the members on LINE who agreed to news and offers, in rounds, with progress. */
+/**
+ * Send something to the members on LINE who agreed to news and offers, or to a group of them, in rounds,
+ * with progress. A link may name the group (from the member list).
+ */
 export function LineSender({ id, what, usable, confirmation, noneLeft, fetchStatus, queue, sendRound, maxQueued = Infinity, onSent }: LineSenderProps) {
   const confirm = useConfirm();
   const toast = useToast();
-  const [status, setStatus] = useState<LineSendStatus | null>(null);
+  const params = useSearchParams();
+  const [segment, setSegment] = useState(() => segmentFromParams(params));
+  const [choosing, setChoosing] = useState(!isEveryone(segment));
+  /** `of` is the group it counts: an older answer never stands for a new choice. */
+  const [loaded, setLoaded] = useState<{ of: Segment; status: LineSendStatus } | null>(null);
+  const status = loaded?.status ?? null;
+  const counting = loaded !== null && loaded.of !== segment;
   const [attempt, setAttempt] = useState(0);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchStatus(id, ctrl.signal).then(setStatus)
+    fetchStatus(id, segment, ctrl.signal).then((s) => { setLoaded({ of: segment, status: s }); setError(null); })
       .catch((err: unknown) => { if (!ctrl.signal.aborted) setError(err instanceof Error ? err.message : "โหลดสถานะ LINE ไม่ได้"); });
     return () => ctrl.abort();
-  }, [id, fetchStatus, attempt]);
+  }, [id, segment, fetchStatus, attempt]);
 
   /** Send in rounds until none are left or LINE says stop. */
   async function send(total: number, retryFailed = false) {
@@ -71,14 +83,16 @@ export function LineSender({ id, what, usable, confirmation, noneLeft, fetchStat
 
   async function start(count: number) {
     const batch = Math.min(count, maxQueued);
+    const { title, description } = confirmation(batch);
     const ok = await confirm({
-      ...confirmation(batch),
+      title,
+      description: isEveryone(segment) ? description : `กลุ่ม: ${describeSegment(segment)} · ${description}`,
       confirmLabel: `ส่ง${what}`,
     });
     if (!ok) return;
     try {
       setProgress({ done: 0, total: batch });
-      await send((await queue(id)).queued);
+      await send((await queue(id, segment)).queued);
     } catch (err) {
       setProgress(null);
       setError(err instanceof Error ? err.message : "ส่งไม่สำเร็จ");
@@ -92,16 +106,21 @@ export function LineSender({ id, what, usable, confirmation, noneLeft, fetchStat
   const busy = progress !== null;
   return (
     <div className="space-y-2">
+      <button type="button" aria-expanded={choosing} disabled={busy} onClick={() => setChoosing((v) => !v)}
+        className="inline-flex min-h-11 items-center gap-1 text-left text-sm text-stone-600">
+        ส่งถึง <span className="font-medium text-brand-700 underline underline-offset-2">{describeSegment(segment)}</span>
+      </button>
+      {choosing && <SegmentPicker value={segment} month={monthNow(new Date())} disabled={busy} onChange={setSegment} />}
       <div className="flex flex-wrap items-center gap-2 text-sm text-stone-600">
         <span className="min-w-48 flex-1">
-          ส่งทาง LINE ได้อีก <span className="font-semibold tabular-nums text-stone-900">{num(status.eligible)}</span> คน
+          ส่งทาง LINE ได้อีก <span className="font-semibold tabular-nums text-stone-900">{counting ? "…" : num(status.eligible)}</span> คน
           {status.sent > 0 && ` · ส่งแล้ว ${num(status.sent)}`}
           {status.failed > 0 && ` · ไม่สำเร็จ ${num(status.failed)}`}
           {status.waiting > 0 && ` · รอส่ง ${num(status.waiting)}`}
         </span>
         {status.waiting > 0 && <Button size="sm" variant="secondary" disabled={busy} onClick={() => void send(status.waiting)}>ส่งต่อ</Button>}
         {status.failed > 0 && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void send(status.failed, true)}>ส่งที่ไม่สำเร็จอีกครั้ง</Button>}
-        <Button size="sm" variant="secondary" loading={busy} disabled={busy || !usable || !status.connected || status.eligible === 0}
+        <Button size="sm" variant="secondary" loading={busy} disabled={busy || !usable || !status.connected || counting || status.eligible === 0}
           onClick={() => void start(status.eligible)}>ส่ง{what}ทาง LINE</Button>
       </div>
       {progress && (
@@ -110,8 +129,8 @@ export function LineSender({ id, what, usable, confirmation, noneLeft, fetchStat
           <p className="text-xs text-stone-500" role="status">ส่งแล้ว {num(progress.done)} จาก {num(progress.total)} อย่าเพิ่งปิดหน้านี้</p>
         </div>
       )}
-      {status.eligible === 0 && status.waiting === 0 && !busy && (
-        <p className="text-xs text-stone-500">{noneLeft}</p>
+      {status.eligible === 0 && status.waiting === 0 && !busy && !counting && (
+        <p className="text-xs text-stone-500">{isEveryone(segment) ? noneLeft : `ไม่มีสมาชิกในกลุ่มนี้ที่ส่งได้ · ${noneLeft}`}</p>
       )}
       {error && <ErrorNotice message={error} />}
     </div>

@@ -5246,7 +5246,10 @@ export type Database = {
         Args: { p_code: string; p_line_user_id: string; p_tenant: string }
         Returns: undefined
       }
-      line_coupon_status: { Args: { p_promotion: string }; Returns: Json }
+      line_coupon_status: {
+        Args: { p_promotion: string; p_segment?: Json }
+        Returns: Json
+      }
       line_member_area: {
         Args: { p_line_user_id: string; p_tenant: string }
         Returns: Json
@@ -5256,7 +5259,10 @@ export type Database = {
         Returns: Json
       }
       line_message_token: { Args: { p_tenant: string }; Returns: string }
-      line_post_status: { Args: { p_post: string }; Returns: Json }
+      line_post_status: {
+        Args: { p_post: string; p_segment?: Json }
+        Returns: Json
+      }
       line_redeem_reward: {
         Args: {
           p_line_user_id: string
@@ -5466,8 +5472,14 @@ export type Database = {
         Returns: Json
       }
       queue_daily_line_reports: { Args: never; Returns: number }
-      queue_line_coupons: { Args: { p_promotion: string }; Returns: number }
-      queue_line_post: { Args: { p_post: string }; Returns: number }
+      queue_line_coupons: {
+        Args: { p_promotion: string; p_segment?: Json }
+        Returns: number
+      }
+      queue_line_post: {
+        Args: { p_post: string; p_segment?: Json }
+        Returns: number
+      }
       queue_line_test: { Args: { p_chat: string }; Returns: string }
       rate_limit_hit: {
         Args: {

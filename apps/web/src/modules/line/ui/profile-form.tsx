@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { memberPrivacyNotice } from "@rm/platform/privacy";
 import { Button, Dialog, ErrorNotice, Field, Input, Select } from "@/components/ui";
-import { GENDERS, GENDER_LABEL, type Gender } from "@/lib/members/profile";
+import { GENDERS, GENDER_LABEL, type Gender } from "@rm/platform/segment";
 import type { LiffShop, MemberProfile } from "../schema";
 
 export type ProfileValues = MemberProfile & { privacyNoticeVersion: string };

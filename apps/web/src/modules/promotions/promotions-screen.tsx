@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Badge, Button, Dialog, EmptyState, Tabs, useToast } from "@/components/ui";
 import { PostsPanel } from "@/modules/member-area/posts-panel";
 import { RewardsPanel } from "@/modules/member-area/rewards-panel";
@@ -21,7 +21,7 @@ type Editing = { kind: "new"; audience?: Audience } | { kind: "edit"; promotion:
 export function PromotionsScreen({ tenantId, data, area, now }: { tenantId: string; data: PromotionsPage; area: MemberAreaPage; now: string }) {
   const router = useRouter();
   const toast = useToast();
-  const [tab, setTab] = useState<Tab>("promotions");
+  const [tab, setTab] = useState<Tab>(useSearchParams().get("tab") === "posts" ? "posts" : "promotions");
   const [editing, setEditing] = useState<Editing>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

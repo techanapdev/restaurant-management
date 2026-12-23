@@ -1,5 +1,5 @@
 import { Field, Input, Select } from "@/components/ui";
-import { GENDERS, GENDER_LABEL, MONTHS, type Gender } from "@/lib/members/profile";
+import { GENDERS, GENDER_LABEL, MONTHS, type Gender } from "@rm/platform/segment";
 import type { MemberSearch } from "../schema";
 
 const ALL = { value: "", label: "ทั้งหมด" };

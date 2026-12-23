@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GENDERS, type Gender } from "@/lib/members/profile";
+import { GENDERS, type Gender } from "@rm/platform/segment";
 import { Id } from "@/lib/schemas";
 
 export const TenantParams = z.object({ tenantId: Id });

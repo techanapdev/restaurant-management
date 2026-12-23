@@ -2,6 +2,7 @@ import "server-only";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { postMessage, type PostKind } from "@rm/platform/line";
+import type { Segment } from "@rm/platform/segment";
 import { ApiError } from "@/lib/api/errors";
 import { rows, unwrap } from "@/lib/api/route";
 import { deliverBatch, roundOf, type SendRound } from "@/lib/line/deliver";
@@ -66,11 +67,11 @@ export async function deletePost(db: Db, postId: string) {
 }
 
 /* Posts as LINE messages, in rounds like coupons: the database decides who gets one. */
-export async function postStatus(db: Db, postId: string): Promise<LineSendStatus> {
-  return unwrap(await db.rpc("line_post_status", { p_post: postId })) as unknown as LineSendStatus;
+export async function postStatus(db: Db, postId: string, segment: Segment): Promise<LineSendStatus> {
+  return unwrap(await db.rpc("line_post_status", { p_post: postId, p_segment: segment as never })) as unknown as LineSendStatus;
 }
-export async function queuePost(db: Db, postId: string) {
-  return { queued: unwrap(await db.rpc("queue_line_post", { p_post: postId })) };
+export async function queuePost(db: Db, postId: string, segment: Segment) {
+  return { queued: unwrap(await db.rpc("queue_line_post", { p_post: postId, p_segment: segment as never })) };
 }
 export async function sendPost(db: Db, postId: string, retryFailed: boolean): Promise<SendRound> {
   // As the signed-in owner: refused unless they manage this shop's promotions.

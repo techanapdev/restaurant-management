@@ -2,6 +2,7 @@ import "server-only";
 import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { couponMessage } from "@rm/platform/line";
+import type { Segment } from "@rm/platform/segment";
 import { unwrap } from "@/lib/api/route";
 import { deliverBatch, roundOf, type SendRound } from "@/lib/line/deliver";
 import { lineSender } from "@/lib/line/shop";
@@ -20,12 +21,12 @@ const BATCH = 30;
  * and closing the page only pauses the sending.
  */
 
-export async function couponStatus(db: Db, promotionId: string): Promise<LineSendStatus> {
-  return unwrap(await db.rpc("line_coupon_status", { p_promotion: promotionId })) as unknown as LineSendStatus;
+export async function couponStatus(db: Db, promotionId: string, segment: Segment): Promise<LineSendStatus> {
+  return unwrap(await db.rpc("line_coupon_status", { p_promotion: promotionId, p_segment: segment as never })) as unknown as LineSendStatus;
 }
 
-export async function queueCoupons(db: Db, promotionId: string) {
-  return { queued: unwrap(await db.rpc("queue_line_coupons", { p_promotion: promotionId })) };
+export async function queueCoupons(db: Db, promotionId: string, segment: Segment) {
+  return { queued: unwrap(await db.rpc("queue_line_coupons", { p_promotion: promotionId, p_segment: segment as never })) };
 }
 
 export async function sendCoupons(db: Db, promotionId: string, retryFailed: boolean): Promise<SendRound> {
