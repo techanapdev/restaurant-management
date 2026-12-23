@@ -3,7 +3,7 @@ import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unwrap } from "@/lib/api/route";
 import { menuItemImage } from "@/lib/images/urls";
-import type { PlaceQrOrderBody, QrMenu, QrOrderLine } from "../schema";
+import type { PlaceQrOrderBody, QrMenu, QrOrderLine, QrPromo, QrPromoResult } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -40,4 +40,13 @@ export async function placeQrOrder(db: Db, token: string, body: PlaceQrOrderBody
     }),
   );
   return result as { orderId: string; inserted: boolean };
+}
+
+export async function getQrPromo(db: Db, token: string): Promise<QrPromo> {
+  return unwrap(await db.rpc("qr_promo", { p_token: token })) as unknown as QrPromo;
+}
+
+/** Enter a code (null removes it). A refused code is a normal answer: the database counts it. */
+export async function setQrPromoCode(db: Db, token: string, code: string | null): Promise<QrPromoResult> {
+  return unwrap(await db.rpc("qr_set_promo_code", { p_token: token, p_code: code as string /* null removes it */ })) as unknown as QrPromoResult;
 }

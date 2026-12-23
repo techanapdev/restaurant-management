@@ -2,8 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Pages anyone may load (/q/ is customer QR ordering, /invite/ an invitation link, /signup self sign-up,
-// /auth/ the email-confirmation callback). API routes answer 401 themselves.
-const PUBLIC_PATHS = ["/login", "/pos-login", "/invite/", "/signup", "/auth/", "/q/", "/privacy/", "/sw.js", "/manifest.webmanifest", "/api/"];
+// /book/ public table booking, /liff/ a shop's page inside LINE, /auth/ the email-confirmation callback). API routes answer 401 themselves.
+const PUBLIC_PATHS = ["/login", "/pos-login", "/invite/", "/signup", "/book/", "/auth/", "/q/", "/privacy/", "/liff/", "/sw.js", "/manifest.webmanifest", "/api/"];
 // The public landing page and what search engines and link previews fetch.
 const PUBLIC_EXACT = new Set(["/", "/robots.txt", "/sitemap.xml", "/opengraph-image.png"]);
 

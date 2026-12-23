@@ -47,6 +47,9 @@ describe('limits', () => {
     expect(RATE_LIMITS.line_login_ip.limit).toBe(20);
     expect(RATE_LIMITS.lead_ip).toEqual({ limit: 5, windowSeconds: 3600 });
     expect(RATE_LIMITS.signup_ip).toEqual({ limit: 5, windowSeconds: 3600 });
+    expect(RATE_LIMITS.booking_ip).toEqual({ limit: 10, windowSeconds: 3600 });
+    expect(RATE_LIMITS.booking_phone).toEqual({ limit: 5, windowSeconds: 86400 });
+    expect(RATE_LIMITS.booking_read_ip).toEqual({ limit: 120, windowSeconds: 60 });
     for (const b of Object.keys(RATE_LIMITS)) expect(b).toMatch(/^[a-z_]{1,40}$/); // what the database accepts
   });
 });

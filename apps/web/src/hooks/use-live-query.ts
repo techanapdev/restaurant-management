@@ -39,6 +39,10 @@ export function useLiveQuery<T>(
       }),
     [key],
   );
+  // A failed load clears itself on the next good one; an error set from outside
+  // (a change the user made that was refused) stays until it is set again,
+  // otherwise the reload that follows every change would wipe it at once.
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [live, setLive] = useState<LiveState>(source ? "connecting" : "polling");
   const loadRef = useRef(load);
@@ -60,11 +64,11 @@ export function useLiveQuery<T>(
         (next) => {
           if (cancelled) return;
           setLoaded({ key, data: next });
-          setError(null);
+          setLoadError(null);
         },
         (err: unknown) => {
           if (cancelled || (err instanceof DOMException && err.name === "AbortError")) return;
-          setError(err instanceof Error ? err.message : "โหลดข้อมูลไม่ได้");
+          setLoadError(err instanceof Error ? err.message : "โหลดข้อมูลไม่ได้");
         },
       );
     };
@@ -117,5 +121,5 @@ export function useLiveQuery<T>(
   }, [key, source?.channel, pollMs]);
 
   const reload = useCallback(() => refreshRef.current(), []);
-  return { data, setData, error, setError, live, reload };
+  return { data, setData, error: error ?? loadError, setError, live, reload };
 }

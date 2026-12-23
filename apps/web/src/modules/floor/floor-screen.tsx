@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { IDLE, floorTap, type FloorMode } from "@rm/restaurant";
 import { Button, ErrorNotice, LiveBadge, PillTabs, Skeleton } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
@@ -12,6 +12,9 @@ import { FloorGrid } from "./ui/floor-grid";
 import { LiveFloorPlan } from "./ui/plan/live-floor-plan";
 import { placedTable } from "./lib/plan";
 import { QrDialog } from "./ui/qr-dialog";
+import { bkkDate, clock } from "@/modules/reservations/constants";
+import { useDayReservations } from "@/modules/reservations/hooks/use-day-reservations";
+import { ReservationsDialog } from "@/modules/reservations/ui/reservations-dialog";
 import { SeatDialog } from "./ui/seat-dialog";
 import { SessionPanel } from "./ui/session-panel";
 
@@ -29,12 +32,27 @@ export function FloorScreen({ tenantId, branchId, canEditLayout }: {
   canEditLayout: boolean;
 }) {
   const { floor, sessions, error, live, busy, run, reload, dismissError } = useFloor(branchId);
-  const now = new Date(useNow());
+  const nowMs = useNow();
+  const now = new Date(nowMs);
   const [mode, setMode] = useState<FloorMode>(IDLE);
   const [seating, setSeating] = useState(false);
   const [qrFor, setQrFor] = useState<string | null>(null);
   // Which area's plan to show; "list" = the plain grid of all tables.
   const [view, setView] = useState<string | null>(null);
+  const [bookings, setBookings] = useState(false);
+  const { day } = useDayReservations(branchId, bkkDate(now));
+  // Free tables with a booking starting within 3 hours (or late but still expected) show its time.
+  const soon = useMemo(() => {
+    const out = new Map<string, string>();
+    const at = nowMs;
+    for (const r of day?.reservations ?? []) {
+      const start = new Date(r.startsAt).getTime();
+      if (r.status !== "booked" || start - at > 3 * 3_600_000 || new Date(r.endsAt).getTime() < at) continue;
+      for (const t of r.tables) if (!out.has(t.id)) out.set(t.id, clock(r.startsAt));
+    }
+    return out;
+  }, [day, nowMs]);
+  const waiting = day?.reservations.filter((r) => r.status === "booked").length ?? 0;
 
   if (!floor) {
     return error ? <div className="m-6"><ErrorNotice message={error} onRetry={reload} /></div> : <Skeleton className="m-6 h-[70vh]" />;
@@ -78,6 +96,9 @@ export function FloorScreen({ tenantId, branchId, canEditLayout }: {
           <div className="flex items-center gap-3">
             <span className="text-sm text-stone-500">{floor.tables.filter((t) => t.sessionId).length}/{floor.tables.length} โต๊ะมีลูกค้า</span>
             <LiveBadge state={live} />
+            <Button variant="secondary" size="sm" onClick={() => setBookings(true)}>
+              การจอง{waiting > 0 && <span className="rounded-full bg-sky-100 px-1.5 text-xs font-semibold text-sky-800">{waiting}</span>}
+            </Button>
             {canEditLayout && (
               <Link href={`/t/${tenantId}/b/${branchId}/floor/layout`} className="rounded-lg px-3 py-1.5 text-sm text-stone-700 ring-1 ring-stone-300 hover:bg-stone-100">แก้ผังร้าน</Link>
             )}
@@ -117,17 +138,17 @@ export function FloorScreen({ tenantId, branchId, canEditLayout }: {
             <>
               <div className="h-[min(70vh,calc(100dvh-14rem))] rounded-xl bg-white p-2 ring-1 ring-stone-200">
                 <LiveFloorPlan area={area} tables={floor.tables} sessions={sessions} now={now}
-                  isSelected={isSelected} isDisabled={isDisabled} onTap={tap} />
+                  isSelected={isSelected} isDisabled={isDisabled} onTap={tap} bookedAt={soon} />
               </div>
               {unplaced.length > 0 && (
                 <section aria-label="ยังไม่ได้วางในผัง">
                   <h2 className="mb-2 text-sm font-medium text-stone-500">ยังไม่ได้วางในผัง</h2>
-                  <FloorGrid tables={unplaced} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} />
+                  <FloorGrid tables={unplaced} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} bookedAt={soon} />
                 </section>
               )}
             </>
           ) : (
-            <FloorGrid tables={floor.tables} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} />
+            <FloorGrid tables={floor.tables} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} bookedAt={soon} />
           )}
         </div>
       </section>
@@ -167,6 +188,11 @@ export function FloorScreen({ tenantId, branchId, canEditLayout }: {
             })
           }
         />
+      )}
+
+      {bookings && (
+        <ReservationsDialog branchId={branchId} now={now} onClose={() => setBookings(false)}
+          onSeated={(id) => { setBookings(false); reload(); setMode({ kind: "idle", selectedSessionId: id }); }} />
       )}
 
       {qrFor && sessions.get(qrFor) && (

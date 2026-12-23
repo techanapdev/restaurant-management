@@ -23,10 +23,18 @@ export const RATE_LIMITS = {
   qr_ip: { limit: 600, windowSeconds: 60 },
   /** Customer sign-in with LINE from a shop's LIFF page, per client IP (public, calls LINE). */
   line_login_ip: { limit: 20, windowSeconds: 60 },
+  /** Entering a promotion code from a table's QR page, per table (the database also stops a table after 10 wrong codes). */
+  qr_promo_table: { limit: 10, windowSeconds: 60 },
   /** Landing-page contact form, per client IP: a person sends a few, a bot many. */
   lead_ip: { limit: 5, windowSeconds: 3600 },
   /** Self sign-up (new account and trial shop), per client IP. */
   signup_ip: { limit: 5, windowSeconds: 3600 },
+  /** Public table booking: making or cancelling a booking, per client IP. */
+  booking_ip: { limit: 10, windowSeconds: 3600 },
+  /** Public table booking: the same phone, so one number can't fill a shop from many IPs. */
+  booking_phone: { limit: 5, windowSeconds: 86400 },
+  /** Public booking page: looking up free times and a booking link, per client IP. */
+  booking_read_ip: { limit: 120, windowSeconds: 60 },
   /** Print bridge polling, per bridge token. */
   print_bridge: { limit: 120, windowSeconds: 60 },
 } as const satisfies Record<string, { limit: number; windowSeconds: number }>;
@@ -72,6 +80,12 @@ export function qrTokenFromPath(pathname: string): string | null {
   const m = /^\/api\/v1\/qr\/([^/?#]{1,200})(?:\/|$)/.exec(pathname);
   return m ? decodeURIComponent(m[1]!) : null;
 }
+
+/** Rate checks for entering a promotion code: as any QR request, plus per table whatever the IP. */
+export const qrPromoChecks = (ip: string, pathname: string): RateCheck[] => [
+  ...qrChecks(ip, pathname),
+  { bucket: 'qr_promo_table', key: qrTokenFromPath(pathname) ?? 'none' },
+];
 
 /** Rate checks for a customer QR request: per IP and table, plus a per-IP backstop. */
 export function qrChecks(ip: string, pathname: string): RateCheck[] {

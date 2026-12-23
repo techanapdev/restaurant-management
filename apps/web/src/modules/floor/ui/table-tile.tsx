@@ -12,9 +12,11 @@ export interface TableTileProps {
   /** Dimmed: not a valid target in the current mode. */
   disabled: boolean;
   onTap: (table: FloorTable) => void;
+  /** "HH:MM" of a booking on this table soon. */
+  bookedAt?: string;
 }
 
-export function TableTile({ table, session, now, selected, disabled, onTap }: TableTileProps) {
+export function TableTile({ table, session, now, selected, disabled, onTap, bookedAt }: TableTileProps) {
   const clock = session ? sessionClock(session.openedAt, session.dueAt, now) : null;
   const guests = session ? session.guestsAdult + session.guestsChild : 0;
 
@@ -24,7 +26,7 @@ export function TableTile({ table, session, now, selected, disabled, onTap }: Ta
       onClick={() => onTap(table)}
       disabled={disabled}
       aria-pressed={selected}
-      aria-label={`โต๊ะ ${table.label} ${session ? `มีลูกค้า ${guests} คน` : "ว่าง"}`}
+      aria-label={`โต๊ะ ${table.label} ${session ? `มีลูกค้า ${guests} คน` : "ว่าง"}${bookedAt ? ` จองไว้ ${bookedAt}` : ""}`}
       className={cn(
         "flex h-28 w-full flex-col justify-between rounded-xl p-3 text-left ring-1 transition active:scale-[0.98]",
         session ? "bg-amber-50 ring-amber-300" : "bg-white ring-stone-200",
@@ -38,6 +40,9 @@ export function TableTile({ table, session, now, selected, disabled, onTap }: Ta
         <span className="text-xl font-semibold">{table.label}</span>
         {session?.status === "billing" && (
           <span className="rounded-full bg-stone-900 px-2 py-0.5 text-xs font-medium text-white">เช็กบิล</span>
+        )}
+        {!session && bookedAt && (
+          <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">จอง {bookedAt}</span>
         )}
         {session && session.status !== "billing" && session.readyCount > 0 && (
           <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">พร้อมเสิร์ฟ {session.readyCount}</span>

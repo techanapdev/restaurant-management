@@ -8,7 +8,12 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@rm/db", "@rm/platform", "@rm/restaurant"],
   async headers() {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:55321";
-    return [{ source: "/:path*", headers: securityHeaders(supabaseUrl, process.env.NODE_ENV !== "production") }];
+    const isDev = process.env.NODE_ENV !== "production";
+    return [
+      { source: "/:path*", headers: securityHeaders(supabaseUrl, isDev) },
+      // Later rules win: only these pages may load LINE's SDK.
+      { source: "/liff/:path*", headers: securityHeaders(supabaseUrl, isDev, { liff: true }) },
+    ];
   },
   turbopack: {
     rules: {

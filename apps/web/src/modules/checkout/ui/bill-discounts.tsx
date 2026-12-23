@@ -5,6 +5,7 @@ import { canSignUp, memberPrivacyNotice } from "@rm/platform/privacy";
 import { Button } from "@/components/ui";
 import { thb } from "@/lib/format";
 import type { Bill, BillMember, Checkout } from "../schema";
+import { PromoBox, type PromoBoxProps } from "./promo-box";
 
 export interface BillDiscountsProps {
   bill: Bill;
@@ -18,6 +19,11 @@ export interface BillDiscountsProps {
   onFindMember: (phone: string, signUp?: MemberSignUp) => Promise<BillMember | null>;
   onMember: (customerId: string | null) => void;
   onRedeem: (points: number) => void;
+  referrals: boolean;
+  onApplyCode: PromoBoxProps["onApply"];
+  onRemovePromo: () => void;
+  /** A code the customers entered on their phone. */
+  customerCode: string | null;
 }
 
 /** A new member's name and the consent they gave after seeing the notice. */
@@ -31,9 +37,11 @@ const pill = (on: boolean) =>
  * Preset discount buttons and the member on the active bill. Only before any
  * payment: after that the database refuses changes, so this shows them read-only.
  */
-export function BillDiscounts({ bill, presets, loyalty, shopName, busy, onPreset, onFindMember, onMember, onRedeem }: BillDiscountsProps) {
+export function BillDiscounts({
+  bill, presets, loyalty, shopName, busy, onPreset, onFindMember, onMember, onRedeem, referrals, onApplyCode, onRemovePromo, customerCode,
+}: BillDiscountsProps) {
   const locked = bill.status !== "open" || bill.paid > 0 || bill.pending > 0;
-  if (presets.length === 0 && !loyalty) return null;
+  if (locked && presets.length === 0 && !loyalty && !bill.promotion) return null;
 
   return (
     <section aria-label="ส่วนลดและสมาชิก" className="space-y-4 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
@@ -52,6 +60,7 @@ export function BillDiscounts({ bill, presets, loyalty, shopName, busy, onPreset
           </div>
         </div>
       )}
+      <PromoBox bill={bill} locked={locked} busy={busy} referrals={referrals} customerCode={customerCode} onApply={onApplyCode} onRemove={onRemovePromo} />
       {loyalty && (
         <MemberBox bill={bill} loyalty={loyalty} shopName={shopName} locked={locked} busy={busy}
           onFindMember={onFindMember} onMember={onMember} onRedeem={onRedeem} />

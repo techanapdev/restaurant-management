@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { can } from "@rm/platform/rbac";
 import { Skeleton } from "@/components/ui";
-import { requirePermission } from "@/lib/dal";
+import { getAccess, requirePermission } from "@/lib/dal";
 import { Id } from "@/lib/schemas";
 import { CheckoutScreen } from "@/modules/checkout/checkout-screen";
 
@@ -24,5 +25,6 @@ async function Checkout({ params, searchParams }: Pick<Props, "params" | "search
   const autoBill = (await searchParams).bill === "1";
   if (!Id.safeParse(sessionId).success) notFound();
   await requirePermission("bill.settle", { tenantId, branchId });
-  return <CheckoutScreen tenantId={tenantId} branchId={branchId} sessionId={sessionId} autoBill={autoBill} />;
+  const canVoid = can((await getAccess()).scopes, "order.void", { tenantId, branchId });
+  return <CheckoutScreen tenantId={tenantId} branchId={branchId} sessionId={sessionId} autoBill={autoBill} canVoid={canVoid} />;
 }

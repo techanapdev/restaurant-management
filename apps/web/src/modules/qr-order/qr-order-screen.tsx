@@ -10,9 +10,11 @@ import { useNow } from "@/hooks/use-now";
 import { thb } from "@/lib/format";
 import { fetchQrMenu, fetchQrOrders } from "./api-client";
 import type { QrMenuItem } from "./schema";
+import { useQrPromo } from "./hooks/use-qr-promo";
 import { useQrCart } from "./hooks/use-qr-cart";
 import { CartSheet } from "./ui/cart-sheet";
 import { MenuList } from "./ui/menu-list";
+import { PromoCode } from "./ui/promo-code";
 import { OrderStatusList } from "./ui/order-status-list";
 
 type Tab = "menu" | "orders";
@@ -23,6 +25,7 @@ export function QrOrderScreen({ token }: { token: string }) {
   const menuQuery = useLiveQuery(`menu:${token}`, (s) => fetchQrMenu(token, s), null, 30_000);
   const ordersQuery = useLiveQuery(`orders:${token}`, (s) => fetchQrOrders(token, s), null, 15_000);
   const { cart, dispatch, count, submitting, submit } = useQrCart(token);
+  const { promo, busy: promoBusy, error: promoError, set: setPromo } = useQrPromo(token);
   const toast = useToast();
   const now = useNow(30_000);
   const [tab, setTab] = useState<Tab>("menu");
@@ -53,6 +56,7 @@ export function QrOrderScreen({ token }: { token: string }) {
     );
   }
 
+  const promoCode = <PromoCode promo={promo} busy={promoBusy} error={promoError} onSet={setPromo} />;
   const round = menu.session?.buffet?.round ?? null;
   const includedInCart = cart.lines.filter((l) => included.has(l.menuItemId)).reduce((n, l) => n + l.qty, 0);
   const items = menu.items.filter((i) => category === null || i.categoryId === category);
@@ -144,7 +148,10 @@ export function QrOrderScreen({ token }: { token: string }) {
         ) : ordersQuery.error && !ordersQuery.data ? (
           <ErrorNotice message={ordersQuery.error} onRetry={ordersQuery.reload} />
         ) : (
-          <OrderStatusList lines={ordersQuery.data ?? []} />
+          <div className="space-y-5">
+            <OrderStatusList lines={ordersQuery.data ?? []} />
+            {promoCode}
+          </div>
         )}
       </main>
 
@@ -167,6 +174,7 @@ export function QrOrderScreen({ token }: { token: string }) {
         subtotal={subtotal}
         submitting={submitting}
         error={submitError}
+        promoCode={promoCode}
         onAction={dispatch}
         onSubmit={confirm}
         onClose={() => setCartOpen(false)}

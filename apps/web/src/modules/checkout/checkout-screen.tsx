@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button, EmptyState, ErrorNotice, Icon, LinkButton, LiveBadge, Skeleton, useToast } from "@/components/ui";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import { thb } from "@/lib/format";
 import * as checkoutApi from "./api-client";
 import { useCheckout } from "./hooks/use-checkout";
 import { useLineSelection } from "./hooks/use-line-selection";
@@ -14,18 +15,21 @@ import { lookupMember } from "@/modules/members/api-client";
 import { DiscountDialog } from "./ui/discount-dialog";
 import { PaymentPanel } from "./ui/payment-panel";
 import { SplitDialog } from "./ui/split-dialog";
+import { VoidBillDialog } from "./ui/void-bill-dialog";
 import { TaxInvoiceDialog } from "./ui/tax-invoice-dialog";
 import type { Bill, TaxInvoiceBody } from "./schema";
 
-type DialogState = { kind: "split" | "discount" | "taxInvoice"; billId: string } | null;
+type DialogState = { kind: "split" | "discount" | "taxInvoice" | "void"; billId: string } | null;
 
 /** Container for checking out a party: bills, splitting, discounts and payment. */
-export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false }: {
+export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false, canVoid = false }: {
   tenantId: string;
   branchId: string;
   sessionId: string;
   /** Bill everything as soon as the party loads (counter "send and pay"). */
   autoBill?: boolean;
+  /** May cancel a paid bill (hides the button only; the database decides). */
+  canVoid?: boolean;
 }) {
   const { checkout, error, live, busy, run, reload, dismissError } = useCheckout(sessionId, branchId);
   const selection = useLineSelection();
@@ -104,7 +108,14 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
 
         {error && <ErrorNotice message={error} onRetry={dismissError} />}
 
-        {closed && (
+        {closed && bills.length === 0 && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-100 p-4 text-stone-800">
+            <span className="font-medium">บิลของ {placeLabel(session)} ถูกยกเลิกและคืนเงินแล้ว</span>
+            <Link href={floorHref} className="font-medium underline">กลับผังโต๊ะ</Link>
+          </div>
+        )}
+
+        {closed && bills.length > 0 && (
           <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 p-4 text-emerald-900">
             <span className="font-medium">ชำระครบแล้ว · {placeLabel(session)} ปิดเรียบร้อย</span>
             <Link href={floorHref} className="font-medium underline">กลับผังโต๊ะ</Link>
@@ -147,7 +158,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
         )}
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-4">
-          {bills.length === 0 && !checkout.unbilledCount && <EmptyState title="ยังไม่มีรายการให้เช็กบิล" />}
+          {!closed && bills.length === 0 && !checkout.unbilledCount && <EmptyState title="ยังไม่มีรายการให้เช็กบิล" />}
           <div className="grid gap-4 xl:grid-cols-2">
             {bills.map((bill) => (
               <BillCard
@@ -168,6 +179,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
                 taxInvoices={checkout.taxInvoices}
                 onPrint={() => print(printReceipt(checkout, bill, changeByBill[bill.id]))}
                 onTaxInvoice={() => (bill.taxInvoice ? void taxInvoice(bill) : setDialog({ kind: "taxInvoice", billId: bill.id }))}
+                onVoid={canVoid ? () => setDialog({ kind: "void", billId: bill.id }) : undefined}
               />
             ))}
           </div>
@@ -184,7 +196,10 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
                 ? { phone, name: signUp.name, privacyNoticeVersion: signUp.noticeVersion, marketingConsent: signUp.marketing }
                 : { phone })}
               onMember={(customerId) => void run(() => checkoutApi.setBillMember(active.id, customerId))}
-              onRedeem={(points) => void run(() => checkoutApi.redeemPoints(active.id, points))} />
+              onRedeem={(points) => void run(() => checkoutApi.redeemPoints(active.id, points))}
+              referrals={checkout.referrals} customerCode={checkout.customerCode}
+              onApplyCode={async (code) => (await run(() => checkoutApi.applyPromoCode(active.id, code))) !== undefined}
+              onRemovePromo={() => void run(() => checkoutApi.removePromo(active.id))} />
           </div>
         )}
         {active ? (
@@ -219,6 +234,15 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
         <DiscountDialog subtotal={dialogBill.subtotal} current={{ amount: dialogBill.discount, reason: dialogBill.discountReason }}
           busy={busy} onClose={() => setDialog(null)}
           onSave={(body) => { setDialog(null); void run(() => checkoutApi.setDiscount(dialogBill.id, body)); }} />
+      )}
+      {dialog?.kind === "void" && dialogBill && (
+        <VoidBillDialog total={dialogBill.total} busy={busy}
+          cashOnly={dialogBill.payments.every((p) => p.method === "cash" || p.status !== "confirmed")}
+          onClose={() => setDialog(null)}
+          onVoid={(body) => {
+            setDialog(null);
+            void run(() => checkoutApi.voidBill(dialogBill.id, body)).then((r) => r && toast.success("ยกเลิกบิลแล้ว", `คืนเงินลูกค้า ${thb(dialogBill.total)}`));
+          }} />
       )}
       {dialog?.kind === "taxInvoice" && dialogBill && (
         <TaxInvoiceDialog busy={busy} onClose={() => setDialog(null)}

@@ -5,20 +5,22 @@
  * rules out Partial Prerendering (see next/dist/docs/app/guides/content-security-policy.md,
  * "Without Nonces"). It still blocks framing, plugins, foreign scripts,
  * <base> hijacking and forms posting off-site.
+ *
+ * `liff`: the shop's page inside LINE also loads LINE's SDK and talks to LINE.
  */
-export function securityHeaders(supabaseUrl: string, isDev: boolean) {
+export function securityHeaders(supabaseUrl: string, isDev: boolean, { liff = false } = {}) {
   const supabase = new URL(supabaseUrl);
   const realtime = `${supabase.protocol === "https:" ? "wss:" : "ws:"}//${supabase.host}`;
   const https = supabase.protocol === "https:";
 
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${liff ? " https://static.line-scdn.net" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     // Menu photos and avatars come from Supabase Storage; members' LINE pictures from LINE's CDN.
     `img-src 'self' blob: data: ${supabase.origin} https://*.line-scdn.net`,
     "font-src 'self'",
-    `connect-src 'self' ${supabase.origin} ${realtime}`,
+    `connect-src 'self' ${supabase.origin} ${realtime}${liff ? " https://*.line.me https://*.line-scdn.net" : ""}`,
     "worker-src 'self'",
     "frame-src 'self'",
     "object-src 'none'",

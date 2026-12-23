@@ -61,10 +61,13 @@ src/modules/<feature>/
 - Services use the request-scoped Supabase client (acts as the user). The service-role
   client (`src/lib/supabase/admin.ts`, `SUPABASE_SECRET_KEY`) is only for writes that follow
   a verification done outside Supabase Auth, and every use is listed here:
-  `modules/members/server/line-login.ts` (after LINE has verified the customer's ID token).
+  `modules/members/server/line-login.ts` and `modules/line/server/member-service.ts` (after LINE has
+  verified the customer's ID token, `lib/line/api.ts`).
+  `modules/line/server/coupon-service.ts` (reads the shop's LINE token and records results, only after
+  `take_line_coupons` ran as the signed-in user, which checks `promo.manage`).
   `lib/api/rate-limit.ts` (counts sign-in, PIN, QR and print-bridge requests in
   `public.rate_limit_hit`, which only the service role may call).
-- Images: resized in the browser to WebP (`lib/images/upload.ts`, limits in
+- Images: resized in the browser to WebP, shop logos to PNG (`lib/images/upload.ts`, limits in
   `@rm/platform/media`) and uploaded straight to Storage, where bucket policies check the
   owner folder (`<tenant>/<item>/…`, `<user>/…`). Tables store the storage path, never a
   URL; services turn paths into links (public bucket) or signed links (private bucket).

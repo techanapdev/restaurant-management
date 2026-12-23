@@ -1,14 +1,16 @@
 // Images: what we accept and how big we store them. Uploads are resized in the
-// browser to WebP before they leave the device, so storage and bandwidth stay
+// browser (to WebP; logos to PNG) before they leave the device, so storage and bandwidth stay
 // small and the original (with its EXIF location data) never reaches us.
 
-export type ImageKind = 'menu' | 'avatar';
+export type ImageKind = 'menu' | 'avatar' | 'logo';
 
-export const IMAGE_RULES: Record<ImageKind, { maxSide: number; maxBytes: number; quality: number }> = {
+export const IMAGE_RULES: Record<ImageKind, { maxSide: number; maxBytes: number; quality: number; type: 'image/webp' | 'image/png' }> = {
   /** Menu photos: sharp on a tablet, ~100-300 KB as WebP. */
-  menu: { maxSide: 1200, maxBytes: 2 * 1024 * 1024, quality: 0.82 },
+  menu: { maxSide: 1200, maxBytes: 2 * 1024 * 1024, quality: 0.82, type: 'image/webp' },
   /** Staff photos: shown small. */
-  avatar: { maxSide: 512, maxBytes: 1024 * 1024, quality: 0.85 },
+  avatar: { maxSide: 512, maxBytes: 1024 * 1024, quality: 0.85, type: 'image/webp' },
+  /** Shop logo: PNG, because LINE messages can't show WebP. */
+  logo: { maxSide: 512, maxBytes: 1024 * 1024, quality: 1, type: 'image/png' },
 };
 
 /** Files we take from the picker (before resizing). */
@@ -40,17 +42,22 @@ export function fitWithin(w: number, h: number, max: number): { width: number; h
  * forever, and a replaced photo never shows stale.
  *   menu:   <tenant>/<menu item>/<id>.webp   (bucket menu-images)
  *   avatar: <user>/<id>.webp                 (bucket avatars)
+ *   logo:   <tenant>/logo/<id>.png           (bucket menu-images, public)
  */
 export function imagePath(kind: ImageKind, owner: { tenantId?: string; itemId?: string; userId?: string }, id: string): string {
   if (kind === 'menu') {
     if (!owner.tenantId || !owner.itemId) throw new Error('menu images need tenantId and itemId');
     return `${owner.tenantId}/${owner.itemId}/${id}.webp`;
   }
+  if (kind === 'logo') {
+    if (!owner.tenantId) throw new Error('logos need tenantId');
+    return `${owner.tenantId}/logo/${id}.png`;
+  }
   if (!owner.userId) throw new Error('avatars need userId');
   return `${owner.userId}/${id}.webp`;
 }
 
-export const IMAGE_BUCKET: Record<ImageKind, string> = { menu: 'menu-images', avatar: 'avatars' };
+export const IMAGE_BUCKET: Record<ImageKind, string> = { menu: 'menu-images', avatar: 'avatars', logo: 'menu-images' };
 
 // Titles that start many names ("คุณต้น"), skipped so initials show the name.
 const HONORIFIC = /^(คุณ|น้อง|พี่|นางสาว|นาง|นาย|น\.ส\.|ด\.ช\.|ด\.ญ\.|mrs?\.?|ms\.?|miss|dr\.?)\s*/i;

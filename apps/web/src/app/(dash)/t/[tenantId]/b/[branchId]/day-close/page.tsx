@@ -49,5 +49,7 @@ async function DayClose({ params }: { params: Props["params"] }) {
   if (!can(scopes, "dayclose.perform", where) && !can(scopes, "report.read", where)) notFound();
   const db = await createClient();
   const [status, history] = await Promise.all([getDayCloseStatus(db, branchId), getDayCloseHistory(db, branchId)]);
-  return <DayCloseScreen branchId={branchId} initial={{ status, history }} />;
+  const canVoid = can(scopes, "order.void", where) && can(scopes, "bill.settle", where);
+  const bills = can(scopes, "bill.read", where) ? { tenantId, canVoid } : null;
+  return <DayCloseScreen branchId={branchId} initial={{ status, history }} bills={bills} />;
 }

@@ -2,7 +2,7 @@
 import { IMAGE_BUCKET, IMAGE_RULES, checkPickedImage, fitWithin, imagePath, type ImageKind } from "@rm/platform/media";
 
 /**
- * Resize a picked photo in the browser to WebP within the kind's limits. The
+ * Resize a picked photo in the browser (WebP; logos PNG) within the kind's limits. The
  * original (often 5-10 MB, with EXIF location) never leaves the device.
  */
 export async function resizeImage(file: File, kind: ImageKind): Promise<Blob> {
@@ -21,7 +21,7 @@ export async function resizeImage(file: File, kind: ImageKind): Promise<Blob> {
   canvas.height = height;
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", rule.quality));
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, rule.type, rule.quality));
   if (!blob) throw new Error("แปลงรูปไม่สำเร็จ");
   if (blob.size > rule.maxBytes) throw new Error("รูปยังใหญ่เกินไปหลังย่อขนาด");
   return blob;
@@ -42,7 +42,7 @@ export async function uploadImage(
   const { createClient } = await import("@/lib/supabase/client");
   const { error } = await createClient()
     .storage.from(IMAGE_BUCKET[kind])
-    .upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+    .upload(path, blob, { contentType: blob.type, cacheControl: "31536000", upsert: false });
   if (error) throw new Error("อัปโหลดรูปไม่สำเร็จ ลองอีกครั้ง");
   return path;
 }

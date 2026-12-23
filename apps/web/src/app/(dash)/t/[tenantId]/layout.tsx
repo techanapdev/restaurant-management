@@ -36,7 +36,9 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
           { href: `${base}/menu/modifiers`, label: "ตัวเลือกเสริม" },
           { href: `${base}/menu/buffets`, label: "บุฟเฟต์" },
           { href: `${base}/discounts`, label: "ส่วนลดและแต้ม" },
+          ...(can(scopes, "promo.manage", { tenantId }) ? [{ href: `${base}/promotions`, label: "โปรโมชัน" }] : []),
           { href: `${base}/members`, label: "ลูกค้า" },
+          ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/line`, label: "เชื่อม LINE" }] : []),
           { href: `${base}/payout`, label: "บัญชีรับเงิน" },
           ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/plan`, label: "แพ็กเกจ" }] : []),
           ...(can(scopes, "branch.manage", { tenantId }) ? [{ href: `${base}/branches`, label: "สาขา" }] : []),
@@ -58,6 +60,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
             : []),
           ...(can(scopes, "branch.settings", scope)
             ? [
+                { href: `${at}/reservations`, label: "การจองโต๊ะ" },
                 { href: `${at}/billing`, label: "นโยบายบิล" },
                 { href: `${at}/buffet-prices`, label: "ราคาบุฟเฟต์" },
                 { href: `${at}/printers`, label: "เครื่องพิมพ์" },

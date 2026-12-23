@@ -25,6 +25,23 @@ export const PlaceQrOrderBody = z.object({
 });
 export type PlaceQrOrderBody = z.infer<typeof PlaceQrOrderBody>;
 
+/** A promotion code to enter, or null to take it off. */
+export const QrPromoBody = z.object({ code: z.string().trim().min(1).max(40).nullable() });
+
+export type QrCodeInfo =
+  | { ok: true; code: string; promotion: string; kind: "percent" | "amount"; value: number; maxDiscount: number | null; minSubtotal: number; needsMember: boolean; referral: boolean }
+  | { ok: false; code: string; message: string };
+
+export interface QrPromo {
+  /** The table is open and the shop has something to enter a code for. */
+  available: boolean;
+  entered: QrCodeInfo | null;
+  /** Staff already put a promotion on one of the table's bills. */
+  applied: boolean;
+}
+/** Entering a code: what it gives, or why not; `{ ok: true }` alone after removing it. */
+export type QrPromoResult = QrCodeInfo | { ok: true };
+
 export interface QrMenuItem {
   menuItemId: string;
   categoryId: string | null;

@@ -1,6 +1,8 @@
 // LINE OA per tenant (each shop connects its own OA; tokens stored per tenant).
 // Customers reach us through LIFF: ordering, queue, points, notifications.
 
+export * from './messages';
+
 export type LineMessageKind = 'reply' | 'push';
 
 /**
@@ -36,7 +38,7 @@ export function chooseTier(
 // then trusts the profile. These helpers check LINE's answer.
 // ---------------------------------------------------------------------------
 
-export const LINE_VERIFY_URL = 'https://api.line.me/oauth2/v2.1/verify';
+export const LINE_VERIFY_PATH = '/oauth2/v2.1/verify';
 
 export interface LineProfile {
   userId: string;

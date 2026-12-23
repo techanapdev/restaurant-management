@@ -10,7 +10,7 @@ export function useCheckout(sessionId: string, branchId: string) {
     (signal) => fetchCheckout(sessionId, signal),
     {
       channel: `checkout:${sessionId}`,
-      tables: ["bills", "payments", "order_items", "table_sessions"],
+      tables: ["bills", "payments", "order_items", "table_sessions", "session_promo_codes"],
       filter: `branch_id=eq.${branchId}`,
     },
   );

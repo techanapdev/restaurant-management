@@ -12,10 +12,12 @@ export interface LiveFloorPlanProps {
   isSelected: (table: FloorTable) => boolean;
   isDisabled: (table: FloorTable) => boolean;
   onTap: (table: FloorTable) => void;
+  /** Free tables booked soon: table id → "HH:MM". */
+  bookedAt?: ReadonlyMap<string, string>;
 }
 
 /** The area drawn to scale with each table's live status (same taps as the grid). */
-export function LiveFloorPlan({ area, tables, sessions, now, isSelected, isDisabled, onTap }: LiveFloorPlanProps) {
+export function LiveFloorPlan({ area, tables, sessions, now, isSelected, isDisabled, onTap, bookedAt }: LiveFloorPlanProps) {
   const byId = new Map(tables.map((t) => [t.id, t]));
   const drawn: CanvasTable[] = tables.flatMap((t) => {
     const placed = t.areaId === area.id ? placedTable(t) : null;
@@ -28,7 +30,8 @@ export function LiveFloorPlan({ area, tables, sessions, now, isSelected, isDisab
       : clock?.state === "ending" ? "ending"
       : "occupied";
     const guests = session ? session.guestsAdult + session.guestsChild : 0;
-    const caption = !session ? `${t.seats} ที่`
+    const booked = bookedAt?.get(t.id);
+    const caption = !session ? (booked ? `จอง ${booked}` : `${t.seats} ที่`)
       : session.status === "billing" ? "เช็กบิล"
       : clock?.remainingMinutes != null ? (clock.remainingMinutes >= 0 ? `เหลือ ${clock.remainingMinutes} น.` : `เกิน ${-clock.remainingMinutes} น.`)
       : `${guests} คน · ${thb(session.amount)}`;

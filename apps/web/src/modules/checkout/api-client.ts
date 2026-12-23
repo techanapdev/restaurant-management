@@ -1,5 +1,5 @@
 import { api } from "@/lib/api/client";
-import type { Checkout, DiscountBody, MoveBody, PaymentBody, PaymentResult, TaxInvoice, TaxInvoiceBody } from "./schema";
+import type { Checkout, DayBill, DiscountBody, MoveBody, PaymentBody, PaymentResult, TaxInvoice, TaxInvoiceBody, VoidBody } from "./schema";
 
 type Ref = { id: string };
 
@@ -27,6 +27,9 @@ export const setDiscount = (billId: string, body: DiscountBody) => api<Ref>(`/bi
 export const recordPayment = (billId: string, body: PaymentBody) =>
   api<PaymentResult>(`/bills/${billId}/payments`, { method: "POST", body });
 
+export const voidBill = (billId: string, body: VoidBody) => api<Ref>(`/bills/${billId}/void`, { method: "POST", body });
+export const fetchDayBills = (branchId: string, signal?: AbortSignal) => api<DayBill[]>(`/branches/${branchId}/bills`, { signal });
+
 export const confirmPayment = (paymentId: string, accept: boolean) =>
   api<PaymentResult>(`/payments/${paymentId}/confirm`, { method: "POST", body: { accept } });
 
@@ -42,3 +45,6 @@ export const setBillMember = (billId: string, customerId: string | null) =>
   api<{ id: string }>(`/bills/${billId}/member`, { method: "PUT", body: { customerId } });
 export const redeemPoints = (billId: string, points: number) =>
   api<{ id: string }>(`/bills/${billId}/points`, { method: "PUT", body: { points } });
+export const applyPromoCode = (billId: string, code: string) =>
+  api<{ promotion: string; amount: number }>(`/bills/${billId}/promotion`, { method: "PUT", body: { code } });
+export const removePromo = (billId: string) => api<{ id: string }>(`/bills/${billId}/promotion`, { method: "DELETE" });

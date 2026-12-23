@@ -10,6 +10,7 @@ import { baht, cashDifference, expectedCash, newId, paperColumns } from "@rm/res
 import { Badge, Button, ErrorNotice, Field, Panel, Stat, Textarea, useConfirm, useToast } from "@/components/ui";
 import { num, thb } from "@/lib/format";
 import { printText } from "@/lib/print";
+import { DayBillsPanel } from "@/modules/checkout/day-bills-panel";
 import * as dayCloseApi from "./api-client";
 import { useCashCount } from "./hooks/use-cash-count";
 import { useDayClose } from "./hooks/use-day-close";
@@ -23,9 +24,11 @@ import { DaySummary } from "./ui/day-summary";
 import { DrawerPanel } from "./ui/drawer-panel";
 import { MovementDialog } from "./ui/movement-dialog";
 
-export function DayCloseScreen({ branchId, initial }: {
+export function DayCloseScreen({ branchId, initial, bills }: {
   branchId: string;
   initial: { status: DayCloseStatus; history: DayClose[] };
+  /** Today's bills, for users who may read them; `canVoid` may cancel one until the day is closed. */
+  bills: { tenantId: string; canVoid: boolean } | null;
 }) {
   const { status, history, error, busy, run, reload } = useDayClose(branchId, initial);
   const count = useCashCount();
@@ -158,6 +161,10 @@ export function DayCloseScreen({ branchId, initial }: {
           <CloseHistory closes={history} onOpen={(c) => setDetailId(c.id)} />
         </Panel>
       </div>
+
+      {bills && (
+        <DayBillsPanel tenantId={bills.tenantId} branchId={branchId} canVoid={bills.canVoid && !status.todayClosed} onVoided={() => void reload()} />
+      )}
 
       <MovementDialog key={movement?.id ?? "none"} kind={movement?.kind ?? null} busy={busy} onClose={() => setMovement(null)}
         onSubmit={async (amount, reason) => {

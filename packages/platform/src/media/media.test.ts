@@ -17,6 +17,7 @@ describe('media', () => {
   });
   it('builds paths inside the owner folder', () => {
     expect(imagePath('menu', { tenantId: 't', itemId: 'm' }, 'x')).toBe('t/m/x.webp');
+    expect(imagePath('logo', { tenantId: 't' }, 'x')).toBe('t/logo/x.png');
     expect(imagePath('avatar', { userId: 'u' }, 'x')).toBe('u/x.webp');
     expect(() => imagePath('menu', { tenantId: 't' }, 'x')).toThrow();
   });

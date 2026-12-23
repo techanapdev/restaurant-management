@@ -9,12 +9,14 @@ export interface CartSheetProps {
   subtotal: number;
   submitting: boolean;
   error: string | null;
+  /** Entering a discount code while ordering. */
+  promoCode: React.ReactNode;
   onAction: (action: CartAction) => void;
   onSubmit: () => void;
   onClose: () => void;
 }
 
-export function CartSheet({ open, cart, subtotal, submitting, error, onAction, onSubmit, onClose }: CartSheetProps) {
+export function CartSheet({ open, cart, subtotal, submitting, error, promoCode, onAction, onSubmit, onClose }: CartSheetProps) {
   return (
     <Dialog open={open} title="รายการที่เลือก" onClose={onClose} sheet
       footer={cart.lines.length > 0 && (
@@ -23,7 +25,7 @@ export function CartSheet({ open, cart, subtotal, submitting, error, onAction, o
             <span>รวม</span>
             <span className="tabular-nums">{thb(toBaht(subtotal))}</span>
           </div>
-          <Button size="lg" className="w-full bg-[var(--brand-primary)] text-[var(--brand-primary-fg)] hover:opacity-90" loading={submitting} onClick={onSubmit}>
+          <Button size="lg" className="w-full bg-[var(--brand-primary)]! text-[var(--brand-primary-fg)]! hover:opacity-90" loading={submitting} onClick={onSubmit}>
             {submitting ? "กำลังส่ง…" : "ยืนยันสั่งอาหาร"}
           </Button>
         </div>
@@ -58,6 +60,7 @@ export function CartSheet({ open, cart, subtotal, submitting, error, onAction, o
               </li>
             ))}
           </ul>
+          {promoCode}
           <p className="text-xs text-stone-500">ราคาอาจมีค่าบริการ/VAT เพิ่มตอนเช็กบิล ชำระเงินกับพนักงาน</p>
           {error && <ErrorNotice message={error} />}
         </div>
