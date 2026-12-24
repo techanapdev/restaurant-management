@@ -1,5 +1,8 @@
 import { baht, formatCreditNote, formatReceipt, formatTaxInvoice, orderRef, paperColumns } from "@rm/restaurant";
 import { printText } from "@/lib/print";
+import { qrImage } from "@/lib/qr-image";
+import { feedbackLink } from "@/modules/feedback/api-client";
+import { feedbackUrl } from "@/modules/feedback/constants";
 import { printDocument } from "@/modules/printing/api-client";
 import type { Bill, Checkout, CreditNote, TaxInvoice } from "../schema";
 import { PAYMENT_LABELS } from "../payment-methods";
@@ -14,12 +17,15 @@ type Where = Checkout["receiptPrinter"];
  * otherwise on this device through the browser. Resolves when the job is
  * queued (bridge) or the dialog closes (browser).
  */
-async function output(where: Where, billId: string, layout: (columns: number) => string, devicePaperMm: 58 | 80) {
+async function output(where: Where, billId: string, layout: (columns: number) => string, devicePaperMm: 58 | 80, rateable = false) {
   if (where) {
-    await printDocument(billId, layout(paperColumns(where.width)));
+    await printDocument(billId, layout(paperColumns(where.width)), rateable);
     return "bridge" as const;
   }
-  await printText(layout(paperColumns(devicePaperMm)), devicePaperMm);
+  // The receipt matters more than the code: print without it when it can't be had.
+  const token = rateable ? await feedbackLink(billId).then((r) => r.token, () => null) : null;
+  await printText(layout(paperColumns(devicePaperMm)), devicePaperMm,
+    token ? { caption: "ให้คะแนนมื้อนี้", imageSrc: await qrImage(feedbackUrl(window.location.origin, token)) } : undefined);
   return "device" as const;
 }
 
@@ -42,7 +48,7 @@ export function printReceipt(checkout: Checkout, bill: Bill, change?: number) {
       .filter((p) => p.status === "confirmed")
       .map((p) => ({ method: PAYMENT_LABELS[p.method], amount: baht(p.amount) })),
     change: change === undefined ? undefined : baht(change),
-  }, width), 58);
+  }, width), 58, checkout.asksFeedback && bill.status === "paid");
 }
 
 /** A full tax invoice from what the server issued (80 mm on the device). */

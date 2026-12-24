@@ -30,6 +30,14 @@ describe("jobContent", () => {
   it("refuses anything that is not an ordering code", () => {
     expect(() => jobContent(tableQr(80, "//evil.example"), "https://pos.example.com")).toThrow();
   });
+  it("puts a receipt's rating code under its text", () => {
+    const receipt = (feedbackPath?: string): PrintJob => ({ ...kitchen(undefined, 58), kind: "receipt", payload: { text: "ใบเสร็จ", feedbackPath } });
+    const [text, code] = jobContent(receipt("/r/0f8fad5b-d9cb-469f-a165-70867728950e"), "https://pos.example.com");
+    expect(text).toMatch(/^ใบเสร็จ[\s\S]*ให้คะแนนมื้อนี้/);
+    expect(code).toMatchObject({ qr: "https://pos.example.com/r/0f8fad5b-d9cb-469f-a165-70867728950e" });
+    expect(jobContent(receipt(), "https://pos.example.com")).toEqual(["ใบเสร็จ"]);
+    expect(jobContent(receipt("//evil.example"), "https://pos.example.com")).toEqual(["ใบเสร็จ"]);
+  });
   it("leaves other jobs as text", () => {
     expect(jobContent(kitchen(), "https://pos.example.com")).toEqual([jobText(kitchen())]);
   });

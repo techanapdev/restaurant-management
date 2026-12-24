@@ -39,7 +39,12 @@ export const columns = paperColumns;
 
 /** What a job prints. `serverUrl` is the app's address, for the links in QR codes. */
 export function jobContent(job: PrintJob, serverUrl: string): Array<string | QrPart> {
-  if (job.kind !== "table_qr") return [jobText(job)];
+  if (job.kind !== "table_qr") {
+    const path = job.kind === "receipt" ? job.payload.feedbackPath : undefined;
+    if (typeof path !== "string" || !/^\/r\/[0-9a-f-]{36}$/.test(path)) return [jobText(job)];
+    // The customer's rating page. A receipt is worth printing even without it.
+    return [`${jobText(job)}\n\n${center("ให้คะแนนมื้อนี้", columns(job.target.width))}`, { qr: `${serverUrl}${path}`, size: job.target.width === 58 ? 5 : 6 }];
+  }
   const p = job.payload as unknown as TableQrPayload;
   if (!/^\/q\/[0-9a-f-]{36}$/.test(p.path)) throw new Error("QR ของโต๊ะไม่ถูกต้อง");
   const width = columns(job.target.width);

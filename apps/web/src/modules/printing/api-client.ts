@@ -12,8 +12,8 @@ export const setReceiptPrinter = (branchId: string, printer: PrinterAddress | nu
 export const printTest = (branchId: string, stationId: string | null) =>
   api<{ id: string }>(`/branches/${branchId}/print-test`, { method: "POST", body: { stationId } });
 /** Queue a formatted receipt / tax invoice on the branch's receipt printer. */
-export const printDocument = (billId: string, text: string) =>
-  api<{ id: string }>(`/bills/${billId}/print`, { method: "POST", body: { text } });
+export const printDocument = (billId: string, text: string, feedback = false) =>
+  api<{ id: string }>(`/bills/${billId}/print`, { method: "POST", body: { text, feedback } });
 export const setPrinterBackup = (branchId: string, body: PrinterBackupBody) =>
   api<{ branchId: string }>(`/branches/${branchId}/printer-backup`, { method: "PUT", body });
 /** Slips at this branch that did not print, as far as the signed-in person may deal with them. */

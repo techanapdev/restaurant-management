@@ -80,6 +80,7 @@ src/modules/<feature>/
   `modules/reservations/server/booking-service.ts` (the public booking page: functions that apply every
   rule, and the shop's name and pictures once `booking_availability` has accepted the branch).
   `modules/preorder/server/public-service.ts` (the public ordering link: functions that apply every rule).
+  `modules/feedback/server/public-service.ts` (rating a meal from a receipt's code: functions that check the code).
   `modules/imports/server/import-service.ts` (the daily clean-up of uploaded import files, started by the
   job with its secret; everything else there runs as the signed-in person).
   `lib/api/rate-limit.ts` (counts sign-in, PIN, QR and print-bridge requests in

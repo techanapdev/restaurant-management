@@ -6,8 +6,9 @@
  * Network ESC/POS printers configured on a station (kitchen_stations.printer)
  * need a local print bridge; that transport can replace this one later
  * behind the same function signature.
+ * `footer`: a picture (a QR code) under the text.
  */
-export function printText(text: string, paperWidthMm = 58): Promise<void> {
+export function printText(text: string, paperWidthMm = 58, footer?: { caption: string; imageSrc: string }): Promise<void> {
   return new Promise((resolve) => {
     const frame = document.createElement("iframe");
     frame.setAttribute("aria-hidden", "true");
@@ -21,8 +22,20 @@ export function printText(text: string, paperWidthMm = 58): Promise<void> {
       @page { size: ${paperWidthMm}mm auto; margin: 2mm; }
       body { margin: 0; }
       pre { font: 13px/1.35 ui-monospace, monospace; white-space: pre-wrap; margin: 0; }
+      figure { margin: 4mm 0 0; text-align: center; font: 13px/1.35 system-ui, sans-serif; }
+      img { display: block; width: 26mm; height: 26mm; margin: 1mm auto 0; }
     </style>`;
     doc.body.appendChild(pre);
+    let drawn = Promise.resolve();
+    if (footer) {
+      const figure = doc.createElement("figure");
+      const img = doc.createElement("img");
+      img.alt = "";
+      img.src = footer.imageSrc;
+      figure.append(footer.caption, img);
+      doc.body.appendChild(figure);
+      drawn = img.decode().catch(() => undefined); // printing before it is drawn leaves a blank square
+    }
 
     const done = () => {
       clearTimeout(timer);
@@ -31,7 +44,9 @@ export function printText(text: string, paperWidthMm = 58): Promise<void> {
     };
     frame.contentWindow!.addEventListener("afterprint", done, { once: true });
     const timer = setTimeout(done, 60_000); // some browsers never fire afterprint
-    frame.contentWindow!.focus();
-    frame.contentWindow!.print();
+    void drawn.then(() => {
+      frame.contentWindow!.focus();
+      frame.contentWindow!.print();
+    });
   });
 }

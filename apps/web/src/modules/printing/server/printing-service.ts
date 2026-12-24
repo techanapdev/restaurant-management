@@ -48,8 +48,8 @@ export async function printTestPage(db: Db, branchId: string, stationId: string 
 }
 
 /** Queue a receipt or tax invoice for the branch's receipt printer (bill.settle). */
-export async function printDocument(db: Db, billId: string, text: string) {
-  const id = unwrap(await db.rpc("print_document", { p_bill: billId, p_text: text }));
+export async function printDocument(db: Db, billId: string, text: string, feedback: boolean) {
+  const id = unwrap(await db.rpc("print_document", { p_bill: billId, p_text: text, p_feedback: feedback }));
   return { id };
 }
 

@@ -231,6 +231,8 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET | `/api/v1/branches/:id/preorders` | Orders ahead not handed over yet |
 | POST | `/api/v1/preorders/:id` | Take an order ahead, send it to the kitchen, or refuse it |
 | PUT | `/api/v1/branches/:id/preorder-settings` | How the branch takes orders ahead |
+| PUT | `/api/v1/branches/:id/feedback` | Ask customers to rate their meal, or stop |
+| POST | `/api/v1/bills/:id/feedback-link` | A paid bill's rating code for the customer |
 | POST | `/api/v1/print-bridge/claim` | Bridge (Bearer token): take waiting jobs |
 | POST | `/api/v1/print-bridge/jobs/:id` | Bridge: report a job printed or failed |
 | PUT | `/api/v1/bills/:id/preset` | Apply a preset discount (null removes it) |
@@ -297,6 +299,7 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET | `/api/v1/pickup-display/:token` | public: queue numbers for the customer screen |
 | GET, POST | `/api/v1/preorder/:branchId` | public: menu and free times / order ahead |
 | GET, DELETE | `/api/v1/preorder/r/:token` | public: a customer's order / cancel it |
+| GET, POST | `/api/v1/feedback/:token` | public: the shop behind a receipt's rating code / rate the meal once |
 | GET | `/api/v1/qr/:token/menu` | public: menu for the table |
 | GET/POST | `/api/v1/qr/:token/orders` | public: table's orders / place an order |
 

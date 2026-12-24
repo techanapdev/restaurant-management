@@ -45,6 +45,9 @@ export const RATE_LIMITS = {
   preorder_phone: { limit: 10, windowSeconds: 86400 },
   /** Ordering ahead: the menu and the customer's status page, per client IP. */
   preorder_read_ip: { limit: 120, windowSeconds: 60 },
+  /** Rating a meal from a receipt's link: opening it, and answering, per client IP (a shop's Wi-Fi is shared). */
+  feedback_read_ip: { limit: 120, windowSeconds: 60 },
+  feedback_ip: { limit: 30, windowSeconds: 3600 },
   /** Payment provider webhooks, per sender IP: far above real traffic. */
   omise_webhook_ip: { limit: 300, windowSeconds: 60 },
   /** A shop's LINE bot webhook, per sender IP and shop: busy groups included. */

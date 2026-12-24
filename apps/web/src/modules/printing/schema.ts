@@ -33,7 +33,7 @@ export type ReceiptPrinterBody = z.input<typeof ReceiptPrinterBody>;
 export const NewBridgeBody = z.object({ name: z.string().trim().min(1).max(60) });
 export const TestPrintBody = z.object({ stationId: Id.nullable() });
 /** Formatted by the cashier's device at the printer's width. */
-export const PrintDocumentBody = z.object({ text: z.string().min(1).max(8000) });
+export const PrintDocumentBody = z.object({ text: z.string().min(1).max(8000), /** Add the bill's rating code, when the branch asks for ratings. */ feedback: z.boolean().default(false) });
 export const FinishJobBody = z.object({ ok: z.boolean(), error: z.string().max(300).optional() });
 
 /** One of the branch's printers: a station's id, or the receipt printer. */

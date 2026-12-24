@@ -54,6 +54,7 @@ async function discountsAndMembers(db: Db, sessionId: string, branchId: string) 
       presets: (unwrap(presets) ?? []).map((x) => ({ id: x.id, name: x.name, kind: x.kind as "percent" | "amount", value: Number(x.value) })),
       loyalty: p ? { bahtPerPoint: Number(p.baht_per_point), pointValue: Number(p.point_value), minRedeem: p.min_redeem } : null,
       paymentMethods: acceptedPaymentMethods(branch.settings),
+      asksFeedback: (branch.settings as { feedback?: { enabled?: unknown } } | null)?.feedback?.enabled === true,
       referrals: Boolean(unwrap(referral)),
       memberQr: Boolean(unwrap(brand)?.line_login_channel_id),
       vatRegistered: Boolean(unwrap(brand)?.vat_registered),
@@ -75,7 +76,7 @@ export async function getCheckout(db: Db, sessionId: string): Promise<Checkout> 
     db.rpc("session_offline_cash", { p_session: sessionId }),
     db.rpc("party_delivery_app", { p_session: sessionId }),
   ]);
-  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty" | "paymentMethods" | "referrals" | "memberQr" | "customerCode" | "taxInfoIncomplete" | "offlineCash" | "deliveryApp">;
+  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty" | "paymentMethods" | "referrals" | "memberQr" | "customerCode" | "taxInfoIncomplete" | "offlineCash" | "deliveryApp" | "asksFeedback">;
   const data = unwrap(res) as unknown as (Omit<Core, "bills"> & { bills: Array<Omit<Checkout["bills"][number], BillExtras>> }) | null;
   if (!data) throw ApiError.notFound("ไม่พบโต๊ะ");
   const [{ byBill, shop: { vatRegistered, ...shop } }, printer] = await Promise.all([

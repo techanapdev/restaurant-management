@@ -87,6 +87,54 @@ export type Database = {
           },
         ]
       }
+      bill_feedback: {
+        Row: {
+          answered_at: string | null
+          bill_id: string
+          branch_id: string
+          comment: string | null
+          created_at: string
+          score: number | null
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          answered_at?: string | null
+          bill_id: string
+          branch_id: string
+          comment?: string | null
+          created_at?: string
+          score?: number | null
+          tenant_id: string
+          token?: string
+        }
+        Update: {
+          answered_at?: string | null
+          bill_id?: string
+          branch_id?: string
+          comment?: string | null
+          created_at?: string
+          score?: number | null
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bill_feedback_bill_id_tenant_id_fkey"
+            columns: ["bill_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "bills"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "bill_feedback_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       bill_lines: {
         Row: {
           amount: number
@@ -6370,6 +6418,7 @@ export type Database = {
         Args: { p_entity?: string; p_import: string; p_step: string }
         Returns: Json
       }
+      bill_feedback_link: { Args: { p_bill: string }; Returns: string }
       book_table_online: {
         Args: {
           p_area?: string
@@ -6391,6 +6440,10 @@ export type Database = {
       branch_connection_status: { Args: { p_branch: string }; Returns: Json }
       branch_day_bills: {
         Args: { p_branch: string; p_date?: string }
+        Returns: Json
+      }
+      branch_feedback: {
+        Args: { p_branch: string; p_from: string; p_to: string }
         Returns: Json
       }
       branch_floor: { Args: { p_branch: string }; Returns: Json }
@@ -6613,6 +6666,7 @@ export type Database = {
       erase_member: { Args: { p_customer: string }; Returns: Json }
       expire_imports: { Args: never; Returns: string[] }
       export_member: { Args: { p_customer: string }; Returns: Json }
+      feedback_page: { Args: { p_token: string }; Returns: Json }
       finish_email_post: { Args: { p_results: Json }; Returns: undefined }
       finish_line_coupons: { Args: { p_results: Json }; Returns: undefined }
       finish_line_post: { Args: { p_results: Json }; Returns: undefined }
@@ -6665,6 +6719,10 @@ export type Database = {
       issue_tax_invoice: {
         Args: { p_bill: string; p_buyer: Json }
         Returns: Json
+      }
+      leave_feedback: {
+        Args: { p_comment?: string; p_score: number; p_token: string }
+        Returns: undefined
       }
       liff_shop: { Args: { p_tenant: string }; Returns: Json }
       line_attach_booking: {
@@ -6962,7 +7020,7 @@ export type Database = {
       prepare_session_bill: { Args: { p_session: string }; Returns: string }
       print_alerts: { Args: { p_branch: string }; Returns: Json }
       print_document: {
-        Args: { p_bill: string; p_text: string }
+        Args: { p_bill: string; p_feedback?: boolean; p_text: string }
         Returns: string
       }
       print_session_qr: { Args: { p_session: string }; Returns: string }
@@ -6979,6 +7037,7 @@ export type Database = {
         Args: { p_from: string; p_tenant: string; p_to: string }
         Returns: Json
       }
+      purge_feedback: { Args: never; Returns: number }
       purge_preorders: { Args: never; Returns: number }
       purge_reservations: { Args: never; Returns: number }
       purge_sales_leads: { Args: never; Returns: number }
@@ -7364,6 +7423,10 @@ export type Database = {
       }
       set_delivery_apps: {
         Args: { p_branch: string; p_rates: Json }
+        Returns: undefined
+      }
+      set_feedback: {
+        Args: { p_branch: string; p_enabled: boolean }
         Returns: undefined
       }
       set_import_files: {

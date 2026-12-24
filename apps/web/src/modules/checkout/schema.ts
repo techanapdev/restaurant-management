@@ -154,6 +154,8 @@ export interface Checkout {
   bills: Bill[];
   /** Buffet parties whose package charges for leftovers (null otherwise). */
   leftover: { feePer100g: number; grams: number } | null;
+  /** The branch asks customers to rate their meal. */
+  asksFeedback: boolean;
   /** The branch prints receipts through its print bridge (null: on this device). */
   receiptPrinter: { width: 58 | 80 } | null;
   tenantId: string;

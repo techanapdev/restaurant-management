@@ -12,6 +12,7 @@ import { placeLabel, printReceipt, printTaxInvoice } from "./lib/receipt";
 import { LeftoverStrip } from "./ui/leftover-strip";
 import { BillCard } from "./ui/bill-card";
 import { BillDiscounts } from "./ui/bill-discounts";
+import { FeedbackQrDialog } from "@/modules/feedback/feedback-qr-dialog";
 import { PrintAlerts } from "@/modules/printing/print-alerts";
 import { lookupMember } from "@/modules/members/api-client";
 import { DiscountDialog } from "./ui/discount-dialog";
@@ -24,7 +25,7 @@ import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
 import { useWaitingOrders, WaitingOrdersNotice } from "@/modules/table-qr/waiting-orders";
 import type { Bill, PaymentMethod, TaxInvoiceBody } from "./schema";
 
-type DialogState = { kind: "split" | "discount" | "taxInvoice" | "void" | "scan"; billId: string } | null;
+type DialogState = { kind: "split" | "discount" | "taxInvoice" | "void" | "scan" | "feedback"; billId: string } | null;
 
 /** Container for checking out a party: bills, splitting, discounts and payment. */
 export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false, canVoid = false, seesDashboard }: {
@@ -213,6 +214,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
                   else if (checkout.taxInfoIncomplete) toast.error("ร้านยังกรอกข้อมูลภาษีไม่ครบ", "ให้เจ้าของร้านกรอกที่เมนู ร้านและทีม > ข้อมูลภาษี");
                   else setDialog({ kind: "taxInvoice", billId: bill.id });
                 }}
+                onFeedback={checkout.asksFeedback ? () => setDialog({ kind: "feedback", billId: bill.id }) : undefined}
                 onVoid={canVoid ? () => setDialog({ kind: "void", billId: bill.id }) : undefined}
               />
             ))}
@@ -271,6 +273,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
       {dialog?.kind === "scan" && dialogBill && (
         <ScanDialog onClose={() => setDialog(null)} onScan={(code) => scan(dialogBill.id, code)} />
       )}
+      {dialog?.kind === "feedback" && dialogBill && <FeedbackQrDialog billId={dialogBill.id} onClose={() => setDialog(null)} />}
       {dialog?.kind === "void" && dialogBill && (
         <VoidBillDialog total={dialogBill.total} busy={busy}
           cashOnly={dialogBill.payments.every((p) => p.method === "cash" || p.status !== "confirmed")}
