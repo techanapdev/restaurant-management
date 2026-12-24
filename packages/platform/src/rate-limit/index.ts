@@ -39,6 +39,12 @@ export const RATE_LIMITS = {
   booking_phone: { limit: 5, windowSeconds: 86400 },
   /** Public booking page: looking up free times and a booking link, per client IP. */
   booking_read_ip: { limit: 120, windowSeconds: 60 },
+  /** Ordering ahead from a shop's link: placing or cancelling, per client IP (an office may share one). */
+  preorder_ip: { limit: 20, windowSeconds: 3600 },
+  /** Ordering ahead: the same phone, so one number can't flood a shop from many IPs. */
+  preorder_phone: { limit: 10, windowSeconds: 86400 },
+  /** Ordering ahead: the menu and the customer's status page, per client IP. */
+  preorder_read_ip: { limit: 120, windowSeconds: 60 },
   /** Payment provider webhooks, per sender IP: far above real traffic. */
   omise_webhook_ip: { limit: 300, windowSeconds: 60 },
   /** A shop's LINE bot webhook, per sender IP and shop: busy groups included. */

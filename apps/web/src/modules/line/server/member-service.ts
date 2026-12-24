@@ -65,7 +65,7 @@ export async function previewMember(db: Db, branchId: string): Promise<{ shop: L
     },
   };
 }
-type Area = Pick<LineMember, "tier" | "history" | "rewards" | "promotions" | "posts" | "bookings" | "branches">;
+type Area = Pick<LineMember, "tier" | "history" | "rewards" | "promotions" | "posts" | "bookings" | "branches" | "orderBranches">;
 type WithPath<T> = Omit<T, "imageUrl"> & { imagePath: string | null };
 type AreaRow = Omit<Area, "posts" | "rewards" | "promotions"> & {
   posts: Array<WithPath<LineMember["posts"][number]>>;

@@ -23,12 +23,6 @@ export const STATUS_LABEL: Record<ReservationStatus, string> = {
   no_show: "ไม่มา",
 };
 
-/** ISO weekday (1 = Monday) to a short Thai label. */
-export const WEEKDAYS = [
-  { value: 1, label: "จ." }, { value: 2, label: "อ." }, { value: 3, label: "พ." }, { value: 4, label: "พฤ." },
-  { value: 5, label: "ศ." }, { value: 6, label: "ส." }, { value: 7, label: "อา." },
-] as const;
-
 export interface ReservationSettings {
   enabled: boolean;
   slotMinutes: 15 | 30 | 60;

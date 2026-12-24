@@ -3,7 +3,7 @@ import { useState } from "react";
 import { waitedLabel } from "@rm/restaurant";
 import { Button, Dialog, EmptyState, ErrorNotice, Icon } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { useWaitingAlarm } from "./hooks/use-waiting-alarm";
+import { useWaitingAlarm } from "@/hooks/use-waiting-alarm";
 import type { WaitingOrders } from "./hooks/use-waiting-orders";
 import { WaitingOrderCard } from "./ui/waiting-order-card";
 

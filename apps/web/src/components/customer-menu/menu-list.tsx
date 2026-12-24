@@ -1,20 +1,31 @@
 import { EmptyState, Icon } from "@/components/ui";
 import { thb } from "@/lib/format";
-import type { QrMenuItem } from "../schema";
 
-export interface MenuListProps {
-  items: QrMenuItem[];
+/** A dish as customers see it. */
+export interface CustomerMenuItem {
+  menuItemId: string;
+  name: string;
+  description: string | null;
+  /** Baht. */
+  price: number;
+  imageUrl: string | null;
+}
+const NONE: ReadonlySet<string> = new Set();
+
+export interface MenuListProps<T extends CustomerMenuItem> {
+  items: T[];
   /** Shown after the others, without a button. */
-  soldOut: QrMenuItem[];
+  soldOut: T[];
   /** Menu items included in the table's buffet (shown as free). */
-  included: ReadonlySet<string>;
+  included?: ReadonlySet<string>;
   /** Quantity already in the cart, per menu item. */
   inCart: ReadonlyMap<string, number>;
   canOrder: boolean;
-  onAdd: (item: QrMenuItem) => void;
+  onAdd: (item: T) => void;
 }
 
-export function MenuList({ items, soldOut, included, inCart, canOrder, onAdd }: MenuListProps) {
+/** The dishes of a customer page, sold-out ones last. */
+export function MenuList<T extends CustomerMenuItem>({ items, soldOut, included = NONE, inCart, canOrder, onAdd }: MenuListProps<T>) {
   if (items.length + soldOut.length === 0) return <EmptyState title="ไม่มีเมนูในหมวดนี้" />;
   return (
     <ul className="divide-y divide-current/10">

@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Button, ErrorNotice, Field, Input, Select, Switch, Textarea } from "@/components/ui";
-import { cn } from "@/lib/cn";
-import { WEEKDAYS, type ReservationSettings } from "../constants";
+import { WeekdayPicker } from "@/components/weekday-picker";
+import type { ReservationSettings } from "../constants";
 
 /** The branch's booking rules. Online booking stays off until switched on here. */
 export function SettingsForm({ initial, busy, error, onSave }: {
@@ -30,21 +30,7 @@ export function SettingsForm({ initial, busy, error, onSave }: {
             options={[{ value: "15", label: "15 นาที" }, { value: "30", label: "30 นาที" }, { value: "60", label: "1 ชั่วโมง" }]} />
         </Field>
       </div>
-      <fieldset>
-        <legend className="mb-2 text-sm font-medium text-stone-700">วันที่รับจอง</legend>
-        <div className="flex flex-wrap gap-2">
-          {WEEKDAYS.map((d) => {
-            const on = f.days.includes(d.value);
-            return (
-              <button key={d.value} type="button" aria-pressed={on}
-                onClick={() => set("days", on ? f.days.filter((x) => x !== d.value) : [...f.days, d.value].sort())}
-                className={cn("size-11 rounded-lg text-sm ring-1", on ? "bg-stone-900 text-white ring-stone-900" : "bg-white text-stone-600 ring-stone-200")}>
-                {d.label}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
+      <WeekdayPicker label="วันที่รับจอง" value={f.days} onChange={(days) => set("days", days)} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="นั่งได้ต่อการจอง (นาที)" hint="กันโต๊ะไว้นานเท่านี้">
           <Input type="number" inputMode="numeric" min={30} max={360} step={15} value={f.durationMinutes} onChange={num("durationMinutes")} />

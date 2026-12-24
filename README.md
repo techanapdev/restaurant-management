@@ -222,6 +222,9 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET | `/api/v1/branches/:id/pickup` | Open pickup queue numbers and the last few handed over |
 | GET, POST | `/api/v1/pickup/:orderId` | An order's queue number / call it or hand the order over |
 | PUT, POST | `/api/v1/branches/:id/pickup-settings` | Queue numbers on or off / a new link for the customer screen |
+| GET | `/api/v1/branches/:id/preorders` | Orders ahead not handed over yet |
+| POST | `/api/v1/preorders/:id` | Take an order ahead, send it to the kitchen, or refuse it |
+| PUT | `/api/v1/branches/:id/preorder-settings` | How the branch takes orders ahead |
 | POST | `/api/v1/print-bridge/claim` | Bridge (Bearer token): take waiting jobs |
 | POST | `/api/v1/print-bridge/jobs/:id` | Bridge: report a job printed or failed |
 | PUT | `/api/v1/bills/:id/preset` | Apply a preset discount (null removes it) |
@@ -273,6 +276,8 @@ Every test account, customers included, and how to open the LINE member page loc
 | POST | `/api/v1/staff-alerts/:id/check` | someone looked into it (not the person it is about) |
 | GET | `/api/v1/version` | public: the running build, so open screens can offer to reload |
 | GET | `/api/v1/pickup-display/:token` | public: queue numbers for the customer screen |
+| GET, POST | `/api/v1/preorder/:branchId` | public: menu and free times / order ahead |
+| GET, DELETE | `/api/v1/preorder/r/:token` | public: a customer's order / cancel it |
 | GET | `/api/v1/qr/:token/menu` | public: menu for the table |
 | GET/POST | `/api/v1/qr/:token/orders` | public: table's orders / place an order |
 

@@ -6,10 +6,10 @@ import { MemberCard } from "./card";
 const when = (iso: string) =>
   new Intl.DateTimeFormat("th-TH", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" }).format(new Date(iso));
 
-/** Their coming bookings, and the branches that take new ones. */
+/** Their coming bookings, and the branches that take new ones or orders ahead. */
 export function Bookings({ bookingHref, member, busy, onCancel }: {
   bookingHref: (branchId: string) => string;
-  member: Pick<LineMember, "bookings" | "branches">;
+  member: Pick<LineMember, "bookings" | "branches" | "orderBranches">;
   busy: boolean;
   onCancel: (bookingId: string) => void;
 }) {
@@ -39,6 +39,19 @@ export function Bookings({ bookingHref, member, busy, onCancel }: {
                 {/* A full page load: the booking page has its own content security policy. */}
                 <a href={bookingHref(b.id)} className="flex min-h-12 items-center justify-between gap-3 py-2 font-medium">
                   {b.name}<Icon name="chevron-right" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </MemberCard>
+      )}
+      {member.orderBranches.length > 0 && (
+        <MemberCard title="สั่งล่วงหน้า">
+          <ul className="divide-y divide-stone-100">
+            {member.orderBranches.map((b) => (
+              <li key={b.id}>
+                <a href={`/order/${b.id}`} className="flex min-h-12 items-center justify-between gap-3 py-2 font-medium">
+                  <span>{b.name}{b.delivery && <span className="ml-2 text-sm font-normal text-stone-600">มีบริการส่ง</span>}</span><Icon name="chevron-right" />
                 </a>
               </li>
             ))}

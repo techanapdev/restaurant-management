@@ -21,6 +21,7 @@ import { SessionPanel } from "./ui/session-panel";
 import { SplitDialog } from "./ui/split-dialog";
 import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
 import { SessionQrDialog } from "@/modules/table-qr/session-qr-dialog";
+import { PreorderNotice } from "@/modules/preorder/preorder-notice";
 import { useWaitingOrders, WaitingOrdersNotice } from "@/modules/table-qr/waiting-orders";
 
 const HINTS: Record<Exclude<FloorMode["kind"], "idle">, string> = {
@@ -149,6 +150,7 @@ export function FloorScreen({ tenantId, branchId, canEditLayout, seesDashboard }
         </header>
 
         <WaitingOrdersNotice waiting={waitingOrders} />
+        <PreorderNotice tenantId={tenantId} branchId={branchId} onDecided={reload} />
         {error && <ErrorNotice message={error} onRetry={dismissError} />}
 
         {mode.kind !== "idle" && (

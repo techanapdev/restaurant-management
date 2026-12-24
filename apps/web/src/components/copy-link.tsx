@@ -11,7 +11,7 @@ export function CopyLink({ path }: { path: string }) {
   const origin = useSyncExternalStore(noSubscribe, () => window.location.origin, () => null);
   const url = origin ? new URL(path, origin).toString() : path;
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className="inline-flex max-w-full flex-wrap items-center gap-2">
       <code className="max-w-56 truncate rounded bg-stone-100 px-2 py-1 text-xs">{url}</code>
       <Button size="sm" variant="secondary" onClick={async () => {
         await navigator.clipboard.writeText(url);

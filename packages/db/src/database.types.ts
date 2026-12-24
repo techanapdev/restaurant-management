@@ -3472,6 +3472,165 @@ export type Database = {
           },
         ]
       }
+      preorder_links: {
+        Row: {
+          preorder_id: string
+          token: string
+        }
+        Insert: {
+          preorder_id: string
+          token?: string
+        }
+        Update: {
+          preorder_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preorder_links_preorder_id_fkey"
+            columns: ["preorder_id"]
+            isOneToOne: true
+            referencedRelation: "preorders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      preorder_settings: {
+        Row: {
+          branch_id: string
+          days: number[]
+          delivery: boolean
+          delivery_area: string | null
+          delivery_fee: number
+          delivery_min: number
+          last_time: string
+          lead_minutes: number
+          max_days_ahead: number
+          max_per_slot: number | null
+          note: string | null
+          open_time: string
+          pickup: boolean
+          slot_minutes: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          branch_id: string
+          days?: number[]
+          delivery?: boolean
+          delivery_area?: string | null
+          delivery_fee?: number
+          delivery_min?: number
+          last_time?: string
+          lead_minutes?: number
+          max_days_ahead?: number
+          max_per_slot?: number | null
+          note?: string | null
+          open_time?: string
+          pickup?: boolean
+          slot_minutes?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          days?: number[]
+          delivery?: boolean
+          delivery_area?: string | null
+          delivery_fee?: number
+          delivery_min?: number
+          last_time?: string
+          lead_minutes?: number
+          max_days_ahead?: number
+          max_per_slot?: number | null
+          note?: string | null
+          open_time?: string
+          pickup?: boolean
+          slot_minutes?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preorder_settings_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      preorders: {
+        Row: {
+          address: string | null
+          branch_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          delivery_fee: number
+          id: string
+          items: Json
+          mode: string
+          name: string | null
+          note: string | null
+          phone: string | null
+          privacy_notice_version: string
+          reason: string | null
+          status: string
+          tenant_id: string
+          total: number
+          wanted_at: string
+        }
+        Insert: {
+          address?: string | null
+          branch_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          delivery_fee?: number
+          id: string
+          items: Json
+          mode: string
+          name?: string | null
+          note?: string | null
+          phone?: string | null
+          privacy_notice_version: string
+          reason?: string | null
+          status?: string
+          tenant_id: string
+          total: number
+          wanted_at: string
+        }
+        Update: {
+          address?: string | null
+          branch_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          delivery_fee?: number
+          id?: string
+          items?: Json
+          mode?: string
+          name?: string | null
+          note?: string | null
+          phone?: string | null
+          privacy_notice_version?: string
+          reason?: string | null
+          status?: string
+          tenant_id?: string
+          total?: number
+          wanted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preorders_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       print_bridges: {
         Row: {
           branch_id: string
@@ -5903,6 +6062,7 @@ export type Database = {
       branch_offline_payments: { Args: { p_branch: string }; Returns: Json }
       branch_pickup: { Args: { p_branch: string }; Returns: Json }
       branch_pos_access: { Args: { p_branch: string }; Returns: Json }
+      branch_preorders: { Args: { p_branch: string }; Returns: Json }
       branch_printing: { Args: { p_branch: string }; Returns: Json }
       branch_prints_tickets: { Args: { p_branch: string }; Returns: boolean }
       branch_receipt_printer: { Args: { p_branch: string }; Returns: Json }
@@ -5930,6 +6090,7 @@ export type Database = {
         Args: { p_reason: string; p_receipt: string }
         Returns: undefined
       }
+      cancel_preorder_by_token: { Args: { p_token: string }; Returns: Json }
       cancel_reservation_by_token: { Args: { p_token: string }; Returns: Json }
       cancel_staff_transfer: { Args: { p_request: string }; Returns: undefined }
       change_staff_role: {
@@ -6038,6 +6199,10 @@ export type Database = {
         Returns: Json
       }
       day_close_status: { Args: { p_branch: string }; Returns: Json }
+      decide_preorder: {
+        Args: { p_action: string; p_preorder: string; p_reason?: string }
+        Returns: string
+      }
       decide_qr_order: {
         Args: { p_accept: boolean; p_reason?: string; p_request: string }
         Returns: string
@@ -6405,6 +6570,21 @@ export type Database = {
         Returns: Json
       }
       pickup_display: { Args: { p_token: string }; Returns: Json }
+      place_preorder: {
+        Args: {
+          p_address?: string
+          p_at: string
+          p_branch: string
+          p_id: string
+          p_items: Json
+          p_mode: string
+          p_name: string
+          p_note?: string
+          p_phone: string
+          p_privacy_notice_version: string
+        }
+        Returns: Json
+      }
       platform_attention: { Args: never; Returns: Json }
       platform_finance: { Args: never; Returns: Json }
       platform_overview: { Args: never; Returns: Json }
@@ -6421,6 +6601,8 @@ export type Database = {
         }
         Returns: Json
       }
+      preorder_by_token: { Args: { p_token: string }; Returns: Json }
+      preorder_menu: { Args: { p_branch: string }; Returns: Json }
       prepare_session_bill: { Args: { p_session: string }; Returns: string }
       print_alerts: { Args: { p_branch: string }; Returns: Json }
       print_document: {
@@ -6441,6 +6623,7 @@ export type Database = {
         Args: { p_from: string; p_tenant: string; p_to: string }
         Returns: Json
       }
+      purge_preorders: { Args: never; Returns: number }
       purge_reservations: { Args: never; Returns: number }
       purge_sales_leads: { Args: never; Returns: number }
       qr_menu: { Args: { p_token: string }; Returns: Json }
@@ -6693,6 +6876,10 @@ export type Database = {
           p_yearly: number
         }
         Returns: Json
+      }
+      save_preorder_settings: {
+        Args: { p_branch: string; p_settings: Json }
+        Returns: undefined
       }
       save_recipe: { Args: { p_item: string; p_lines: Json }; Returns: string }
       save_reservation_settings: {

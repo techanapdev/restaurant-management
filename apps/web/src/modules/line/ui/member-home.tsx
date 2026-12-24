@@ -39,7 +39,8 @@ export function MemberHome({ tenantId, shop, member, busy, error, clearError, ch
   const [editing, setEditing] = useState(false);
   const couponCode = qr?.coupon?.code;
   const loadQr = useCallback(() => ask((t) => lineApi.newScanCode(tenantId, t, couponCode)), [ask, tenantId, couponCode]);
-  const canBook = member.branches.length > 0 || member.bookings.length > 0;
+  const canOrder = member.orderBranches.length > 0;
+  const canBook = member.branches.length > 0 || member.bookings.length > 0 || canOrder;
 
   async function run(done: string, act: (idToken: string) => Promise<MemberUpdate>) {
     const ok = await change(act);
@@ -89,7 +90,7 @@ export function MemberHome({ tenantId, shop, member, busy, error, clearError, ch
         { value: "wallet", label: "คูปอง" },
         { value: "rewards", label: "แลกแต้ม" },
         { value: "news", label: "ข่าวและโปร" },
-        ...(canBook ? [{ value: "booking" as const, label: "จองโต๊ะ" }] : []),
+        ...(canBook ? [{ value: "booking" as const, label: member.branches.length + member.bookings.length === 0 ? "สั่งล่วงหน้า" : canOrder ? "จองและสั่ง" : "จองโต๊ะ" }] : []),
       ]} />
       {(tab === "wallet" || (tab === "booking" && !canBook)) && (
         <>

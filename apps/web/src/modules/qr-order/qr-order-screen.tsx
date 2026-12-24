@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { baht, isLongWait, sessionClock, toBaht, type ChosenModifier } from "@rm/restaurant";
+import { MenuList } from "@/components/customer-menu/menu-list";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { resolveTheme, themeToCssVars } from "@rm/platform/tenancy";
@@ -15,7 +16,6 @@ import type { QrMenuItem, QrNotice } from "./schema";
 import { useQrPromo } from "./hooks/use-qr-promo";
 import { useQrCart } from "./hooks/use-qr-cart";
 import { CartSheet } from "./ui/cart-sheet";
-import { MenuList } from "./ui/menu-list";
 import { PromoCode } from "./ui/promo-code";
 import { OrderStatusList } from "./ui/order-status-list";
 

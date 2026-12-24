@@ -3,14 +3,19 @@ import { useEffect, useSyncExternalStore } from "react";
 import { isLongWait } from "@rm/restaurant";
 import { useNow } from "@/hooks/use-now";
 import { chimeReady, onChimeChange, playChime, unlockChime } from "@/lib/chime";
-import type { WaitingOrder } from "../schema";
 
 /** Sound again this often while someone waits, and once they have waited long. */
 const REMIND_MS = 20_000;
 const URGENT_MS = 8_000;
 
+/** Something staff must answer, and since when it waits. */
+export interface Waiting {
+  id: string;
+  createdAt: string;
+}
+
 /** Keeps calling staff until every waiting order is handled: sound, vibration and the tab's title. */
-export function useWaitingAlarm(orders: WaitingOrder[]) {
+export function useWaitingAlarm(orders: readonly Waiting[]) {
   const now = useNow(5_000);
   const canSound = useSyncExternalStore(onChimeChange, chimeReady, () => true);
   const any = orders.length > 0;

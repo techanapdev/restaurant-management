@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { BranchParams, Id } from "@/lib/schemas";
+import { BranchParams, Id, Phone } from "@/lib/schemas";
 
 export {
-  BOOKING_NOTICE, BOOKING_NOTICE_VERSION, DEFAULT_SETTINGS, RESERVATION_STATUSES, STATUS_LABEL, WEEKDAYS,
+  BOOKING_NOTICE, BOOKING_NOTICE_VERSION, DEFAULT_SETTINGS, RESERVATION_STATUSES, STATUS_LABEL,
   type ReservationSettings, type ReservationStatus,
 } from "./constants";
 import type { ReservationSettings, ReservationStatus } from "./constants";
@@ -13,7 +13,6 @@ export const ReservationParams = z.object({ reservationId: Id });
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "วันที่ไม่ถูกต้อง");
 const Instant = z.iso.datetime({ offset: true });
-const Phone = z.string().trim().transform((s) => s.replace(/[\s()-]/g, "")).pipe(z.string().regex(/^(0|\+66)[0-9]{8,9}$/, "เบอร์โทรไม่ถูกต้อง"));
 const Name = z.string().trim().min(1, "กรอกชื่อผู้จอง").max(100, "ชื่อยาวเกินไป");
 const Note = z.string().trim().max(300, "ไม่เกิน 300 ตัวอักษร");
 

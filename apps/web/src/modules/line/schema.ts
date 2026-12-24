@@ -113,6 +113,8 @@ export interface LineMember {
   bookings: Array<{ id: string; branch: string; startsAt: string; party: number }>;
   /** Branches that take online bookings. */
   branches: Array<{ id: string; name: string }>;
+  /** Branches that take orders ahead from their own link. */
+  orderBranches: Array<{ id: string; name: string; delivery: boolean }>;
 }
 /** For a level and above; `locked` for a member who is not there yet. */
 interface Locked { minTier: string | null; locked: boolean }

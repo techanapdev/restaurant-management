@@ -19,6 +19,7 @@ import { deviceId } from "./lib/device";
 import { RejectedOrders } from "./rejected-orders";
 import { openOfflineCash } from "@/modules/offline-cash/lib/paths";
 import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
+import { PreorderNotice } from "@/modules/preorder/preorder-notice";
 import { useWaitingOrders, WaitingOrdersNotice } from "@/modules/table-qr/waiting-orders";
 import { CartPanel } from "./ui/cart-panel";
 import { CategoryTabs } from "./ui/category-tabs";
@@ -177,6 +178,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
         </header>
         <PrintAlerts branchId={branchId} />
         <WaitingOrdersNotice waiting={waitingOrders} />
+        <PreorderNotice tenantId={tenantId} branchId={branchId} />
         <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />
         <div className="@container min-h-0 flex-1 overflow-y-auto">
           <MenuGrid items={items} soldOut={soldOut} onAdd={add} channel={table ? "dine_in" : cart.channel} />
