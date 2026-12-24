@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Header } from "@/components/header";
+import { AppRuntime } from "@/modules/app-shell/app-runtime";
 
 export default function DashLayout({ children }: LayoutProps<"/">) {
   return (
@@ -8,6 +9,7 @@ export default function DashLayout({ children }: LayoutProps<"/">) {
         <Header />
       </Suspense>
       <main>{children}</main>
+      <AppRuntime />
     </>
   );
 }

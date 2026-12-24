@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui";
+import { AppRuntime } from "@/modules/app-shell/app-runtime";
 import { PosLoginScreen } from "@/modules/pos-access/pos-login-screen";
 import { getDeviceStaff } from "@/modules/pos-access/server/pos-access-service";
 
@@ -9,9 +10,12 @@ export const metadata: Metadata = { title: "เข้าด้วย PIN" };
 
 export default function PosLoginPage() {
   return (
-    <Suspense fallback={<Skeleton className="m-6 h-[70vh]" />}>
-      <DeviceLogin />
-    </Suspense>
+    <>
+      <Suspense fallback={<Skeleton className="m-6 h-[70vh]" />}>
+        <DeviceLogin />
+      </Suspense>
+      <AppRuntime />
+    </>
   );
 }
 

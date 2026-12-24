@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { PIN_LENGTH, PIN_PROBLEM_TH, pinProblem } from "@rm/platform/staff";
 import { Badge, Button, EmptyState, ErrorNotice, Panel, useConfirm, useToast } from "@/components/ui";
 import { date } from "@/lib/format";
+import { InstallButton } from "@/modules/app-shell/install-button";
 import * as posAccessApi from "./api-client";
 import type { BranchPosAccess, PinStaff } from "./schema";
 import { AddPinStaffForm } from "./ui/add-pin-staff-form";
@@ -77,6 +78,10 @@ export function PosAccessScreen({ branchId, access }: { branchId: string; access
             </li>
           ))}
         </ul>
+        {!access.thisDeviceId && (
+          <InstallButton className="mt-3 flex flex-wrap items-center gap-3 text-sm text-stone-600"
+            hint="ติดตั้งแอปก่อน แล้วลงทะเบียนเครื่องจากในแอป" />
+        )}
         {!access.thisDeviceId && (
           <form className="mt-3 flex flex-wrap items-end gap-2"
             onSubmit={(e) => {

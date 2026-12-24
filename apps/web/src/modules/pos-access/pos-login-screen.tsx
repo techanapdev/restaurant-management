@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PIN_LENGTH } from "@rm/platform/staff";
 import { PinPad } from "@/components/pin-pad";
 import { Avatar, ErrorNotice } from "@/components/ui";
+import { InstallButton } from "@/modules/app-shell/install-button";
 import { forgetUser } from "@/modules/offline-cash/lib/offline-store";
 import { pinLogin } from "./api-client";
 import type { DeviceStaff } from "./schema";
@@ -82,9 +83,10 @@ export function PosLoginScreen({ device }: { device: DeviceStaff }) {
         </ul>
       )}
 
-      <p className="mt-auto text-center text-sm">
+      <div className="mt-auto flex flex-col items-center gap-4 text-sm">
+        <InstallButton />
         <Link href="/login" className="text-brand-800 underline">เข้าด้วยอีเมล</Link>
-      </p>
+      </div>
     </main>
   );
 }

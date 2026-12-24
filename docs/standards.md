@@ -111,6 +111,7 @@ src/modules/<feature>/
 
 - Writes that can be retried are idempotent (client-generated UUIDv7 ids, `on conflict do nothing`).
 - The POS keeps working offline: queued orders in IndexedDB, cached menu, service worker for the shell.
+  The worker keeps only a branch's work screens on the device, never dashboards or customer lists.
 - Retry only what can succeed later (network, 5xx, 429). A 4xx is set aside for a person to look at,
   never retried forever.
 - Realtime is an optimisation: screens also poll, so a dropped socket can't freeze the kitchen.

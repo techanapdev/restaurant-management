@@ -8,6 +8,8 @@ const thai = Anuphan({ variable: "--font-thai", subsets: ["thai", "latin"] });
 export const metadata: Metadata = {
   title: "Restaurant Management",
   description: "ระบบจัดการร้านอาหาร",
+  // On an iPad's home screen: opens without Safari's bars.
+  appleWebApp: { capable: true, title: "ร้านอาหาร", statusBarStyle: "default" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

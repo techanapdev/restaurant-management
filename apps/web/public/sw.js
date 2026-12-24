@@ -1,20 +1,27 @@
 // Service worker: keeps the POS shell usable offline.
 // - Never touches /api (live data, auth) or other origins.
 // - /_next/static: cache-first (content-hashed, immutable).
-// - Page navigations: network-first, falling back to the last cached copy. Without a connection the
-//   floor plan and checkout can't work, so they (and a POS page never opened here) go to the branch's
-//   offline cash page.
+// - Page navigations: network-first. Only the branch's work screens are kept on the device (dashboards hold
+//   sales and customers); opening the app offline goes to the POS kept here, anything else to offline.html.
+//   The floor plan and checkout can't work offline, so they (and a POS page never opened here) go to the
+//   branch's offline cash page.
 // - "keep": fetch these pages and the files they need now, before the connection drops.
 // - Cleared on sign-in/out via postMessage("clear-cache").
-const CACHE = "rm-shell-v2";
+const CACHE = "rm-shell-v3"; // offline.html names it too
+const BASE = "rm-offline-v1"; // the offline page: not anyone's data, so signing out leaves it
+const OFFLINE = "/offline.html";
 const BRANCH_PAGE = /^(\/t\/[^/]+\/b\/[^/]+)\/(pos|floor|checkout|offline-cash)(?:\/([^/]+))?$/;
+const START = /^\/(home)?$/;
 
-self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  event.waitUntil(caches.open(BASE).then((c) => c.add(new Request(OFFLINE, { cache: "reload" }))));
+});
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== BASE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -46,16 +53,29 @@ async function keep(path) {
   await cache.put(url.href, res);
 }
 
+const lastResort = async () => (await caches.match(OFFLINE)) || Response.error();
+
+/** The POS page kept for this device's branch, if any. */
+async function keptPos() {
+  const keys = await (await caches.open(CACHE)).keys();
+  return keys.map((k) => new URL(k.url)).filter((u) => !u.search && (u.pathname.match(BRANCH_PAGE) || [])[2] === "pos").pop();
+}
+
 async function offlinePage(req, url) {
+  // Where the installed app starts, and where that leads when online.
+  if (START.test(url.pathname)) {
+    const pos = await keptPos();
+    return pos ? Response.redirect(pos.href, 302) : lastResort();
+  }
   const [, branch, page, session] = url.pathname.match(BRANCH_PAGE) || [];
   if (branch && page === "offline-cash") {
     // The table asked for (?session=) is read in the browser: one copy of the page serves them all.
-    return (await caches.match(req, { ignoreVary: true, ignoreSearch: true })) || Response.error();
+    return (await caches.match(req, { ignoreVary: true, ignoreSearch: true })) || lastResort();
   }
   const hit = await caches.match(req, { ignoreVary: true });
-  if (!branch || (page === "pos" && hit)) return hit || Response.error();
+  if (!branch || (page === "pos" && hit)) return hit || lastResort();
   const target = `${self.location.origin}${branch}/offline-cash`;
-  if (!(await caches.match(target, { ignoreVary: true, ignoreSearch: true }))) return hit || Response.error();
+  if (!(await caches.match(target, { ignoreVary: true, ignoreSearch: true }))) return hit || lastResort();
   return Response.redirect(target + (page === "checkout" && session ? `?session=${encodeURIComponent(session)}` : ""), 302);
 }
 
@@ -78,8 +98,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          // Only cache real pages, not redirects to /login.
-          if (res.ok && !res.redirected) event.waitUntil(put(req, res.clone()));
+          // Real pages only, not redirects to /login.
+          if (res.ok && !res.redirected && BRANCH_PAGE.test(url.pathname)) event.waitUntil(put(req, res.clone()));
           return res;
         })
         .catch(() => offlinePage(req, url)),

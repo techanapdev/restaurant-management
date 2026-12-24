@@ -2,9 +2,13 @@ import type { NextConfig } from "next";
 import { apiBase } from "../../packages/platform/src/http/index";
 import { securityHeaders } from "./src/lib/security-headers";
 
+// Tells open screens that a newer version is out. Set once: build workers inherit it.
+process.env.RM_BUILD ??= process.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36);
+
 const nextConfig: NextConfig = {
   // `pnpm preview` serves its own folder, so a build never replaces files under a running server.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  env: { NEXT_PUBLIC_BUILD: process.env.RM_BUILD },
   cacheComponents: true,
   partialPrefetching: true,
   // Workspace packages ship TypeScript source.

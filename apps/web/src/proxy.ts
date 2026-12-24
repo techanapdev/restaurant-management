@@ -8,7 +8,7 @@ import { SESSION_LIFE_COOKIE, sessionLifeCookie } from "@/lib/session-life-cooki
 // /book/ public table booking, /queue/ the pickup number screen, /liff/ a shop's page inside LINE, /email/ links in news emails, /auth/ the email-confirmation callback). API routes answer 401 themselves.
 const PUBLIC_PATHS = ["/login", "/pos-login", "/invite/", "/signup", "/book/", "/queue/", "/auth/", "/q/", "/privacy/", "/liff/", "/email/", "/sw.js", "/manifest.webmanifest", "/api/"];
 // The public landing page and what search engines and link previews fetch.
-const PUBLIC_EXACT = new Set(["/", "/refund-policy", "/robots.txt", "/sitemap.xml", "/opengraph-image.png"]);
+const PUBLIC_EXACT = new Set(["/", "/refund-policy", "/robots.txt", "/offline.html", "/sitemap.xml", "/opengraph-image.png"]);
 
 /**
  * Refreshes the Supabase session cookie and sends signed-out users to /login.

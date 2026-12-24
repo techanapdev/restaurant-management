@@ -7,6 +7,7 @@ call those rules, and render.
 | Module | Scope |
 |---|---|
 | `dashboards` | platform admin, owner (brand), branch manager — built |
+| `app-shell` | the installed app (PWA): registers `public/sw.js`, the install button and guide, and the "new version" notice; `public/offline.html` is what other pages show without a connection — built |
 | `pos` | PWA cashier: order entry, offline outbox (IndexedDB), direct ticket printing — built |
 | `tables` | floor plan, table sessions, merge/move, buffet timers |
 | `qr-order` | customer self-order by table QR / LIFF |

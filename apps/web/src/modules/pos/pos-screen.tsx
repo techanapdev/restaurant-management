@@ -7,7 +7,6 @@ import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { menuItemPrices, withSoldOut } from "./lib/menu-prices";
 import { ErrorNotice, Icon, LinkButton, Skeleton, Switch, useToast } from "@/components/ui";
-import { useServiceWorker } from "@/hooks/use-service-worker";
 import { SoldOutButton } from "@/modules/sold-out/sold-out-button";
 import { PickupQueueButton } from "@/modules/pickup/pickup-queue-button";
 import { pickupNumber } from "@/modules/pickup/lib/pickup-number";
@@ -43,7 +42,6 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
   seesDashboard: boolean;
 }) {
   const router = useRouter();
-  useServiceWorker();
   const { config, menu, source, reload } = usePosData(branchId);
   const queue = useOrderQueue();
   const waitingOrders = useWaitingOrders(branchId);

@@ -264,6 +264,7 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET/POST | `/api/v1/bills/:id/tax-invoice` | Read (reprint) / issue the full tax invoice |
 | POST | `/api/v1/bills/:id/payments` | record a payment (idempotent by id) |
 | POST | `/api/v1/payments/:id/confirm` | confirm / reject a transfer |
+| GET | `/api/v1/version` | public: the running build, so open screens can offer to reload |
 | GET | `/api/v1/pickup-display/:token` | public: queue numbers for the customer screen |
 | GET | `/api/v1/qr/:token/menu` | public: menu for the table |
 | GET/POST | `/api/v1/qr/:token/orders` | public: table's orders / place an order |

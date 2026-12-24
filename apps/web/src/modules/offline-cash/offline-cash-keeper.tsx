@@ -1,7 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { useServiceWorker } from "@/hooks/use-service-worker";
 import { useOrderQueue } from "@/modules/pos/hooks/use-order-queue";
 import { offlineCash } from "./lib/offline-cash";
 import { offlineCashPath } from "./lib/paths";
@@ -12,7 +11,6 @@ import { offlineCashPath } from "./lib/paths";
  * device, and sends waiting payments. Shows nothing.
  */
 export function OfflineCashKeeper({ userId, tenantId, branchId }: { userId: string; tenantId: string; branchId: string }) {
-  useServiceWorker();
   const { pending, rejected } = useOrderQueue();
   const pathname = usePathname();
 
