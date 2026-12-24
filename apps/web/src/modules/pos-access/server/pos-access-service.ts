@@ -93,26 +93,31 @@ export async function getDeviceStaff(): Promise<DeviceStaff | null> {
   };
 }
 
-/**
- * Check the PIN on a registered device, then open a normal session for that
- * account on this browser (RLS applies as for any other sign-in).
- */
-export async function pinLogin(db: Db, body: PinLoginBody) {
+/** Check a PIN on a registered device. Wrong ones count toward a 5-minute lockout. */
+export async function checkPin(body: PinLoginBody) {
   const key = await readDeviceKey();
   if (!key) throw ApiError.forbidden(NOT_REGISTERED);
-  const admin = createAdminClient();
   const check = unwrap(
-    await admin.rpc("pos_pin_check", { p_device: key.deviceId, p_secret_hash: key.secretHash, p_user: body.userId, p_pin: body.pin }),
+    await createAdminClient().rpc("pos_pin_check", { p_device: key.deviceId, p_secret_hash: key.secretHash, p_user: body.userId, p_pin: body.pin }),
   ) as { ok: boolean; attemptsLeft?: number; email?: string; tenantId?: string; branchId?: string };
   if (!check.ok || !check.email) {
     const left = check.attemptsLeft ?? 0;
     throw new ApiError(401, "unauthenticated", left > 0 ? `PIN ไม่ถูกต้อง (ลองได้อีก ${left} ครั้ง)` : "PIN ไม่ถูกต้อง ล็อก 5 นาที");
   }
-  const link = await admin.auth.admin.generateLink({ type: "magiclink", email: check.email });
+  return { email: check.email, tenantId: check.tenantId, branchId: check.branchId };
+}
+
+/**
+ * Check the PIN, then open a normal session for that account on this browser
+ * (RLS applies as for any other sign-in).
+ */
+export async function pinLogin(db: Db, body: PinLoginBody) {
+  const { email, tenantId, branchId } = await checkPin(body);
+  const link = await createAdminClient().auth.admin.generateLink({ type: "magiclink", email });
   if (link.error) throw link.error;
   const { error } = await db.auth.verifyOtp({ type: "magiclink", token_hash: link.data.properties.hashed_token });
   if (error) throw error;
   // A shared device: signed in for the day only, whatever the role.
   await beginSession(db, "shift");
-  return { next: `/t/${check.tenantId}/b/${check.branchId}` }; // sends staff on to their own screen
+  return { next: `/t/${tenantId}/b/${branchId}` }; // sends staff on to their own screen
 }

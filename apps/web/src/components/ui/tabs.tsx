@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 
 export interface TabsProps<T extends string | null> {
@@ -23,6 +23,15 @@ const OFF = {
 export function Tabs<T extends string | null>({ label, options, value, onChange, tone = "light" }: TabsProps<T>) {
   const list = useRef<HTMLDivElement>(null);
   const at = options.findIndex((o) => o.value === value);
+
+  // The chosen tab is in view even when it is far along the strip (today in a week).
+  useEffect(() => {
+    const strip = list.current;
+    const tab = strip?.querySelectorAll<HTMLElement>("[role=tab]")[at];
+    if (!strip || !tab) return;
+    const left = tab.offsetLeft - strip.offsetLeft;
+    if (left < strip.scrollLeft || left + tab.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = left - (strip.clientWidth - tab.offsetWidth) / 2;
+  }, [at]);
 
   function onKey(e: React.KeyboardEvent) {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;

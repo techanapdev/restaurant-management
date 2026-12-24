@@ -7,6 +7,7 @@ import { ApiRequestError, NetworkError } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { returnToMember } from "@/lib/line/member-booking";
 import { refuseInPreview } from "@/lib/preview";
+import { weekdayDate } from "@/lib/format";
 import * as bookApi from "./api-client";
 import { BOOKING_NOTICE, bkkDate, clock, longDate } from "./constants";
 import type { Availability, BookingPlace } from "./schema";
@@ -15,8 +16,7 @@ type Load = { kind: "loading" } | { kind: "failed"; message: string } | { kind: 
 type Phase = { kind: "editing" } | { kind: "sending" } | { kind: "done"; token: string | null; startsAt: string; party: number };
 type Fields = "name" | "phone" | "note" | "consent" | "startsAt" | "party";
 
-const day = (date: string) =>
-  new Intl.DateTimeFormat("th-TH", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+const day = (date: string) => weekdayDate(date);
 const addDays = (date: string, n: number) => new Date(new Date(`${date}T00:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10);
 const isoDow = (date: string) => ((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
 

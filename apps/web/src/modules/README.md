@@ -54,6 +54,7 @@ call those rules, and render.
 | `sold-out` | marking a dish sold out at one branch (today, or until brought back) from POS, kitchen and the branch menu — built |
 | `history` | who cancelled or changed bills, items, payments, prices and roles, with before / after (`audit.read`) — built |
 | `tax-info` | VAT registration, tax ID and each branch's tax address at `/t/<id>/tax` — built |
+| `shifts` | a branch's week of shifts, clocking in and out by PIN on a registered device, corrections with a reason, wages, and labour as % of sales (`/t/<shop>/b/<branch>/shifts`); a person's own shifts and hours on `/me` — built |
 | `status` | public status page `/status`, a branch's screens, print bridges and slips at `/t/<shop>/b/<branch>/status`, notices written at `/admin/status` — built |
 | `offline-cash` | cash without internet: device snapshot, payment outbox, manager review of what does not match — built |
 | `partners` | partners, their teams and invitation links (platform admins) — built |

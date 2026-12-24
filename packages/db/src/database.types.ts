@@ -5137,6 +5137,129 @@ export type Database = {
           },
         ]
       }
+      staff_shifts: {
+        Row: {
+          branch_id: string
+          break_minutes: number
+          created_by: string | null
+          ends_at: string
+          id: string
+          note: string
+          starts_at: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          branch_id: string
+          break_minutes?: number
+          created_by?: string | null
+          ends_at: string
+          id?: string
+          note?: string
+          starts_at: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          branch_id?: string
+          break_minutes?: number
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          note?: string
+          starts_at?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_shifts_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      staff_time_entries: {
+        Row: {
+          branch_id: string
+          break_minutes: number
+          clock_in: string
+          clock_out: string | null
+          created_at: string
+          device_id: string | null
+          edit_reason: string | null
+          edited_at: string | null
+          edited_by: string | null
+          id: string
+          missed_out: boolean
+          shift_id: string | null
+          tenant_id: string
+          user_id: string
+          voided_at: string | null
+        }
+        Insert: {
+          branch_id: string
+          break_minutes?: number
+          clock_in?: string
+          clock_out?: string | null
+          created_at?: string
+          device_id?: string | null
+          edit_reason?: string | null
+          edited_at?: string | null
+          edited_by?: string | null
+          id?: string
+          missed_out?: boolean
+          shift_id?: string | null
+          tenant_id: string
+          user_id: string
+          voided_at?: string | null
+        }
+        Update: {
+          branch_id?: string
+          break_minutes?: number
+          clock_in?: string
+          clock_out?: string | null
+          created_at?: string
+          device_id?: string | null
+          edit_reason?: string | null
+          edited_at?: string | null
+          edited_by?: string | null
+          id?: string
+          missed_out?: boolean
+          shift_id?: string | null
+          tenant_id?: string
+          user_id?: string
+          voided_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_time_entries_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "staff_time_entries_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "pos_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_time_entries_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "staff_shifts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       staff_transfer_requests: {
         Row: {
           decided_at: string | null
@@ -5217,6 +5340,50 @@ export type Database = {
           {
             foreignKeyName: "staff_transfer_requests_to_branch_id_tenant_id_fkey"
             columns: ["to_branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      staff_wages: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          id: string
+          kind: string
+          rate: number
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          effective_from: string
+          id?: string
+          kind: string
+          rate: number
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          id?: string
+          kind?: string
+          rate?: number
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_wages_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
             isOneToOne: false
             referencedRelation: "branches"
             referencedColumns: ["id", "tenant_id"]
@@ -6128,6 +6295,10 @@ export type Database = {
         Returns: Json
       }
       branch_floor: { Args: { p_branch: string }; Returns: Json }
+      branch_labour: {
+        Args: { p_branch: string; p_from: string; p_to: string }
+        Returns: Json
+      }
       branch_offline_payments: { Args: { p_branch: string }; Returns: Json }
       branch_pickup: { Args: { p_branch: string }; Returns: Json }
       branch_pos_access: { Args: { p_branch: string }; Returns: Json }
@@ -6135,6 +6306,10 @@ export type Database = {
       branch_printing: { Args: { p_branch: string }; Returns: Json }
       branch_prints_tickets: { Args: { p_branch: string }; Returns: boolean }
       branch_receipt_printer: { Args: { p_branch: string }; Returns: Json }
+      branch_shift_week: {
+        Args: { p_branch: string; p_week: string }
+        Returns: Json
+      }
       branch_today: { Args: { p_branch: string }; Returns: Json }
       branch_watch: { Args: { p_branch: string }; Returns: Json }
       brand_overview: {
@@ -6192,6 +6367,10 @@ export type Database = {
       confirm_payment: {
         Args: { p_accept: boolean; p_payment: string }
         Returns: Json
+      }
+      copy_shift_week: {
+        Args: { p_branch: string; p_week: string }
+        Returns: number
       }
       create_branch: {
         Args: {
@@ -6289,6 +6468,10 @@ export type Database = {
         Returns: undefined
       }
       delete_floor_area: { Args: { p_area: string }; Returns: Json }
+      delete_staff_shift: {
+        Args: { p_branch: string; p_id: string }
+        Returns: undefined
+      }
       delivery_report: {
         Args: { p_branch: string; p_from: string; p_to: string }
         Returns: Json
@@ -6581,6 +6764,7 @@ export type Database = {
           tenant_name: string
         }[]
       }
+      my_work: { Args: never; Returns: Json }
       offline_cash_snapshot: { Args: { p_branch: string }; Returns: Json }
       open_cash_drawer: {
         Args: { p_branch: string; p_float: number }
@@ -6695,6 +6879,7 @@ export type Database = {
       purge_preorders: { Args: never; Returns: number }
       purge_reservations: { Args: never; Returns: number }
       purge_sales_leads: { Args: never; Returns: number }
+      purge_staff_time: { Args: never; Returns: number }
       qr_menu: { Args: { p_token: string }; Returns: Json }
       qr_place_order: {
         Args: {
@@ -6968,6 +7153,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_staff_shift: {
+        Args: {
+          p_branch: string
+          p_break: number
+          p_date: string
+          p_end: string
+          p_id: string
+          p_note: string
+          p_start: string
+          p_user: string
+        }
+        Returns: string
+      }
       save_subscription_card: {
         Args: {
           p_brand: string
@@ -6984,6 +7182,18 @@ export type Database = {
           p_resolved: boolean
           p_severity: string
           p_title: string
+        }
+        Returns: string
+      }
+      save_time_entry: {
+        Args: {
+          p_branch: string
+          p_break: number
+          p_id: string
+          p_in: string
+          p_out: string
+          p_reason: string
+          p_user: string
         }
         Returns: string
       }
@@ -7099,6 +7309,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_staff_wage: {
+        Args: {
+          p_branch: string
+          p_from: string
+          p_kind: string
+          p_rate: number
+          p_user: string
+        }
+        Returns: undefined
+      }
       set_station_printer: {
         Args: {
           p_output: Database["public"]["Enums"]["station_output"]
@@ -7145,6 +7365,10 @@ export type Database = {
           p_table_ids: string[]
         }
         Returns: string
+      }
+      staff_clock: {
+        Args: { p_device: string; p_secret_hash: string; p_user: string }
+        Returns: Json
       }
       staff_overview: { Args: { p_tenant: string }; Returns: Json }
       staff_transfer_list: {
@@ -7305,6 +7529,10 @@ export type Database = {
           p_reason: string
           p_refund_method?: Database["public"]["Enums"]["payment_method"]
         }
+        Returns: undefined
+      }
+      void_time_entry: {
+        Args: { p_branch: string; p_id: string; p_reason: string }
         Returns: undefined
       }
     }

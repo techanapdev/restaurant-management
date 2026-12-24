@@ -10,3 +10,12 @@ export const minutesSince = (iso: string, now = Date.now()) => Math.max(0, Math.
 /** "22 ธ.ค. 2569" in shop time. */
 export const date = (iso: string | Date) =>
   new Date(iso).toLocaleDateString("th-TH", { dateStyle: "medium", timeZone: "Asia/Bangkok" });
+
+const WEEKDAYS = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+/** "อ. 16 ธ.ค." from YYYY-MM-DD. Written out: Node and browsers shorten Thai weekdays differently. */
+export const weekdayDate = (day: string, options: { year?: boolean } = {}) => {
+  const d = new Date(`${day}T00:00:00Z`);
+  return `${WEEKDAYS[d.getUTCDay()]} ${d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: options.year ? "numeric" : undefined, timeZone: "UTC" })}`;
+};
+/** The day an instant falls on at the shop, YYYY-MM-DD. */
+export const shopDay = (iso: string | number) => new Date(new Date(iso).getTime() + 7 * 3_600_000).toISOString().slice(0, 10);

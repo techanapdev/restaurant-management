@@ -1,10 +1,10 @@
 "use client";
 import { Button, Icon, useConfirm } from "@/components/ui";
+import { shopDay, time, weekdayDate } from "@/lib/format";
 import type { LineMember } from "../schema";
 import { MemberCard } from "./card";
 
-const when = (iso: string) =>
-  new Intl.DateTimeFormat("th-TH", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" }).format(new Date(iso));
+const when = (iso: string) => `${weekdayDate(shopDay(iso))} ${time(iso)}`;
 
 /** Their coming bookings, and the branches that take new ones or orders ahead. */
 export function Bookings({ bookingHref, member, busy, onCancel }: {

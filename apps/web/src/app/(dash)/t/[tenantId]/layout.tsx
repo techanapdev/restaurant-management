@@ -107,6 +107,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
           {
             title: "พนักงาน",
             tabs: [
+              ...(can(scopes, "shift.manage", scope) ? [{ href: `${at}/shifts`, label: "กะและค่าแรง" }] : []),
               ...(can(scopes, "staff.manage", scope) ? [{ href: `${at}/pos-access`, label: "พนักงาน PIN และเครื่อง" }] : []),
               ...(!tenant.brandWide && can(scopes, "staff.manage", scope) ? [{ href: `${base}/staff`, label: "พนักงาน" }] : []),
               ...(!tenant.brandWide && transfers ? [{ href: `${base}/staff-transfers`, label: "ย้าย / ยืมตัวพนักงาน" }] : []),

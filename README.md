@@ -274,6 +274,15 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET | `/api/v1/branches/:id/order-lines?from=&to=` | every dish ordered, 31 days at most, 4,000 lines a page |
 | GET, PUT | `/api/v1/branches/:id/staff-alerts` | unusual cancels, discounts and cash differences / when to alert |
 | POST | `/api/v1/staff-alerts/:id/check` | someone looked into it (not the person it is about) |
+| GET / POST | `/api/v1/branches/:id/shifts` | A week's plan and hours (`?week=` its Monday) / plan a shift (shift.manage) |
+| PUT / DELETE | `/api/v1/branches/:id/shifts/:shiftId` | Change or remove a planned shift |
+| POST | `/api/v1/branches/:id/shifts/copy` | Fill a week with the plan of the week before |
+| POST / PUT | `/api/v1/branches/:id/time-entries[/:entryId]` | Add or correct someone's hours, with a reason (never your own) |
+| POST | `/api/v1/branches/:id/time-entries/:entryId/void` | Take out hours clocked by mistake |
+| PUT | `/api/v1/branches/:id/wages` | What someone is paid from a day on |
+| GET | `/api/v1/branches/:id/labour` | Labour cost next to sales per day and person |
+| POST | `/api/v1/pos-clock` | Clock in or out by PIN on a registered device |
+| POST | `/api/v1/me/clock` | The same for the signed-in person |
 | GET | `/api/v1/status` | public: each part of the system checked now, and open notices |
 | POST / PUT | `/api/v1/system-notices[/:id]` | Platform admin: announce a problem or planned work, close it |
 | POST | `/api/v1/branches/:id/screens` | A POS, floor or kitchen screen says it is connected |

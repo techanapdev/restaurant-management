@@ -1,5 +1,7 @@
 /** Ordering-ahead values shared by server and client code (no zod here: client bundles stay small). */
 
+import { shopDay, weekdayDate } from "@/lib/format";
+
 export type PreorderMode = "pickup" | "delivery";
 export const MODE_LABEL: Record<PreorderMode, string> = { pickup: "รับที่ร้าน", delivery: "ให้ร้านไปส่ง" };
 
@@ -42,7 +44,7 @@ export const DEFAULT_SETTINGS: PreorderSettings = {
 
 const TZ = "Asia/Bangkok";
 /** "YYYY-MM-DD" of an instant in Bangkok. */
-export const dayOf = (iso: string | number) => new Date(new Date(iso).getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
+export const dayOf = shopDay;
 export const clock = (iso: string) => new Intl.DateTimeFormat("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(iso));
 
 /** "วันนี้", "พรุ่งนี้" or "พ. 25 ธ.ค.". */
@@ -50,5 +52,5 @@ export function dayLabel(iso: string, now: number): string {
   const day = dayOf(iso);
   if (day === dayOf(now)) return "วันนี้";
   if (day === dayOf(now + 86_400_000)) return "พรุ่งนี้";
-  return new Intl.DateTimeFormat("th-TH", { weekday: "short", day: "numeric", month: "short", timeZone: TZ }).format(new Date(iso));
+  return weekdayDate(day);
 }

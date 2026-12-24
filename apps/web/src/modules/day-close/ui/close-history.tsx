@@ -1,9 +1,8 @@
 import { Badge, EmptyState, Icon } from "@/components/ui";
-import { thb } from "@/lib/format";
+import { thb, weekdayDate } from "@/lib/format";
 import type { DayClose } from "../schema";
 
-export const businessDate = (d: string) =>
-  new Date(`${d}T00:00:00Z`).toLocaleDateString("th-TH", { weekday: "short", dateStyle: "medium", timeZone: "UTC" });
+export const businessDate = (d: string) => weekdayDate(d, { year: true });
 
 export function DifferenceBadge({ value }: { value: number | null }) {
   if (value === null) return <Badge>ไม่ได้ใช้ลิ้นชัก</Badge>;
