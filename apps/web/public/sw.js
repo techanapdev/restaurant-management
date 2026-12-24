@@ -3,14 +3,15 @@
 // - /_next/static: cache-first (content-hashed, immutable).
 // - Page navigations: network-first. Only the branch's work screens are kept on the device (dashboards hold
 //   sales and customers); opening the app offline goes to the POS kept here, anything else to offline.html.
+//   The kitchen display opens with the list it last had.
 //   The floor plan and checkout can't work offline, so they (and a POS page never opened here) go to the
 //   branch's offline cash page.
 // - "keep": fetch these pages and the files they need now, before the connection drops.
 // - Cleared on sign-in/out via postMessage("clear-cache").
-const CACHE = "rm-shell-v3"; // offline.html names it too
+const CACHE = "rm-shell-v4"; // offline.html names it too
 const BASE = "rm-offline-v1"; // the offline page: not anyone's data, so signing out leaves it
 const OFFLINE = "/offline.html";
-const BRANCH_PAGE = /^(\/t\/[^/]+\/b\/[^/]+)\/(pos|floor|checkout|offline-cash)(?:\/([^/]+))?$/;
+const BRANCH_PAGE = /^(\/t\/[^/]+\/b\/[^/]+)\/(pos|floor|checkout|offline-cash|kitchen)(?:\/([^/]+))?$/;
 const START = /^\/(home)?$/;
 
 self.addEventListener("install", (event) => {
@@ -55,21 +56,22 @@ async function keep(path) {
 
 const lastResort = async () => (await caches.match(OFFLINE)) || Response.error();
 
-/** The POS page kept for this device's branch, if any. */
-async function keptPos() {
+/** The POS page kept for this device's branch, or its kitchen display on a screen that only has that. */
+async function keptWork() {
   const keys = await (await caches.open(CACHE)).keys();
-  return keys.map((k) => new URL(k.url)).filter((u) => !u.search && (u.pathname.match(BRANCH_PAGE) || [])[2] === "pos").pop();
+  const kept = (page) => keys.map((k) => new URL(k.url)).filter((u) => !u.search && (u.pathname.match(BRANCH_PAGE) || [])[2] === page).pop();
+  return kept("pos") || kept("kitchen");
 }
 
 async function offlinePage(req, url) {
   // Where the installed app starts, and where that leads when online.
   if (START.test(url.pathname)) {
-    const pos = await keptPos();
-    return pos ? Response.redirect(pos.href, 302) : lastResort();
+    const work = await keptWork();
+    return work ? Response.redirect(work.href, 302) : lastResort();
   }
   const [, branch, page, session] = url.pathname.match(BRANCH_PAGE) || [];
-  if (branch && page === "offline-cash") {
-    // The table asked for (?session=) is read in the browser: one copy of the page serves them all.
+  if (branch && (page === "offline-cash" || page === "kitchen")) {
+    // One copy of the page serves every table (?session= is read in the browser) and station (it opens on all of them).
     return (await caches.match(req, { ignoreVary: true, ignoreSearch: true })) || lastResort();
   }
   const hit = await caches.match(req, { ignoreVary: true });

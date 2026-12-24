@@ -1,14 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { connection } from "@/lib/connection";
 
-const subscribe = (cb: () => void) => {
-  window.addEventListener("online", cb);
-  window.addEventListener("offline", cb);
-  return () => {
-    window.removeEventListener("online", cb);
-    window.removeEventListener("offline", cb);
-  };
-};
-
-/** Browser's view of connectivity. A hint only: requests can still fail while "online". */
-export const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+/** Can this device reach our server right now? See `connection` for how it is known. */
+export const useOnline = () => useSyncExternalStore(connection.subscribe, connection.isOnline, () => true);

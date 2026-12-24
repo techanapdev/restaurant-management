@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { DashboardLink, SwitchUser } from "@/components/dashboard-link";
-import { ErrorNotice, LiveBadge } from "@/components/ui";
+import { ErrorNotice, Icon, LiveBadge } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
+import { useScreenPresence } from "@/hooks/use-screen-presence";
 import { fetchPosConfig } from "@/modules/pos/api-client";
 import { PrintAlerts } from "@/modules/printing/print-alerts";
 import type { PosStation } from "@/modules/pos/schema";
 import { PickupActions } from "@/modules/pickup/pickup-actions";
 import { SoldOutButton } from "@/modules/sold-out/sold-out-button";
 import { WaitingOrdersNotice, useWaitingOrders } from "@/modules/table-qr/waiting-orders";
+import { useKeepOffline } from "./hooks/use-keep-offline";
 import { useKitchenItems } from "./hooks/use-kitchen-items";
 import { groupTickets } from "./lib/group-tickets";
 import { StationFilter } from "./ui/station-filter";
@@ -24,7 +26,9 @@ export function KitchenScreen({ tenantId, branchId, initialStation, seesDashboar
 }) {
   const [station, setStation] = useState(initialStation);
   const [stations, setStations] = useState<PosStation[]>([]);
-  const { items, error, live, bump, reload } = useKitchenItems(branchId, station);
+  const { items, error, live, bump, reload, online, unsent } = useKitchenItems(branchId, station);
+  useScreenPresence(branchId, "kitchen");
+  useKeepOffline(`/t/${tenantId}/b/${branchId}/kitchen`);
   // Empty for people who only cook: they see an order once it has been accepted.
   const waitingOrders = useWaitingOrders(branchId, reload);
   const now = useNow();
@@ -53,9 +57,18 @@ export function KitchenScreen({ tenantId, branchId, initialStation, seesDashboar
       </header>
       <PrintAlerts branchId={branchId} className="mb-4" />
       <div className="mb-4 empty:hidden"><WaitingOrdersNotice waiting={waitingOrders} /></div>
+      {!online && (
+        <p role="alert" className="mb-4 flex items-start gap-2 rounded-lg bg-amber-100 px-4 py-3 text-amber-950">
+          <Icon name="alert" className="mt-1" />
+          <span>
+            <span className="block text-lg font-semibold">เน็ตหลุด ออร์เดอร์ใหม่ยังไม่ขึ้นจอนี้</span>
+            <span className="block">รับจากใบครัวหรือถามหน้าร้าน รายการด้านล่างกดต่อได้ตามปกติ{unsent > 0 && ` · รอส่ง ${unsent} รายการ`}</span>
+          </span>
+        </p>
+      )}
       {error && <div className="mb-4"><ErrorNotice message={error} onRetry={reload} /></div>}
       {items === null ? (
-        <p className="text-stone-400">กำลังโหลด…</p>
+        <p className="text-stone-400">{online ? "กำลังโหลด…" : "ยังไม่มีรายการที่บันทึกไว้ในเครื่องนี้"}</p>
       ) : tickets.length === 0 ? (
         <p className="mt-24 text-center text-xl text-stone-400">ไม่มีออร์เดอร์ค้าง</p>
       ) : (

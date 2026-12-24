@@ -1,3 +1,4 @@
+import { connection } from "@/lib/connection";
 import type { ApiErrorBody } from "./errors";
 
 /** The server answered with an error envelope. */
@@ -39,8 +40,10 @@ export async function api<T>(path: string, { method = "GET", body, timeoutMs = 1
     });
   } catch (err) {
     if (signal?.aborted) throw err;
+    connection.noAnswer();
     throw new NetworkError(err);
   }
+  connection.answered();
   const payload = (await res.json().catch(() => null)) as { data?: T; error?: ApiErrorBody } | null;
   if (!res.ok || !payload || payload.error) {
     throw new ApiRequestError(res.status, payload?.error ?? { code: "internal_error", message: `HTTP ${res.status}` });

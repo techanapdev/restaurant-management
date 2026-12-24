@@ -2,7 +2,7 @@ import {
   partyOf, syncOfflinePayments, type OfflinePayment, type OfflineSnapshot, type StoredOfflinePayment, type SyncOrder,
 } from "@rm/restaurant";
 import { failureStatus } from "@/lib/api/client";
-import { deviceId } from "@/modules/pos/lib/device";
+import { deviceId } from "@/lib/device-id";
 import { IdbQueueStore } from "@/modules/pos/lib/idb-queue-store";
 import { fetchSnapshot, sendOfflinePayment } from "../api-client";
 import { offlineStore } from "./offline-store";

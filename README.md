@@ -274,6 +274,10 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET | `/api/v1/branches/:id/order-lines?from=&to=` | every dish ordered, 31 days at most, 4,000 lines a page |
 | GET, PUT | `/api/v1/branches/:id/staff-alerts` | unusual cancels, discounts and cash differences / when to alert |
 | POST | `/api/v1/staff-alerts/:id/check` | someone looked into it (not the person it is about) |
+| GET | `/api/v1/status` | public: each part of the system checked now, and open notices |
+| POST / PUT | `/api/v1/system-notices[/:id]` | Platform admin: announce a problem or planned work, close it |
+| POST | `/api/v1/branches/:id/screens` | A POS, floor or kitchen screen says it is connected |
+| GET | `/api/v1/branches/:id/connection` | Screens, print bridges and slips waiting (branch.settings) |
 | GET | `/api/v1/version` | public: the running build, so open screens can offer to reload |
 | GET | `/api/v1/pickup-display/:token` | public: queue numbers for the customer screen |
 | GET, POST | `/api/v1/preorder/:branchId` | public: menu and free times / order ahead |

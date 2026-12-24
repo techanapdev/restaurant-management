@@ -18,7 +18,11 @@ export interface SyncOrder {
     device_id?: string;
     note?: string | null;
     client_created_at: string;
+    /** The kitchen got this order from the POS itself (slip or by word) before it could be sent. */
+    ticket_printed_at?: string | null;
   };
+  /** Kept on the device for the kitchen slip; never sent. */
+  where?: string;
   items: Array<{
     id: string;
     menu_item_id?: string | null;

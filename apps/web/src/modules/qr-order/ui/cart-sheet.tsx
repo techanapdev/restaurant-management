@@ -2,13 +2,16 @@ import { toBaht, type Cart, type CartAction } from "@rm/restaurant";
 import { CartLines } from "@/components/customer-menu/cart-lines";
 import { Button, Dialog, EmptyState, ErrorNotice } from "@/components/ui";
 import { thb } from "@/lib/format";
+import type { SendState } from "../hooks/use-qr-cart";
 
 export interface CartSheetProps {
   open: boolean;
   cart: Cart;
   /** Satang, before service charge / VAT. */
   subtotal: number;
-  submitting: boolean;
+  state: SendState;
+  /** Stop trying to send. */
+  onStop: () => void;
   error: string | null;
   /** Entering a discount code while ordering. */
   promoCode: React.ReactNode;
@@ -17,7 +20,7 @@ export interface CartSheetProps {
   onClose: () => void;
 }
 
-export function CartSheet({ open, cart, subtotal, submitting, error, promoCode, onAction, onSubmit, onClose }: CartSheetProps) {
+export function CartSheet({ open, cart, subtotal, state, onStop, error, promoCode, onAction, onSubmit, onClose }: CartSheetProps) {
   return (
     <Dialog open={open} title="รายการที่เลือก" onClose={onClose} sheet
       footer={cart.lines.length > 0 && (
@@ -26,8 +29,14 @@ export function CartSheet({ open, cart, subtotal, submitting, error, promoCode, 
             <span>รวม</span>
             <span className="tabular-nums">{thb(toBaht(subtotal))}</span>
           </div>
-          <Button size="lg" variant="themed" className="w-full" loading={submitting} onClick={onSubmit}>
-            {submitting ? "กำลังส่ง…" : "ยืนยันสั่งอาหาร"}
+          {state === "retrying" && (
+            <div role="status" className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <span>สัญญาณหลุด กำลังส่งซ้ำให้เอง เปิดหน้านี้ค้างไว้</span>
+              <Button size="sm" variant="secondary" onClick={onStop}>หยุดส่ง</Button>
+            </div>
+          )}
+          <Button size="lg" variant="themed" className="w-full" loading={state !== "idle"} onClick={onSubmit}>
+            {state === "retrying" ? "รอสัญญาณ…" : state === "sending" ? "กำลังส่ง…" : "ยืนยันสั่งอาหาร"}
           </Button>
         </div>
       )}>

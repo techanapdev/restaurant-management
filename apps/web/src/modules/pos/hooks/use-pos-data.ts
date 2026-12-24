@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { useLiveQuery } from "@/hooks/use-live-query";
 import { fetchMenu, fetchPosConfig } from "../api-client";
-import { offlineCache } from "../lib/device";
+import { offlineCache } from "@/lib/offline-cache";
 import type { PosConfig, PosMenu } from "../schema";
 
 type Source = "loading" | "live" | "cache" | "unavailable";

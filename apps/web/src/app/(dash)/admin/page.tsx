@@ -25,7 +25,7 @@ export default function AdminPage() {
       <PageHeader
         title="ภาพรวมแพลตฟอร์ม"
         description="ร้านที่ต้องดูแล ยอดขาย และการใช้งานทั้งระบบ"
-        actions={<><LinkButton href="/admin/plans" size="sm">แพ็กเกจ</LinkButton><LinkButton href="/admin/partners" size="sm">พาร์ตเนอร์</LinkButton><LinkButton href="/admin/finance" size="sm">การเงิน</LinkButton><LinkButton href="/requests" size="sm">คำขอจากร้าน</LinkButton></>}
+        actions={<><LinkButton href="/admin/plans" size="sm">แพ็กเกจ</LinkButton><LinkButton href="/admin/partners" size="sm">พาร์ตเนอร์</LinkButton><LinkButton href="/admin/finance" size="sm">การเงิน</LinkButton><LinkButton href="/admin/status" size="sm">ประกาศสถานะ</LinkButton><LinkButton href="/requests" size="sm">คำขอจากร้าน</LinkButton></>}
       />
       <Suspense fallback={<AdminSkeleton />}>
         <Overview />

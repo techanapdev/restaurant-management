@@ -26,6 +26,7 @@ const SyncOrder = z.object({
     device_id: z.string().max(64).optional(),
     note: z.string().max(500).nullish(),
     client_created_at: z.iso.datetime({ offset: true }),
+    ticket_printed_at: z.iso.datetime({ offset: true }).nullish(),
   }),
   items: z.array(SyncItem).min(1).max(100),
 });

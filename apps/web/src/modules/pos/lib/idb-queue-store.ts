@@ -53,6 +53,22 @@ export class IdbQueueStore implements OrderQueueStore {
     return req.result as SyncOrder[];
   }
 
+  /** Note on a waiting order that the kitchen has it. False when it is no longer waiting. */
+  async markPrinted(orderId: string, at: string): Promise<boolean> {
+    let found = false;
+    await this.tx([PENDING], "readwrite", (tx) => {
+      const store = tx.objectStore(PENDING);
+      const req = store.get(orderId);
+      req.onsuccess = () => {
+        const entry = req.result as SyncOrder | undefined;
+        if (!entry) return;
+        found = true;
+        store.put({ ...entry, order: { ...entry.order, ticket_printed_at: at } });
+      };
+    });
+    return found;
+  }
+
   async remove(orderIds: readonly string[]) {
     await this.tx([PENDING], "readwrite", (tx) => {
       for (const id of orderIds) tx.objectStore(PENDING).delete(id);

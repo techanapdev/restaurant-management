@@ -8,6 +8,7 @@ import { resolveTheme, themeToCssVars } from "@rm/platform/tenancy";
 import { ErrorNotice, Tabs, Skeleton, useToast } from "@/components/ui";
 import { useLiveQuery } from "@/hooks/use-live-query";
 import { useNow } from "@/hooks/use-now";
+import { useOnline } from "@/hooks/use-online";
 import { thb } from "@/lib/format";
 import { menuImageUrl } from "@/lib/images/urls";
 import { ShopBanner } from "@/components/shop-banner";
@@ -41,7 +42,8 @@ export function QrOrderView({ source }: { source: QrSource }) {
   // No login for customers, so no Realtime: poll instead.
   const menuQuery = useLiveQuery(`menu:${source.key}`, source.menu, null, 30_000);
   const ordersQuery = useLiveQuery(`orders:${source.key}`, source.orders, null, 15_000);
-  const { cart, dispatch, count, submitting, submit } = useQrCart(source.place);
+  const { cart, dispatch, count, state: sendState, submit, stop } = useQrCart(source);
+  const online = useOnline();
   const { promo, busy: promoBusy, error: promoError, set: setPromo } = useQrPromo(source);
   const toast = useToast();
   const now = useNow(30_000);
@@ -152,6 +154,15 @@ export function QrOrderView({ source }: { source: QrSource }) {
       </header>
 
       <main className="mx-auto max-w-2xl px-4 pt-3">
+        {!online ? (
+          <p role="status" className="mb-3 rounded-[var(--brand-radius)] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            มือถือเครื่องนี้ไม่มีสัญญาณ เลือกเมนูต่อได้ ตะกร้าไม่หาย
+          </p>
+        ) : menu.orderingOpen && menu.shopUnreachable && (
+          <p role="status" className="mb-3 rounded-[var(--brand-radius)] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            อินเทอร์เน็ตของร้านอาจมีปัญหา ร้านอาจยังไม่เห็นออร์เดอร์จากหน้านี้ เรียกพนักงานเพื่อสั่งได้เลย
+          </p>
+        )}
         {!menu.orderingOpen && (
           <p role="status" className="mb-3 rounded-[var(--brand-radius)] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             {NOTICES[menu.notice ?? "not_open"]}
@@ -208,7 +219,8 @@ export function QrOrderView({ source }: { source: QrSource }) {
         open={cartOpen}
         cart={cart}
         subtotal={subtotal}
-        submitting={submitting}
+        state={sendState}
+        onStop={stop}
         error={submitError}
         promoCode={promoCode}
         onAction={dispatch}

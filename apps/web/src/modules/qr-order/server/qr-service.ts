@@ -14,7 +14,11 @@ type Db = SupabaseClient<Database>;
  */
 
 export async function getQrMenu(db: Db, token: string): Promise<QrMenu> {
-  return toMenu(unwrap(await db.rpc("qr_menu", { p_token: token })) as unknown as MenuRow);
+  const [menu, unreachable] = await Promise.all([
+    db.rpc("qr_menu", { p_token: token }),
+    db.rpc("qr_shop_unreachable", { p_token: token }), // only a hint: its failure must not hide the menu
+  ]);
+  return { ...toMenu(unwrap(menu) as unknown as MenuRow), shopUnreachable: unreachable.data === true };
 }
 
 type ItemRow = QrMenu["items"][number] & { imagePath: string | null };

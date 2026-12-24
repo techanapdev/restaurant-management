@@ -183,6 +183,7 @@ export function SiteFooter() {
           <a href="/signup" className="hover:text-stone-900">ทดลองฟรี</a>
           <a href="#contact" className="hover:text-stone-900">ขอติดต่อ</a>
           <Link href="/refund-policy" className="hover:text-stone-900">นโยบายคืนเงิน</Link>
+          <Link href="/status" className="hover:text-stone-900">สถานะระบบ</Link>
           <Link href="/login" className="hover:text-stone-900">เข้าสู่ระบบ</Link>
         </nav>
       </div>

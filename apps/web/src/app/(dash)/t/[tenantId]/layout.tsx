@@ -100,6 +100,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
                   { href: `${at}/preorders`, label: "สั่งล่วงหน้า" },
                   { href: `${at}/pickup`, label: "เรียกคิวรับอาหาร" },
                   { href: `${at}/printers`, label: "เครื่องพิมพ์" },
+                  { href: `${at}/status`, label: "สถานะระบบ" },
                 ]
               : [],
           },

@@ -293,6 +293,38 @@ export type Database = {
           },
         ]
       }
+      branch_screens: {
+        Row: {
+          branch_id: string
+          device_id: string
+          last_seen_at: string
+          screen: string
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          device_id: string
+          last_seen_at?: string
+          screen: string
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          device_id?: string
+          last_seen_at?: string
+          screen?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branch_screens_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       branch_stock: {
         Row: {
           branch_id: string
@@ -2858,6 +2890,7 @@ export type Database = {
           session_id: string | null
           status: Database["public"]["Enums"]["order_status"]
           tenant_id: string
+          ticket_printed_at: string | null
         }
         Insert: {
           branch_id: string
@@ -2875,6 +2908,7 @@ export type Database = {
           session_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           tenant_id: string
+          ticket_printed_at?: string | null
         }
         Update: {
           branch_id?: string
@@ -2892,6 +2926,7 @@ export type Database = {
           session_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           tenant_id?: string
+          ticket_printed_at?: string | null
         }
         Relationships: [
           {
@@ -5500,6 +5535,39 @@ export type Database = {
           },
         ]
       }
+      system_notices: {
+        Row: {
+          created_by: string | null
+          detail: string
+          id: string
+          resolved_at: string | null
+          severity: string
+          started_at: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_by?: string | null
+          detail?: string
+          id?: string
+          resolved_at?: string | null
+          severity: string
+          started_at?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_by?: string | null
+          detail?: string
+          id?: string
+          resolved_at?: string | null
+          severity?: string
+          started_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       table_session_tables: {
         Row: {
           session_id: string
@@ -6054,6 +6122,7 @@ export type Database = {
         Returns: Json
       }
       branch_admin_overview: { Args: { p_tenant: string }; Returns: Json }
+      branch_connection_status: { Args: { p_branch: string }; Returns: Json }
       branch_day_bills: {
         Args: { p_branch: string; p_date?: string }
         Returns: Json
@@ -6643,6 +6712,7 @@ export type Database = {
         Args: { p_code: string; p_token: string }
         Returns: Json
       }
+      qr_shop_unreachable: { Args: { p_token: string }; Returns: boolean }
       queue_daily_line_reports: { Args: never; Returns: number }
       queue_email_post: {
         Args: { p_post: string; p_segment?: Json }
@@ -6907,6 +6977,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_system_notice: {
+        Args: {
+          p_detail: string
+          p_id: string
+          p_resolved: boolean
+          p_severity: string
+          p_title: string
+        }
+        Returns: string
+      }
       scan_member_code: {
         Args: { p_bill: string; p_code: string }
         Returns: Json
@@ -7161,6 +7241,7 @@ export type Database = {
           order_id: string
         }[]
       }
+      system_notices_public: { Args: never; Returns: Json }
       take_email_post: {
         Args: { p_limit: number; p_post: string; p_retry_failed?: boolean }
         Returns: Json
@@ -7180,6 +7261,10 @@ export type Database = {
       take_over_tenant: { Args: { p_tenant: string }; Returns: undefined }
       take_request: { Args: { p_request: string }; Returns: undefined }
       tax_info: { Args: { p_tenant: string }; Returns: Json }
+      touch_branch_screen: {
+        Args: { p_branch: string; p_device: string; p_screen: string }
+        Returns: undefined
+      }
       unsubscribe_member_email: { Args: { p_hash: string }; Returns: undefined }
       update_branch: {
         Args: { p_address?: string; p_branch: string; p_name: string }

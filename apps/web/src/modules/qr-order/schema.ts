@@ -58,6 +58,8 @@ export interface QrMenuItem {
 export type QrNotice = "off" | "visit_only" | "ended" | "not_open" | "billing";
 
 export interface QrMenu {
+  /** The shop's own screens have stopped reaching the server: staff may not see an order. */
+  shopUnreachable?: boolean;
   shop: { name: string; theme: unknown; logoPath: string | null; coverPath: string | null };
   branch: { name: string; theme: unknown };
   table: string;

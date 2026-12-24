@@ -5,6 +5,8 @@ import type { PlacedQrOrder, PlaceQrOrderBody, QrMenu, QrOrderLine, QrPromo, QrP
 export interface QrSource {
   /** Identifies the table in query keys. */
   key: string;
+  /** Remember the cart on this phone and keep trying to send it (real tables, not previews). */
+  keepCart?: boolean;
   menu: (signal?: AbortSignal) => Promise<QrMenu>;
   orders: (signal?: AbortSignal) => Promise<QrOrderLine[]>;
   promo: (signal?: AbortSignal) => Promise<QrPromo>;
@@ -14,6 +16,7 @@ export interface QrSource {
 
 export const tableSource = (token: string): QrSource => ({
   key: token,
+  keepCart: true,
   menu: (signal) => fetchQrMenu(token, signal),
   orders: (signal) => fetchQrOrders(token, signal),
   promo: (signal) => fetchQrPromo(token, signal),

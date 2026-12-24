@@ -15,8 +15,11 @@ import { useCart } from "./hooks/use-cart";
 import { useKitchenPrinting } from "./hooks/use-kitchen-printing";
 import { useOrderQueue } from "./hooks/use-order-queue";
 import { usePosData } from "./hooks/use-pos-data";
-import { deviceId } from "./lib/device";
+import { connection } from "@/lib/connection";
+import { deviceId } from "@/lib/device-id";
+import { useScreenPresence } from "@/hooks/use-screen-presence";
 import { RejectedOrders } from "./rejected-orders";
+import { UnsentOrdersNotice } from "./unsent-orders";
 import { openOfflineCash } from "@/modules/offline-cash/lib/paths";
 import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
 import { PreorderNotice } from "@/modules/preorder/preorder-notice";
@@ -47,7 +50,8 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
   const queue = useOrderQueue();
   const waitingOrders = useWaitingOrders(branchId);
   const { cart, dispatch, totals } = useCart(config?.billing ?? DEFAULT_BILLING);
-  const printing = useKitchenPrinting(config?.ticketsByBridge ? [] : (config?.stations ?? []));
+  const printing = useKitchenPrinting(config?.stations ?? [], config?.ticketsByBridge ?? false);
+  useScreenPresence(branchId, "pos");
   const [category, setCategory] = useState<string | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -99,18 +103,19 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
       toast.error(`${gone.join(", ")} หมดแล้ว`, "เอาออกจากตะกร้าก่อนส่ง");
       return;
     }
+    const where = table ? `โต๊ะ ${table.label}` : cart.delivery ? deliveryLabel(cart.delivery) : CHANNEL_TICKET_LABEL[cart.channel] ?? "ทานที่ร้าน";
     setSubmitting(true);
     try {
       let order: ReturnType<typeof cartToSyncOrder>;
       try {
         // A table party is always dine-in and pays at the end, whatever the switch last said.
-        order = cartToSyncOrder(table ? { ...cart, channel: "dine_in" } : cart, {
+        order = { where, ...cartToSyncOrder(table ? { ...cart, channel: "dine_in" } : cart, {
           tenantId: config.tenantId,
           branchId: config.branchId,
           deviceId: deviceId(),
           sessionId: table?.sessionId ?? null,
           payTiming: counterPayTiming ?? "after",
-        });
+        }) };
         await queue.enqueue(order); // safe on this device from here on
       } catch {
         toast.error("บันทึกออร์เดอร์ไม่สำเร็จ", "ลองอีกครั้ง");
@@ -120,19 +125,18 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
       toast.success(`บันทึกออร์เดอร์ #${orderRef(order.order.id)} แล้ว`);
       // The order is saved: a printer problem must not read as a failed order (staff would key it in twice).
       // Not awaited: some browsers never say a print ended, and checkout must not wait for that.
-      const where = table ? `โต๊ะ ${table.label}` : cart.delivery ? deliveryLabel(cart.delivery) : CHANNEL_TICKET_LABEL[cart.channel] ?? "ทานที่ร้าน";
-      const numbered = !!config.pickup && !table && cart.channel !== "delivery" && navigator.onLine;
+      const numbered = !!config.pickup && !table && cart.channel !== "delivery" && connection.isOnline();
       void (numbered ? pickupNumber(order.order.id, () => queue.uploadNow(order.order.id)) : Promise.resolve(null))
         .then((number) => {
           if (number) toast.info(`คิว ${number}`, "แจ้งเลขนี้กับลูกค้า");
-          return printing.printOrder(order.order.id, cart, number ? `คิว ${number} · ${where}` : where);
+          return printing.printOrder(order, number ? `คิว ${number} · ${where}` : where);
         })
         .catch(() => toast.error("พิมพ์ใบครัวไม่สำเร็จ", "ออร์เดอร์บันทึกแล้ว แจ้งครัวด้วยตัวเอง"));
       if (payNow) {
         // Counter orders get a counter party on the server, with the order's id.
         const upload = await queue.uploadNow(order.order.id);
         if (upload === "synced") router.push(`/t/${tenantId}/b/${branchId}/checkout/${order.order.id}?bill=1`);
-        else if (upload === "queued" && !navigator.onLine) openOfflineCash({ tenantId, branchId }, order.order.id);
+        else if (upload === "queued" && !connection.isOnline()) openOfflineCash({ tenantId, branchId }, order.order.id);
         else if (upload === "queued") toast.info("ออฟไลน์ ยังส่งออร์เดอร์ไม่ได้", "ระบบจะส่งให้เมื่อกลับมาออนไลน์ เก็บเงินได้ที่ผังโต๊ะ");
         else toast.error("เซิร์ฟเวอร์ไม่รับออร์เดอร์นี้", "ตรวจสอบที่สถานะการส่ง");
       }
@@ -176,6 +180,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
             <SwitchUser />
           </div>
         </header>
+        <UnsentOrdersNotice queue={queue} onPrint={printing.printUnsent} />
         <PrintAlerts branchId={branchId} />
         <WaitingOrdersNotice waiting={waitingOrders} />
         <PreorderNotice tenantId={tenantId} branchId={branchId} />

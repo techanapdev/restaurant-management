@@ -1,4 +1,5 @@
 import { syncQueue, type SendBatch, type SyncOrder } from "@rm/restaurant";
+import { connection } from "@/lib/connection";
 import type { IdbQueueStore } from "./idb-queue-store";
 
 const RETRY_MS = 15_000;
@@ -56,6 +57,7 @@ export class OrderOutbox {
    * "queued" means it is still waiting on this device (offline, server busy).
    */
   async uploadNow(orderId: string): Promise<"synced" | "queued" | "rejected"> {
+    if (!connection.isOnline()) return "queued"; // known to be down: don't make the kitchen wait for a timeout
     // A run already in progress may have read the queue before this order was
     // added, so wait for it and then run once more.
     await this.flush();
@@ -63,6 +65,20 @@ export class OrderOutbox {
     if ((await this.store.pending(1000)).some((o) => o.order.id === orderId)) return "queued";
     if ((await this.store.rejectedOrders()).some((r) => r.entry.order.id === orderId)) return "rejected";
     return "synced";
+  }
+
+  /** Orders still on this device, oldest first. */
+  waitingOrders = () => this.store.pending(200);
+
+  /**
+   * The kitchen got the order from this device. False when it was sent in the
+   * meantime (the kitchen has it from the server too).
+   */
+  async kitchenTold(orderId: string): Promise<boolean> {
+    await this.running; // an upload on its way may be about to deliver it
+    const kept = await this.store.markPrinted(orderId, new Date().toISOString());
+    await this.refreshCounts();
+    return kept;
   }
 
   rejectedOrders = () => this.store.rejectedOrders();
@@ -102,14 +118,16 @@ export class OrderOutbox {
   }
 
   private start() {
-    const onOnline = () => void this.flush();
+    const onChange = () => {
+      if (connection.isOnline()) void this.flush();
+    };
     const timer = setInterval(() => {
-      if (this.state.pending > 0 && navigator.onLine) void this.flush();
+      if (this.state.pending > 0 && connection.isOnline()) void this.flush();
     }, RETRY_MS);
-    window.addEventListener("online", onOnline);
+    const unsubscribe = connection.subscribe(onChange);
     this.stop = () => {
       clearInterval(timer);
-      window.removeEventListener("online", onOnline);
+      unsubscribe();
       this.stop = null;
     };
     void this.refreshCounts().then(() => this.flush());

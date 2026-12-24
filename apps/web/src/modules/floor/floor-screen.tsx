@@ -4,6 +4,7 @@ import { IDLE, floorDrop, floorTap, type FloorCommand, type FloorMode } from "@r
 import { DashboardLink, SwitchUser } from "@/components/dashboard-link";
 import { Button, ErrorNotice, Icon, LinkButton, LiveBadge, Tabs, Skeleton } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
+import { useScreenPresence } from "@/hooks/use-screen-presence";
 import * as floorApi from "./api-client";
 import { useFloor } from "./hooks/use-floor";
 import type { FloorTable } from "./schema";
@@ -41,6 +42,7 @@ export function FloorScreen({ tenantId, branchId, canEditLayout, seesDashboard }
   seesDashboard: boolean;
 }) {
   const { floor, sessions, error, live, busy, run, reload, dismissError } = useFloor(branchId);
+  useScreenPresence(branchId, "floor");
   const waitingOrders = useWaitingOrders(branchId, reload);
   const nowMs = useNow();
   const now = new Date(nowMs);

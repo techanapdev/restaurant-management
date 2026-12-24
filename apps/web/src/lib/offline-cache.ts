@@ -1,18 +1,4 @@
-import { newId } from "@rm/restaurant";
-
-const KEY = "rm-pos:device-id";
-
-/** Stable id for this POS device (recorded on orders for troubleshooting). */
-export function deviceId(): string {
-  let id = localStorage.getItem(KEY);
-  if (!id) {
-    id = `pos-${newId()}`;
-    localStorage.setItem(KEY, id);
-  }
-  return id;
-}
-
-/** Small JSON cache in localStorage for data the POS needs offline (menu, config). */
+/** Small JSON cache in localStorage for data a work screen needs offline (menu, config, kitchen list). */
 export const offlineCache = {
   read<T>(key: string): T | null {
     try {

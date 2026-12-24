@@ -32,7 +32,7 @@
   // The device may think it is online while the shop's router has no internet: ask too.
   setInterval(() => fetch("/api/v1/version", { cache: "no-store" }).then((r) => r.ok && location.reload()).catch(() => {}), 15000);
   // The POS page kept on this device, if any (see sw.js).
-  caches.open("rm-shell-v3").then((c) => c.keys()).then((keys) => {
+  caches.open("rm-shell-v4").then((c) => c.keys()).then((keys) => {
     const pos = keys.map((k) => new URL(k.url)).filter((u) => !u.search && /^\/t\/[^/]+\/b\/[^/]+\/pos$/.test(u.pathname)).pop();
     if (!pos || pos.pathname === location.pathname) return;
     document.getElementById("pos").href = pos.pathname;
