@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backupProblem, groupPrintAlerts, otherPrinters, printAlertAnnouncement, waitedLabel, type PrintAlert } from './print-alerts';
+import { backupProblem, groupPrintAlerts, isLongWait, otherPrinters, printAlertAnnouncement, waitedLabel, type PrintAlert } from './print-alerts';
 
 const slip = (over: Partial<PrintAlert> = {}): PrintAlert => ({
   id: 'a', kind: 'kitchen', state: 'failed', printer: 'ครัวร้อน', printerKey: 'hot', width: 80, movedTo: null,
@@ -32,6 +32,12 @@ describe('printAlertAnnouncement', () => {
 describe('waitedLabel', () => {
   it.each([[40, 'ไม่ถึง 1 นาที'], [5 * 60, '5 นาที'], [125 * 60, '2 ชม. 5 นาที'], [120 * 60, '2 ชม.']])('%i s', (s, label) => {
     expect(waitedLabel('2026-12-22T05:00:00Z', Date.parse('2026-12-22T05:00:00Z') + s * 1000)).toBe(label);
+  });
+});
+
+describe('isLongWait', () => {
+  it.each([[59, false], [60, true], [300, true]])('%i s', (s, long) => {
+    expect(isLongWait('2026-12-22T05:00:00Z', Date.parse('2026-12-22T05:00:00Z') + s * 1000)).toBe(long);
   });
 });
 

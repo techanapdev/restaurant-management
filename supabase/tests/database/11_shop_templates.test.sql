@@ -2,7 +2,7 @@
 -- without a table (cafe: pay first, eat in) gets a counter party.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(12);
 
 create function pg_temp.login(p_uid uuid) returns void language plpgsql as $$
 begin
@@ -38,6 +38,8 @@ select is((select array_agg(k.key order by k.key) from public.kitchen_stations k
 select is((select settings #>> '{payTiming,dine_in}' from shop where slug = 'tpl-cafe'), 'before',
   'a cafe takes payment first, also for eat-in');
 select is((select settings #>> '{qr,enabled}' from shop where slug = 'tpl-cafe'), 'false', 'a cafe has QR ordering off');
+select is((select array_agg(distinct settings #>> '{qr,confirmFirst}') from shop), array['true'],
+  'every new shop has staff accept a visit''s first sticker order');
 select is((select settings #>> '{billing,serviceChargeRate}' from shop where slug = 'tpl-shabu'), '0.1',
   'shabu charges 10% service');
 select ok((select not active and price_adult = 0 and duration_minutes = 120

@@ -55,7 +55,7 @@ The web app needs `MIGRATOR_URL` and `MIGRATOR_TOKEN`; without them the screen s
 A daily job must call `/api/v1/jobs/import-cleanup` (ends imports left for 7 days, deletes their files).
 
 Run it anywhere that takes a container (`Dockerfile`) with 1 GB of memory and requests of up to
-5 minutes, near the database (Singapore). It handles two steps at a time and says "busy" to a third.
+5 minutes, near the database (Singapore): steps for Cloud Run in `docs/operations/import-worker.md`. It handles two steps at a time and says "busy" to a third.
 
 After changing `template.Sheets`, write the workbook people download again (a test checks it):
 `go run ./cmd/migrate template --out ../../apps/web/public/import-template.xlsx`

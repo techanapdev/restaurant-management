@@ -1,17 +1,14 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useToast } from "@/components/ui";
 import { useActionRunner } from "@/hooks/use-action-runner";
 import { useLiveQuery } from "@/hooks/use-live-query";
 import * as qrApi from "../api-client";
-import { playChime, unlockChime } from "../lib/chime";
 import type { WaitingOrder } from "../schema";
 
-/** Sound again while someone is still waiting. */
-const REMIND_MS = 30_000;
 const NONE: WaitingOrder[] = [];
 
-/** QR orders waiting for staff at this branch, with a sound when one arrives. */
+/** QR orders waiting for staff at this branch. */
 export function useWaitingOrders(branchId: string, onDecided?: () => void) {
   const toast = useToast();
   // A failed load says nothing here (offline, the POS shows its own state); the last list stays up.
@@ -24,23 +21,6 @@ export function useWaitingOrders(branchId: string, onDecided?: () => void) {
   const [error, setError] = useState<string | null>(null);
   const { busy, run } = useActionRunner(setError, reload);
   const orders = data ?? NONE;
-
-  useEffect(() => {
-    document.addEventListener("pointerdown", unlockChime);
-    return () => document.removeEventListener("pointerdown", unlockChime);
-  }, []);
-
-  // The newest order's id: a new one sounds at once, one that was just handled does not.
-  const newest = orders.at(-1)?.id;
-  const any = orders.length > 0;
-  useEffect(() => {
-    if (newest) playChime();
-  }, [newest]);
-  useEffect(() => {
-    if (!any) return;
-    const timer = setInterval(playChime, REMIND_MS);
-    return () => clearInterval(timer);
-  }, [any]);
 
   /** Orders waiting per party. */
   const perSession = useMemo(() => {

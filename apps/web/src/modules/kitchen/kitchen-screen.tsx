@@ -7,6 +7,7 @@ import { fetchPosConfig } from "@/modules/pos/api-client";
 import { PrintAlerts } from "@/modules/printing/print-alerts";
 import type { PosStation } from "@/modules/pos/schema";
 import { SoldOutButton } from "@/modules/sold-out/sold-out-button";
+import { WaitingOrdersNotice, useWaitingOrders } from "@/modules/table-qr/waiting-orders";
 import { useKitchenItems } from "./hooks/use-kitchen-items";
 import { groupTickets } from "./lib/group-tickets";
 import { StationFilter } from "./ui/station-filter";
@@ -23,6 +24,8 @@ export function KitchenScreen({ tenantId, branchId, initialStation, seesDashboar
   const [station, setStation] = useState(initialStation);
   const [stations, setStations] = useState<PosStation[]>([]);
   const { items, error, live, bump, reload } = useKitchenItems(branchId, station);
+  // Empty for people who only cook: they see an order once it has been accepted.
+  const waitingOrders = useWaitingOrders(branchId, reload);
   const now = useNow();
   const tickets = useMemo(() => groupTickets(items ?? []), [items]);
 
@@ -48,6 +51,7 @@ export function KitchenScreen({ tenantId, branchId, initialStation, seesDashboar
         </div>
       </header>
       <PrintAlerts branchId={branchId} className="mb-4" />
+      <div className="mb-4 empty:hidden"><WaitingOrdersNotice waiting={waitingOrders} /></div>
       {error && <div className="mb-4"><ErrorNotice message={error} onRetry={reload} /></div>}
       {items === null ? (
         <p className="text-stone-400">กำลังโหลด…</p>

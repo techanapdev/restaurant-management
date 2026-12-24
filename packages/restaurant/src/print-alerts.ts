@@ -63,6 +63,9 @@ export function waitedLabel(sinceIso: string, now: number): string {
   return `${Math.floor(minutes / 60)} ชม.${minutes % 60 ? ` ${minutes % 60} นาที` : ''}`;
 }
 
+/** Has someone waited so long that staff must be told louder? */
+export const isLongWait = (sinceIso: string, now: number, afterMs = 60_000): boolean => now - new Date(sinceIso).getTime() >= afterMs;
+
 /** Other printers this slip can go to. Receipts are already laid out, so not to narrower paper. */
 export const otherPrinters = (item: PrintAlert, printers: readonly PrintAlertPrinter[]): PrintAlertPrinter[] =>
   printers.filter((p) => p.key !== item.printerKey && (item.kind === 'kitchen' || p.width >= item.width));

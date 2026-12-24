@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { baht, sessionClock, toBaht, type ChosenModifier } from "@rm/restaurant";
+import { baht, isLongWait, sessionClock, toBaht, type ChosenModifier } from "@rm/restaurant";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { resolveTheme, themeToCssVars } from "@rm/platform/tenancy";
@@ -53,7 +53,9 @@ export function QrOrderView({ source }: { source: QrSource }) {
   const modifierGroups = useMemo(() => toModifierGroups(menuQuery.data?.modifierGroups ?? []), [menuQuery.data]);
 
   const menu = menuQuery.data;
-  const waiting = (ordersQuery.data ?? []).some((l) => l.status === "waiting");
+  const waitingLines = (ordersQuery.data ?? []).filter((l) => l.status === "waiting");
+  const waiting = waitingLines.length > 0;
+  const waitedLong = waitingLines.some((l) => isLongWait(l.orderedAt, now, 120_000));
   // Staff decided: whether the next order waits has changed too.
   const reloadMenu = menuQuery.reload;
   const wasWaiting = useRef(waiting);
@@ -157,7 +159,7 @@ export function QrOrderView({ source }: { source: QrSource }) {
         )}
         {menu.firstOrderWaits && (
           <p role="status" className="mb-3 rounded-[var(--brand-radius)] border border-stone-200 bg-white p-3 text-sm text-stone-700">
-            {waiting ? "ออร์เดอร์แรกกำลังรอพนักงานรับ เมื่อรับแล้วสั่งเพิ่มเข้าครัวได้เลย" : "ออร์เดอร์แรกของโต๊ะ พนักงานจะกดรับก่อนเข้าครัว"}
+            {waitedLong ? "ออร์เดอร์ยังไม่เข้าครัว ระบบกำลังเตือนพนักงานอยู่ ถ้ารีบ เรียกพนักงานที่โต๊ะได้เลย" : waiting ? "ออร์เดอร์แรกกำลังรอพนักงานรับ เมื่อรับแล้วสั่งเพิ่มเข้าครัวได้เลย" : "ออร์เดอร์แรกของโต๊ะ พนักงานจะกดรับก่อนเข้าครัว"}
           </p>
         )}
         {tab === "menu" ? (

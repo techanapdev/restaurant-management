@@ -3,7 +3,7 @@
 -- guests; branch staff and other shops are refused.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(31);
 
 create function pg_temp.login(p_uid uuid) returns void language plpgsql as $$
 begin
@@ -55,6 +55,10 @@ select is((select settings -> 'billing' ->> 'vatMode' from public.branches where
   'billing settings are copied from the first branch');
 select is((select settings -> 'qr' ->> 'enabled' from public.branches where id = (select v from ids where k = 'b2')), 'false',
   'QR settings are copied');
+select is((select settings -> 'qr' ->> 'confirmFirst' from public.branches where id = (select v from ids where k = 'b2')), 'true',
+  'what the first branch never chose starts as for a new shop: staff accept the first sticker order');
+select is((select settings -> 'qr' ->> 'confirmFirst' from public.branches where id = '20000000-0000-0000-0000-000000002501'), null,
+  'the branch that was there keeps its settings');
 select ok((select not (settings ? 'payment') and not (settings ? 'tax') and receipt_printer is null
              from public.branches where id = (select v from ids where k = 'b2')),
   'payout, tax details and the receipt printer are not copied');
@@ -68,7 +72,12 @@ select throws_like($$ select public.create_branch('10000000-0000-0000-0000-00000
   '%MAIN มีอยู่แล้ว%', 'a code already used in the shop is refused');
 select throws_like($$ select public.create_branch('10000000-0000-0000-0000-000000002501', '   ') $$,
   '%ต้องใส่ชื่อสาขา%', 'a blank name is refused');
+reset role;
+update public.branches set settings = jsonb_set(settings, '{qr,confirmFirst}', 'false') where id = '20000000-0000-0000-0000-000000002501';
+select pg_temp.login('00000000-0000-0000-0000-000000002501');
 insert into ids select 'b3', (public.create_branch('10000000-0000-0000-0000-000000002501', 'สาขาสาม', 'th-3') ->> 'id')::uuid;
+select is((select settings -> 'qr' ->> 'confirmFirst' from public.branches where id = (select v from ids where k = 'b3')), 'false',
+  'a shop that turned it off passes that on');
 select is((select code from public.branches where id = (select v from ids where k = 'b3')), 'TH-3',
   'a given code is stored in capitals');
 
