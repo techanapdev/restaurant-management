@@ -30,11 +30,17 @@ let seed = readFileSync(join(root, "supabase/seed.sql"), "utf8");
 const hashed = [...seed.matchAll(/extensions\.crypt\('([^']+)'/g)];
 if (hashed.length !== 2 || !/^\d{6}$/.test(hashed[1][1])) throw new Error("supabase/seed.sql changed: check which passwords it sets, then update this script");
 seed = seed.replaceAll(hashed[0][1], secret.shop).replaceAll(hashed[1][1], pin);
-seed += `
+const activity = /-- seed: activity begin[\s\S]*-- seed: activity end\n/;
+if (!activity.test(seed)) throw new Error("supabase/seed.sql changed: its activity section is not marked any more");
+const read = (name) => readFileSync(join(root, "tools/demo", name), "utf8");
+const day = read("day.sql");
+seed = seed.replace(activity, "") + `
+${read("shop.sql")}
 -- The platform's own people do not share the shop's password.
 update auth.users set encrypted_password = extensions.crypt('${secret.admin}', extensions.gen_salt('bf')) where email = 'admin@demo.local';
 update auth.users set encrypted_password = extensions.crypt('${secret.team}', extensions.gen_salt('bf')) where email in ('setup@demo.local', 'partner@demo.local');
-`;
+
+${day}`;
 
 // Free of charge inside the database, instead of a scheduler at the host.
 const timers = { webhooks: "* * * * *", "line-reports": "*/5 * * * *", "line-menus": "10 20 * * *", "subscription-renewals": "20 20 * * *" };
@@ -52,6 +58,7 @@ select cron.schedule('demo-tidy', '0 21 * * *', $$ delete from cron.job_run_deta
 mkdirSync(out, { recursive: true, mode: 0o700 });
 const write = (name, text) => writeFileSync(join(out, name), text, { mode: 0o600 });
 write("seed.sql", seed);
+write("day.sql", day);
 write("jobs.sql", jobs);
 write("vercel.env", `NEXT_PUBLIC_SITE_URL=${site}\nCRON_SECRET=${secret.cron}\n`);
 write("accounts.txt", `${site}
@@ -61,4 +68,4 @@ Setup team and partner (setup@, partner@demo.local)   ${secret.team}
 Platform admin (admin@demo.local)                     ${secret.admin}
 Staff PIN                                             ${pin}
 `);
-console.log("Wrote .demo/seed.sql, jobs.sql, vercel.env and accounts.txt. Keep them on this computer; delete them after the demo.");
+console.log("Wrote .demo/seed.sql, day.sql, jobs.sql, vercel.env and accounts.txt. Keep them on this computer; delete them after the demo.");

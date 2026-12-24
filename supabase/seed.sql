@@ -139,6 +139,7 @@ insert into public.dining_tables (tenant_id, branch_id, label, zone, seats)
 select 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'T' || n, null, 4
   from generate_series(1, 8) n;
 
+-- seed: activity begin (the hosted demo leaves this out: tools/demo/day.sql has more)
 -- Some activity today at Siam: 12 paid bills, 2 open tables, items in the kitchen.
 do $$
 declare
@@ -228,6 +229,7 @@ begin
     end loop;
   end loop;
 end $$;
+-- seed: activity end
 
 -- Tax details for full tax invoices (demo values; the tax id passes the check digit).
 update public.tenants set legal_name = 'บริษัท ครัวบ้านสวน จำกัด', tax_id = '0105555123450'
