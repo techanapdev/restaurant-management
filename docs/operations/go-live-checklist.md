@@ -44,6 +44,7 @@
 - ☐ ใช้แผน **Pro** ขึ้นไป และ region **Singapore (ap-southeast-1)** ให้ใกล้กับ Vercel (`apps/web/vercel.json` ตั้ง `sin1`)
 - ☐ ใส่ migration ทั้งหมด: `supabase link --project-ref <ref>` แล้ว `supabase db push` จาก root ของ repo
   แล้วเช็กด้วย `supabase migration list` ว่าทุกบรรทัดมีทั้ง Local และ Remote
+- ☐ (เดโมไม่ใช่ของจริง ให้ทำตาม [demo.md](demo.md) ในโปรเจกต์แยก)
 - ☐ **ห้ามใส่ `supabase/seed.sql` ใน production** (มีบัญชีเดโมและรหัสผ่านที่เปิดเผย)
 - ☐ Database → Settings: เปิด **Enforce SSL**
 - ☐ Advisors → Security Advisor: ไม่มีรายการระดับ ERROR
