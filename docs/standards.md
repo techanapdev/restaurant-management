@@ -82,9 +82,10 @@ src/modules/<feature>/
   `modules/preorder/server/public-service.ts` (the public ordering link: functions that apply every rule).
   `modules/feedback/server/public-service.ts` (rating a meal from a receipt's code: functions that check the code).
   `modules/connections/server/open-api-service.ts` (other systems with an API key: functions that find its shop from the hash;
-  `mcp-server.ts` beside it gives AI assistants the same through `openRpc`)
+  `mcp-server.ts` beside it gives AI assistants the same through `openRpc`; `oauth-service.ts` trades their codes and
+  tokens, kept only as hashes)
   and `lib/webhooks/send.ts` (messages to addresses the owner set, after a sale or the job).
-  Any address a shop types in is called through `lib/webhooks/post-public.ts`, never `fetch`: it refuses our own network.
+  Any address from outside (a shop's webhook, an AI app's document) is called through `lib/webhooks/post-public.ts`, never `fetch`: it refuses our own network.
   `modules/imports/server/import-service.ts` (the daily clean-up of uploaded import files, started by the
   job with its secret; everything else there runs as the signed-in person).
   `lib/api/rate-limit.ts` (counts sign-in, PIN, QR and print-bridge requests in

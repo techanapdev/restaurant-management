@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useEffect } from "react";
+import { afterSignIn } from "@rm/platform/oauth";
 import { Button, ErrorNotice, Field, Input } from "@/components/ui";
 import { forgetUser } from "@/modules/offline-cash/lib/offline-store";
 import { signIn } from "./actions";
@@ -13,8 +14,7 @@ export function LoginForm() {
   // A full page load, not a client-side redirect: the router remembers where /home led for
   // whoever was signed in before, and would send this person to that shop's page (a 404 for them).
   useEffect(() => {
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load on purpose, see above
-    if (done) window.location.assign("/home");
+    if (done) window.location.assign(afterSignIn(new URLSearchParams(window.location.search).get("next")));
   }, [done]);
   return (
     <form action={action} className="space-y-4">

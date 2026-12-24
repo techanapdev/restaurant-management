@@ -4,11 +4,13 @@ import { eatingHabits, rankDishes, type OrderedRow } from "@rm/restaurant";
 import { z } from "zod";
 import { ApiError, fromDatabaseError } from "@/lib/api/errors";
 import { Id } from "@/lib/schemas";
-import { hashOf, openRpc } from "./open-api-service";
+import { RESOURCE_METADATA_URL } from "./oauth-service";
+import { mcpHashOf, openRpc } from "./open-api-service";
 
 /*
  * The shop, for the AI assistant its owner already uses (Model Context Protocol). Read-only, with
- * the same API keys, limits and data as /api/v1/open: nothing about customers or staff.
+ * the same data as /api/v1/open: nothing about customers or staff. Takes an API key, or the token of
+ * an app the owner let in by signing in (oauth-service.ts).
  * Each request stands alone, so any server instance can answer it.
  */
 
@@ -111,12 +113,14 @@ export async function answerMcp(request: Request): Promise<Response> {
   let hash: string;
   let shop: Shop;
   try {
-    hash = hashOf(request.headers);
+    hash = mcpHashOf(request.headers);
     shop = await openRpc<Shop>("api_shop", { p_hash: hash });
   } catch (err) {
     const known = err instanceof ApiError ? err : fromDatabaseError(err as { code?: string; message?: string });
+    // Tells the app where to sign in, and that a token it already has is no good.
+    const challenge = `Bearer ${request.headers.has("authorization") ? 'error="invalid_token", ' : ""}resource_metadata="${RESOURCE_METADATA_URL}", scope="shop.read"`;
     return Response.json({ error: { code: known.code, message: known.message } }, {
-      status: known.status, headers: { "Cache-Control": "no-store", ...(known.status === 401 && { "WWW-Authenticate": "Bearer" }) },
+      status: known.status, headers: { "Cache-Control": "no-store", ...(known.status === 401 && { "WWW-Authenticate": challenge }) },
     });
   }
   const handler = createMcpHandler(() => build(hash, shop), { responseMode: "json", maxRequestBodySize: 64 * 1024 });

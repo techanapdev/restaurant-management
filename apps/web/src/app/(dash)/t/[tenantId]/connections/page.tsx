@@ -17,7 +17,7 @@ type Props = PageProps<"/t/[tenantId]/connections">;
 export default function ConnectionsPage({ params }: Props) {
   return (
     <>
-      <PageHeader title="เชื่อมระบบอื่น" description="ให้โปรแกรมบัญชี คลังข้อมูล หรือคู่ค้าดึงยอดขายจากร้าน รับแจ้งทันทีเมื่อบิลจ่ายครบ หรือถามเรื่องร้านผ่าน AI" />
+      <PageHeader title="เชื่อมระบบอื่น" description="ถามเรื่องร้านจากแอป AI ที่ใช้อยู่ ให้โปรแกรมอื่นดึงยอดขาย หรือรับแจ้งทันทีเมื่อบิลจ่ายครบ" />
       <Suspense fallback={<div className="space-y-6"><Skeleton className="h-52" /><Skeleton className="h-52" /><Skeleton className="h-72" /></div>}>
         <Connections params={params} />
       </Suspense>

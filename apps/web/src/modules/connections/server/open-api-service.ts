@@ -1,4 +1,5 @@
 import "server-only";
+import { ACCESS_TOKEN } from "@rm/platform/oauth";
 import { bearerToken } from "@rm/platform/rate-limit";
 import { API_KEY, decodeCursor, encodeCursor } from "@rm/platform/webhooks";
 import { ApiError } from "@/lib/api/errors";
@@ -15,6 +16,12 @@ export function hashOf(headers: Headers): string {
   const key = bearerToken(headers.get("authorization"));
   if (!key || !API_KEY.test(key)) throw new ApiError(401, "unauthenticated", "ต้องส่ง Authorization: Bearer <API key>");
   return keyHash(key);
+}
+
+/** /api/mcp also takes the token of an app the owner let in by signing in. */
+export function mcpHashOf(headers: Headers): string {
+  const token = bearerToken(headers.get("authorization"));
+  return token && ACCESS_TOKEN.test(token) ? keyHash(token) : hashOf(headers);
 }
 
 type OpenRpc = "api_shop" | "api_menu" | "api_sales" | "api_dishes";

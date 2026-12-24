@@ -34,6 +34,127 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_apps: {
+        Row: {
+          branch_id: string | null
+          client_id: string
+          client_name: string
+          created_at: string
+          id: string
+          last_used_at: string | null
+          revoked_at: string | null
+          scopes: string[]
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          branch_id?: string | null
+          client_id: string
+          client_name: string
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          scopes: string[]
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          branch_id?: string | null
+          client_id?: string
+          client_name?: string
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          scopes?: string[]
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_apps_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "ai_apps_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_codes: {
+        Row: {
+          app_id: string
+          challenge: string
+          code_hash: string
+          expires_at: string
+          redirect_uri: string
+          used_at: string | null
+        }
+        Insert: {
+          app_id: string
+          challenge: string
+          code_hash: string
+          expires_at?: string
+          redirect_uri: string
+          used_at?: string | null
+        }
+        Update: {
+          app_id?: string
+          challenge?: string
+          code_hash?: string
+          expires_at?: string
+          redirect_uri?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_codes_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "ai_apps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_tokens: {
+        Row: {
+          app_id: string
+          expires_at: string
+          kind: string
+          replaced_at: string | null
+          token_hash: string
+        }
+        Insert: {
+          app_id: string
+          expires_at: string
+          kind: string
+          replaced_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          app_id?: string
+          expires_at?: string
+          kind?: string
+          replaced_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_tokens_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "ai_apps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_keys: {
         Row: {
           branch_id: string | null
@@ -6544,6 +6665,19 @@ export type Database = {
       }
       admin_plans: { Args: never; Returns: Json }
       admin_shop_terms: { Args: { p_tenant: string }; Returns: Json }
+      allow_ai_app: {
+        Args: {
+          p_branch: string
+          p_challenge: string
+          p_client_id: string
+          p_client_name: string
+          p_code_hash: string
+          p_redirect_uri: string
+          p_scopes: string[]
+          p_tenant: string
+        }
+        Returns: string
+      }
       api_bills: {
         Args: {
           p_after_at: string
@@ -6707,6 +6841,7 @@ export type Database = {
         Args: { p_accept: boolean; p_payment: string }
         Returns: Json
       }
+      connected_ai_apps: { Args: { p_tenant: string }; Returns: Json }
       connections: { Args: { p_tenant: string }; Returns: Json }
       copy_shift_week: {
         Args: { p_branch: string; p_week: string }
@@ -6837,6 +6972,7 @@ export type Database = {
         Args: { p_branch: string; p_from: string; p_to: string }
         Returns: Json
       }
+      disconnect_ai_app: { Args: { p_app: string }; Returns: undefined }
       drop_import_step: { Args: { p_import: string }; Returns: undefined }
       due_subscription_renewals: { Args: { p_limit?: number }; Returns: Json }
       edit_history: {
@@ -6869,6 +7005,17 @@ export type Database = {
         Returns: Json
       }
       erase_member: { Args: { p_customer: string }; Returns: Json }
+      exchange_ai_code: {
+        Args: {
+          p_access_hash: string
+          p_challenge: string
+          p_client_id: string
+          p_code_hash: string
+          p_redirect_uri: string
+          p_refresh_hash: string
+        }
+        Returns: string[]
+      }
       expire_imports: { Args: never; Returns: string[] }
       export_member: { Args: { p_customer: string }; Returns: Json }
       feedback_page: { Args: { p_token: string }; Returns: Json }
@@ -7326,6 +7473,15 @@ export type Database = {
       redeem_points: {
         Args: { p_bill: string; p_points: number }
         Returns: undefined
+      }
+      refresh_ai_token: {
+        Args: {
+          p_access_hash: string
+          p_client_id: string
+          p_refresh_hash: string
+          p_token_hash: string
+        }
+        Returns: string[]
       }
       register_pos_device: {
         Args: { p_branch: string; p_name: string; p_secret_hash: string }

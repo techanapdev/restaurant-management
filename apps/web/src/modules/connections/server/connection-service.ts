@@ -13,7 +13,8 @@ type Db = SupabaseClient<Database>;
 // The database lets only the shop's owner do any of this.
 
 export async function getConnections(db: Db, tenantId: string): Promise<Connections> {
-  return unwrap(await db.rpc("connections", { p_tenant: tenantId })) as unknown as Connections;
+  const [made, apps] = await Promise.all([db.rpc("connections", { p_tenant: tenantId }), db.rpc("connected_ai_apps", { p_tenant: tenantId })]);
+  return { ...(unwrap(made) as unknown as Omit<Connections, "apps">), apps: unwrap(apps) as unknown as Connections["apps"] };
 }
 
 export async function createKey(db: Db, tenantId: string, body: NewKeyBody): Promise<{ key: string }> {

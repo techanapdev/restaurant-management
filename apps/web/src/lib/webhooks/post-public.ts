@@ -26,25 +26,58 @@ export function addressProblem(url: string): string | null {
   return local && URL.canParse(url) && new URL(url).origin === local ? null : webhookUrlProblem(url);
 }
 
+interface Answer { status: number | null; error: string | null; body: string }
+
 /**
- * POST to an address a shop typed in. Never follows a redirect, never reads the answer beyond its
- * status, and never reaches our own network.
+ * A request to an address someone else gave us. Never follows a redirect, never reads more than
+ * `maxBytes` of the answer, and never reaches our own network.
  */
-export function postPublic(url: string, headers: Record<string, string>, body: string): Promise<{ status: number | null; error: string | null }> {
-  if (addressProblem(url)) return Promise.resolve({ status: null, error: "address" });
+function publicRequest(url: string, { method, headers, body, maxBytes }: { method: "GET" | "POST"; headers: Record<string, string>; body?: string; maxBytes: number }): Promise<Answer> {
+  if (addressProblem(url)) return Promise.resolve({ status: null, error: "address", body: "" });
   const target = new URL(url);
   const local = target.protocol === "http:"; // only the stand-in passes the check above
   return new Promise((resolve) => {
     const signal = AbortSignal.timeout(TIMEOUT_MS);
     const req = (local ? http : https)(target, {
-      method: "POST", signal, agent: false, lookup: local ? undefined : publicOnly,
-      headers: { ...headers, "content-type": "application/json", "content-length": Buffer.byteLength(body), "user-agent": "restaurant-webhooks/1" },
+      method, signal, agent: false, lookup: local ? undefined : publicOnly, headers: { ...headers, "user-agent": "restaurant-webhooks/1" },
     }, (res) => {
       const status = res.statusCode ?? null;
-      res.destroy();
-      resolve({ status, error: status !== null && status >= 200 && status < 300 ? null : `http_${status}` });
+      const error = status !== null && status >= 200 && status < 300 ? null : `http_${status}`;
+      if (error || maxBytes === 0) {
+        res.destroy();
+        return resolve({ status, error, body: "" });
+      }
+      const parts: Buffer[] = [];
+      let size = 0;
+      res.on("data", (part: Buffer) => {
+        size += part.length;
+        parts.push(part);
+        if (size > maxBytes) {
+          resolve({ status, error: "too_large", body: "" });
+          res.destroy();
+        }
+      });
+      res.on("end", () => resolve({ status, error: null, body: Buffer.concat(parts).toString("utf8") }));
+      res.on("error", () => resolve({ status, error: signal.aborted ? "timeout" : "network", body: "" }));
     });
-    req.on("error", (err: NodeJS.ErrnoException) => resolve({ status: null, error: signal.aborted ? "timeout" : (err.code ?? "network").toLowerCase().slice(0, 60) }));
+    req.on("error", (err: NodeJS.ErrnoException) => resolve({ status: null, error: signal.aborted ? "timeout" : (err.code ?? "network").toLowerCase().slice(0, 60), body: "" }));
     req.end(body);
   });
+}
+
+/** POST to an address a shop typed in; only the status of the answer counts. */
+export async function postPublic(url: string, headers: Record<string, string>, body: string): Promise<{ status: number | null; error: string | null }> {
+  const { status, error } = await publicRequest(url, { method: "POST", headers: { ...headers, "content-type": "application/json", "content-length": String(Buffer.byteLength(body)) }, body, maxBytes: 0 });
+  return { status, error };
+}
+
+/** A small JSON document at a public address; null when there is none. */
+export async function getPublicJson(url: string): Promise<unknown> {
+  const { error, body } = await publicRequest(url, { method: "GET", headers: { accept: "application/json" }, maxBytes: 64 * 1024 });
+  if (error) return null;
+  try {
+    return JSON.parse(body);
+  } catch {
+    return null;
+  }
 }

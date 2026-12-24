@@ -1,6 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { afterSignIn } from "@rm/platform/oauth";
 import { emailKey, tooManyMessage } from "@rm/platform/rate-limit";
 import { rateLimitWait, requestIp } from "@/lib/api/rate-limit";
 import { clearDeviceCookie, readDeviceKey } from "@/lib/pos-device";
@@ -39,6 +40,7 @@ export async function signOut(form?: FormData) {
   await endSession();
   const next = String(form?.get("next") ?? "");
   if (/^\/invite\/(partner\/)?[0-9a-f-]{36}$/.test(next)) redirect(next);
+  if (afterSignIn(next) !== "/home") redirect(`/login?next=${encodeURIComponent(next)}`);
   // A registered device goes to its PIN screen; a revoked one forgets its key.
   if (await readDeviceKey()) {
     if (await getDeviceStaff()) redirect("/pos-login");

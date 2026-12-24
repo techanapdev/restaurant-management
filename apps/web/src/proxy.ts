@@ -6,7 +6,7 @@ import { SESSION_LIFE_COOKIE, sessionLifeCookie } from "@/lib/session-life-cooki
 
 // Pages anyone may load (/q/ is customer QR ordering, /invite/ an invitation link, /signup self sign-up,
 // /book/ public table booking, /order/ ordering ahead, /queue/ the pickup number screen, /r/ rating a meal from a receipt, /liff/ a shop's page inside LINE, /email/ links in news emails, /auth/ the email-confirmation callback). API routes answer 401 themselves.
-const PUBLIC_PATHS = ["/login", "/pos-login", "/invite/", "/signup", "/book/", "/order/", "/queue/", "/r/", "/auth/", "/q/", "/privacy/", "/liff/", "/email/", "/sw.js", "/manifest.webmanifest", "/api/"];
+const PUBLIC_PATHS = ["/login", "/pos-login", "/invite/", "/signup", "/book/", "/order/", "/queue/", "/r/", "/auth/", "/q/", "/privacy/", "/liff/", "/email/", "/sw.js", "/manifest.webmanifest", "/api/", "/.well-known/"];
 // The public landing page and what search engines and link previews fetch.
 const PUBLIC_EXACT = new Set(["/", "/refund-policy", "/status", "/robots.txt", "/offline.html", "/sitemap.xml", "/opengraph-image.png"]);
 
@@ -56,6 +56,11 @@ export async function proxy(request: NextRequest) {
     // A device registered to a branch goes to its PIN screen (which links to /login).
     url.pathname = request.cookies.has(DEVICE_COOKIE) ? "/pos-login" : "/login";
     url.search = "";
+    // An AI app asking to be let in: the owner comes back to it after signing in.
+    if (pathname === "/oauth/authorize") {
+      url.pathname = "/login";
+      url.searchParams.set("next", pathname + request.nextUrl.search);
+    }
     return withCookies(NextResponse.redirect(url), response);
   }
   return response;

@@ -5,6 +5,7 @@ import { EVENTS, type WebhookEvent } from "./constants";
 export const TenantParams = z.object({ tenantId: Id });
 export const KeyParams = z.object({ keyId: Id });
 export const EndpointParams = z.object({ endpointId: Id });
+export const AppParams = z.object({ appId: Id });
 export const DeliveryParams = z.object({ deliveryId: Id });
 
 export const NewKeyBody = z.object({ name: z.string().trim().min(1, "ใส่ชื่อคีย์").max(60), branchId: Id.nullable() });
@@ -12,6 +13,21 @@ export type NewKeyBody = z.infer<typeof NewKeyBody>;
 export const NewWebhookBody = z.object({ url: z.string().trim().min(10).max(500), events: z.array(z.enum(EVENTS)).min(1, "เลือกอย่างน้อย 1 เหตุการณ์"), branchId: Id.nullable() });
 export type NewWebhookBody = z.infer<typeof NewWebhookBody>;
 export const ActiveBody = z.object({ active: z.boolean() });
+
+/** What an AI app asks for when it sends the owner to /oauth/authorize, in OAuth's own names. */
+export const AppRequest = z.object({
+  client_id: z.string().min(10).max(500),
+  redirect_uri: z.string().min(1).max(1000),
+  response_type: z.string().max(100).optional(),
+  code_challenge: z.string().max(200).optional(),
+  code_challenge_method: z.string().max(20).optional(),
+  scope: z.string().max(500).optional(),
+  state: z.string().max(1500).optional(),
+  resource: z.string().max(500).optional(),
+});
+export type AppRequest = z.infer<typeof AppRequest>;
+export const AllowAppBody = z.object({ branchId: Id.nullable(), request: AppRequest });
+export type AllowAppBody = z.infer<typeof AllowAppBody>;
 
 /** GET /open/bills. `since` is by the time a bill was closed. */
 export const BillsQuery = z.object({
@@ -32,6 +48,16 @@ export interface ApiKey {
   createdAt: string;
   lastUsedAt: string | null;
   revokedAt: string | null;
+}
+
+/** An AI app the owner let in by signing in. */
+export interface AiApp {
+  id: string;
+  name: string;
+  clientId: string;
+  branchId: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
 }
 
 export interface Delivery {
@@ -57,6 +83,7 @@ export interface Webhook {
 }
 
 export interface Connections {
+  apps: AiApp[];
   keys: ApiKey[];
   webhooks: Webhook[];
 }

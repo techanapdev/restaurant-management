@@ -309,7 +309,11 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET | `/api/v1/open/shop` | API key: the shop and its branches |
 | GET | `/api/v1/open/menu` | API key: dishes, prices and branch differences |
 | GET | `/api/v1/open/bills?since&until&branch_id&cursor&limit` | API key: closed bills with lines and payments |
-| POST | `/api/mcp` | API key: the shop for AI assistants (Model Context Protocol, read-only): shop, menu, sales, top dishes, eating habits |
+| POST | `/api/mcp` | API key, or a token from signing in: the shop for AI assistants (Model Context Protocol, read-only): shop, menu, sales, top dishes, eating habits |
+| GET | `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource[/api/mcp]` | public: where AI apps sign in |
+| POST | `/api/oauth/token` | public client with PKCE: trade a code or refresh token (form-encoded) |
+| POST | `/api/v1/tenants/:tenantId/ai-apps` | owner: let an AI app in (from the consent page `/oauth/authorize`) |
+| DELETE | `/api/v1/ai-apps/:appId` | owner: disconnect an AI app |
 | GET | `/api/v1/jobs/webhooks` | scheduler, every minute: send webhooks that wait or are due for another try |
 | GET | `/api/v1/qr/:token/menu` | public: menu for the table |
 | GET/POST | `/api/v1/qr/:token/orders` | public: table's orders / place an order |

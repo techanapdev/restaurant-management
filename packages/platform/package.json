@@ -27,7 +27,8 @@
     "./segment": "./src/segment/index.ts",
     "./imports": "./src/imports/index.ts",
     "./http": "./src/http/index.ts",
-    "./webhooks": "./src/webhooks/index.ts"
+    "./webhooks": "./src/webhooks/index.ts",
+    "./oauth": "./src/oauth/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

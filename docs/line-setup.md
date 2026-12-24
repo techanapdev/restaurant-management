@@ -24,7 +24,8 @@
 
 ## 2. Messaging API
 
-1. ใน channel แบบ Messaging API ของ LINE OA ออก **Channel access token (long-lived)**
+1. ถ้ายังไม่มี channel: เปิด [LINE Official Account Manager](https://manager.line.biz/) → ตั้งค่า → Messaging API แล้วเลือก Provider
+   (สร้างตรงจาก LINE Developers Console ไม่ได้แล้ว และเลือก Provider แล้วเปลี่ยนไม่ได้) จากนั้นใน channel ออก **Channel access token (long-lived)**
 2. ใส่ที่หน้า `/t/<ร้าน>/line` ระบบเก็บแบบเข้ารหัสใน Supabase Vault และไม่แสดงอีก
 3. คูปองส่งได้จากหน้าโปรโมชัน (โปรโมชันแบบคูปองใช้ครั้งเดียว) ทุกข้อความนับในโควตาของ LINE OA
 

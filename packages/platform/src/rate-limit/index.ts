@@ -51,6 +51,12 @@ export const RATE_LIMITS = {
   /** Other systems reading a shop's data: per API key, and per IP so keys can't be guessed at speed. */
   open_api_key: { limit: 120, windowSeconds: 60 },
   open_api_ip: { limit: 600, windowSeconds: 60 },
+  /** AI apps asking for every shop from the same few addresses, so well above one shop's limit. */
+  mcp_ip: { limit: 3000, windowSeconds: 60 },
+  /** AI apps trading codes and tokens. Per IP; everyone's Claude or ChatGPT comes from a few of them, so it is high. */
+  oauth_token_ip: { limit: 600, windowSeconds: 60 },
+  /** Opening the consent page, per person: it reads the app's document from the internet. */
+  oauth_consent_user: { limit: 30, windowSeconds: 60 },
   /** Payment provider webhooks, per sender IP: far above real traffic. */
   omise_webhook_ip: { limit: 300, windowSeconds: 60 },
   /** A shop's LINE bot webhook, per sender IP and shop: busy groups included. */
