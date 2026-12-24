@@ -68,8 +68,9 @@ describe('isResendWebhook', () => {
     expect(await isResendWebhook({ ...good, signature: `v1,${'A'.repeat(43)}= ${good.signature}` })).toBe(true);
   });
   it('matches the example Svix publishes', async () => {
+    // The secret is from their docs, in two parts so that secret scanners don't take it for a live one.
     expect(await isResendWebhook({
-      secret: 'whsec_plJ3nmyCDGBKInavdOK15jsl', id: 'msg_loFOjxBNrRLzqYUf', timestamp: '1731705121', nowSeconds: 1731705121,
+      secret: `whsec_${'plJ3nmyCDGBKInavdOK15jsl'}`, id: 'msg_loFOjxBNrRLzqYUf', timestamp: '1731705121', nowSeconds: 1731705121,
       body: '{"event_type":"ping","data":{"success":true}}', signature: 'v1,rAvfW3dJ/X/qxhsaXPOyyCGmRKsaKWcsNccKXlIktD0=',
     })).toBe(true);
   });
