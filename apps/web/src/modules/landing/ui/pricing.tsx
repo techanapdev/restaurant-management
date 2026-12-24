@@ -3,6 +3,7 @@ import { Icon, LinkButton, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { PublicPlan } from "@/modules/leads/schema";
 import { ChoosePlan } from "@/modules/leads/ui/choose-plan";
+import { AddonList } from "@/modules/plans/ui/addon-list";
 import { bahtText, branchText, offers } from "@/modules/plans/format";
 import { TRIAL_DAYS } from "@/modules/signup/constants";
 import { SectionHeading } from "./sections";
@@ -15,7 +16,7 @@ export function Pricing({ plans }: { plans: readonly PublicPlan[] | null }) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading id="pricing-title" title={differ ? "แพ็กเกจและราคา" : "ราคาตามจำนวนสาขา"}>
           {differ ? "ขายหน้าร้าน ครัว โต๊ะ เมนู พนักงาน และรายงาน มีในทุกแพ็กเกจ เปลี่ยนแพ็กเกจภายหลังได้"
-            : "ทุกแพ็กเกจใช้ได้ครบทุกฟีเจอร์ เพิ่มสาขาภายหลังได้โดยเปลี่ยนแพ็กเกจ"}
+            : "ทุกแพ็กเกจได้ฟีเจอร์เหมือนกัน เพิ่มสาขาภายหลังได้โดยเปลี่ยนแพ็กเกจ และเลือกส่วนเสริมเพิ่มได้"}
         </SectionHeading>
         {plans && plans.length > 0 ? <PlanCards plans={plans} differ={differ} /> : <NoPrices />}
       </div>
@@ -69,7 +70,22 @@ function PlanCards({ plans, differ }: { plans: readonly PublicPlan[]; differ: bo
       <p className="mt-4 text-sm text-stone-600">
         ทดลองฟรี {TRIAL_DAYS} วันทุกแพ็กเกจ ไม่ต้องใส่บัตร ทีมงานยืนยันราคา ภาษี และเงื่อนไขการชำระเงินกับคุณอีกครั้งก่อนครบกำหนดทดลอง
       </p>
+      <Addons />
     </>
+  );
+}
+
+/** Sold on top of any plan. */
+function Addons() {
+  return (
+    <div className="mt-12 grid gap-x-10 gap-y-4 border-t border-stone-300 pt-8 md:grid-cols-[1fr_2fr]">
+      <div>
+        <h3 className="text-xl font-semibold text-stone-900">ส่วนเสริม</h3>
+        <p className="mt-1 text-stone-700">เลือกเพิ่มเฉพาะที่ร้านใช้ ราคาต่อสาขาต่อเดือน แจ้งทีมงานเพื่อเปิดใช้</p>
+        <LinkButton href="#contact" className="mt-4">สอบถามส่วนเสริม</LinkButton>
+      </div>
+      <AddonList />
+    </div>
   );
 }
 

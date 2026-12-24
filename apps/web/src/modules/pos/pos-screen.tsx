@@ -9,6 +9,8 @@ import { menuItemPrices, withSoldOut } from "./lib/menu-prices";
 import { ErrorNotice, Icon, LinkButton, Skeleton, Switch, useToast } from "@/components/ui";
 import { useServiceWorker } from "@/hooks/use-service-worker";
 import { SoldOutButton } from "@/modules/sold-out/sold-out-button";
+import { PickupQueueButton } from "@/modules/pickup/pickup-queue-button";
+import { pickupNumber } from "@/modules/pickup/lib/pickup-number";
 import { PrintAlerts } from "@/modules/printing/print-alerts";
 import { useCart } from "./hooks/use-cart";
 import { useKitchenPrinting } from "./hooks/use-kitchen-printing";
@@ -119,8 +121,13 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
       toast.success(`บันทึกออร์เดอร์ #${orderRef(order.order.id)} แล้ว`);
       // The order is saved: a printer problem must not read as a failed order (staff would key it in twice).
       // Not awaited: some browsers never say a print ended, and checkout must not wait for that.
-      void printing
-        .printOrder(order.order.id, cart, table ? `โต๊ะ ${table.label}` : cart.delivery ? deliveryLabel(cart.delivery) : CHANNEL_TICKET_LABEL[cart.channel] ?? "ทานที่ร้าน")
+      const where = table ? `โต๊ะ ${table.label}` : cart.delivery ? deliveryLabel(cart.delivery) : CHANNEL_TICKET_LABEL[cart.channel] ?? "ทานที่ร้าน";
+      const numbered = !!config.pickup && !table && cart.channel !== "delivery" && navigator.onLine;
+      void (numbered ? pickupNumber(order.order.id, () => queue.uploadNow(order.order.id)) : Promise.resolve(null))
+        .then((number) => {
+          if (number) toast.info(`คิว ${number}`, "แจ้งเลขนี้กับลูกค้า");
+          return printing.printOrder(order.order.id, cart, number ? `คิว ${number} · ${where}` : where);
+        })
         .catch(() => toast.error("พิมพ์ใบครัวไม่สำเร็จ", "ออร์เดอร์บันทึกแล้ว แจ้งครัวด้วยตัวเอง"));
       if (payNow) {
         // Counter orders get a counter party on the server, with the order's id.
@@ -162,6 +169,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
               menuSource={source}
             />
             <SoldOutButton branchId={branchId} onChanged={reload} />
+            {config.pickup && <PickupQueueButton branchId={branchId} />}
             <OfflineCashStatus sessionId={table?.sessionId} />
             {printing.hasPrinters && (
               <Switch label="พิมพ์ใบครัว" checked={printing.enabled} onChange={printing.setEnabled} />

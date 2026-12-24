@@ -3193,6 +3193,89 @@ export type Database = {
         }
         Relationships: []
       }
+      pickup_displays: {
+        Row: {
+          branch_id: string
+          created_at: string
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          tenant_id: string
+          token?: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pickup_displays_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      pickup_tickets: {
+        Row: {
+          branch_id: string
+          called_at: string | null
+          calls: number
+          collected_at: string | null
+          created_at: string
+          day: string
+          number: number
+          order_id: string
+          state: string
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          called_at?: string | null
+          calls?: number
+          collected_at?: string | null
+          created_at?: string
+          day: string
+          number: number
+          order_id: string
+          state?: string
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          called_at?: string | null
+          calls?: number
+          collected_at?: string | null
+          created_at?: string
+          day?: string
+          number?: number
+          order_id?: string
+          state?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pickup_tickets_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "pickup_tickets_order_id_tenant_id_fkey"
+            columns: ["order_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       plan_log: {
         Row: {
           after: Json
@@ -5765,6 +5848,7 @@ export type Database = {
       }
       branch_floor: { Args: { p_branch: string }; Returns: Json }
       branch_offline_payments: { Args: { p_branch: string }; Returns: Json }
+      branch_pickup: { Args: { p_branch: string }; Returns: Json }
       branch_pos_access: { Args: { p_branch: string }; Returns: Json }
       branch_printing: { Args: { p_branch: string }; Returns: Json }
       branch_prints_tickets: { Args: { p_branch: string }; Returns: boolean }
@@ -6247,6 +6331,11 @@ export type Database = {
         Returns: Json
       }
       party_delivery_app: { Args: { p_session: string }; Returns: string }
+      pickup_action: {
+        Args: { p_action: string; p_order: string }
+        Returns: Json
+      }
+      pickup_display: { Args: { p_token: string }; Returns: Json }
       platform_attention: { Args: never; Returns: Json }
       platform_finance: { Args: never; Returns: Json }
       platform_overview: { Args: never; Returns: Json }
@@ -6456,6 +6545,7 @@ export type Database = {
         Returns: undefined
       }
       revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
+      rotate_pickup_display: { Args: { p_branch: string }; Returns: Json }
       rotate_session_qr: { Args: { p_session: string }; Returns: string }
       rotate_table_qr: { Args: { p_table: string }; Returns: string }
       save_buffet_package: {
@@ -6591,6 +6681,10 @@ export type Database = {
       }
       set_branch_payout: {
         Args: { p_branch: string; p_payment: Json }
+        Returns: Json
+      }
+      set_branch_pickup: {
+        Args: { p_branch: string; p_enabled: boolean }
         Returns: Json
       }
       set_branch_qr: {

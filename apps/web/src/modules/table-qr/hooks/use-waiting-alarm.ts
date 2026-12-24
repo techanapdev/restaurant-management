@@ -2,7 +2,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { isLongWait } from "@rm/restaurant";
 import { useNow } from "@/hooks/use-now";
-import { chimeReady, onChimeChange, playChime, unlockChime } from "../lib/chime";
+import { chimeReady, onChimeChange, playChime, unlockChime } from "@/lib/chime";
 import type { WaitingOrder } from "../schema";
 
 /** Sound again this often while someone waits, and once they have waited long. */
@@ -30,8 +30,8 @@ export function useWaitingAlarm(orders: WaitingOrder[]) {
   }, [newest]);
   useEffect(() => {
     if (!any) return;
-    if (urgent) playChime(true);
-    const timer = setInterval(() => playChime(urgent), urgent ? URGENT_MS : REMIND_MS);
+    if (urgent) playChime("urgent");
+    const timer = setInterval(() => playChime(urgent ? "urgent" : "notice"), urgent ? URGENT_MS : REMIND_MS);
     return () => clearInterval(timer);
   }, [any, urgent]);
 

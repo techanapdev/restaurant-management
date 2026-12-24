@@ -1,5 +1,6 @@
 import "server-only";
 import type { Database } from "@rm/db";
+import { queueText } from "@rm/restaurant";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { rows, unwrap } from "@/lib/api/route";
@@ -11,7 +12,7 @@ type Db = SupabaseClient<Database>;
 export async function listKitchenItems(db: Db, branchId: string, station?: string): Promise<KitchenItem[]> {
   let q = db
     .from("order_items")
-    .select("id, name, qty, note, station_key, status, status_at, created_at, order:orders!inner(id, channel, note, session:table_sessions(label))")
+    .select("id, name, qty, note, station_key, status, status_at, created_at, order:orders!inner(id, channel, note, session:table_sessions(label), pickup:pickup_tickets(number, state))")
     .eq("branch_id", branchId)
     .in("status", [...ACTIVE_STATUSES])
     .order("created_at")
@@ -32,6 +33,9 @@ export async function listKitchenItems(db: Db, branchId: string, station?: strin
       channel: row.order.channel,
       note: row.order.note,
       table: row.order.session?.label ?? null,
+      pickup: row.order.pickup
+        .filter((p) => p.state !== "collected")
+        .map((p) => ({ number: queueText(p.number), called: p.state === "called" }))[0] ?? null,
     },
   }));
 }

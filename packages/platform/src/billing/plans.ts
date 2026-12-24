@@ -14,6 +14,15 @@ export const PLAN_FEATURES = [
 export type PlanFeature = (typeof PLAN_FEATURES)[number]['key'];
 export type PlanFeatures = Record<PlanFeature, boolean>;
 
+type AddonKey = Extract<(typeof PLAN_FEATURES)[number], { addon: true }>['key'];
+/**
+ * Baht per branch per month for each add-on, and for all of them together. A price list only: our team switches
+ * an add-on on for a shop and agrees the shop's price with it (`/admin/shops/<id>`); nothing charges these by itself.
+ */
+export const ADDON_PRICES: Record<AddonKey, number> = { stock: 390, accounting: 190, delivery_apps: 99 };
+export const ADDON_BUNDLE_PRICE = 490;
+export const ADDONS = PLAN_FEATURES.flatMap((f) => (f.addon ? [{ key: f.key, label: f.label, price: ADDON_PRICES[f.key] }] : []));
+
 /** As stored: only what is switched off (or on) is mentioned; the rest is included. */
 export const planFeatures = (stored: unknown): PlanFeatures => {
   const s = (stored ?? {}) as Partial<PlanFeatures>;

@@ -21,21 +21,29 @@ export function onChimeChange(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-/** Two short rising notes, or an insistent run of them; silent until the screen has been touched once. */
-export function playChime(urgent = false) {
+/** notice: something new. urgent: staff have left it too long. call: a customer's number, heard across the room. */
+const TUNES = {
+  notice: { notes: [660, 880], volume: 0.3, length: 0.3 },
+  urgent: { notes: [880, 1175, 880, 1175, 880, 1175], volume: 0.6, length: 0.3 },
+  call: { notes: [784, 1047, 1319], volume: 0.7, length: 0.6 },
+};
+
+/** Short rising notes; silent until the screen has been touched once. */
+export function playChime(tune: keyof typeof TUNES = "notice") {
   if (!audio || !chimeReady()) return;
-  if (urgent) navigator.vibrate?.([200, 100, 200]);
+  const { notes, volume: loud, length } = TUNES[tune];
+  if (tune === "urgent") navigator.vibrate?.([200, 100, 200]);
   const { currentTime, destination } = audio;
-  for (const [i, frequency] of (urgent ? [880, 1175, 880, 1175, 880, 1175] : [660, 880]).entries()) {
+  for (const [i, frequency] of notes.entries()) {
     const at = currentTime + i * 0.18;
     const tone = audio.createOscillator();
     const volume = audio.createGain();
     tone.frequency.value = frequency;
     volume.gain.setValueAtTime(0.0001, at);
-    volume.gain.exponentialRampToValueAtTime(urgent ? 0.6 : 0.3, at + 0.02);
-    volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+    volume.gain.exponentialRampToValueAtTime(loud, at + 0.02);
+    volume.gain.exponentialRampToValueAtTime(0.0001, at + length);
     tone.connect(volume).connect(destination);
     tone.start(at);
-    tone.stop(at + 0.32);
+    tone.stop(at + length + 0.02);
   }
 }

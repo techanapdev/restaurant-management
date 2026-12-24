@@ -25,7 +25,7 @@ export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig>
   ]);
   const ticketsByBridge = unwrap(byBridge) === true;
   const rates = (features.data as { delivery_apps?: boolean } | null)?.delivery_apps ? deliveryRates(branch.settings) : {};
-  const settings = (branch.settings ?? {}) as { billing?: unknown; payTiming?: unknown };
+  const settings = (branch.settings ?? {}) as { billing?: unknown; payTiming?: unknown; pickup?: { enabled?: unknown } | null };
 
   return {
     tenantId: branch.tenant_id,
@@ -37,6 +37,7 @@ export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig>
     stations,
     ticketsByBridge,
     deliveryApps: DELIVERY_APPS.filter((a) => a.key in rates).map((a) => a.key),
+    pickup: settings.pickup?.enabled === true,
   };
 }
 

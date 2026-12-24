@@ -6,6 +6,7 @@ import { useNow } from "@/hooks/use-now";
 import { fetchPosConfig } from "@/modules/pos/api-client";
 import { PrintAlerts } from "@/modules/printing/print-alerts";
 import type { PosStation } from "@/modules/pos/schema";
+import { PickupActions } from "@/modules/pickup/pickup-actions";
 import { SoldOutButton } from "@/modules/sold-out/sold-out-button";
 import { WaitingOrdersNotice, useWaitingOrders } from "@/modules/table-qr/waiting-orders";
 import { useKitchenItems } from "./hooks/use-kitchen-items";
@@ -59,7 +60,8 @@ export function KitchenScreen({ tenantId, branchId, initialStation, seesDashboar
         <p className="mt-24 text-center text-xl text-stone-400">ไม่มีออร์เดอร์ค้าง</p>
       ) : (
         <div className="grid gap-4 text-stone-900 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {tickets.map((t) => <TicketCard key={t.orderId} ticket={t} now={now} onBump={bump} />)}
+          {tickets.map((t) => <TicketCard key={t.orderId} ticket={t} now={now} onBump={bump}
+            actions={t.pickup && <PickupActions orderId={t.orderId} called={t.pickup.called} onDone={reload} className="mt-auto border-t border-stone-200 p-3" />} />)}
         </div>
       )}
     </div>

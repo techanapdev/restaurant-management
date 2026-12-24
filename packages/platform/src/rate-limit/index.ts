@@ -21,6 +21,8 @@ export const RATE_LIMITS = {
    * users behind one shared address): roughly 100 phones on one restaurant network.
    */
   qr_ip: { limit: 600, windowSeconds: 60 },
+  /** The customer screen calling pickup numbers, per client IP: each asks 15 times a minute, a shop has a few. */
+  pickup_screen_ip: { limit: 240, windowSeconds: 60 },
   /** Customer sign-in with LINE from a shop's LIFF page, per client IP (public, calls LINE). */
   line_login_ip: { limit: 20, windowSeconds: 60 },
   /** What members do on that page (rewards, codes, bookings), per client IP: several phones share a shop's Wi-Fi. */

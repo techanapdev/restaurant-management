@@ -216,6 +216,9 @@ Every test account, customers included, and how to open the LINE member page loc
 | POST | `/api/v1/qr-orders/:id` | Take or refuse a waiting QR order |
 | GET, POST | `/api/v1/table-sessions/:id/qr` | The visit's code; POST replaces it |
 | POST | `/api/v1/table-sessions/:id/qr/print` | Print the visit's code on the receipt printer |
+| GET | `/api/v1/branches/:id/pickup` | Open pickup queue numbers and the last few handed over |
+| GET, POST | `/api/v1/pickup/:orderId` | An order's queue number / call it or hand the order over |
+| PUT, POST | `/api/v1/branches/:id/pickup-settings` | Queue numbers on or off / a new link for the customer screen |
 | POST | `/api/v1/print-bridge/claim` | Bridge (Bearer token): take waiting jobs |
 | POST | `/api/v1/print-bridge/jobs/:id` | Bridge: report a job printed or failed |
 | PUT | `/api/v1/bills/:id/preset` | Apply a preset discount (null removes it) |
@@ -261,6 +264,7 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET/POST | `/api/v1/bills/:id/tax-invoice` | Read (reprint) / issue the full tax invoice |
 | POST | `/api/v1/bills/:id/payments` | record a payment (idempotent by id) |
 | POST | `/api/v1/payments/:id/confirm` | confirm / reject a transfer |
+| GET | `/api/v1/pickup-display/:token` | public: queue numbers for the customer screen |
 | GET | `/api/v1/qr/:token/menu` | public: menu for the table |
 | GET/POST | `/api/v1/qr/:token/orders` | public: table's orders / place an order |
 

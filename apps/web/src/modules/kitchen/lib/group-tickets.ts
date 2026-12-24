@@ -7,6 +7,7 @@ export interface KitchenTicket {
   note: string | null;
   /** When the oldest item on the ticket was ordered. */
   since: string;
+  pickup: KitchenItem["order"]["pickup"];
   items: KitchenItem[];
 }
 
@@ -20,6 +21,7 @@ export function groupTickets(items: readonly KitchenItem[]): KitchenTicket[] {
       channel: item.order.channel,
       note: item.order.note,
       since: item.createdAt,
+      pickup: item.order.pickup,
       items: [],
     };
     t.items.push(item);

@@ -15,6 +15,7 @@ call those rules, and render.
 | `floor` | floor plan: seat, add / move / remove a table, merge, split, close (buttons, or drag a table onto another); to-scale layout editor with drag and drop, built-in fixtures and the shop's own assets — built |
 | `qr-order` | customer self-ordering from a table QR (public) — built |
 | `table-qr` | which ordering QR a branch uses (`/t/<id>/b/<branch>/qr`): permanent table stickers, printed in bulk, or a new code per visit shown or printed from the floor plan; the first sticker order of a visit can wait for staff, who take it on the floor plan, POS or checkout (`qr_order_requests`, not an order until then) — built |
+| `pickup` | counter pickup, per branch (`/t/<id>/b/<branch>/pickup`): a daily queue number for orders without a table, called when the kitchen finishes the last dish or by hand (kitchen screen, POS), and a public screen with numbers only (`/queue/<token>`) — built |
 | `checkout` | bills, split/merge, discounts, payments, receipts, scanning a member's QR, credit notes — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
 | `buffet` | packages (weekday/weekend, rules, included dishes), branch prices — built |

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PLAN_FEATURES, type PlanFeature } from "@rm/platform/billing";
+import { ADDON_BUNDLE_PRICE, ADDONS, PLAN_FEATURES, type PlanFeature } from "@rm/platform/billing";
 import { Badge, Button, ErrorNotice, Field, Input, Panel, Select, Textarea, useConfirm, useToast } from "@/components/ui";
 import { useActionRunner } from "@/hooks/use-action-runner";
 import { date, num } from "@/lib/format";
@@ -102,6 +102,10 @@ export function ShopTermsScreen({ shop, plans }: { shop: AdminShopTerms; plans: 
               </Field>
             ))}
           </div>
+          <p className="rounded-lg bg-stone-50 p-3 text-sm text-stone-700">
+            ราคาส่วนเสริมต่อสาขาต่อเดือน: {ADDONS.map((a) => `${a.label} ฿${a.price}`).join(" · ")} · ครบชุด ฿{ADDON_BUNDLE_PRICE}{" "}
+            ระบบไม่บวกให้เอง เมื่อเปิดส่วนเสริมให้ใส่ราคารวมของร้านในช่องราคาด้านบนด้วย
+          </p>
           <Field label="บันทึกของทีม" hint="เช่น ที่มาของดีล ร้านไม่เห็นข้อความนี้">
             <Textarea rows={2} maxLength={300} value={note} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNote(e.target.value)} />
           </Field>

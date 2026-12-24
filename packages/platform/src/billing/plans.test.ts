@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { listedFeatures, monthsSaved, PLAN_FEATURES, planFeatures, termChanges } from './plans';
+import { ADDON_BUNDLE_PRICE, ADDONS, listedFeatures, monthsSaved, PLAN_FEATURES, planFeatures, termChanges } from './plans';
 
 describe('plan features', () => {
   it('match the database', () => {
@@ -18,6 +18,11 @@ describe('plan features', () => {
     const keys = listedFeatures(planFeatures({ line: false, stock: false, accounting: false })).map((f) => f.key);
     expect(keys).toEqual(['online_booking', 'promotions', 'line', 'history', 'delivery_apps']);
   });
+});
+
+it('prices every add-on, and all of them together for less', () => {
+  expect(ADDONS.map((a) => [a.key, a.price])).toEqual([['stock', 390], ['delivery_apps', 99], ['accounting', 190]]);
+  expect(ADDON_BUNDLE_PRICE).toBeLessThan(ADDONS.reduce((sum, a) => sum + a.price, 0));
 });
 
 describe('termChanges', () => {

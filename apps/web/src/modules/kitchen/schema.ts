@@ -19,5 +19,7 @@ export interface KitchenItem {
   status: (typeof ACTIVE_STATUSES)[number] | "served" | "voided";
   statusAt: string;
   createdAt: string;
-  order: { id: string; channel: string; note: string | null; table: string | null };
+  order: { id: string; channel: string; note: string | null; table: string | null;
+    /** Counter order with a queue number. */
+    pickup: { number: string; called: boolean } | null };
 }

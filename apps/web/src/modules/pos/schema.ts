@@ -39,6 +39,8 @@ export interface PosConfig {
   ticketsByBridge: boolean;
   /** Delivery apps whose orders this branch keys in. Absent in configs cached before they existed. */
   deliveryApps?: DeliveryApp[];
+  /** Counter orders get a queue number to call. Absent in configs cached before it existed. */
+  pickup?: boolean;
 }
 
 export interface PosMenuItem {

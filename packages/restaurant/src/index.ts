@@ -24,3 +24,4 @@ export * from './offline-cash';
 export * from './delivery-apps';
 export * from './stock';
 export * from './accounting';
+export * from './pickup';

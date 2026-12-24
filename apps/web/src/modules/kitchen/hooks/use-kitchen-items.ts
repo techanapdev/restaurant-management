@@ -10,7 +10,7 @@ export function useKitchenItems(branchId: string, station: string | undefined) {
   const { data: items, setData, error, setError, live, reload } = useLiveQuery(
     `${branchId}:${station ?? "*"}`,
     (signal) => fetchKitchenItems(branchId, station, signal),
-    { channel: `kitchen:${branchId}`, tables: ["order_items"], filter: `branch_id=eq.${branchId}` },
+    { channel: `kitchen:${branchId}`, tables: ["order_items", "pickup_tickets"], filter: `branch_id=eq.${branchId}` },
   );
 
   /** One-tap bump with optimistic update; reloads if the server refuses. */

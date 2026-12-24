@@ -14,16 +14,21 @@ export interface TicketCardProps {
   ticket: KitchenTicket;
   now: number;
   onBump: (item: KitchenItem) => void;
+  /** Buttons for calling a counter customer. */
+  actions?: React.ReactNode;
 }
 
-export function TicketCard({ ticket, now, onBump }: TicketCardProps) {
+export function TicketCard({ ticket, now, onBump, actions }: TicketCardProps) {
   const waited = minutesSince(ticket.since, now);
   const urgency = waited >= 20 ? "danger" : waited >= 10 ? "warn" : "ok";
+  const place = ticket.channel === "takeaway" ? "กลับบ้าน" : "หน้าร้าน";
   return (
     <Card className={cn("flex flex-col overflow-hidden border-0")}>
       <header className={cn("flex items-center justify-between px-3 py-2 text-sm",
         urgency === "danger" ? "bg-red-700 text-white" : urgency === "warn" ? "bg-amber-200" : "bg-stone-200")}>
-        <span className="font-semibold">{ticket.table ?? (ticket.channel === "takeaway" ? "กลับบ้าน" : "หน้าร้าน")}</span>
+        <span className="font-semibold">
+          {ticket.pickup ? <><span className="text-lg tabular-nums">คิว {ticket.pickup.number}</span> · {place}</> : ticket.table ?? place}
+        </span>
         <span className="tabular-nums">#{orderRef(ticket.orderId)} · {waited} นาที</span>
       </header>
       <ul className="divide-y divide-stone-100">
@@ -50,6 +55,7 @@ export function TicketCard({ ticket, now, onBump }: TicketCardProps) {
         })}
       </ul>
       {ticket.note && <p className="border-t border-stone-100 px-3 py-2 text-sm text-amber-800">หมายเหตุ: {ticket.note}</p>}
+      {actions}
     </Card>
   );
 }

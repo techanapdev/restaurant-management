@@ -8,6 +8,7 @@ import { shopContact } from "@/modules/contact/server/contact-service";
 import { ContactPanel } from "@/modules/contact/ui/contact-panel";
 import { branchText, priceText } from "@/modules/plans/format";
 import { getShopTerms, planChoices } from "@/modules/plans/server/plan-service";
+import { AddonList } from "@/modules/plans/ui/addon-list";
 import { PlanChoices } from "@/modules/plans/ui/plan-choices";
 import { TermChanges } from "@/modules/plans/ui/term-changes";
 import { getSubscription } from "@/modules/subscription/server/subscription-service";
@@ -106,6 +107,9 @@ async function Plan({ params }: { params: Props["params"] }) {
 
       <PlanChoices tenantId={tenantId} choices={choices} cycle={terms.cycle}
         pay={(c) => sub.payable && (trial.status === "trial" || (trial.status === "active" && c.own))} />
+      <Panel title="ส่วนเสริม" description="ราคาต่อสาขาต่อเดือน เพิ่มจากราคาแพ็กเกจ ติดต่อทีมงานเพื่อเปิดใช้">
+        <AddonList has={terms.now.features} />
+      </Panel>
       {(sub.payable || sub.payments.length > 0) && <PaymentHistory payments={sub.payments} />}
     </div>
   );
