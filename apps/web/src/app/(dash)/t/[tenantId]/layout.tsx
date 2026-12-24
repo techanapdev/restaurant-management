@@ -83,7 +83,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
             tabs: [
               ...(can(scopes, "report.read", scope) ? [{ href: at, label: "ภาพรวมสาขา", exact: true }] : []),
               ...(can(scopes, "dayclose.perform", scope) || can(scopes, "report.read", scope) ? [{ href: `${at}/day-close`, label: "ปิดรอบ" }] : []),
-              ...(can(scopes, "report.read", scope) ? [{ href: `${at}/reports`, label: "รายงานเมนู" }, { href: `${at}/feedback`, label: "คะแนนจากลูกค้า" }] : []),
+              ...(can(scopes, "report.read", scope) ? [{ href: `${at}/reports`, label: "รายงานเมนู" }, { href: `${at}/forecast`, label: "เตรียมของ" }, { href: `${at}/feedback`, label: "คะแนนจากลูกค้า" }] : []),
               ...(can(scopes, "menu.override", scope) ? [{ href: `${at}/sold-out`, label: "ของหมด" }] : []),
               ...(has.stock && can(scopes, "stock.read", scope) ? [{ href: `${at}/stock`, label: "สต็อก" }] : []),
               ...(has.delivery_apps && can(scopes, "report.read", scope) ? [{ href: `${at}/delivery`, label: "แอปเดลิเวอรี" }] : []),

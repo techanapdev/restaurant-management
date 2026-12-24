@@ -7218,6 +7218,10 @@ export type Database = {
       rotate_pickup_display: { Args: { p_branch: string }; Returns: Json }
       rotate_session_qr: { Args: { p_session: string }; Returns: string }
       rotate_table_qr: { Args: { p_table: string }; Returns: string }
+      sales_history: {
+        Args: { p_before: string; p_branch: string; p_days?: number }
+        Returns: Json
+      }
       save_buffet_package: {
         Args: { p_pkg: Json; p_tenant: string }
         Returns: string
