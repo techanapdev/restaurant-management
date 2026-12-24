@@ -12,6 +12,7 @@
     "test": "echo \"no app tests yet\""
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
     "@rm/db": "workspace:*",
     "@rm/platform": "workspace:*",
     "@rm/restaurant": "workspace:*",

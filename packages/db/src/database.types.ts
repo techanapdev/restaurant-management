@@ -6556,7 +6556,15 @@ export type Database = {
         }
         Returns: Json
       }
+      api_dishes: {
+        Args: { p_branch: string; p_from: string; p_hash: string; p_to: string }
+        Returns: Json
+      }
       api_menu: { Args: { p_hash: string }; Returns: Json }
+      api_sales: {
+        Args: { p_branch: string; p_from: string; p_hash: string; p_to: string }
+        Returns: Json
+      }
       api_shop: { Args: { p_hash: string }; Returns: Json }
       apply_discount_preset: {
         Args: { p_bill: string; p_preset: string }

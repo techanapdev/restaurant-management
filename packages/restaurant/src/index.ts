@@ -31,3 +31,4 @@ export * from './shifts';
 export * from './menu-times';
 export * from './bulk-price';
 export * from './forecast';
+export * from './dish-traits';

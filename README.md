@@ -309,6 +309,7 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET | `/api/v1/open/shop` | API key: the shop and its branches |
 | GET | `/api/v1/open/menu` | API key: dishes, prices and branch differences |
 | GET | `/api/v1/open/bills?since&until&branch_id&cursor&limit` | API key: closed bills with lines and payments |
+| POST | `/api/mcp` | API key: the shop for AI assistants (Model Context Protocol, read-only): shop, menu, sales, top dishes, eating habits |
 | GET | `/api/v1/jobs/webhooks` | scheduler, every minute: send webhooks that wait or are due for another try |
 | GET | `/api/v1/qr/:token/menu` | public: menu for the table |
 | GET/POST | `/api/v1/qr/:token/orders` | public: table's orders / place an order |

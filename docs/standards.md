@@ -81,7 +81,8 @@ src/modules/<feature>/
   rule, and the shop's name and pictures once `booking_availability` has accepted the branch).
   `modules/preorder/server/public-service.ts` (the public ordering link: functions that apply every rule).
   `modules/feedback/server/public-service.ts` (rating a meal from a receipt's code: functions that check the code).
-  `modules/connections/server/open-api-service.ts` (other systems with an API key: functions that find its shop from the hash)
+  `modules/connections/server/open-api-service.ts` (other systems with an API key: functions that find its shop from the hash;
+  `mcp-server.ts` beside it gives AI assistants the same through `openRpc`)
   and `lib/webhooks/send.ts` (messages to addresses the owner set, after a sale or the job).
   Any address a shop types in is called through `lib/webhooks/post-public.ts`, never `fetch`: it refuses our own network.
   `modules/imports/server/import-service.ts` (the daily clean-up of uploaded import files, started by the

@@ -5,6 +5,7 @@ import { Button, ErrorNotice, Icon, Panel, useConfirm } from "@/components/ui";
 import { useSave } from "@/hooks/use-save";
 import * as connectionsApi from "./api-client";
 import type { ApiKey, Connections, Delivery, Webhook } from "./schema";
+import { AiGuide } from "./ui/ai-guide";
 import { ApiGuide } from "./ui/api-guide";
 import { KeyDialog } from "./ui/key-dialog";
 import { KeyList } from "./ui/key-list";
@@ -13,11 +14,11 @@ import { WebhookDialog } from "./ui/webhook-dialog";
 import { WebhookList } from "./ui/webhook-list";
 
 /** Keys for reading the shop's data, and addresses told about sales. Owner only. */
-export function ConnectionsScreen({ tenantId, data, branches, baseUrl }: {
+export function ConnectionsScreen({ tenantId, data, branches, siteUrl }: {
   tenantId: string;
   data: Connections;
   branches: Array<{ id: string; name: string }>;
-  baseUrl: string;
+  siteUrl: string;
 }) {
   const { save, busy, error } = useSave();
   const confirm = useConfirm();
@@ -57,7 +58,8 @@ export function ConnectionsScreen({ tenantId, data, branches, baseUrl }: {
           onResend={(d: Delivery) => void save("ส่งใหม่แล้ว ดูผลในประวัติ", () => connectionsApi.resendDelivery(d.id))}
           onRemove={(w) => void remove(w)} />
       </Panel>
-      <ApiGuide baseUrl={baseUrl} />
+      <AiGuide mcpUrl={`${siteUrl}/api/mcp`} />
+      <ApiGuide baseUrl={`${siteUrl}/api/v1/open`} />
       {adding === "key" && <KeyDialog branches={branches} onClose={() => setAdding(null)}
         onCreate={async (body) => show({ kind: "key", value: (await connectionsApi.createKey(tenantId, body)).key })} />}
       {adding === "webhook" && <WebhookDialog branches={branches} onClose={() => setAdding(null)}

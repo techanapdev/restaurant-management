@@ -1,12 +1,11 @@
 import { Panel } from "@/components/ui";
+import { Code } from "./code";
 
 const PATHS = [
   ["/shop", "ชื่อร้านและสาขา"],
   ["/menu", "เมนู ราคา และสาขาที่ราคาหรือการขายต่างไป"],
   ["/bills?since=2026-12-01T00:00:00%2B07:00", "บิลที่จ่ายหรือยกเลิกแล้ว เรียงจากเก่าไปใหม่ พร้อมรายการและการชำระ"],
 ] as const;
-
-const Code = ({ children }: { children: string }) => <pre className="overflow-x-auto rounded-lg border border-stone-200 bg-stone-50 p-3 font-mono text-xs leading-relaxed text-stone-800">{children}</pre>;
 
 /** What the other system's developer needs. */
 export function ApiGuide({ baseUrl }: { baseUrl: string }) {

@@ -11,14 +11,22 @@ import type { BillsQuery } from "../schema";
  * Other systems have no account, so these run as service_role: the key is the only credential, and
  * the database functions find its shop and branch from the hash. Read-only, no customer data.
  */
-function hashOf(headers: Headers): string {
+export function hashOf(headers: Headers): string {
   const key = bearerToken(headers.get("authorization"));
   if (!key || !API_KEY.test(key)) throw new ApiError(401, "unauthenticated", "ต้องส่ง Authorization: Bearer <API key>");
   return keyHash(key);
 }
 
-export const openShop = async (headers: Headers) => unwrap(await createAdminClient().rpc("api_shop", { p_hash: hashOf(headers) }));
-export const openMenu = async (headers: Headers) => ({ items: unwrap(await createAdminClient().rpc("api_menu", { p_hash: hashOf(headers) })) });
+type OpenRpc = "api_shop" | "api_menu" | "api_sales" | "api_dishes";
+
+/** Call one of the functions that take a key's hash; it decides what the key may see. */
+export async function openRpc<T>(fn: OpenRpc, args: Record<string, string | null>): Promise<T> {
+  // The generated types leave out that a branch may be null (every branch).
+  return unwrap(await createAdminClient().rpc(fn, args as never)) as unknown as T;
+}
+
+export const openShop = async (headers: Headers) => openRpc<unknown>("api_shop", { p_hash: hashOf(headers) });
+export const openMenu = async (headers: Headers) => ({ items: await openRpc<unknown[]>("api_menu", { p_hash: hashOf(headers) }) });
 
 export async function openBills(headers: Headers, { branch_id, since, until, cursor, limit }: BillsQuery) {
   const after = cursor === undefined ? null : decodeCursor(cursor);

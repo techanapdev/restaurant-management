@@ -17,7 +17,7 @@ type Props = PageProps<"/t/[tenantId]/connections">;
 export default function ConnectionsPage({ params }: Props) {
   return (
     <>
-      <PageHeader title="เชื่อมระบบอื่น" description="ให้โปรแกรมบัญชี คลังข้อมูล หรือคู่ค้าดึงยอดขายจากร้าน หรือรับแจ้งทันทีเมื่อบิลจ่ายครบ" />
+      <PageHeader title="เชื่อมระบบอื่น" description="ให้โปรแกรมบัญชี คลังข้อมูล หรือคู่ค้าดึงยอดขายจากร้าน รับแจ้งทันทีเมื่อบิลจ่ายครบ หรือถามเรื่องร้านผ่าน AI" />
       <Suspense fallback={<div className="space-y-6"><Skeleton className="h-52" /><Skeleton className="h-52" /><Skeleton className="h-72" /></div>}>
         <Connections params={params} />
       </Suspense>
@@ -37,5 +37,5 @@ async function Connections({ params }: { params: Props["params"] }) {
   if (!loaded) return <LoadFailed what="การเชื่อมต่อ" />;
   const [data, tenants] = loaded;
   const branches = tenants.find((t) => t.id === tenantId)?.branches ?? [];
-  return <ConnectionsScreen tenantId={tenantId} data={data} branches={branches} baseUrl={`${SITE.url}/api/v1/open`} />;
+  return <ConnectionsScreen tenantId={tenantId} data={data} branches={branches} siteUrl={SITE.url} />;
 }
