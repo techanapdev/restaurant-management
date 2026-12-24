@@ -28,3 +28,5 @@ export * from './accounting';
 export * from './pickup';
 export * from './dish-report';
 export * from './shifts';
+export * from './menu-times';
+export * from './bulk-price';

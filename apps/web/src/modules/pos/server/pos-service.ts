@@ -1,6 +1,6 @@
 import "server-only";
 import type { Database } from "@rm/db";
-import { DELIVERY_APPS, deliveryRates } from "@rm/restaurant";
+import { DELIVERY_APPS, deliveryRates, type SaleTime } from "@rm/restaurant";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { assertBranchAccess } from "@/lib/api/access";
@@ -14,7 +14,7 @@ type Db = SupabaseClient<Database>;
 export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig> {
   await assertBranchAccess(db, branchId);
   const branch = unwrap(
-    await db.from("branches").select("id, tenant_id, name, settings").eq("id", branchId).maybeSingle(),
+    await db.from("branches").select("id, tenant_id, name, settings, timezone").eq("id", branchId).maybeSingle(),
   );
   if (!branch) throw ApiError.notFound("ไม่พบสาขา");
 
@@ -31,6 +31,7 @@ export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig>
     tenantId: branch.tenant_id,
     branchId: branch.id,
     branchName: branch.name,
+    timezone: branch.timezone,
     billing: BillingSettings.parse(settings.billing),
     // A bad value falls back to the defaults rather than breaking the POS.
     payTiming: PayTimingSettings.catch({ dine_in: "after", takeaway: "before" }).parse(settings.payTiming),
@@ -47,7 +48,7 @@ export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> 
   const items = rows(
     await db
       .from("branch_menu")
-      .select("menu_item_id, category_id, tenant_id, name, price, takeaway_price, delivery_price, station_key, image_url, image_path, sort, sold_out, sold_out_on")
+      .select("menu_item_id, category_id, tenant_id, name, price, takeaway_price, delivery_price, station_key, image_url, image_path, sort, sold_out, sold_out_on, sale_times")
       .eq("branch_id", branchId)
       .or("available.eq.true,sold_out.eq.true")
       .order("sort")
@@ -80,6 +81,7 @@ export async function getBranchMenu(db: Db, branchId: string): Promise<PosMenu> 
     imageUrl: menuItemImage({ image_path: i.image_path, image_url: i.image_url }),
     modifierGroupIds: groupIdsByItem.get(i.menu_item_id!) ?? [],
     sort: i.sort ?? 0,
+    saleTimes: i.sale_times as unknown as SaleTime[] | null,
   });
 
   return {

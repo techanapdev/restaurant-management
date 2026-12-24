@@ -1,5 +1,5 @@
 import type { ModifierGroupDto } from "@/lib/menu/modifiers";
-import type { DeliveryApp } from "@rm/restaurant";
+import type { DeliveryApp, SaleTime } from "@rm/restaurant";
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
 import { DEFAULT_BILLING, DEFAULT_PAY_TIMING } from "./settings";
@@ -41,6 +41,8 @@ export interface PosConfig {
   deliveryApps?: DeliveryApp[];
   /** Counter orders get a queue number to call. Absent in configs cached before it existed. */
   pickup?: boolean;
+  /** Absent in configs cached before dishes had times. */
+  timezone?: string;
 }
 
 export interface PosMenuItem {
@@ -58,6 +60,8 @@ export interface PosMenuItem {
   modifierGroupIds: string[];
   /** Place on the menu. Absent in menus cached before it existed. */
   sort?: number;
+  /** When it is sold; null or absent: always. */
+  saleTimes?: SaleTime[] | null;
 }
 
 export interface PosMenu {

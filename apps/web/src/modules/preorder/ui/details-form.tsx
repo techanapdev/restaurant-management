@@ -1,19 +1,22 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { toBaht, type BillTotals, type Cart, type CartAction } from "@rm/restaurant";
+import { saleTimesText, toBaht, type BillTotals, type Cart, type CartAction } from "@rm/restaurant";
 import { CartLines } from "@/components/customer-menu/cart-lines";
 import { Button, ErrorNotice, Field, Icon, Input, Select, Textarea } from "@/components/ui";
 import { useNow } from "@/hooks/use-now";
 import { thb } from "@/lib/format";
 import { clock, dayLabel, dayOf, MODE_LABEL, PREORDER_NOTICE, type PreorderMode } from "../constants";
 import type { FieldErrors, PlaceResult, PreorderDetailsInput } from "../hooks/use-preorder-cart";
-import type { PreorderMenu } from "../schema";
+import type { PreorderMenu, PreorderMenuItem } from "../schema";
 import { ModePicker } from "./mode-picker";
 
 /** The second step: check the dishes, choose when and how, leave a name and phone, and send. */
-export function DetailsForm({ menu, modes, mode, onMode, cart, onCart, totals, food, sending, onBack, onSubmit }: {
+export function DetailsForm({ menu, timed, modes, mode, onMode, cart, onCart, totals, food, sending, onBack, onSubmit }: {
+  /** `slots`: only the times every dish in the cart can be had (at least one). */
   menu: PreorderMenu;
+  /** Dishes in the cart sold only at certain times: why some times are missing. */
+  timed: readonly PreorderMenuItem[];
   modes: readonly PreorderMode[];
   mode: PreorderMode;
   onMode: (mode: PreorderMode) => void;
@@ -98,6 +101,7 @@ export function DetailsForm({ menu, modes, mode, onMode, cart, onCart, totals, f
               ]} />
           </Field>
         </div>
+        {timed.length > 0 && <p className="text-sm text-stone-600">เลือกได้เฉพาะเวลาที่มี {timed.map((i) => `${i.name} (${saleTimesText(i.saleTimes ?? [])})`).join(", ")}</p>}
         <Field label="ชื่อผู้สั่ง" error={errors.name}><Input autoComplete="name" value={form.name} onChange={set("name")} maxLength={100} required /></Field>
         <Field label="เบอร์โทร" hint="ร้านใช้โทรหาเรื่องออร์เดอร์นี้" error={errors.phone}>
           <Input type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} maxLength={15} required />

@@ -40,6 +40,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
             title: "เมนูอาหาร",
             tabs: [
               { href: `${base}/menu/items`, label: "เมนูและราคา" },
+              { href: `${base}/menu/times`, label: "เมนูตามเวลา" },
               { href: `${base}/menu/modifiers`, label: "ตัวเลือกเสริม" },
               { href: `${base}/menu/buffets`, label: "บุฟเฟต์" },
               ...(has.stock && can(scopes, "stock.write", { tenantId }) ? [{ href: `${base}/menu/ingredients`, label: "วัตถุดิบและสูตร" }] : []),

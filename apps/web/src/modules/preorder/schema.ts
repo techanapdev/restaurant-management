@@ -1,6 +1,6 @@
 // Ordering ahead from the shop's own link: the public page, the customer's status link, and the staff side.
 import { z } from "zod";
-import { MAX_QR_LINE_QTY, type BillPolicy } from "@rm/restaurant";
+import { MAX_QR_LINE_QTY, type BillPolicy, type SaleTime } from "@rm/restaurant";
 import type { ModifierGroupDto } from "@/lib/menu/modifiers";
 import { Id, Phone } from "@/lib/schemas";
 import type { PreorderMode, PreorderSettings, PreorderState } from "./constants";
@@ -70,6 +70,8 @@ export interface PreorderMenuItem {
   deliveryPrice: number | null;
   imageUrl: string | null;
   soldOut: boolean;
+  /** When it can be had; null: always. */
+  saleTimes: SaleTime[] | null;
   modifierGroupIds: string[];
 }
 
@@ -83,6 +85,7 @@ export interface PreorderMenu {
   deliveryArea: string | null;
   note: string | null;
   leadMinutes: number;
+  timezone: string;
   policy: BillPolicy;
   /** Times that can be chosen now, soonest first. */
   slots: string[];

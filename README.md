@@ -78,6 +78,10 @@ Every test account, customers included, and how to open the LINE member page loc
   `priceFor` in `@rm/restaurant`); the POS re-prices the cart when the channel switches between
   ทานที่ร้าน / กลับบ้าน / เดลิเวอรี. QR and LINE pay the dine-in price. A box fee is an ordinary
   menu item ("ค่ากล่อง").
+- Many dishes at once: "แก้หลายเมนู" on the same page calls `bulk_edit_menu` (all or none; refused when a
+  dish changed since it was loaded). Menus by time of day: `/t/<tenant>/menu/times`; a dish's own times replace
+  its category's. The table QR and pre-orders enforce them in the database (15 minutes' grace at the table);
+  the POS only marks the dish, so orders taken offline are never refused for the hour.
 - Buffet: packages on `/t/<tenant>/menu/buffets` (`menu.write`): adult/child prices for weekdays
   and Sat-Sun (branch time zone, by when the party sat down), time limit, included dishes, and
   rules: dishes per round for QR, overtime fee, leftover fee per started 100 g. Each branch can
@@ -200,6 +204,8 @@ Every test account, customers included, and how to open the LINE member page loc
 | POST | `/api/v1/me/notifications/read` | Mark them read |
 | GET/POST | `/api/v1/tenants/:id/modifier-groups` | Option groups / create one |
 | PUT/DELETE | `/api/v1/modifier-groups/:id` | Save a whole group / stop offering it |
+| POST | `/api/v1/tenants/:id/menu-items/bulk` | Change many dishes at once |
+| POST/PUT/DELETE | `/api/v1/tenants/:id/menu-times[/:timeId]` | When categories or dishes are sold |
 | GET/POST | `/api/v1/tenants/:id/menu-items` | Brand menu with channel prices / add an item |
 | PUT | `/api/v1/menu-items/:id` | Save an item (name, category, prices, station, on sale) |
 | POST | `/api/v1/tenants/:id/menu-categories` | Add a category |

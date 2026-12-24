@@ -2561,6 +2561,104 @@ export type Database = {
           },
         ]
       }
+      menu_time_links: {
+        Row: {
+          category_id: string | null
+          id: string
+          menu_item_id: string | null
+          menu_time_id: string
+          tenant_id: string
+        }
+        Insert: {
+          category_id?: string | null
+          id?: string
+          menu_item_id?: string | null
+          menu_time_id: string
+          tenant_id: string
+        }
+        Update: {
+          category_id?: string | null
+          id?: string
+          menu_item_id?: string | null
+          menu_time_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_time_links_category_id_tenant_id_fkey"
+            columns: ["category_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_categories"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "menu_time_links_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branch_menu"
+            referencedColumns: ["menu_item_id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "menu_time_links_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "menu_time_links_menu_time_id_tenant_id_fkey"
+            columns: ["menu_time_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_times"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "menu_time_links_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_times: {
+        Row: {
+          days: number[]
+          ends: string
+          id: string
+          name: string
+          starts: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          days: number[]
+          ends: string
+          id?: string
+          name: string
+          starts: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          days?: number[]
+          ends?: string
+          id?: string
+          name?: string
+          starts?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_times_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       modifier_groups: {
         Row: {
           active: boolean
@@ -6173,6 +6271,7 @@ export type Database = {
           menu_item_id: string | null
           name: string | null
           price: number | null
+          sale_times: Json | null
           sold_out: boolean | null
           sold_out_on: string | null
           sort: number | null
@@ -6328,6 +6427,10 @@ export type Database = {
           p_token: string
         }
         Returns: undefined
+      }
+      bulk_edit_menu: {
+        Args: { p_items: Json; p_set?: Json; p_tenant: string }
+        Returns: number
       }
       can_manage_promotions: { Args: { p_tenant: string }; Returns: boolean }
       cancel_partner_receipt: {
@@ -7115,6 +7218,19 @@ export type Database = {
       save_line_token: {
         Args: { p_tenant: string; p_token: string }
         Returns: undefined
+      }
+      save_menu_time: {
+        Args: {
+          p_categories: string[]
+          p_days: number[]
+          p_end: string
+          p_id: string
+          p_items: string[]
+          p_name: string
+          p_start: string
+          p_tenant: string
+        }
+        Returns: string
       }
       save_modifier_group: {
         Args: { p_group: Json; p_tenant: string }

@@ -1,4 +1,4 @@
-import { priceFor, toBaht, type OrderChannel } from "@rm/restaurant";
+import { priceFor, saleTimesText, toBaht, type OrderChannel } from "@rm/restaurant";
 import { cn } from "@/lib/cn";
 import { thb } from "@/lib/format";
 import { menuItemPrices } from "../lib/menu-prices";
@@ -11,12 +11,14 @@ export interface MenuGridProps {
   items: Item[];
   /** Shown in their place but greyed out, so staff can tell the customer. */
   soldOut: ReadonlySet<string>;
+  /** Last, with their hours on them; staff can still sell them. */
+  offHours: ReadonlySet<string>;
   onAdd: (item: Item) => void;
   /** Prices shown are for this channel (takeaway / delivery may differ). */
   channel: OrderChannel;
 }
 
-export function MenuGrid({ items, soldOut, onAdd, channel }: MenuGridProps) {
+export function MenuGrid({ items, soldOut, offHours, onAdd, channel }: MenuGridProps) {
   if (items.length === 0) return <EmptyState title="ไม่มีเมนูในหมวดนี้" />;
   return (
     <ul className="grid grid-cols-2 gap-2 @lg:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-5">
@@ -33,10 +35,15 @@ export function MenuGrid({ items, soldOut, onAdd, channel }: MenuGridProps) {
               <img src={item.imageUrl} alt="" loading="lazy" decoding="async" className={cn("h-full w-24 shrink-0 bg-stone-100 object-cover", soldOut.has(item.menuItemId) && "opacity-50 grayscale")} />
             )}
             <span className="flex min-w-0 flex-1 flex-col justify-between p-3">
-              <span className="line-clamp-2 font-medium leading-snug text-stone-900">{item.name}</span>
+              <span className={cn("line-clamp-2 font-medium leading-snug", offHours.has(item.menuItemId) ? "text-stone-600" : "text-stone-900")}>{item.name}</span>
               {soldOut.has(item.menuItemId)
                 ? <span className="font-medium text-red-700">หมด</span>
-                : <span className="tabular-nums text-stone-700">{thb(toBaht(priceFor(menuItemPrices(item), channel)))}</span>}
+                : (
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-2 tabular-nums text-stone-700">
+                    {thb(toBaht(priceFor(menuItemPrices(item), channel)))}
+                    {offHours.has(item.menuItemId) && <span className="truncate text-xs text-amber-800">ขาย {saleTimesText(item.saleTimes ?? [])}</span>}
+                  </span>
+                )}
             </span>
           </button>
         </li>

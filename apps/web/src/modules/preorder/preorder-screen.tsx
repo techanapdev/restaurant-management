@@ -1,12 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { baht, cartCount, computeBill, modifiersPrice, priceFor, toBaht, type ChosenModifier } from "@rm/restaurant";
+import { baht, cartCount, computeBill, modifiersPrice, onSaleAt, priceFor, saleTimesText, toBaht, type ChosenModifier } from "@rm/restaurant";
 import { resolveTheme, themeToCssVars } from "@rm/platform/tenancy";
+import { CartLines } from "@/components/customer-menu/cart-lines";
 import { MenuList, type CustomerMenuItem } from "@/components/customer-menu/menu-list";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { ShopBanner } from "@/components/shop-banner";
-import { EmptyState, ErrorNotice, Skeleton, Tabs } from "@/components/ui";
+import { EmptyState, ErrorNotice, Icon, Skeleton, Tabs } from "@/components/ui";
 import { useLiveQuery } from "@/hooks/use-live-query";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { thb } from "@/lib/format";
@@ -60,9 +61,22 @@ function Ordering({ branchId, menu, reload }: { branchId: string; menu: Preorder
   const totals = computeBill(fee > 0 ? [...lines, { qty: 1, unitPrice: baht(fee) }] : lines, menu.policy);
   const food = toBaht(totals.subtotal) - fee;
 
-  const shown = menu.items.filter((i) => category === null || i.categoryId === category)
-    .map((i) => ({ ...i, price: toBaht(priceFor(pricesOf(i), channel)), source: i }));
-  const used = new Set(menu.items.map((i) => i.categoryId));
+  // A dish is offered when some time that can be chosen is within its hours.
+  const slots = useMemo(() => menu.slots.map((s) => ({ iso: s, at: new Date(s) })), [menu.slots]);
+  const offered = useMemo(
+    () => menu.items.filter((i) => !i.saleTimes || slots.length === 0 || slots.some((s) => onSaleAt(i.saleTimes, s.at, menu.timezone))),
+    [menu.items, menu.timezone, slots],
+  );
+  // Only the times every dish in the cart can be had.
+  const timed = menu.items.filter((i) => i.saleTimes && inCart.has(i.menuItemId));
+  const fitting = slots.filter((s) => timed.every((i) => onSaleAt(i.saleTimes, s.at, menu.timezone))).map((s) => s.iso);
+
+  const shown = offered.filter((i) => category === null || i.categoryId === category)
+    .map((i) => ({
+      ...i, price: toBaht(priceFor(pricesOf(i), channel)), source: i,
+      description: [i.saleTimes && `เฉพาะ ${saleTimesText(i.saleTimes)}`, i.description].filter(Boolean).join(" · ") || null,
+    }));
+  const used = new Set(offered.map((i) => i.categoryId));
 
   function add(i: PreorderMenuItem, modifiers?: ChosenModifier[]) {
     if (!modifiers && groupsFor(i.modifierGroupIds, groups).length > 0) {
@@ -81,8 +95,17 @@ function Ordering({ branchId, menu, reload }: { branchId: string; menu: Preorder
         {menu.note && <p className="px-4 pt-3 text-sm opacity-80">{menu.note}</p>}
       </div>
 
-      {step === "details" && count > 0 && open ? (
-        <DetailsForm menu={menu} modes={modes} mode={mode} onMode={setMode} cart={cart} onCart={dispatch} totals={totals} food={food} sending={sending}
+      {step === "details" && count > 0 && open && fitting.length === 0 ? (
+        <main className="mx-auto max-w-2xl space-y-4 px-4 pt-3">
+          <button type="button" onClick={() => setStep("menu")} className="-ml-1 flex min-h-11 items-center gap-1 font-medium"><Icon name="chevron-left" size={18} />เลือกเมนูเพิ่ม</button>
+          <div role="status" className="rounded-[var(--brand-radius)] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <p>เมนูในตะกร้าไม่มีเวลาที่สั่งพร้อมกันได้ เอาบางรายการออก หรือแยกเป็น 2 ออร์เดอร์</p>
+            <ul className="mt-2 list-disc pl-5">{timed.map((i) => <li key={i.menuItemId}>{i.name} เฉพาะ {saleTimesText(i.saleTimes ?? [])}</li>)}</ul>
+          </div>
+          <section className="rounded-[var(--brand-radius)] border border-stone-200 bg-white p-4 text-stone-900"><CartLines cart={cart} onAction={dispatch} /></section>
+        </main>
+      ) : step === "details" && count > 0 && open ? (
+        <DetailsForm menu={{ ...menu, slots: fitting }} timed={timed} modes={modes} mode={mode} onMode={setMode} cart={cart} onCart={dispatch} totals={totals} food={food} sending={sending}
           onBack={() => setStep("menu")}
           onSubmit={async (details) => {
             const result = await place(mode, details);

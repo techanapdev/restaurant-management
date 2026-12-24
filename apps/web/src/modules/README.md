@@ -24,7 +24,7 @@ call those rules, and render.
 | `discounts` | preset discount buttons and the points program (brand settings) — built |
 | `printing` | print bridges, station and receipt printers, print queue, backup printers, alerts on POS / checkout / kitchen when a slip does not print, reprint — built (the bridge itself is `apps/print-bridge`) |
 | `pos-access` | PIN staff, registered branch devices, PIN sign-in screen — built |
-| `menu` | menu items and prices per channel (dine-in / takeaway / delivery) — built; option groups (modifiers) editor — built; menu photos (upload, replace, remove; shown in POS and QR) — built; branch override editor |
+| `menu` | menu items and prices per channel (dine-in / takeaway / delivery) — built; option groups (modifiers) editor — built; menu photos (upload, replace, remove; shown in POS and QR) — built; many dishes changed at once, and parts of the menu sold only at certain times (`/t/<id>/menu/times`) — built; branch override editor |
 | `access` | shop creation by the setup team (also from drafts of accepted requests), invitation links, owner consent and setup-access renewal — built |
 | `shop` | readiness checklist, opening the shop, branch payout details — built |
 | `notifications` | in-app notifications (bell, list, mark read) — built |

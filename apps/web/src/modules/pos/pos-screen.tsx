@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { cartToSyncOrder, deliveryLabel, orderRef, priceFor, soldOutInCart, type ChosenModifier, type OrderChannel } from "@rm/restaurant";
+import { cartToSyncOrder, deliveryLabel, onSaleAt, orderRef, priceFor, soldOutInCart, type ChosenModifier, type OrderChannel } from "@rm/restaurant";
 import { DashboardLink, SwitchUser } from "@/components/dashboard-link";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
@@ -17,6 +17,7 @@ import { useOrderQueue } from "./hooks/use-order-queue";
 import { usePosData } from "./hooks/use-pos-data";
 import { connection } from "@/lib/connection";
 import { deviceId } from "@/lib/device-id";
+import { useNow } from "@/hooks/use-now";
 import { useScreenPresence } from "@/hooks/use-screen-presence";
 import { RejectedOrders } from "./rejected-orders";
 import { UnsentOrdersNotice } from "./unsent-orders";
@@ -60,10 +61,17 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
   const toast = useToast();
 
   const soldOut = useMemo(() => new Set((menu?.soldOutItems ?? []).map((i) => i.menuItemId)), [menu]);
-  const items = useMemo(
-    () => (menu ? withSoldOut(menu) : []).filter((i) => category === null || i.categoryId === category),
-    [menu, category],
+  const now = useNow(30_000);
+  const timezone = config?.timezone ?? "Asia/Bangkok";
+  /** Outside their hours: customers can't order them, staff still may. */
+  const offHours = useMemo(
+    () => new Set((menu?.items ?? []).filter((i) => !onSaleAt(i.saleTimes, new Date(now), timezone)).map((i) => i.menuItemId)),
+    [menu, now, timezone],
   );
+  const items = useMemo(() => {
+    const shown = (menu ? withSoldOut(menu) : []).filter((i) => category === null || i.categoryId === category);
+    return [...shown.filter((i) => !offHours.has(i.menuItemId)), ...shown.filter((i) => offHours.has(i.menuItemId))];
+  }, [menu, category, offHours]);
 
   if (source === "loading") return <Skeleton className="m-6 h-[70vh]" />;
   if (!config || !menu) {
@@ -186,7 +194,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
         <PreorderNotice tenantId={tenantId} branchId={branchId} />
         <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />
         <div className="@container min-h-0 flex-1 overflow-y-auto">
-          <MenuGrid items={items} soldOut={soldOut} onAdd={add} channel={table ? "dine_in" : cart.channel} />
+          <MenuGrid items={items} soldOut={soldOut} offHours={offHours} onAdd={add} channel={table ? "dine_in" : cart.channel} />
         </div>
       </section>
       <CartPanel
