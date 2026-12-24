@@ -4112,6 +4112,7 @@ export type Database = {
           id: string
           last_seen_at: string | null
           name: string
+          nudge_channel: string
           revoked_at: string | null
           tenant_id: string
           token_hash: string
@@ -4123,6 +4124,7 @@ export type Database = {
           id?: string
           last_seen_at?: string | null
           name: string
+          nudge_channel?: string
           revoked_at?: string | null
           tenant_id: string
           token_hash: string
@@ -4134,6 +4136,7 @@ export type Database = {
           id?: string
           last_seen_at?: string | null
           name?: string
+          nudge_channel?: string
           revoked_at?: string | null
           tenant_id?: string
           token_hash?: string
@@ -6932,6 +6935,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      bridge_nudge_channel: { Args: { p_token: string }; Returns: string }
       bulk_edit_menu: {
         Args: { p_items: Json; p_set?: Json; p_tenant: string }
         Returns: number

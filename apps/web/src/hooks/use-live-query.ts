@@ -14,17 +14,24 @@ export interface LiveSource {
 }
 
 const DEBOUNCE_MS = 300;
+/** While Realtime delivers changes, polling only covers what it does not carry (a renamed dish, a missed message). */
+const LIVE_POLL_MS = 60_000;
 
 /**
  * Load data, then keep it fresh: reload when Supabase Realtime reports a change
  * (RLS limits what is delivered) and poll as a fallback for dropped sockets.
  * `key` identifies the query; when it changes the data reloads.
+ *
+ * A page nobody is looking at stops asking and catches up when it is shown again.
+ * Staff screens (those with a `source`) keep going, since they ring for new work;
+ * `whenHidden` says otherwise.
  */
 export function useLiveQuery<T>(
   key: string,
   load: (signal: AbortSignal) => Promise<T>,
   source: LiveSource | null,
   pollMs = 30_000,
+  whenHidden: "pause" | "keep" = source ? "keep" : "pause",
 ) {
   // Data is stored with the key it was loaded for: after the key changes (another
   // station, branch or table) the old rows are never shown as the new query's.
@@ -56,8 +63,25 @@ export function useLiveQuery<T>(
     let cancelled = false;
     let ctrl: AbortController | null = null;
     let debounce: ReturnType<typeof setTimeout> | undefined;
+    let poll: ReturnType<typeof setTimeout> | undefined;
+    let flowing = false;
+    let missed = false;
 
+    // Counted from the last load, whatever caused it.
+    const schedule = () => {
+      clearTimeout(poll);
+      poll = setTimeout(() => {
+        if (whenHidden === "pause" && document.visibilityState === "hidden") missed = true;
+        else refresh();
+      }, flowing ? Math.max(pollMs, LIVE_POLL_MS) : pollMs);
+    };
+    const onShown = () => {
+      if (document.visibilityState !== "visible" || !missed) return;
+      missed = false;
+      refresh();
+    };
     const refresh = () => {
+      schedule();
       ctrl?.abort();
       ctrl = new AbortController();
       loadRef.current(ctrl.signal).then(
@@ -74,7 +98,16 @@ export function useLiveQuery<T>(
     };
     refreshRef.current = refresh;
     refresh();
-    const poll = setInterval(refresh, pollMs);
+    document.addEventListener("visibilitychange", onShown);
+
+    // Either way something may have changed unseen: before the subscription began, or as it broke.
+    const setFlowing = (now: boolean) => {
+      if (cancelled) return;
+      setLive(now ? "live" : "polling");
+      if (flowing === now) return;
+      flowing = now;
+      refresh();
+    };
 
     // Realtime must join with the user's token: joined as anon, RLS delivers
     // nothing. Load the session from cookies before subscribing. The Supabase
@@ -101,10 +134,10 @@ export function useLiveQuery<T>(
         channel = ch
           // "live" only once Postgres changes actually flow, not just the socket.
           .on("system", {}, (msg: { extension?: string; status?: string }) => {
-            if (msg.extension === "postgres_changes") setLive(msg.status === "ok" ? "live" : "polling");
+            if (msg.extension === "postgres_changes") setFlowing(msg.status === "ok");
           })
           .subscribe((status) => {
-            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setLive("polling");
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setFlowing(false);
           });
       });
     }
@@ -112,13 +145,14 @@ export function useLiveQuery<T>(
     return () => {
       cancelled = true;
       ctrl?.abort();
-      clearInterval(poll);
+      clearTimeout(poll);
+      document.removeEventListener("visibilitychange", onShown);
       clearTimeout(debounce);
       if (supabase && channel) void supabase.removeChannel(channel);
     };
     // The source is described by its channel name; key covers the query.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, source?.channel, pollMs]);
+  }, [key, source?.channel, pollMs, whenHidden]);
 
   const reload = useCallback(() => refreshRef.current(), []);
   return { data, setData, error: error ?? loadError, setError, live, reload };

@@ -14,6 +14,8 @@
  */
 import { Socket } from "node:net";
 import { printWaitingJobs } from "./bridge";
+import { listen, type Channel, type ListenDeps } from "./listen";
+import { nextLook, wakeable } from "./pace";
 import { serverUrlProblem, type PrintJob } from "./jobs";
 
 const url = process.env.RM_URL?.replace(/\/$/, "");
@@ -29,7 +31,6 @@ if (urlProblem) {
 }
 const codePage = Number(process.env.PRINTER_CODEPAGE ?? 26);
 const allowAnyHost = process.env.PRINTER_ALLOW_ANY === "1";
-const POLL_MS = 2000;
 
 async function call<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${url}/api/v1/print-bridge/${path}`, {
@@ -54,28 +55,41 @@ function send(host: string, port: number, data: Uint8Array): Promise<void> {
 
 const log = (msg: string) => console.log(`${new Date().toISOString()} ${msg}`);
 
+const pause = wakeable();
+const line = listen({
+  channel: () => call<Channel>("channel", {}),
+  onNudge: pause.wake,
+  open: (address) => new WebSocket(address) as unknown as ReturnType<ListenDeps["open"]>,
+  log,
+});
+
 async function loop() {
-  let backoff = POLL_MS;
+  let backoff = 0;
+  let lastFailedAt = 0;
   for (;;) {
     try {
       const n = await printWaitingJobs({
         claim: () => call<PrintJob[]>("claim", {}),
-        finish: (jobId, ok, error) => call(`jobs/${jobId}`, { ok, error }),
+        finish: (jobId, ok, error) => {
+          if (!ok) lastFailedAt = Date.now();
+          return call(`jobs/${jobId}`, { ok, error });
+        },
         send,
         codePage,
         serverUrl: url!,
         allowAnyHost,
         log,
       });
-      backoff = POLL_MS;
+      backoff = 0;
       if (n > 0) continue; // more may be waiting
     } catch (err) {
       const status = (err as { status?: number }).status;
       log(`server: ${(err as Error).message}`);
       if (status === 403) process.exit(2); // revoked or wrong token: stop rather than hammer the server
-      backoff = Math.min(backoff * 2, 60_000);
+      backoff = Math.min(Math.max(backoff, 2_000) * 2, 60_000);
     }
-    await new Promise((r) => setTimeout(r, backoff));
+    if (backoff > 0) await new Promise((r) => setTimeout(r, backoff));
+    else await pause.wait(nextLook(Date.now(), line.listening(), lastFailedAt));
   }
 }
 

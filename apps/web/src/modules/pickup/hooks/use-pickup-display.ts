@@ -12,7 +12,7 @@ const FRESH_MS = 12_000;
 
 /** The customer screen: numbers by polling (nobody is signed in), a sound for each new call, and a screen that stays on. */
 export function usePickupDisplay(token: string, initial: PickupDisplay) {
-  const { data, error } = useLiveQuery(token, (signal) => getPickupDisplay(token, signal), null, POLL_MS);
+  const { data, error } = useLiveQuery(token, (signal) => getPickupDisplay(token, signal), null, POLL_MS, "keep");
   const display = data ?? initial;
   const canSound = useSyncExternalStore(onChimeChange, chimeReady, () => true);
   const seen = useRef<Set<string> | null>(null);

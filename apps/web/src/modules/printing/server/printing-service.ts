@@ -4,6 +4,7 @@ import type { Database, Json } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
+import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import type { BranchPrinting, PrintAlerts, PrinterAddress, PrinterBackupBody, StationPrinterBody } from "../schema";
 
 type Db = SupabaseClient<Database>;
@@ -86,6 +87,12 @@ function bearer(headers: Headers): string {
 
 export async function bridgeClaim(db: Db, headers: Headers) {
   return unwrap(await db.rpc("bridge_claim_jobs", { p_token: bearer(headers) }));
+}
+
+/** Where the bridge listens for "a slip is waiting", with the same public key the browser uses. */
+export async function bridgeChannel(db: Db, headers: Headers) {
+  const topic = unwrap(await db.rpc("bridge_nudge_channel", { p_token: bearer(headers) }));
+  return { url: `${SUPABASE_URL.replace(/^http/, "ws")}/realtime/v1/websocket`, key: SUPABASE_KEY, topic };
 }
 
 export async function bridgeFinish(db: Db, headers: Headers, jobId: string, ok: boolean, error?: string) {

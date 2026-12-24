@@ -166,7 +166,8 @@ Every test account, customers included, and how to open the LINE member page loc
   LAN printers (port 9100), so a print bridge runs on any always-on computer in the shop (Node 22):
   `pnpm --filter @rm/print-bridge build`, copy `apps/print-bridge/dist/print-bridge.mjs` there, add a
   bridge on the page (its token is shown once, only a SHA-256 is stored) and run
-  `node --env-file=print-bridge.env print-bridge.mjs`. It only makes outgoing HTTPS calls.
+  `node --env-file=print-bridge.env print-bridge.mjs`. It only makes outgoing HTTPS and WebSocket calls: the database tells it at once when a slip
+  waits, and it also asks every 10 seconds (every 2 when it cannot listen, or a slip failed).
   - Each kitchen station: screen, printer or both, with the printer's IP and paper (80 or 58 mm).
     Every order (POS or QR) queues one ticket per printer station in the database, so QR orders
     print too; the POS stops printing tickets itself when a bridge does.
@@ -240,6 +241,7 @@ Every test account, customers included, and how to open the LINE member page loc
 | POST | `/api/v1/shop-webhooks/:id/test` | Send a trial message |
 | POST | `/api/v1/webhook-deliveries/:id/resend` | Send a failed message again |
 | POST | `/api/v1/print-bridge/claim` | Bridge (Bearer token): take waiting jobs |
+| POST | `/api/v1/print-bridge/channel` | Bridge: where it listens for new slips |
 | POST | `/api/v1/print-bridge/jobs/:id` | Bridge: report a job printed or failed |
 | PUT | `/api/v1/bills/:id/preset` | Apply a preset discount (null removes it) |
 | PUT | `/api/v1/bills/:id/member` | Member on the bill (null detaches; points come off) |

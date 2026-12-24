@@ -5,7 +5,7 @@ import type { QrSource } from "../api-client";
 
 /** The table's promotion code: what was entered, and entering or removing one. */
 export function useQrPromo(source: QrSource) {
-  const { data, setData, reload } = useLiveQuery(`promo:${source.key}`, source.promo, null, 30_000);
+  const { data, setData, reload } = useLiveQuery(`promo:${source.key}`, source.promo, null, 60_000);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

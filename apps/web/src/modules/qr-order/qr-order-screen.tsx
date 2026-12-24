@@ -40,7 +40,7 @@ export function QrOrderScreen({ token }: { token: string }) {
 /** The ordering page itself; `source` must stay the same object between renders. */
 export function QrOrderView({ source }: { source: QrSource }) {
   // No login for customers, so no Realtime: poll instead.
-  const menuQuery = useLiveQuery(`menu:${source.key}`, source.menu, null, 30_000);
+  const menuQuery = useLiveQuery(`menu:${source.key}`, source.menu, null, 60_000);
   const ordersQuery = useLiveQuery(`orders:${source.key}`, source.orders, null, 15_000);
   const { cart, dispatch, count, state: sendState, submit, stop } = useQrCart(source);
   const online = useOnline();
