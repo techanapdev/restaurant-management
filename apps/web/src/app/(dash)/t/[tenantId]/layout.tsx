@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { can } from "@rm/platform/rbac";
+import { can, owns } from "@rm/platform/rbac";
 import { SectionTabs, type SectionNavData } from "@/components/section-tabs";
 import { getAccess, getReachableTenants, isPartnerBilled } from "@/lib/dal";
 import { shopFeatures } from "@/modules/plans/server/plan-service";
@@ -66,6 +66,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
               ...(can(scopes, "tenant.update", { tenantId }) || can(scopes, "settings.manage", { tenantId }) ? [{ href: `${base}/tax`, label: "ข้อมูลภาษี" }] : []),
               ...(can(scopes, "audit.read", { tenantId }) ? [{ href: `${base}/history`, label: "ประวัติการแก้ไข" }] : []),
               ...(can(scopes, "tenant.update", { tenantId }) ? [{ href: `${base}/plan`, label: paysUs ? "แพ็กเกจ" : "ติดต่อพาร์ตเนอร์" }] : []),
+              ...(owns(scopes, tenantId) ? [{ href: `${base}/connections`, label: "เชื่อมระบบอื่น" }] : []),
               ...(can(scopes, "support.grant", { tenantId }) ? [{ href: `${base}/support`, label: "ทีมเซตอัป" }] : []),
             ],
           },

@@ -27,6 +27,10 @@ export function can(access: readonly AccessScope[], perm: Permission, where: Whe
   );
 }
 
+/** The shop's own owner, not someone with borrowed access; mirrors app.is_owner(). */
+export const owns = (access: readonly AccessScope[], tenantId: string) =>
+  access.some((s) => s.tenant_id === tenantId && s.role_key === 'owner' && s.via_grant_id === null);
+
 export function rankAt(access: readonly AccessScope[], where: Where): number {
   return Math.max(
     0,

@@ -67,6 +67,8 @@ export function fromDatabaseError(err: PostgresLikeError): ApiError {
       return ApiError.notFound();
     case "PT409": // raised on purpose: someone else changed it first
       return new ApiError(409, "conflict", err.message ?? "ข้อมูลถูกแก้ไปแล้ว");
+    case "PT401": // an API key that is wrong or revoked
+      return new ApiError(401, "unauthenticated", err.message ?? "คีย์ใช้ไม่ได้");
     case "PT403": // refused on purpose, with a user-facing reason
       return ApiError.forbidden(err.message);
     case "PT429": // too many tries, counted in the database

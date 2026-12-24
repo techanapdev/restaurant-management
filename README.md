@@ -233,6 +233,12 @@ Every test account, customers included, and how to open the LINE member page loc
 | PUT | `/api/v1/branches/:id/preorder-settings` | How the branch takes orders ahead |
 | PUT | `/api/v1/branches/:id/feedback` | Ask customers to rate their meal, or stop |
 | POST | `/api/v1/bills/:id/feedback-link` | A paid bill's rating code for the customer |
+| POST | `/api/v1/tenants/:id/api-keys` | A read-only API key, shown once (owner) |
+| DELETE | `/api/v1/api-keys/:id` | Revoke a key |
+| POST | `/api/v1/tenants/:id/webhooks` | Tell an address about sales; its signing secret is shown once (owner) |
+| PUT, DELETE | `/api/v1/shop-webhooks/:id` | Pause or go on / remove |
+| POST | `/api/v1/shop-webhooks/:id/test` | Send a trial message |
+| POST | `/api/v1/webhook-deliveries/:id/resend` | Send a failed message again |
 | POST | `/api/v1/print-bridge/claim` | Bridge (Bearer token): take waiting jobs |
 | POST | `/api/v1/print-bridge/jobs/:id` | Bridge: report a job printed or failed |
 | PUT | `/api/v1/bills/:id/preset` | Apply a preset discount (null removes it) |
@@ -300,6 +306,10 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET, POST | `/api/v1/preorder/:branchId` | public: menu and free times / order ahead |
 | GET, DELETE | `/api/v1/preorder/r/:token` | public: a customer's order / cancel it |
 | GET, POST | `/api/v1/feedback/:token` | public: the shop behind a receipt's rating code / rate the meal once |
+| GET | `/api/v1/open/shop` | API key: the shop and its branches |
+| GET | `/api/v1/open/menu` | API key: dishes, prices and branch differences |
+| GET | `/api/v1/open/bills?since&until&branch_id&cursor&limit` | API key: closed bills with lines and payments |
+| GET | `/api/v1/jobs/webhooks` | scheduler, every minute: send webhooks that wait or are due for another try |
 | GET | `/api/v1/qr/:token/menu` | public: menu for the table |
 | GET/POST | `/api/v1/qr/:token/orders` | public: table's orders / place an order |
 

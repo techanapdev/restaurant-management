@@ -34,6 +34,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_keys: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+          tail: string
+          tenant_id: string
+          token_hash: string
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_used_at?: string | null
+          name: string
+          revoked_at?: string | null
+          tail: string
+          tenant_id: string
+          token_hash: string
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          tail?: string
+          tenant_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_keys_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "api_keys_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -6304,6 +6358,113 @@ export type Database = {
           },
         ]
       }
+      webhook_deliveries: {
+        Row: {
+          attempts: number
+          created_at: string
+          endpoint_id: string
+          error: string | null
+          event: string
+          http_status: number | null
+          id: string
+          next_at: string
+          sent_at: string | null
+          status: string
+          subject_id: string | null
+          taken_at: string | null
+          tenant_id: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          endpoint_id: string
+          error?: string | null
+          event: string
+          http_status?: number | null
+          id?: string
+          next_at?: string
+          sent_at?: string | null
+          status?: string
+          subject_id?: string | null
+          taken_at?: string | null
+          tenant_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          endpoint_id?: string
+          error?: string | null
+          event?: string
+          http_status?: number | null
+          id?: string
+          next_at?: string
+          sent_at?: string | null
+          status?: string
+          subject_id?: string | null
+          taken_at?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_endpoint_id_tenant_id_fkey"
+            columns: ["endpoint_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_endpoints"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      webhook_endpoints: {
+        Row: {
+          active: boolean
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          events: string[]
+          id: string
+          secret_id: string
+          tenant_id: string
+          url: string
+        }
+        Insert: {
+          active?: boolean
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          events: string[]
+          id?: string
+          secret_id: string
+          tenant_id: string
+          url: string
+        }
+        Update: {
+          active?: boolean
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          events?: string[]
+          id?: string
+          secret_id?: string
+          tenant_id?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_endpoints_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "webhook_endpoints_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       branch_menu: {
@@ -6383,6 +6544,20 @@ export type Database = {
       }
       admin_plans: { Args: never; Returns: Json }
       admin_shop_terms: { Args: { p_tenant: string }; Returns: Json }
+      api_bills: {
+        Args: {
+          p_after_at: string
+          p_after_id: string
+          p_branch: string
+          p_hash: string
+          p_limit: number
+          p_since: string
+          p_until: string
+        }
+        Returns: Json
+      }
+      api_menu: { Args: { p_hash: string }; Returns: Json }
+      api_shop: { Args: { p_hash: string }; Returns: Json }
       apply_discount_preset: {
         Args: { p_bill: string; p_preset: string }
         Returns: undefined
@@ -6524,9 +6699,20 @@ export type Database = {
         Args: { p_accept: boolean; p_payment: string }
         Returns: Json
       }
+      connections: { Args: { p_tenant: string }; Returns: Json }
       copy_shift_week: {
         Args: { p_branch: string; p_week: string }
         Returns: number
+      }
+      create_api_key: {
+        Args: {
+          p_branch: string
+          p_name: string
+          p_tail: string
+          p_tenant: string
+          p_token_hash: string
+        }
+        Returns: string
       }
       create_branch: {
         Args: {
@@ -6593,6 +6779,16 @@ export type Database = {
         }
         Returns: Json
       }
+      create_webhook: {
+        Args: {
+          p_branch: string
+          p_events: string[]
+          p_secret: string
+          p_tenant: string
+          p_url: string
+        }
+        Returns: string
+      }
       customer_view_member: { Args: { p_branch: string }; Returns: Json }
       customer_view_table: {
         Args: { p_branch: string; p_part: string; p_table: string }
@@ -6628,6 +6824,7 @@ export type Database = {
         Args: { p_branch: string; p_id: string }
         Returns: undefined
       }
+      delete_webhook: { Args: { p_endpoint: string }; Returns: undefined }
       delivery_report: {
         Args: { p_branch: string; p_from: string; p_to: string }
         Returns: Json
@@ -6671,6 +6868,7 @@ export type Database = {
       finish_line_coupons: { Args: { p_results: Json }; Returns: undefined }
       finish_line_post: { Args: { p_results: Json }; Returns: undefined }
       finish_line_reports: { Args: { p_results: Json }; Returns: undefined }
+      finish_webhooks: { Args: { p_results: Json }; Returns: undefined }
       grant_support_access: {
         Args: {
           p_expires_at: string
@@ -7042,6 +7240,7 @@ export type Database = {
       purge_reservations: { Args: never; Returns: number }
       purge_sales_leads: { Args: never; Returns: number }
       purge_staff_time: { Args: never; Returns: number }
+      purge_webhook_deliveries: { Args: never; Returns: number }
       qr_menu: { Args: { p_token: string }; Returns: Json }
       qr_place_order: {
         Args: {
@@ -7184,6 +7383,7 @@ export type Database = {
         Args: { p_job: string; p_printer: string }
         Returns: string
       }
+      resend_webhook: { Args: { p_delivery: string }; Returns: undefined }
       reservation_by_token: { Args: { p_token: string }; Returns: Json }
       reservation_free_tables: {
         Args: { p_branch: string; p_minutes?: number; p_starts_at: string }
@@ -7204,6 +7404,7 @@ export type Database = {
       }
       retire_dining_table: { Args: { p_table: string }; Returns: undefined }
       retry_line_coupons: { Args: { p_promotion: string }; Returns: number }
+      revoke_api_key: { Args: { p_key: string }; Returns: undefined }
       revoke_partner_invitation: {
         Args: { p_invitation: string; p_partner: string }
         Returns: undefined
@@ -7519,6 +7720,10 @@ export type Database = {
         Returns: undefined
       }
       set_tax_info: { Args: { p_info: Json; p_tenant: string }; Returns: Json }
+      set_webhook_active: {
+        Args: { p_active: boolean; p_endpoint: string }
+        Returns: undefined
+      }
       settle_subscription_payment: {
         Args: {
           p_amount: number
@@ -7667,7 +7872,9 @@ export type Database = {
       }
       take_over_tenant: { Args: { p_tenant: string }; Returns: undefined }
       take_request: { Args: { p_request: string }; Returns: undefined }
+      take_webhooks: { Args: { p_limit?: number }; Returns: Json }
       tax_info: { Args: { p_tenant: string }; Returns: Json }
+      test_webhook: { Args: { p_endpoint: string }; Returns: string }
       touch_branch_screen: {
         Args: { p_branch: string; p_device: string; p_screen: string }
         Returns: undefined
