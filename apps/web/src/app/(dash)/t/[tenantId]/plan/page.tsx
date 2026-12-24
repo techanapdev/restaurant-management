@@ -107,7 +107,7 @@ async function Plan({ params }: { params: Props["params"] }) {
 
       <PlanChoices tenantId={tenantId} choices={choices} cycle={terms.cycle}
         pay={(c) => sub.payable && (trial.status === "trial" || (trial.status === "active" && c.own))} />
-      <Panel title="ส่วนเสริม" description="ราคาต่อสาขาต่อเดือน เพิ่มจากราคาแพ็กเกจ ติดต่อทีมงานเพื่อเปิดใช้">
+      <Panel title="ส่วนเสริม" description="ราคาต่อสาขา เพิ่มจากราคาแพ็กเกจ จ่ายรายปีประหยัด 2 เดือน ติดต่อทีมงานเพื่อเปิดใช้">
         <AddonList has={terms.now.features} />
       </Panel>
       {(sub.payable || sub.payments.length > 0) && <PaymentHistory payments={sub.payments} />}

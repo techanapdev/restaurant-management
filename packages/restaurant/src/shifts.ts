@@ -57,7 +57,7 @@ export function attendance(shift: PlannedShift, entries: readonly TimeEntry[], n
     return { state: now < Date.parse(shift.endsAt) ? 'waiting' : 'absent' };
   }
   if (own.some((e) => e.missedOut)) return { state: 'missed' };
-  const minutes = Math.floor((Date.parse(own[0].clockIn) - start) / 60_000);
+  const minutes = Math.floor((Date.parse(own[0]!.clockIn) - start) / 60_000);
   return { state: own.some((e) => e.clockOut === null) ? 'working' : 'done', late: minutes > LATE_AFTER ? minutes : 0 };
 }
 

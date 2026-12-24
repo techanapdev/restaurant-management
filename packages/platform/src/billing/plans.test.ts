@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ADDON_BUNDLE_PRICE, ADDONS, listedFeatures, monthsSaved, PLAN_FEATURES, planFeatures, termChanges } from './plans';
+import { ADDON_BUNDLE_PRICE, addonYearly, ADDONS, listedFeatures, monthsSaved, PLAN_FEATURES, planFeatures, termChanges } from './plans';
 
 describe('plan features', () => {
   it('match the database', () => {
@@ -23,6 +23,12 @@ describe('plan features', () => {
 it('prices every add-on, and all of them together for less', () => {
   expect(ADDONS.map((a) => [a.key, a.price])).toEqual([['stock', 390], ['delivery_apps', 99], ['accounting', 190]]);
   expect(ADDON_BUNDLE_PRICE).toBeLessThan(ADDONS.reduce((sum, a) => sum + a.price, 0));
+});
+
+it('sells add-ons by the year for ten months', () => {
+  expect(ADDONS.map((a) => [a.key, addonYearly(a.price)])).toEqual([['stock', 3900], ['delivery_apps', 990], ['accounting', 1900]]);
+  expect(addonYearly(ADDON_BUNDLE_PRICE)).toBe(4900);
+  expect(monthsSaved(ADDON_BUNDLE_PRICE, addonYearly(ADDON_BUNDLE_PRICE))).toBe(2);
 });
 
 describe('termChanges', () => {

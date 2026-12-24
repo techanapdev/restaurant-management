@@ -81,7 +81,7 @@ function Addons() {
     <div className="mt-12 grid gap-x-10 gap-y-4 border-t border-stone-300 pt-8 md:grid-cols-[1fr_2fr]">
       <div>
         <h3 className="text-xl font-semibold text-stone-900">ส่วนเสริม</h3>
-        <p className="mt-1 text-stone-700">เลือกเพิ่มเฉพาะที่ร้านใช้ ราคาต่อสาขาต่อเดือน แจ้งทีมงานเพื่อเปิดใช้</p>
+        <p className="mt-1 text-stone-700">เลือกเพิ่มเฉพาะที่ร้านใช้ ราคาต่อสาขา จ่ายรายปีประหยัด 2 เดือน แจ้งทีมงานเพื่อเปิดใช้</p>
         <LinkButton href="#contact" className="mt-4">สอบถามส่วนเสริม</LinkButton>
       </div>
       <AddonList />

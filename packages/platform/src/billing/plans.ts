@@ -21,6 +21,9 @@ type AddonKey = Extract<(typeof PLAN_FEATURES)[number], { addon: true }>['key'];
  */
 export const ADDON_PRICES: Record<AddonKey, number> = { stock: 390, accounting: 190, delivery_apps: 99 };
 export const ADDON_BUNDLE_PRICE = 490;
+/** Paying for a year costs ten months, as with the plans. */
+const YEAR_IN_MONTHS = 10;
+export const addonYearly = (monthly: number) => monthly * YEAR_IN_MONTHS;
 export const ADDONS = PLAN_FEATURES.flatMap((f) => (f.addon ? [{ key: f.key, label: f.label, price: ADDON_PRICES[f.key] }] : []));
 
 /** As stored: only what is switched off (or on) is mentioned; the rest is included. */

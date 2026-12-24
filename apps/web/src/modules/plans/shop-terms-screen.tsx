@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ADDON_BUNDLE_PRICE, ADDONS, PLAN_FEATURES, type PlanFeature } from "@rm/platform/billing";
+import { PLAN_FEATURES, type PlanFeature } from "@rm/platform/billing";
 import { Badge, Button, ErrorNotice, Field, Input, Panel, Select, Textarea, useConfirm, useToast } from "@/components/ui";
 import { useActionRunner } from "@/hooks/use-action-runner";
 import { date, num } from "@/lib/format";
 import * as plansApi from "./api-client";
-import { branchText, CYCLES, priceText } from "./format";
+import { addonPriceLine, branchText, CYCLES, priceText } from "./format";
 import type { AdminPlan, AdminShopTerms, ShopTermsBody } from "./schema";
 import { amountOf, textOf } from "./ui/amount";
 import { TermChanges } from "./ui/term-changes";
@@ -103,7 +103,7 @@ export function ShopTermsScreen({ shop, plans }: { shop: AdminShopTerms; plans: 
             ))}
           </div>
           <p className="rounded-lg bg-stone-50 p-3 text-sm text-stone-700">
-            ราคาส่วนเสริมต่อสาขาต่อเดือน: {ADDONS.map((a) => `${a.label} ฿${a.price}`).join(" · ")} · ครบชุด ฿{ADDON_BUNDLE_PRICE}{" "}
+            ราคาส่วนเสริมต่อสาขา (ต่อเดือน / ต่อปี): {addonPriceLine}{" "}
             ระบบไม่บวกให้เอง เมื่อเปิดส่วนเสริมให้ใส่ราคารวมของร้านในช่องราคาด้านบนด้วย
           </p>
           <Field label="บันทึกของทีม" hint="เช่น ที่มาของดีล ร้านไม่เห็นข้อความนี้">

@@ -73,7 +73,8 @@ select throws_like($$ select public.create_branch('10000000-0000-0000-0000-00000
 select throws_like($$ select public.create_branch('10000000-0000-0000-0000-000000002501', '   ') $$,
   '%ต้องใส่ชื่อสาขา%', 'a blank name is refused');
 reset role;
-update public.branches set settings = jsonb_set(settings, '{qr,confirmFirst}', 'false') where id = '20000000-0000-0000-0000-000000002501';
+-- Older than its copy: in one transaction both would have the same created_at.
+update public.branches set created_at = created_at - interval '1 day', settings = jsonb_set(settings, '{qr,confirmFirst}', 'false') where id = '20000000-0000-0000-0000-000000002501';
 select pg_temp.login('00000000-0000-0000-0000-000000002501');
 insert into ids select 'b3', (public.create_branch('10000000-0000-0000-0000-000000002501', 'สาขาสาม', 'th-3') ->> 'id')::uuid;
 select is((select settings -> 'qr' ->> 'confirmFirst' from public.branches where id = (select v from ids where k = 'b3')), 'false',

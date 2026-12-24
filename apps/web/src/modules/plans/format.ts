@@ -1,4 +1,4 @@
-import type { PlanTerms } from "@rm/platform/billing";
+import { ADDON_BUNDLE_PRICE, addonYearly, ADDONS, type PlanTerms } from "@rm/platform/billing";
 import { num } from "@/lib/format";
 
 export const CYCLES = [{ key: "monthly", per: "เดือน", label: "รายเดือน" }, { key: "yearly", per: "ปี", label: "รายปี" }] as const;
@@ -12,3 +12,7 @@ export const offers = (t: Pick<PlanTerms, "monthly" | "yearly">) =>
 /** "฿590 / เดือน · ฿5,900 / ปี" */
 export const priceText = (t: Pick<PlanTerms, "monthly" | "yearly">) =>
   offers(t).map((o) => `${bahtText(o.amount)} / ${o.per}`).join(" · ") || "ยังไม่ตั้งราคา";
+
+/** Every add-on price in one line, for the team's forms: "สต็อก… ฿390 / ฿3,900 · …". */
+export const addonPriceLine = [...ADDONS.map((a) => ({ label: a.label, price: a.price })), { label: "ครบชุด", price: ADDON_BUNDLE_PRICE }]
+  .map((a) => `${a.label} ${bahtText(a.price)} / ${bahtText(addonYearly(a.price))}`).join(" · ");

@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { ADDON_BUNDLE_PRICE, ADDONS, PLAN_FEATURES } from "@rm/platform/billing";
+import { PLAN_FEATURES } from "@rm/platform/billing";
 import { Button, ErrorNotice, Field, Input } from "@/components/ui";
 import type { AdminPlan, PlanBody } from "../schema";
+import { addonPriceLine } from "../format";
 import { amountOf, textOf } from "./amount";
 
 const check = "flex min-h-11 items-center gap-3 text-sm text-stone-800";
@@ -45,7 +46,7 @@ export function PlanForm({ plan, busy, error, onSave }: { plan: AdminPlan | null
           {PLAN_FEATURES.filter((f) => !f.addon).map(feature)}
         </div>
         <p className="mt-3 text-sm font-medium text-stone-700">ส่วนเสริม</p>
-        <p className="mt-0.5 text-xs text-stone-500">ปกติขายแยก ต่อสาขาต่อเดือน: {ADDONS.map((a) => `${a.label} ฿${a.price}`).join(" · ")} · ครบชุด ฿{ADDON_BUNDLE_PRICE} เปิดให้เฉพาะบางร้านได้ที่หน้าร้านนั้น</p>
+        <p className="mt-0.5 text-xs text-stone-500">ปกติขายแยก ต่อสาขา (ต่อเดือน / ต่อปี): {addonPriceLine} เปิดให้เฉพาะบางร้านได้ที่หน้าร้านนั้น</p>
         <div className="mt-1 grid gap-x-4 sm:grid-cols-2">
           {PLAN_FEATURES.filter((f) => f.addon).map(feature)}
         </div>
