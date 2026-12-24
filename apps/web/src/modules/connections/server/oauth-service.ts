@@ -17,6 +17,8 @@ import type { AllowAppBody, AppRequest } from "../schema";
  * authorization server and the MCP server. Apps are known by a document they publish; there is no registration.
  */
 
+/** Everything an app may ask for; the owner decides what it gets. */
+export const SCOPE_WORDS = SCOPES.join(" ");
 const MCP_URL = `${SITE.url}/api/mcp`;
 export const RESOURCE_METADATA_URL = `${SITE.url}/.well-known/oauth-protected-resource/api/mcp`;
 
@@ -59,9 +61,10 @@ export function requestProblem(r: AppRequest): string | null {
 }
 
 /** The owner said yes: remember the app and give it a code to trade for tokens. */
-export async function allowApp(db: SupabaseClient<Database>, tenantId: string, { branchId, request }: AllowAppBody): Promise<{ location: string }> {
+export async function allowApp(db: SupabaseClient<Database>, tenantId: string, { branchId, request, allowed }: AllowAppBody): Promise<{ location: string }> {
   const client = await findClient(request.client_id, request.redirect_uri);
-  const scopes = grantScopes(request.scope);
+  // Of what the app asked for, what the owner switched on. An app of one branch can't touch the whole shop's promotions.
+  const scopes = grantScopes(request.scope)?.filter((s) => s === "shop.read" || (allowed.includes(s) && (s !== "promo.write" || branchId === null)));
   if (!client || !scopes || requestProblem(request)) throw new ApiError(422, "rule_violation", "คำขอจากแอปนี้ใช้ไม่ได้ กลับไปเริ่มเชื่อมจากในแอปอีกครั้ง");
   const code = newSecret("rmc");
   unwrap(await db.rpc("allow_ai_app", {

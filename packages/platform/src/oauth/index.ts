@@ -2,7 +2,7 @@
  * Letting AI apps in by signing in: OAuth 2.1 with PKCE, for the MCP server alone. Apps are known by
  * the address of a document they publish (Client ID Metadata Document), so nothing is registered here.
  */
-export const SCOPES = ['shop.read'] as const;
+export const SCOPES = ['shop.read', 'menu.write', 'promo.write'] as const;
 export type Scope = (typeof SCOPES)[number];
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -52,12 +52,13 @@ export function allowsRedirect(client: OAuthClient, uri: string): boolean {
 
 export const isLoopback = (uri: string) => LOOPBACK.has(new URL(uri).hostname);
 
-/** What the app asked for, of what there is; everything when it asked for nothing in particular. Null: nothing we have. */
+/** What the app asked for, of what there is; reading when it asked for nothing in particular. Null: nothing we have. */
 export function grantScopes(asked: string | undefined): Scope[] | null {
   const words = (asked ?? '').split(' ').filter(Boolean);
   if (words.length === 0) return ['shop.read'];
   const known = SCOPES.filter((s) => words.includes(s));
-  return known.length > 0 ? known : null;
+  // Changing something goes with seeing it.
+  return known.length > 0 ? [...new Set<Scope>(['shop.read', ...known])] : null;
 }
 
 /** The same MCP server, however its address is written (letter case of the host, a closing slash). */

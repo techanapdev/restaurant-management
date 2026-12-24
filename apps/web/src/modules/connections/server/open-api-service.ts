@@ -24,10 +24,10 @@ export function mcpHashOf(headers: Headers): string {
   return token && ACCESS_TOKEN.test(token) ? keyHash(token) : hashOf(headers);
 }
 
-type OpenRpc = "api_shop" | "api_menu" | "api_sales" | "api_dishes";
+type OpenRpc = "api_shop" | "api_menu" | "api_sales" | "api_dishes" | "api_promotions" | "mcp_shop" | "propose_ai_change" | "apply_ai_change" | "undo_ai_change" | "recent_ai_changes";
 
 /** Call one of the functions that take a key's hash; it decides what the key may see. */
-export async function openRpc<T>(fn: OpenRpc, args: Record<string, string | null>): Promise<T> {
+export async function openRpc<T>(fn: OpenRpc, args: Record<string, string | object | null>): Promise<T> {
   // The generated types leave out that a branch may be null (every branch).
   return unwrap(await createAdminClient().rpc(fn, args as never)) as unknown as T;
 }

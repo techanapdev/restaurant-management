@@ -8,6 +8,8 @@ export const EVENT_LABELS: Record<WebhookEvent | "ping", string> = {
 export const KNOWN_APP_SITES: readonly string[] = ["claude.ai", "chatgpt.com"];
 
 /** What the owner agrees to, in plain words. */
-export const SCOPE_LABELS = {
-  "shop.read": ["อ่านยอดขาย เมนู ราคา และพฤติกรรมการสั่ง", "แก้อะไรในร้านไม่ได้", "ไม่เห็นชื่อหรือเบอร์ลูกค้าและพนักงาน"],
-} as const;
+export const READ_LINES = ["อ่านยอดขาย เมนู ราคา โปรโมชัน และพฤติกรรมการสั่ง", "ไม่เห็นชื่อหรือเบอร์ลูกค้าและพนักงาน"] as const;
+export const WRITE_SCOPES = [
+  { scope: "menu.write", label: "แก้เมนูและราคา", short: "แก้เมนู", hint: "เปลี่ยนราคา ตั้งของหมด เปิดปิดและเพิ่มเมนู", wholeShop: false },
+  { scope: "promo.write", label: "ตั้งและหยุดโปรโมชัน", short: "โปรโมชัน", hint: "โปรโมชันใหม่ต้องให้คุณอนุมัติในระบบนี้ทุกครั้ง", wholeShop: true },
+] as const;

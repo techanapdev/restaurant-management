@@ -1,5 +1,6 @@
 import { Button, EmptyState } from "@/components/ui";
 import { date, time } from "@/lib/format";
+import { WRITE_SCOPES } from "../constants";
 import type { AiApp } from "../schema";
 
 /** AI apps the owner let in by signing in. */
@@ -11,7 +12,7 @@ export function AppList({ apps, place, busy, onDisconnect }: { apps: AiApp[]; pl
         <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
           <div className="min-w-0 flex-1 basis-56">
             <p className="font-medium text-stone-900">{a.name} <span className="text-sm font-normal text-stone-500">{new URL(a.clientId).hostname}</span></p>
-            <p className="text-sm text-stone-600">{place(a.branchId)} · เชื่อม {date(a.createdAt)} · {a.lastUsedAt ? `ใช้ล่าสุด ${date(a.lastUsedAt)} ${time(a.lastUsedAt)}` : "ยังไม่เคยใช้"}</p>
+            <p className="text-sm text-stone-600">{["อ่าน", ...WRITE_SCOPES.filter((w) => a.scopes.includes(w.scope)).map((w) => w.short)].join(" + ")} · {place(a.branchId)} · เชื่อม {date(a.createdAt)} · {a.lastUsedAt ? `ใช้ล่าสุด ${date(a.lastUsedAt)} ${time(a.lastUsedAt)}` : "ยังไม่เคยใช้"}</p>
           </div>
           <Button variant="secondary" disabled={busy} onClick={() => onDisconnect(a)}>ยกเลิกการเชื่อม</Button>
         </li>

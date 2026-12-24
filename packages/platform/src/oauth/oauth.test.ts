@@ -41,6 +41,7 @@ it('sends back only to a published address, any port on the own computer', () =>
 it('scopes: what was asked of what there is', () => {
   expect(grantScopes(undefined)).toEqual(['shop.read']);
   expect(grantScopes('shop.read offline_access')).toEqual(['shop.read']);
+  expect(grantScopes('promo.write')).toEqual(['shop.read', 'promo.write']);
   expect(grantScopes('email')).toBeNull();
 });
 

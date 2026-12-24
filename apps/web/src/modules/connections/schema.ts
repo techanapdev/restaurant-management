@@ -1,11 +1,16 @@
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
+import type { AiChangeKind, AiChangeRow } from "@rm/restaurant";
+import { SCOPES, type Scope } from "@rm/platform/oauth";
 import { EVENTS, type WebhookEvent } from "./constants";
 
 export const TenantParams = z.object({ tenantId: Id });
 export const KeyParams = z.object({ keyId: Id });
 export const EndpointParams = z.object({ endpointId: Id });
 export const AppParams = z.object({ appId: Id });
+export const ChangeParams = z.object({ changeId: Id });
+export const DecideBody = z.object({ step: z.enum(["approve", "reject", "undo"]) });
+export type DecideBody = z.infer<typeof DecideBody>;
 export const DeliveryParams = z.object({ deliveryId: Id });
 
 export const NewKeyBody = z.object({ name: z.string().trim().min(1, "ใส่ชื่อคีย์").max(60), branchId: Id.nullable() });
@@ -26,7 +31,7 @@ export const AppRequest = z.object({
   resource: z.string().max(500).optional(),
 });
 export type AppRequest = z.infer<typeof AppRequest>;
-export const AllowAppBody = z.object({ branchId: Id.nullable(), request: AppRequest });
+export const AllowAppBody = z.object({ branchId: Id.nullable(), request: AppRequest, /** What the owner switched on besides reading. */ allowed: z.array(z.enum(SCOPES)).max(5) });
 export type AllowAppBody = z.infer<typeof AllowAppBody>;
 
 /** GET /open/bills. `since` is by the time a bill was closed. */
@@ -55,9 +60,27 @@ export interface AiApp {
   id: string;
   name: string;
   clientId: string;
+  scopes: Scope[];
   branchId: string | null;
   createdAt: string;
   lastUsedAt: string | null;
+}
+
+/** Something an AI app asked to change: only what the owner decides on, or what was done. */
+export interface AiChange {
+  id: string;
+  app: string;
+  kind: AiChangeKind;
+  rows: AiChangeRow[];
+  needsOwner: boolean;
+  status: "proposed" | "applied" | "rejected" | "undone" | "expired";
+  createdAt: string;
+  expiresAt: string;
+  decidedAt: string | null;
+  /** Approved by the owner here, not in the AI app. */
+  byOwner: boolean;
+  undoneAt: string | null;
+  canUndo: boolean;
 }
 
 export interface Delivery {
@@ -84,6 +107,7 @@ export interface Webhook {
 
 export interface Connections {
   apps: AiApp[];
+  changes: AiChange[];
   keys: ApiKey[];
   webhooks: Webhook[];
 }

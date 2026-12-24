@@ -88,6 +88,69 @@ export type Database = {
           },
         ]
       }
+      ai_changes: {
+        Row: {
+          app_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          expires_at: string
+          id: string
+          kind: string
+          needs_owner: boolean
+          result: Json | null
+          rows: Json
+          status: string
+          tenant_id: string
+          undone_at: string | null
+        }
+        Insert: {
+          app_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          expires_at: string
+          id?: string
+          kind: string
+          needs_owner: boolean
+          result?: Json | null
+          rows: Json
+          status?: string
+          tenant_id: string
+          undone_at?: string | null
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          expires_at?: string
+          id?: string
+          kind?: string
+          needs_owner?: boolean
+          result?: Json | null
+          rows?: Json
+          status?: string
+          tenant_id?: string
+          undone_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_changes_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "ai_apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_changes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_codes: {
         Row: {
           app_id: string
@@ -6665,6 +6728,7 @@ export type Database = {
       }
       admin_plans: { Args: never; Returns: Json }
       admin_shop_terms: { Args: { p_tenant: string }; Returns: Json }
+      ai_changes_of: { Args: { p_tenant: string }; Returns: Json }
       allow_ai_app: {
         Args: {
           p_branch: string
@@ -6695,11 +6759,16 @@ export type Database = {
         Returns: Json
       }
       api_menu: { Args: { p_hash: string }; Returns: Json }
+      api_promotions: { Args: { p_hash: string }; Returns: Json }
       api_sales: {
         Args: { p_branch: string; p_from: string; p_hash: string; p_to: string }
         Returns: Json
       }
       api_shop: { Args: { p_hash: string }; Returns: Json }
+      apply_ai_change: {
+        Args: { p_change: string; p_hash: string }
+        Returns: Json
+      }
       apply_discount_preset: {
         Args: { p_bill: string; p_preset: string }
         Returns: undefined
@@ -6942,6 +7011,10 @@ export type Database = {
         Returns: Json
       }
       day_close_status: { Args: { p_branch: string }; Returns: Json }
+      decide_ai_change: {
+        Args: { p_change: string; p_do: string }
+        Returns: Json
+      }
       decide_preorder: {
         Args: { p_action: string; p_preorder: string; p_reason?: string }
         Returns: string
@@ -7212,6 +7285,7 @@ export type Database = {
         }
         Returns: string
       }
+      mcp_shop: { Args: { p_hash: string }; Returns: Json }
       member_by_phone: {
         Args: {
           p_marketing?: boolean
@@ -7390,6 +7464,10 @@ export type Database = {
         Args: { p_from: string; p_tenant: string; p_to: string }
         Returns: Json
       }
+      propose_ai_change: {
+        Args: { p_hash: string; p_input: Json; p_kind: string }
+        Returns: Json
+      }
       purge_feedback: { Args: never; Returns: number }
       purge_preorders: { Args: never; Returns: number }
       purge_reservations: { Args: never; Returns: number }
@@ -7437,6 +7515,7 @@ export type Database = {
         }
         Returns: number
       }
+      recent_ai_changes: { Args: { p_hash: string }; Returns: Json }
       record_cash_movement: {
         Args: {
           p_amount: number
@@ -8042,6 +8121,10 @@ export type Database = {
       touch_branch_screen: {
         Args: { p_branch: string; p_device: string; p_screen: string }
         Returns: undefined
+      }
+      undo_ai_change: {
+        Args: { p_change: string; p_hash: string }
+        Returns: Json
       }
       unsubscribe_member_email: { Args: { p_hash: string }; Returns: undefined }
       update_branch: {

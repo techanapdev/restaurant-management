@@ -7,7 +7,7 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString("th-TH", { hour:
 /** One change: what, how much, when, who and where; opens to the values before and after. */
 export function HistoryEntry({ row }: { row: HistoryRow }) {
   const { title, changes } = describeHistory(row);
-  const who = `${row.actorName ?? "ระบบ"}${row.setupTeam ? " (ทีมเซตอัป)" : ""}`;
+  const who = `${row.actorName ?? "ระบบ"}${row.viaAi ? ` ผ่าน ${row.viaAi}` : ""}${row.setupTeam ? " (ทีมเซตอัป)" : ""}`;
   const where = [row.branchName ?? "ทุกสาขา", historyPlace(row)].filter(Boolean).join(" · ");
   const head = (
     <div className="grid min-w-0 flex-1 gap-x-4 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_auto]">

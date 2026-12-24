@@ -1,5 +1,5 @@
 import { api } from "@/lib/api/client";
-import type { AllowAppBody, NewKeyBody, NewWebhookBody } from "./schema";
+import type { AiChange, AllowAppBody, DecideBody, NewKeyBody, NewWebhookBody } from "./schema";
 
 /** The key comes back this once. */
 export const createKey = (tenantId: string, body: NewKeyBody) => api<{ key: string }>(`/tenants/${tenantId}/api-keys`, { method: "POST", body });
@@ -15,3 +15,4 @@ export const resendDelivery = (deliveryId: string) => api<{ id: string }>(`/webh
 /** Answers the app's address to send the owner on to. */
 export const allowApp = (tenantId: string, body: AllowAppBody) => api<{ location: string }>(`/tenants/${tenantId}/ai-apps`, { method: "POST", body });
 export const disconnectApp = (appId: string) => api<{ id: string }>(`/ai-apps/${appId}`, { method: "DELETE" });
+export const decideChange = (changeId: string, step: DecideBody["step"]) => api<AiChange>(`/ai-changes/${changeId}`, { method: "POST", body: { step } });

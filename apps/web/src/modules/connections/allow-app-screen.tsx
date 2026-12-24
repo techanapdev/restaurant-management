@@ -1,17 +1,20 @@
 "use client";
 import { useState } from "react";
-import { Button, Card, EmptyState, ErrorNotice, Field, Icon, Select } from "@/components/ui";
+import type { Scope } from "@rm/platform/oauth";
+import { Button, Card, EmptyState, ErrorNotice, Field, Icon, Select, Switch } from "@/components/ui";
 import * as connectionsApi from "./api-client";
-import { KNOWN_APP_SITES, SCOPE_LABELS } from "./constants";
+import { KNOWN_APP_SITES, READ_LINES, WRITE_SCOPES } from "./constants";
 import type { AppRequest } from "./schema";
 import { BranchField } from "./ui/branch-field";
 
 interface Shop { id: string; name: string; branches: Array<{ id: string; name: string }> }
 
 /** The owner decides whether an AI app may use the shop, and how much of it. */
-export function AllowAppScreen({ app, shops, request, declineHref, email, signOut }: {
+export function AllowAppScreen({ app, shops, asked, request, declineHref, email, signOut }: {
   app: { name: string; site: string; returnsTo: string; onThisComputer: boolean };
   shops: Shop[];
+  /** What the app would like; the owner gives reading, and the rest one by one. */
+  asked: Scope[];
   request: AppRequest;
   declineHref: string;
   email: string;
@@ -19,16 +22,18 @@ export function AllowAppScreen({ app, shops, request, declineHref, email, signOu
 }) {
   const [shopId, setShopId] = useState(shops[0]?.id ?? "");
   const [branchId, setBranchId] = useState<string | null>(null);
+  const [allowed, setAllowed] = useState<Scope[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const shop = shops.find((s) => s.id === shopId);
+  const offered = WRITE_SCOPES.filter((w) => asked.includes(w.scope) && !(w.wholeShop && branchId !== null));
   const known = KNOWN_APP_SITES.includes(app.site);
 
   async function allow() {
     setBusy(true);
     setError(null);
     try {
-      const { location } = await connectionsApi.allowApp(shopId, { branchId, request });
+      const { location } = await connectionsApi.allowApp(shopId, { branchId, request, allowed });
       window.location.assign(location); // stays busy until the app opens
     } catch (err) {
       setError(err instanceof Error ? err.message : "เชื่อมไม่สำเร็จ ลองอีกครั้ง");
@@ -57,8 +62,22 @@ export function AllowAppScreen({ app, shops, request, declineHref, email, signOu
             <BranchField branches={shop.branches} value={branchId} onChange={setBranchId} />
           </div>
           <ul className="space-y-2 text-sm text-stone-700">
-            {SCOPE_LABELS["shop.read"].map((line) => <li key={line} className="flex gap-2"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-brand-700" />{line}</li>)}
+            {READ_LINES.map((line) => <li key={line} className="flex gap-2"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-brand-700" />{line}</li>)}
+            {offered.length === 0 && <li className="flex gap-2"><Icon name="check" size={18} className="mt-0.5 shrink-0 text-brand-700" />แก้อะไรในร้านไม่ได้</li>}
           </ul>
+          {offered.length > 0 && (
+            <fieldset className="space-y-3 border-t border-stone-200 pt-4">
+              <legend className="sr-only">สิทธิ์แก้ไข</legend>
+              <p className="text-sm font-medium text-stone-900">ให้แก้ร้านแทนด้วยไหม</p>
+              {offered.map((w) => (
+                <div key={w.scope}>
+                  <Switch label={w.label} checked={allowed.includes(w.scope)} onChange={(on) => setAllowed((now) => (on ? [...now, w.scope] : now.filter((s) => s !== w.scope)))} />
+                  <p className="text-sm text-stone-600">{w.hint}</p>
+                </div>
+              ))}
+              <p className="text-sm text-stone-600">เรื่องเล็กแอปแก้ได้ทันทีเมื่อคุณสั่งในแชต และเราแจ้งเตือนทุกครั้ง เรื่องใหญ่ เช่น ราคาเปลี่ยนเกิน 30% หรือเกิน 20 เมนู ต้องให้คุณอนุมัติในระบบนี้ก่อน ทุกอย่างย้อนกลับได้ภายใน 7 วัน</p>
+            </fieldset>
+          )}
           <p className="text-sm text-stone-600">ข้อมูลที่แอปอ่านจะไปอยู่กับผู้ให้บริการ AI รายนั้น ยกเลิกได้ทุกเมื่อที่หน้า เชื่อมระบบอื่น</p>
           <div className="flex flex-col gap-3 sm:flex-row-reverse">
             <Button size="lg" className="sm:flex-1" onClick={allow} disabled={busy}>{busy ? "กำลังเชื่อม…" : "อนุญาต"}</Button>

@@ -29,6 +29,7 @@ export * from './pickup';
 export * from './dish-report';
 export * from './shifts';
 export * from './menu-times';
+export * from './ai-changes';
 export * from './bulk-price';
 export * from './forecast';
 export * from './dish-traits';

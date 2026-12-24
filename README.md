@@ -309,7 +309,8 @@ Every test account, customers included, and how to open the LINE member page loc
 | GET | `/api/v1/open/shop` | API key: the shop and its branches |
 | GET | `/api/v1/open/menu` | API key: dishes, prices and branch differences |
 | GET | `/api/v1/open/bills?since&until&branch_id&cursor&limit` | API key: closed bills with lines and payments |
-| POST | `/api/mcp` | API key, or a token from signing in: the shop for AI assistants (Model Context Protocol, read-only): shop, menu, sales, top dishes, eating habits |
+| POST | `/api/mcp` | API key, or a token from signing in: the shop for AI assistants (Model Context Protocol): shop, menu, sales, top dishes, eating habits, promotions; when the owner allowed it, propose, apply and undo changes to prices, dishes and promotions |
+| POST | `/api/v1/ai-changes/:id` | Approve, turn down or undo what an AI app asked to change (owner) |
 | GET | `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource[/api/mcp]` | public: where AI apps sign in |
 | POST | `/api/oauth/token` | public client with PKCE: trade a code or refresh token (form-encoded) |
 | POST | `/api/v1/tenants/:tenantId/ai-apps` | owner: let an AI app in (from the consent page `/oauth/authorize`) |

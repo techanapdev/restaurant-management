@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { isLoopback } from "@rm/platform/oauth";
+import { grantScopes, isLoopback } from "@rm/platform/oauth";
 import { owns } from "@rm/platform/rbac";
 import { Skeleton } from "@/components/ui";
 import { signOut } from "@/app/login/actions";
@@ -42,6 +42,7 @@ async function Ask({ searchParams }: { searchParams: Props["searchParams"] }) {
     <AllowAppScreen
       app={{ name: client.name, site: new URL(client.id).hostname, returnsTo: new URL(request.redirect_uri).hostname, onThisComputer: isLoopback(request.redirect_uri) }}
       shops={tenants.filter((t) => owns(scopes, t.id)).map(({ id, name, branches }) => ({ id, name, branches }))}
+      asked={grantScopes(request.scope) ?? []}
       request={request}
       declineHref={backTo(request.redirect_uri, { error: "access_denied", state: request.state })}
       email={user.email}

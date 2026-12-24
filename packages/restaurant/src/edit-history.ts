@@ -42,6 +42,8 @@ export interface HistoryRow {
   actorName: string | null;
   /** Done by the setup team with the owner's permission. */
   setupTeam: boolean;
+  /** The AI app it was done through, for the actor. */
+  viaAi?: string | null;
   branchName: string | null;
   billId: string | null;
   tableLabel: string | null;

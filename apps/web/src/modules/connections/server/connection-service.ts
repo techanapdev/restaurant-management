@@ -6,15 +6,15 @@ import { ApiError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
 import { addressProblem } from "@/lib/webhooks/post-public";
 import { keyHash } from "@/lib/webhooks/key-hash";
-import type { Connections, NewKeyBody, NewWebhookBody } from "../schema";
+import type { AiChange, Connections, DecideBody, NewKeyBody, NewWebhookBody } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
 // The database lets only the shop's owner do any of this.
 
 export async function getConnections(db: Db, tenantId: string): Promise<Connections> {
-  const [made, apps] = await Promise.all([db.rpc("connections", { p_tenant: tenantId }), db.rpc("connected_ai_apps", { p_tenant: tenantId })]);
-  return { ...(unwrap(made) as unknown as Omit<Connections, "apps">), apps: unwrap(apps) as unknown as Connections["apps"] };
+  const [made, apps, changes] = await Promise.all([db.rpc("connections", { p_tenant: tenantId }), db.rpc("connected_ai_apps", { p_tenant: tenantId }), db.rpc("ai_changes_of", { p_tenant: tenantId })]);
+  return { ...(unwrap(made) as unknown as Omit<Connections, "apps" | "changes">), apps: unwrap(apps) as unknown as Connections["apps"], changes: unwrap(changes) as unknown as Connections["changes"] };
 }
 
 export async function createKey(db: Db, tenantId: string, body: NewKeyBody): Promise<{ key: string }> {
@@ -27,6 +27,10 @@ export async function createKey(db: Db, tenantId: string, body: NewKeyBody): Pro
 export async function revokeKey(db: Db, id: string) {
   unwrap(await db.rpc("revoke_api_key", { p_key: id }));
   return { id };
+}
+
+export async function decideChange(db: Db, id: string, step: DecideBody["step"]): Promise<AiChange> {
+  return unwrap(await db.rpc("decide_ai_change", { p_change: id, p_do: step })) as unknown as AiChange;
 }
 
 export async function createWebhook(db: Db, tenantId: string, body: NewWebhookBody): Promise<{ id: string; secret: string }> {
