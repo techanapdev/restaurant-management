@@ -145,6 +145,7 @@ export type Database = {
           closed_by: string | null
           customer_id: string | null
           discount: number
+          discount_by: string | null
           discount_preset_id: string | null
           discount_reason: string | null
           id: string
@@ -178,6 +179,7 @@ export type Database = {
           closed_by?: string | null
           customer_id?: string | null
           discount?: number
+          discount_by?: string | null
           discount_preset_id?: string | null
           discount_reason?: string | null
           id: string
@@ -211,6 +213,7 @@ export type Database = {
           closed_by?: string | null
           customer_id?: string | null
           discount?: number
+          discount_by?: string | null
           discount_preset_id?: string | null
           discount_reason?: string | null
           id?: string
@@ -4849,6 +4852,56 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_alerts: {
+        Row: {
+          amount: number
+          branch_id: string
+          business_date: string
+          checked_at: string | null
+          checked_by: string | null
+          id: string
+          kind: string
+          person: string
+          tenant_id: string
+          times: number
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          branch_id: string
+          business_date: string
+          checked_at?: string | null
+          checked_by?: string | null
+          id?: string
+          kind: string
+          person: string
+          tenant_id: string
+          times: number
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          branch_id?: string
+          business_date?: string
+          checked_at?: string | null
+          checked_by?: string | null
+          id?: string
+          kind?: string
+          person?: string
+          tenant_id?: string
+          times?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_alerts_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       staff_pins: {
         Row: {
           branch_id: string
@@ -5854,6 +5907,7 @@ export type Database = {
       branch_prints_tickets: { Args: { p_branch: string }; Returns: boolean }
       branch_receipt_printer: { Args: { p_branch: string }; Returns: Json }
       branch_today: { Args: { p_branch: string }; Returns: Json }
+      branch_watch: { Args: { p_branch: string }; Returns: Json }
       brand_overview: {
         Args: { p_days?: number; p_tenant: string }
         Returns: Json
@@ -5882,6 +5936,7 @@ export type Database = {
         Args: { p_assignment: string; p_branch?: string; p_role_key: string }
         Returns: string
       }
+      check_staff_alert: { Args: { p_alert: string }; Returns: undefined }
       close_cash_drawer: {
         Args: {
           p_branch: string
@@ -6243,6 +6298,10 @@ export type Database = {
       }
       member_referral_code: { Args: { p_customer: string }; Returns: string }
       member_tier: { Args: { p_customer: string }; Returns: Json }
+      menu_profit: {
+        Args: { p_branch: string; p_from: string; p_to: string }
+        Returns: Json
+      }
       merge_bills: {
         Args: { p_source: string; p_target: string }
         Returns: undefined
@@ -6307,6 +6366,16 @@ export type Database = {
           p_table_ids: string[]
         }
         Returns: string
+      }
+      order_lines: {
+        Args: {
+          p_after_at?: string
+          p_after_id?: string
+          p_branch: string
+          p_from: string
+          p_to: string
+        }
+        Returns: Json
       }
       owner_imports: { Args: { p_tenant: string }; Returns: Json }
       partner_dashboard: { Args: never; Returns: Json }
@@ -6430,6 +6499,7 @@ export type Database = {
           p_bill: string
           p_id: string
           p_method: Database["public"]["Enums"]["payment_method"]
+          p_received?: boolean
           p_reference?: string
         }
         Returns: Json
@@ -6690,6 +6760,10 @@ export type Database = {
       set_branch_qr: {
         Args: { p_branch: string; p_settings: Json }
         Returns: Json
+      }
+      set_branch_watch: {
+        Args: { p_branch: string; p_settings: Json }
+        Returns: undefined
       }
       set_buffet_branch_price: {
         Args: { p_branch: string; p_package: string; p_prices: Json }

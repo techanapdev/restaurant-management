@@ -25,3 +25,4 @@ export * from './delivery-apps';
 export * from './stock';
 export * from './accounting';
 export * from './pickup';
+export * from './dish-report';

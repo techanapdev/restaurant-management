@@ -7,6 +7,8 @@ import { getAccess } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { DayCloseScreen } from "@/modules/day-close/day-close-screen";
 import { getDayCloseHistory, getDayCloseStatus } from "@/modules/day-close/server/day-close-service";
+import { StaffAlertsPanel } from "@/modules/staff-alerts/alerts-panel";
+import { getBranchWatch } from "@/modules/staff-alerts/server/alert-service";
 
 export const metadata: Metadata = { title: "ปิดรอบรายวัน" };
 
@@ -46,10 +48,22 @@ async function DayClose({ params }: { params: Props["params"] }) {
   // Managers close the day; report readers may look. The database enforces both.
   const { scopes } = await getAccess();
   const where = { tenantId, branchId };
-  if (!can(scopes, "dayclose.perform", where) && !can(scopes, "report.read", where)) notFound();
+  const reads = can(scopes, "report.read", where);
+  if (!can(scopes, "dayclose.perform", where) && !reads) notFound();
   const db = await createClient();
-  const [status, history] = await Promise.all([getDayCloseStatus(db, branchId), getDayCloseHistory(db, branchId)]);
+  const [status, history, watch] = await Promise.all([
+    getDayCloseStatus(db, branchId), getDayCloseHistory(db, branchId), reads ? getBranchWatch(db, branchId) : null,
+  ]);
   const canVoid = can(scopes, "order.void", where) && can(scopes, "bill.settle", where);
   const bills = can(scopes, "bill.read", where) ? { tenantId, canVoid } : null;
-  return <DayCloseScreen branchId={branchId} initial={{ status, history }} bills={bills} />;
+  const alerts = watch && <StaffAlertsPanel branchId={branchId} initial={watch} />;
+  // A notification leads here: what still needs a look comes first.
+  const first = watch?.alerts.some((a) => !a.checkedAt);
+  return (
+    <div className="space-y-6">
+      {first && alerts}
+      <DayCloseScreen branchId={branchId} initial={{ status, history }} bills={bills} />
+      {!first && alerts}
+    </div>
+  );
 }

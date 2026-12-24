@@ -33,7 +33,8 @@ call those rules, and render.
 | `delivery-apps` | add-on: which apps a branch takes and their GP, sales per app (`/t/<id>/b/<branch>/delivery`); staff key the orders into POS with the app's number — built |
 | `accounting` | add-on: a month's sales, VAT and payment methods per day and per bill as CSV for the accountant (`/t/<id>/b/<branch>/accounting`) — built |
 | `staff` | invitations, assignments, transfers, loans, shifts |
-| `reports` | sales reports, daily close |
+| `reports` | per branch (`/t/<id>/b/<branch>/reports`): profit per dish from recipes (stock add-on), every order line as CSV — built |
+| `staff-alerts` | on the day-close page: unusual cancels and discounts per person, drawers that do not add up, and the limits — built |
 | `landing` | public landing page at `/`: features, screenshots, plans, FAQ, SEO — built |
 | `signup` | self sign-up at `/signup`: account + 14-day trial shop (`start_trial`), email-confirmation callback, trial banner and `/t/<id>/plan` — built |
 | `reservations` | table booking: public link `/book/<branch>` (customer picks day, time, party, zone; the system picks the smallest free table), customer link to view/cancel, staff phone bookings and seat / cancel / no-show from the floor screen, branch rules at `/t/<id>/b/<branch>/reservations`; no double booking (database exclusion constraint) — built |

@@ -135,6 +135,7 @@ export async function recordPayment(db: Db, billId: string, body: PaymentBody): 
       p_method: body.method,
       p_amount: body.amount,
       p_reference: body.reference ?? undefined,
+      p_received: body.received,
     }),
   );
   return result as unknown as PaymentResult;

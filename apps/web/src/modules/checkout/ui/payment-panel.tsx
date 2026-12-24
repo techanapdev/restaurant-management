@@ -18,7 +18,7 @@ export interface PaymentPanelProps {
   /** The app that collected the money for this order: offered first. */
   deliveryApp: DeliveryApp | null;
   busy: boolean;
-  onPay: (p: { method: Method; amount: number; reference: string | null; change: number }) => void;
+  onPay: (p: { method: Method; amount: number; reference: string | null; received: boolean; change: number }) => void;
   onConfirm: (payment: BillPayment, accept: boolean) => void;
 }
 
@@ -39,7 +39,17 @@ export function PaymentPanel({ bill, title, promptPayId, methods, deliveryApp, b
   const qrPayload = method === "promptpay" && promptPayId && isPromptPayId(promptPayId) && amountValid
     ? promptPayPayload(promptPayId, baht(amount)) : null;
   const qr = useQrImage(qrPayload);
+  /** Money that arrives in the bank, not in someone's hand: it can be waited for. */
+  const viaBank = method === "promptpay" || method === "transfer";
   const pending = bill.payments.filter((p) => p.status === "pending");
+
+  function pay(received: boolean) {
+    if (!amountValid) return;
+    onPay({ method, amount, reference: reference.trim() || null, received, change });
+    setAmountText("");
+    setTenderedText("");
+    setReference("");
+  }
 
   return (
     <div className="flex h-full flex-col gap-4">
@@ -69,11 +79,7 @@ export function PaymentPanel({ bill, title, promptPayId, methods, deliveryApp, b
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!amountValid) return;
-            onPay({ method, amount, reference: reference.trim() || null, change });
-            setAmountText("");
-            setTenderedText("");
-            setReference("");
+            pay(viaBank);
           }}
         >
           <Tabs<Method>
@@ -117,7 +123,7 @@ export function PaymentPanel({ bill, title, promptPayId, methods, deliveryApp, b
               ) : (
                 <div className="h-56 w-56 animate-pulse rounded-lg bg-stone-100" />
               )}
-              <p className="text-center text-sm text-stone-500">ให้ลูกค้าสแกนจ่าย แล้วกดยืนยันเมื่อเห็นเงินเข้าบัญชี</p>
+              <p className="text-center text-sm text-stone-500">ให้ลูกค้าสแกนจ่าย เห็นเงินเข้าบัญชีร้านแล้วจึงกดรับชำระ</p>
             </div>
           )}
 
@@ -125,15 +131,22 @@ export function PaymentPanel({ bill, title, promptPayId, methods, deliveryApp, b
             <p className="text-sm text-stone-600">ลูกค้าจ่ายกับ {deliveryAppName(deliveryApp)} แล้ว ยอดนี้ไม่นับเป็นเงินในลิ้นชัก แอปจะโอนให้ร้านภายหลังหลังหัก GP</p>
           )}
 
-          {(method === "card" || method === "transfer") && (
-            <input value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)}
-              placeholder={method === "card" ? "เลขอ้างอิงจากเครื่องรูดบัตร (ถ้ามี)" : "เลขอ้างอิงการโอน (ถ้ามี)"}
+          {(method === "card" || viaBank) && (
+            <input value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)} aria-label="เลขอ้างอิง"
+              placeholder={method === "card" ? "เลขอ้างอิงจากเครื่องรูดบัตร (ถ้ามี)" : "เลขที่รายการในสลิป (ถ้ามี) กันสลิปซ้ำ"}
               className="h-11 w-full rounded-lg border border-stone-300 px-3" />
           )}
 
-          <Button type="submit" size="lg" className="w-full" disabled={!amountValid || busy}>
-            {method === "other" ? `บันทึกว่าแอปรับเงินแล้ว ${thb(amount)}` : method === "cash" || method === "card" ? `รับชำระ ${thb(amount)}` : `บันทึกรอยืนยัน ${thb(amount)}`}
-          </Button>
+          <div className="space-y-2">
+            <Button type="submit" size="lg" className="w-full" disabled={!amountValid || busy}>
+              {method === "other" ? `บันทึกว่าแอปรับเงินแล้ว ${thb(amount)}` : viaBank ? `เงินเข้าแล้ว รับชำระ ${thb(amount)}` : `รับชำระ ${thb(amount)}`}
+            </Button>
+            {viaBank && (
+              <Button type="button" variant="ghost" className="h-11 w-full" disabled={!amountValid || busy} onClick={() => pay(false)}>
+                เงินยังไม่เข้า บันทึกรอยืนยัน
+              </Button>
+            )}
+          </div>
         </form>
       )}
 

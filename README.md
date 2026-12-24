@@ -127,6 +127,9 @@ Every test account, customers included, and how to open the LINE member page loc
 - Bills and orders from earlier days: owners and managers only (RLS, `app.my_history_since()`). Cashiers, waiters and the
   kitchen see today's (or the last 12 hours, for shops open past midnight) and anything still open. Managers pick a day
   in the day-close page to reprint or issue a tax invoice.
+- Alerts about staff: triggers count a person's cancelled dishes and hand-given discounts per day, and check each closed
+  drawer, against the branch's limits (`branches.settings.watch`). Owners and managers are notified once per person, day
+  and kind (`staff_alerts`), never the person it is about, and again if it grows after being checked.
 - Requests: `/requests` lists landing-page leads and shops asking to be contacted (`sales_leads`), 20 a page, searched
   in the database. Platform admins see all, partners their own shops'. The shop sees the status on its plan page. A
   landing-page request opens a shop with the form filled in from what the customer typed.
@@ -262,8 +265,12 @@ Every test account, customers included, and how to open the LINE member page loc
 | POST | `/api/v1/bills/:id/merge` | merge another unpaid bill back in |
 | PUT | `/api/v1/bills/:id/discount` | discount with reason (managers) |
 | GET/POST | `/api/v1/bills/:id/tax-invoice` | Read (reprint) / issue the full tax invoice |
-| POST | `/api/v1/bills/:id/payments` | record a payment (idempotent by id) |
+| POST | `/api/v1/bills/:id/payments` | record a payment (idempotent by id); `received` confirms PromptPay or a transfer at once, and a slip number pays one bill only |
 | POST | `/api/v1/payments/:id/confirm` | confirm / reject a transfer |
+| GET | `/api/v1/branches/:id/menu-profit?from=&to=` | sales, recipe cost per dish (stock add-on) |
+| GET | `/api/v1/branches/:id/order-lines?from=&to=` | every dish ordered, 31 days at most, 4,000 lines a page |
+| GET, PUT | `/api/v1/branches/:id/staff-alerts` | unusual cancels, discounts and cash differences / when to alert |
+| POST | `/api/v1/staff-alerts/:id/check` | someone looked into it (not the person it is about) |
 | GET | `/api/v1/version` | public: the running build, so open screens can offer to reload |
 | GET | `/api/v1/pickup-display/:token` | public: queue numbers for the customer screen |
 | GET | `/api/v1/qr/:token/menu` | public: menu for the table |

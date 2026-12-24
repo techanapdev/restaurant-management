@@ -1,21 +1,15 @@
 "use client";
 import { useMemo, useState } from "react";
-import { toCsv } from "@rm/platform/csv";
 import { accountingDays, accountingTotals, billSheet, dailySheet, toBaht } from "@rm/restaurant";
 import { Button, Card, EmptyState, ErrorNotice, Field, Input, Stat, StatRow } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { downloadCsv } from "@/lib/download-csv";
 import { num, thb } from "@/lib/format";
 import { getMonth } from "./api-client";
 import type { AccountingRow } from "./schema";
 
 const dayName = (d: string) => new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 const NUM = "px-3 py-2.5 text-right tabular-nums";
-
-function download(name: string, sheet: ReturnType<typeof dailySheet>) {
-  const url = URL.createObjectURL(new Blob([toCsv(sheet)], { type: "text/csv;charset=utf-8" }));
-  Object.assign(document.createElement("a"), { href: url, download: name }).click();
-  URL.revokeObjectURL(url);
-}
 
 /** One month's sales for the accountant: a summary per day, and two files. */
 export function AccountingScreen({ branchId, branchCode, thisMonth, initial }: {
@@ -48,8 +42,8 @@ export function AccountingScreen({ branchId, branchCode, thisMonth, initial }: {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <Field label="เดือน"><Input type="month" max={thisMonth} value={month} disabled={busy} onChange={(e) => void load(e.target.value)} /></Field>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" disabled={busy || rows.length === 0} onClick={() => download(`sales-daily-${branchCode}-${month}.csv`, dailySheet(rows))}>ดาวน์โหลดสรุปรายวัน</Button>
-          <Button variant="secondary" disabled={busy || rows.length === 0} onClick={() => download(`sales-bills-${branchCode}-${month}.csv`, billSheet(rows))}>ดาวน์โหลดรายบิล</Button>
+          <Button variant="secondary" disabled={busy || rows.length === 0} onClick={() => downloadCsv(`sales-daily-${branchCode}-${month}.csv`, dailySheet(rows))}>ดาวน์โหลดสรุปรายวัน</Button>
+          <Button variant="secondary" disabled={busy || rows.length === 0} onClick={() => downloadCsv(`sales-bills-${branchCode}-${month}.csv`, billSheet(rows))}>ดาวน์โหลดรายบิล</Button>
         </div>
       </div>
       {error && <ErrorNotice message={error} />}

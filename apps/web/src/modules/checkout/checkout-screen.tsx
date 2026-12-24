@@ -71,10 +71,10 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
 
   const prepare = () => void run(() => checkoutApi.prepareBill(sessionId));
 
-  async function pay(billId: string, p: { method: PaymentMethod | "other"; amount: number; reference: string | null; change: number }) {
+  async function pay(billId: string, p: { method: PaymentMethod | "other"; amount: number; reference: string | null; received: boolean; change: number }) {
     // Same bill, method and amount → same id: a retry after a timeout can't charge twice.
     const id = payKey.keyFor(`${billId}|${p.method}|${p.amount}`);
-    const result = await run(() => checkoutApi.recordPayment(billId, { id, method: p.method, amount: p.amount, reference: p.reference }));
+    const result = await run(() => checkoutApi.recordPayment(billId, { id, method: p.method, amount: p.amount, reference: p.reference, received: p.received }));
     if (!result) return; // error is shown; the id is kept for a retry
     payKey.settle();
     if (p.method === "cash") setChangeByBill((m) => ({ ...m, [billId]: (m[billId] ?? 0) + p.change }));

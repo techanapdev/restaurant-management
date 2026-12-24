@@ -60,6 +60,8 @@ export const PaymentBody = z.object({
   method: z.enum([...PAYMENT_METHODS, "other"]),
   amount: Baht.refine((v) => v > 0, "ยอดต้องมากกว่า 0"),
   reference: z.string().trim().max(100).nullish(),
+  /** PromptPay and transfers: staff have seen the money arrive, so it needs no second step. */
+  received: z.boolean().default(false),
 });
 export type PaymentBody = z.infer<typeof PaymentBody>;
 
