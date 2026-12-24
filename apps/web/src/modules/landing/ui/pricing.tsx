@@ -1,4 +1,4 @@
-import { monthsSaved, PLAN_FEATURES } from "@rm/platform/billing";
+import { listedFeatures, monthsSaved } from "@rm/platform/billing";
 import { Icon, LinkButton, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { PublicPlan } from "@/modules/leads/schema";
@@ -9,7 +9,7 @@ import { SectionHeading } from "./sections";
 
 /** Plans as the platform admins configured them. Features are compared only when the plans differ in them. */
 export function Pricing({ plans }: { plans: readonly PublicPlan[] | null }) {
-  const differ = (plans ?? []).some((p) => PLAN_FEATURES.some((f) => !p.features[f.key]));
+  const differ = (plans ?? []).some((p) => listedFeatures(p.features).some((f) => f.addon || !p.features[f.key]));
   return (
     <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-16 border-t border-stone-200 py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -48,7 +48,7 @@ function PlanCards({ plans, differ }: { plans: readonly PublicPlan[]; differ: bo
               )}
               {differ && (
                 <ul className="mt-5 space-y-1.5 text-sm">
-                  {PLAN_FEATURES.map((f) => (
+                  {listedFeatures(p.features).map((f) => (
                     <li key={f.key} className={cn("flex items-start gap-2", p.features[f.key] ? "text-stone-800" : "text-stone-500")}>
                       <Icon name={p.features[f.key] ? "check" : "x"} size={16} className="mt-0.5 shrink-0" />
                       <span>{!p.features[f.key] && "ไม่มี"}{f.label}</span>

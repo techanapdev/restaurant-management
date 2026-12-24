@@ -36,7 +36,7 @@ async function Reservations({ params }: { params: Props["params"] }) {
   if (!data) return <ErrorNotice message="โหลดข้อมูลการจองไม่สำเร็จ ลองโหลดหน้านี้ใหม่" />;
   return (
     <>
-      {!(await planHas(db, tenantId, "online_booking")) && (
+      {!(await planHas(tenantId, "online_booking")) && (
         <NotInPlan tenantId={tenantId} what="การจองโต๊ะออนไลน์" still="ลิงก์จองปิดอยู่ พนักงานรับจองทางโทรศัพท์ได้ตามปกติ" />
       )}
       <ReservationsAdminScreen branchId={branchId} data={data} />

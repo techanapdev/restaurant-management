@@ -1,8 +1,9 @@
-import type { BillTotals, Cart, CartAction } from "@rm/restaurant";
+import type { BillTotals, Cart, CartAction, DeliveryApp } from "@rm/restaurant";
 import { lineLabel, toBaht } from "@rm/restaurant";
 import { Badge, Button } from "@/components/ui";
 import { thb } from "@/lib/format";
 import { ChannelSwitch } from "./channel-switch";
+import { DeliveryAppPicker } from "./delivery-app-picker";
 
 export interface CartPanelProps {
   cart: Cart;
@@ -12,6 +13,8 @@ export interface CartPanelProps {
   vatMode: "none" | "inclusive" | "exclusive";
   /** Ordering for a seated table: channel is fixed to dine-in. */
   tableLabel: string | null;
+  /** Apps this branch keys orders in from (none: not asked). */
+  deliveryApps: DeliveryApp[];
   submitting: boolean;
   /** Offer "send and pay" (takeaway at the counter, for staff who take payment). */
   canPayNow: boolean;
@@ -20,14 +23,19 @@ export interface CartPanelProps {
   onSubmitAndPay: () => void;
 }
 
-export function CartPanel({ cart, totals, soldOut, vatMode, tableLabel, submitting, canPayNow, onAction, onSubmit, onSubmitAndPay }: CartPanelProps) {
+export function CartPanel({ cart, totals, soldOut, vatMode, tableLabel, deliveryApps, submitting, canPayNow, onAction, onSubmit, onSubmitAndPay }: CartPanelProps) {
   const empty = cart.lines.length === 0;
   return (
     <aside aria-label="ตะกร้า" className="flex h-full max-h-[50dvh] flex-col gap-3 border-t border-stone-200 bg-white p-4 md:max-h-none md:border-l md:border-t-0">
       {tableLabel ? (
         <p className="text-lg font-semibold">โต๊ะ {tableLabel} <span className="text-sm font-normal text-stone-600">ทานที่ร้าน</span></p>
       ) : (
-        <ChannelSwitch value={cart.channel} onChange={(channel) => onAction({ type: "setChannel", channel })} />
+        <>
+          <ChannelSwitch value={cart.channel} onChange={(channel) => onAction({ type: "setChannel", channel })} />
+          {cart.channel === "delivery" && deliveryApps.length > 0 && (
+            <DeliveryAppPicker apps={deliveryApps} value={cart.delivery ?? null} onChange={(delivery) => onAction({ type: "setDelivery", delivery })} />
+          )}
+        </>
       )}
 
       <ul className="-mx-4 flex-1 divide-y divide-stone-100 overflow-y-auto border-y border-stone-100 px-4">

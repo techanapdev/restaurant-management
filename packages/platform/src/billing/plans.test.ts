@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { monthsSaved, PLAN_FEATURES, planFeatures, termChanges } from './plans';
+import { listedFeatures, monthsSaved, PLAN_FEATURES, planFeatures, termChanges } from './plans';
 
 describe('plan features', () => {
   it('match the database', () => {
@@ -11,8 +11,12 @@ describe('plan features', () => {
     expect([...last.matchAll(/'(\w+)'/g)].map((m) => m[1])).toEqual(PLAN_FEATURES.map((f) => f.key));
   });
   it('are included unless switched off', () => {
-    expect(planFeatures({ line: false })).toEqual({ online_booking: true, promotions: true, line: false, history: true });
+    expect(planFeatures({ line: false })).toEqual({ online_booking: true, promotions: true, line: false, history: true, stock: true, delivery_apps: true, accounting: true });
     expect(planFeatures(null).history).toBe(true);
+  });
+  it('list an add-on only where it is included', () => {
+    const keys = listedFeatures(planFeatures({ line: false, stock: false, accounting: false })).map((f) => f.key);
+    expect(keys).toEqual(['online_booking', 'promotions', 'line', 'history', 'delivery_apps']);
   });
 });
 

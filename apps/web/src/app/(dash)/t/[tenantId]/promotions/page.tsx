@@ -37,7 +37,7 @@ async function Promotions({ params }: { params: Props["params"] }) {
   if (!data) return <LoadFailed what="โปรโมชัน" />;
   return (
     <>
-      {!(await planHas(db, tenantId, "promotions")) && (
+      {!(await planHas(tenantId, "promotions")) && (
         <NotInPlan tenantId={tenantId} what="โปรโมชันและคูปอง" still="สร้างหรือเปิดโปรโมชันใหม่ไม่ได้ ของที่เปิดอยู่และคูปองที่ลูกค้าถือยังใช้ได้" />
       )}
       <PromotionsScreen tenantId={tenantId} data={data[0]} area={data[1]} levels={data[2]} now={new Date().toISOString()} />

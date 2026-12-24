@@ -1,4 +1,5 @@
 import { computeBill, type BillPolicy, type BillTotals } from './billing';
+import { DELIVERY_REF_MAX, type DeliveryApp } from './delivery-apps';
 import { newId } from './ids';
 import type { Satang } from './money';
 import { modifierKey, modifiersPrice, withModifiers, type ChosenModifier } from './modifiers';
@@ -41,6 +42,8 @@ export const lineLabel = (l: Pick<CartLine, 'name' | 'modifiers'>): string => wi
 export interface Cart {
   lines: CartLine[];
   channel: OrderChannel;
+  /** Delivery only: the app the order came through, and its number there. */
+  delivery?: { app: DeliveryApp; ref: string } | null;
   note: string;
 }
 
@@ -49,6 +52,7 @@ export type CartAction =
   | { type: 'setQty'; lineId: string; qty: number }
   | { type: 'setNote'; lineId: string; note: string }
   | { type: 'setChannel'; channel: OrderChannel }
+  | { type: 'setDelivery'; delivery: { app: DeliveryApp; ref: string } | null }
   | { type: 'setOrderNote'; note: string }
   | { type: 'clear' };
 
@@ -103,8 +107,11 @@ export function cartReducer(cart: Cart, action: CartAction, makeId: () => string
       return {
         ...cart,
         channel: action.channel,
+        delivery: action.channel === 'delivery' ? cart.delivery : null,
         lines: cart.lines.map((l) => ({ ...l, unitPrice: priceFor(l.prices, action.channel) + modifiersPrice(l.modifiers) })),
       };
+    case 'setDelivery':
+      return { ...cart, delivery: action.delivery && { app: action.delivery.app, ref: action.delivery.ref.slice(0, DELIVERY_REF_MAX) } };
     case 'setOrderNote':
       return { ...cart, note: action.note.slice(0, 500) };
     case 'clear':
@@ -136,6 +143,8 @@ export function cartToSyncOrder(cart: Cart, ctx: OrderContext, makeId: () => str
       branch_id: ctx.branchId,
       session_id: ctx.sessionId ?? null,
       channel: cart.channel,
+      ...(cart.channel === 'delivery' && cart.delivery
+        ? { delivery_app: cart.delivery.app, delivery_ref: cart.delivery.ref.trim() || null } : {}),
       pay_timing: ctx.payTiming ?? (cart.channel === 'dine_in' ? 'after' : 'before'),
       device_id: ctx.deviceId,
       note: cart.note || null,

@@ -39,7 +39,7 @@ async function LineSettings({ params }: { params: Props["params"] }) {
   const [line, reports] = settings;
   return (
     <div className="space-y-6">
-      {!(await planHas(db, tenantId, "line")) && (
+      {!(await planHas(tenantId, "line")) && (
         <NotInPlan tenantId={tenantId} what="การเชื่อม LINE" still="เชื่อมใหม่ไม่ได้ ถ้าเชื่อมไว้แล้วยังใช้ได้ต่อ" />
       )}
       <p className="text-sm text-stone-600">โลโก้และรูปปกของร้านย้ายไปที่ <Link href={`/t/${tenantId}/customer-view`} className="font-medium text-brand-700 underline underline-offset-2">มุมมองลูกค้า</Link></p>

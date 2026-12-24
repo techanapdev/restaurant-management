@@ -43,7 +43,7 @@ create temp table k as select public.save_plan(null, ' A53 ', 2, 100, 1000, '{"l
 select is((select name || branch_quota || published from public.plans where key = (select key from k)), 'A532true', 'a plan is created');
 select throws_ok($$select public.save_plan(null, 'a53', 2, 100, null, '{}', true)$$, 'P0001', 'มีแพ็กเกจชื่อนี้แล้ว', 'names are unique');
 select is((select p -> 'features' from jsonb_array_elements(public.admin_plans()) p where p ->> 'name' = 'A53'),
-  '{"line": false, "history": true, "promotions": true, "online_booking": true}'::jsonb, 'a feature is on unless switched off');
+  '{"line": false, "history": true, "promotions": true, "online_booking": true, "stock": true, "delivery_apps": true, "accounting": true}'::jsonb, 'a feature is on unless switched off');
 
 -- A shop subscribes.
 reset role;

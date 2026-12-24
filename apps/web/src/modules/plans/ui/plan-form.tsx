@@ -15,9 +15,14 @@ export function PlanForm({ plan, busy, error, onSave }: { plan: AdminPlan | null
   const [monthly, setMonthly] = useState(textOf(plan?.monthly));
   const [yearly, setYearly] = useState(textOf(plan?.yearly));
   const [features, setFeatures] = useState<PlanBody["features"]>(
-    () => plan?.features ?? (Object.fromEntries(PLAN_FEATURES.map((f) => [f.key, true])) as PlanBody["features"]),
+    () => plan?.features ?? (Object.fromEntries(PLAN_FEATURES.map((f) => [f.key, !f.addon])) as PlanBody["features"]),
   );
   const [published, setPublished] = useState(plan?.published ?? true);
+  const feature = (f: (typeof PLAN_FEATURES)[number]) => (
+    <label key={f.key} className={check}>
+      <input type="checkbox" className={box} checked={features[f.key]} onChange={(e) => setFeatures({ ...features, [f.key]: e.target.checked })} />{f.label}
+    </label>
+  );
   return (
     <form className="space-y-5" onSubmit={(e) => {
       e.preventDefault();
@@ -37,11 +42,12 @@ export function PlanForm({ plan, busy, error, onSave }: { plan: AdminPlan | null
         <legend className="text-sm font-medium text-stone-700">ฟีเจอร์ที่รวม</legend>
         <p className="mt-0.5 text-xs text-stone-500">ขายหน้าร้าน ครัว โต๊ะ เมนู พนักงาน และรายงาน มีในทุกแพ็กเกจ</p>
         <div className="mt-1 grid gap-x-4 sm:grid-cols-2">
-          {PLAN_FEATURES.map((f) => (
-            <label key={f.key} className={check}>
-              <input type="checkbox" className={box} checked={features[f.key]} onChange={(e) => setFeatures({ ...features, [f.key]: e.target.checked })} />{f.label}
-            </label>
-          ))}
+          {PLAN_FEATURES.filter((f) => !f.addon).map(feature)}
+        </div>
+        <p className="mt-3 text-sm font-medium text-stone-700">ส่วนเสริม</p>
+        <p className="mt-0.5 text-xs text-stone-500">ปกติขายแยก เปิดให้เฉพาะบางร้านได้ที่หน้าร้านนั้น</p>
+        <div className="mt-1 grid gap-x-4 sm:grid-cols-2">
+          {PLAN_FEATURES.filter((f) => f.addon).map(feature)}
         </div>
       </fieldset>
       <label className={`${check} border-t border-stone-100 pt-3`}>

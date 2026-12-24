@@ -1,3 +1,4 @@
+import type { DeliveryApp } from './delivery-apps';
 import type { Satang } from './money';
 
 export type OrderChannel = 'dine_in' | 'takeaway' | 'qr' | 'line' | 'delivery';
@@ -10,6 +11,9 @@ export interface SyncOrder {
     branch_id: string;
     session_id?: string | null;
     channel: OrderChannel;
+    /** Taken in a delivery app and keyed in here, with the app's own order number. */
+    delivery_app?: DeliveryApp | null;
+    delivery_ref?: string | null;
     pay_timing?: 'before' | 'after';
     device_id?: string;
     note?: string | null;

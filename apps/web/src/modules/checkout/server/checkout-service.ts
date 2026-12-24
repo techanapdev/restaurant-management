@@ -69,24 +69,28 @@ async function discountsAndMembers(db: Db, sessionId: string, branchId: string) 
  */
 
 export async function getCheckout(db: Db, sessionId: string): Promise<Checkout> {
-  const [res, party] = await Promise.all([
+  const [res, party, cash, app] = await Promise.all([
     db.rpc("session_checkout", { p_session: sessionId }),
     db.from("table_sessions").select("leftover_grams, buffet_packages(rules)").eq("id", sessionId).maybeSingle(),
+    db.rpc("session_offline_cash", { p_session: sessionId }),
+    db.rpc("party_delivery_app", { p_session: sessionId }),
   ]);
-  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty" | "paymentMethods" | "referrals" | "memberQr" | "customerCode" | "taxInfoIncomplete" | "offlineCash">;
+  type Core = Omit<Checkout, "leftover" | "receiptPrinter" | "tenantId" | "presets" | "loyalty" | "paymentMethods" | "referrals" | "memberQr" | "customerCode" | "taxInfoIncomplete" | "offlineCash" | "deliveryApp">;
   const data = unwrap(res) as unknown as (Omit<Core, "bills"> & { bills: Array<Omit<Checkout["bills"][number], BillExtras>> }) | null;
   if (!data) throw ApiError.notFound("ไม่พบโต๊ะ");
-  const { byBill, shop: { vatRegistered, ...shop } } = await discountsAndMembers(db, sessionId, data.session.branchId);
-  const receiptPrinter = unwrap(await db.rpc("branch_receipt_printer", { p_branch: data.session.branchId })) as Checkout["receiptPrinter"];
-  const offlineCash = unwrap(await db.rpc("session_offline_cash", { p_session: sessionId })) as Checkout["offlineCash"];
+  const [{ byBill, shop: { vatRegistered, ...shop } }, printer] = await Promise.all([
+    discountsAndMembers(db, sessionId, data.session.branchId),
+    db.rpc("branch_receipt_printer", { p_branch: data.session.branchId }),
+  ]);
   const fee = Number((party.data?.buffet_packages?.rules as { leftover_fee_per_100g?: number } | null)?.leftover_fee_per_100g ?? 0);
   return {
     ...data,
     ...shop,
     taxInfoIncomplete: vatRegistered && !data.taxInvoices,
     bills: data.bills.map((b) => ({ ...b, ...(byBill.get(b.id) ?? NO_EXTRAS) })),
-    receiptPrinter,
-    offlineCash,
+    receiptPrinter: unwrap(printer) as Checkout["receiptPrinter"],
+    offlineCash: unwrap(cash) as Checkout["offlineCash"],
+    deliveryApp: unwrap(app) as Checkout["deliveryApp"],
     leftover: fee > 0 ? { feePer100g: fee, grams: party.data?.leftover_grams ?? 0 } : null };
 }
 

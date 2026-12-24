@@ -1,3 +1,4 @@
+import { DELIVERY_APPS, DELIVERY_REF_MAX } from "@rm/restaurant";
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
 
@@ -19,6 +20,8 @@ const SyncOrder = z.object({
     branch_id: Id,
     session_id: Id.nullish(),
     channel: z.enum(["dine_in", "takeaway", "qr", "line", "delivery"]),
+    delivery_app: z.enum(DELIVERY_APPS.map((a) => a.key)).nullish(),
+    delivery_ref: z.string().trim().max(DELIVERY_REF_MAX).nullish(),
     pay_timing: z.enum(["before", "after"]).optional(),
     device_id: z.string().max(64).optional(),
     note: z.string().max(500).nullish(),

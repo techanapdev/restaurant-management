@@ -10,7 +10,8 @@ import { branchText, priceText } from "./format";
 import type { AdminPlan, PlanBody } from "./schema";
 import { PlanForm } from "./ui/plan-form";
 
-const missing = (p: AdminPlan) => PLAN_FEATURES.filter((f) => !p.features[f.key]).map((f) => f.label).join(", ");
+const missing = (p: AdminPlan) => PLAN_FEATURES.filter((f) => !f.addon && !p.features[f.key]).map((f) => f.label).join(", ");
+const addons = (p: AdminPlan) => PLAN_FEATURES.filter((f) => f.addon && p.features[f.key]).map((f) => f.label).join(", ");
 
 /** Every plan, on sale or hidden; create and edit in a dialog. */
 export function PlansScreen({ plans }: { plans: AdminPlan[] }) {
@@ -44,7 +45,7 @@ export function PlansScreen({ plans }: { plans: AdminPlan[] }) {
                     <p className="flex flex-wrap items-center gap-2 font-medium text-stone-900">
                       {p.name}<Badge tone={p.published ? "success" : "neutral"}>{p.published ? "แสดงในหน้าราคา" : "ซ่อนอยู่"}</Badge>
                     </p>
-                    <p className="mt-0.5 text-sm text-stone-600">{branchText(p.branches)} · {missing(p) ? `ไม่มี ${missing(p)}` : "ครบทุกฟีเจอร์"}</p>
+                    <p className="mt-0.5 text-sm text-stone-600">{branchText(p.branches)} · {missing(p) ? `ไม่มี ${missing(p)}` : "ครบทุกฟีเจอร์"}{` · ${addons(p) ? `รวมส่วนเสริม ${addons(p)}` : "ไม่รวมส่วนเสริม"}`}</p>
                   </div>
                   <p className="text-sm tabular-nums text-stone-900">{priceText(p)}</p>
                   <p className="w-20 text-right text-sm tabular-nums text-stone-600">{num(p.shops)} ร้าน</p>

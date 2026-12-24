@@ -33,7 +33,7 @@ async function History({ params, searchParams }: Props) {
   const { tenantId } = await params;
   await requirePermission("audit.read", { tenantId });
   const db = await createClient();
-  if (!(await planHas(db, tenantId, "history"))) {
+  if (!(await planHas(tenantId, "history"))) {
     return <NotInPlan tenantId={tenantId} what="ประวัติการแก้ไข" still="ระบบยังบันทึกไว้ตามปกติ เปลี่ยนแพ็กเกจแล้วดูย้อนหลังได้" />;
   }
   const today = todayIn();

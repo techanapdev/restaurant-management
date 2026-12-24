@@ -1,9 +1,11 @@
 import "server-only";
+import { cache } from "react";
 import { revalidateTag } from "next/cache";
 import type { Database } from "@rm/db";
-import type { PlanFeature } from "@rm/platform/billing";
+import { planFeatures, type PlanFeature, type PlanFeatures } from "@rm/platform/billing";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unwrap } from "@/lib/api/route";
+import { createClient } from "@/lib/supabase/server";
 import { publicPlans } from "@/modules/leads/server/leads-service";
 import type { AdminPlan, AdminShopTerms, PlanBody, PlanChoice, ShopTerms, ShopTermsBody } from "../schema";
 
@@ -56,7 +58,12 @@ export async function planChoices(terms: ShopTerms): Promise<PlanChoice[]> {
 }
 
 /** Whether the shop's plan has a feature. For wording only (the database enforces it), so a failed read says yes. */
-export async function planHas(db: Db, tenantId: string, feature: PlanFeature): Promise<boolean> {
-  const { data } = await db.rpc("shop_features", { p_tenant: tenantId });
-  return (data as Record<string, boolean> | null)?.[feature] ?? true;
+export async function planHas(tenantId: string, feature: PlanFeature): Promise<boolean> {
+  return (await shopFeatures(tenantId))[feature];
 }
+
+/** All of them, read once per request (the menu and the page both ask). */
+export const shopFeatures = cache(async (tenantId: string): Promise<PlanFeatures> => {
+  const { data } = await (await createClient()).rpc("shop_features", { p_tenant: tenantId });
+  return planFeatures(data);
+});

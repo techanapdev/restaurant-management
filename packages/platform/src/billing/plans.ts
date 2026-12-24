@@ -1,9 +1,15 @@
-/** Features a plan may leave out. Mirrors app.plan_features() (a test checks); everything else is in every plan. */
+/**
+ * Features a plan may leave out. Mirrors app.plan_features() (a test checks); everything else is in every plan.
+ * An `addon` is sold separately: plans start without it, and price lists mention it only where it is included.
+ */
 export const PLAN_FEATURES = [
-  { key: 'online_booking', label: 'จองโต๊ะออนไลน์' },
-  { key: 'promotions', label: 'โปรโมชันและคูปอง' },
-  { key: 'line', label: 'สมาชิกและสรุปปิดยอดใน LINE' },
-  { key: 'history', label: 'ประวัติการแก้ไข' },
+  { key: 'online_booking', label: 'จองโต๊ะออนไลน์', addon: false },
+  { key: 'promotions', label: 'โปรโมชันและคูปอง', addon: false },
+  { key: 'line', label: 'สมาชิกและสรุปปิดยอดใน LINE', addon: false },
+  { key: 'history', label: 'ประวัติการแก้ไข', addon: false },
+  { key: 'stock', label: 'สต็อกและสูตรวัตถุดิบ', addon: true },
+  { key: 'delivery_apps', label: 'ออร์เดอร์จากแอปเดลิเวอรี', addon: true },
+  { key: 'accounting', label: 'ไฟล์ส่งบัญชี', addon: true },
 ] as const;
 export type PlanFeature = (typeof PLAN_FEATURES)[number]['key'];
 export type PlanFeatures = Record<PlanFeature, boolean>;
@@ -13,6 +19,9 @@ export const planFeatures = (stored: unknown): PlanFeatures => {
   const s = (stored ?? {}) as Partial<PlanFeatures>;
   return Object.fromEntries(PLAN_FEATURES.map(({ key }) => [key, s[key] ?? true])) as PlanFeatures;
 };
+
+/** What to list for a plan: every ordinary feature, and the add-ons it includes. */
+export const listedFeatures = (features: PlanFeatures) => PLAN_FEATURES.filter((f) => !f.addon || features[f.key]);
 
 /** What a plan gives and costs. Prices are per payment; null = that cycle is not offered. */
 export interface PlanTerms {

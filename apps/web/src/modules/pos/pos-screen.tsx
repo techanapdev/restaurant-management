@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { cartToSyncOrder, orderRef, priceFor, soldOutInCart, type ChosenModifier, type OrderChannel } from "@rm/restaurant";
+import { cartToSyncOrder, deliveryLabel, orderRef, priceFor, soldOutInCart, type ChosenModifier, type OrderChannel } from "@rm/restaurant";
 import { DashboardLink, SwitchUser } from "@/components/dashboard-link";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
@@ -118,8 +118,9 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
       dispatch({ type: "clear" });
       toast.success(`บันทึกออร์เดอร์ #${orderRef(order.order.id)} แล้ว`);
       // The order is saved: a printer problem must not read as a failed order (staff would key it in twice).
-      await printing
-        .printOrder(order.order.id, cart, table ? `โต๊ะ ${table.label}` : CHANNEL_TICKET_LABEL[cart.channel] ?? "ทานที่ร้าน")
+      // Not awaited: some browsers never say a print ended, and checkout must not wait for that.
+      void printing
+        .printOrder(order.order.id, cart, table ? `โต๊ะ ${table.label}` : cart.delivery ? deliveryLabel(cart.delivery) : CHANNEL_TICKET_LABEL[cart.channel] ?? "ทานที่ร้าน")
         .catch(() => toast.error("พิมพ์ใบครัวไม่สำเร็จ", "ออร์เดอร์บันทึกแล้ว แจ้งครัวด้วยตัวเอง"));
       if (payNow) {
         // Counter orders get a counter party on the server, with the order's id.
@@ -181,6 +182,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
         soldOut={soldOut}
         vatMode={config.billing.vatMode}
         tableLabel={table?.label ?? null}
+        deliveryApps={config.deliveryApps ?? []}
         submitting={submitting}
         onAction={dispatch}
         canPayNow={canSettle && counterPayTiming === "before"}

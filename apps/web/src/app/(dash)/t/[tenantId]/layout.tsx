@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { can } from "@rm/platform/rbac";
 import { SectionTabs, type SectionNavData } from "@/components/section-tabs";
 import { getAccess, getReachableTenants, isPartnerBilled } from "@/lib/dal";
+import { shopFeatures } from "@/modules/plans/server/plan-service";
 
 /** Every shop page gets the shop's menu; what is in it depends on the user's roles. */
 export default function TenantLayout({ children, params }: LayoutProps<"/t/[tenantId]">) {
@@ -17,7 +18,7 @@ export default function TenantLayout({ children, params }: LayoutProps<"/t/[tena
 
 async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["params"] }) {
   const { tenantId } = await params;
-  const [{ scopes }, tenants] = await Promise.all([getAccess(), getReachableTenants()]);
+  const [{ scopes }, tenants, has] = await Promise.all([getAccess(), getReachableTenants(), shopFeatures(tenantId)]);
   const tenant = tenants.find((t) => t.id === tenantId);
   if (!tenant) return null;
   // A shop opened by a partner is billed by them: no plans or prices of ours in its menu.
@@ -41,6 +42,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
               { href: `${base}/menu/items`, label: "เมนูและราคา" },
               { href: `${base}/menu/modifiers`, label: "ตัวเลือกเสริม" },
               { href: `${base}/menu/buffets`, label: "บุฟเฟต์" },
+              ...(has.stock && can(scopes, "stock.write", { tenantId }) ? [{ href: `${base}/menu/ingredients`, label: "วัตถุดิบและสูตร" }] : []),
             ],
           },
           {
@@ -81,6 +83,9 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
               ...(can(scopes, "report.read", scope) ? [{ href: at, label: "ภาพรวมสาขา", exact: true }] : []),
               ...(can(scopes, "dayclose.perform", scope) || can(scopes, "report.read", scope) ? [{ href: `${at}/day-close`, label: "ปิดรอบ" }] : []),
               ...(can(scopes, "menu.override", scope) ? [{ href: `${at}/sold-out`, label: "ของหมด" }] : []),
+              ...(has.stock && can(scopes, "stock.read", scope) ? [{ href: `${at}/stock`, label: "สต็อก" }] : []),
+              ...(has.delivery_apps && can(scopes, "report.read", scope) ? [{ href: `${at}/delivery`, label: "แอปเดลิเวอรี" }] : []),
+              ...(has.accounting && can(scopes, "report.read", scope) ? [{ href: `${at}/accounting`, label: "ไฟล์ส่งบัญชี" }] : []),
               ...(settings ? [{ href: `${at}/reservations`, label: "การจองโต๊ะ" }, { href: `${at}/customer-view`, label: "มุมมองลูกค้า" }] : []),
             ],
           },

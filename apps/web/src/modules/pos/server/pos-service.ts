@@ -1,5 +1,6 @@
 import "server-only";
 import type { Database } from "@rm/db";
+import { DELIVERY_APPS, deliveryRates } from "@rm/restaurant";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { assertBranchAccess } from "@/lib/api/access";
@@ -17,10 +18,13 @@ export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig>
   );
   if (!branch) throw ApiError.notFound("ไม่พบสาขา");
 
-  const stations = rows(
-    await db.from("kitchen_stations").select("key, name, output").eq("branch_id", branchId).order("name"),
-  );
-  const ticketsByBridge = unwrap(await db.rpc("branch_prints_tickets", { p_branch: branchId })) === true;
+  const [stations, byBridge, features] = await Promise.all([
+    db.from("kitchen_stations").select("key, name, output").eq("branch_id", branchId).order("name").then(rows),
+    db.rpc("branch_prints_tickets", { p_branch: branchId }),
+    db.rpc("shop_features", { p_tenant: branch.tenant_id }),
+  ]);
+  const ticketsByBridge = unwrap(byBridge) === true;
+  const rates = (features.data as { delivery_apps?: boolean } | null)?.delivery_apps ? deliveryRates(branch.settings) : {};
   const settings = (branch.settings ?? {}) as { billing?: unknown; payTiming?: unknown };
 
   return {
@@ -32,6 +36,7 @@ export async function getPosConfig(db: Db, branchId: string): Promise<PosConfig>
     payTiming: PayTimingSettings.catch({ dine_in: "after", takeaway: "before" }).parse(settings.payTiming),
     stations,
     ticketsByBridge,
+    deliveryApps: DELIVERY_APPS.filter((a) => a.key in rates).map((a) => a.key),
   };
 }
 

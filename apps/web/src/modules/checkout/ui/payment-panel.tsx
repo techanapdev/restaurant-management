@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
-import { baht, cashSuggestions, changeDue, isPromptPayId, promptPayPayload, toBaht } from "@rm/restaurant";
+import { baht, cashSuggestions, changeDue, deliveryAppName, type DeliveryApp, isPromptPayId, promptPayPayload, toBaht } from "@rm/restaurant";
 import { Badge, Button, Tabs } from "@/components/ui";
 import { useQrImage } from "@/hooks/use-qr-image";
 import { thb, time } from "@/lib/format";
 import type { Bill, BillPayment } from "../schema";
 import { PAYMENT_LABELS, PAYMENT_METHODS, type PaymentMethod } from "../payment-methods";
+
+type Method = PaymentMethod | "other";
 
 export interface PaymentPanelProps {
   bill: Bill;
@@ -13,15 +15,19 @@ export interface PaymentPanelProps {
   promptPayId: string | null;
   /** Methods the branch takes (bill policy); never empty. */
   methods: readonly PaymentMethod[];
+  /** The app that collected the money for this order: offered first. */
+  deliveryApp: DeliveryApp | null;
   busy: boolean;
-  onPay: (p: { method: PaymentMethod; amount: number; reference: string | null; change: number }) => void;
+  onPay: (p: { method: Method; amount: number; reference: string | null; change: number }) => void;
   onConfirm: (payment: BillPayment, accept: boolean) => void;
 }
 
 /** Take payment for one bill: method, amount, change, PromptPay QR, pending confirmations. */
-export function PaymentPanel({ bill, title, promptPayId, methods, busy, onPay, onConfirm }: PaymentPanelProps) {
+export function PaymentPanel({ bill, title, promptPayId, methods, deliveryApp, busy, onPay, onConfirm }: PaymentPanelProps) {
   const remaining = Math.max(0, Math.round((bill.total - bill.paid - bill.pending) * 100) / 100);
-  const [method, setMethod] = useState<PaymentMethod>(methods[0] ?? "cash");
+  const [method, setMethod] = useState<Method>(deliveryApp ? "other" : methods[0] ?? "cash");
+  const labels = deliveryApp ? { ...PAYMENT_LABELS, other: deliveryAppName(deliveryApp) } : PAYMENT_LABELS;
+  const tabs: Method[] = [...(deliveryApp ? ["other" as const] : []), ...(methods.length > 0 ? methods : PAYMENT_METHODS)];
   const [amountText, setAmountText] = useState("");
   const [tenderedText, setTenderedText] = useState("");
   const [reference, setReference] = useState("");
@@ -48,7 +54,7 @@ export function PaymentPanel({ bill, title, promptPayId, methods, busy, onPay, o
           <h3 className="text-sm font-medium text-amber-900">รอยืนยันว่าได้รับเงิน</h3>
           {pending.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm">{PAYMENT_LABELS[p.method]} {thb(p.amount)} · {time(p.createdAt)}</span>
+              <span className="text-sm">{labels[p.method]} {thb(p.amount)} · {time(p.createdAt)}</span>
               <span className="flex gap-2">
                 <Button size="sm" variant="secondary" disabled={busy} onClick={() => onConfirm(p, false)}>ไม่ได้รับ</Button>
                 <Button size="sm" disabled={busy} onClick={() => onConfirm(p, true)}>ได้รับแล้ว</Button>
@@ -70,9 +76,9 @@ export function PaymentPanel({ bill, title, promptPayId, methods, busy, onPay, o
             setReference("");
           }}
         >
-          <Tabs<PaymentMethod>
+          <Tabs<Method>
             label="วิธีชำระ"
-            options={(methods.length > 0 ? methods : PAYMENT_METHODS).map((m) => ({ value: m, label: PAYMENT_LABELS[m] }))}
+            options={tabs.map((m) => ({ value: m, label: labels[m] }))}
             value={method}
             onChange={setMethod}
           />
@@ -115,6 +121,10 @@ export function PaymentPanel({ bill, title, promptPayId, methods, busy, onPay, o
             </div>
           )}
 
+          {method === "other" && deliveryApp && (
+            <p className="text-sm text-stone-600">ลูกค้าจ่ายกับ {deliveryAppName(deliveryApp)} แล้ว ยอดนี้ไม่นับเป็นเงินในลิ้นชัก แอปจะโอนให้ร้านภายหลังหลังหัก GP</p>
+          )}
+
           {(method === "card" || method === "transfer") && (
             <input value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)}
               placeholder={method === "card" ? "เลขอ้างอิงจากเครื่องรูดบัตร (ถ้ามี)" : "เลขอ้างอิงการโอน (ถ้ามี)"}
@@ -122,7 +132,7 @@ export function PaymentPanel({ bill, title, promptPayId, methods, busy, onPay, o
           )}
 
           <Button type="submit" size="lg" className="w-full" disabled={!amountValid || busy}>
-            {method === "cash" || method === "card" ? `รับชำระ ${thb(amount)}` : `บันทึกรอยืนยัน ${thb(amount)}`}
+            {method === "other" ? `บันทึกว่าแอปรับเงินแล้ว ${thb(amount)}` : method === "cash" || method === "card" ? `รับชำระ ${thb(amount)}` : `บันทึกรอยืนยัน ${thb(amount)}`}
           </Button>
         </form>
       )}
@@ -131,7 +141,7 @@ export function PaymentPanel({ bill, title, promptPayId, methods, busy, onPay, o
         <ul className="mt-auto space-y-1 text-sm text-stone-600">
           {bill.payments.filter((p) => p.status !== "pending").map((p) => (
             <li key={p.id} className="flex justify-between">
-              <span>{PAYMENT_LABELS[p.method]} · {time(p.createdAt)}</span>
+              <span>{labels[p.method]} · {time(p.createdAt)}</span>
               <span className="flex items-center gap-2 tabular-nums">
                 {p.status === "rejected" && <Badge tone="danger">ไม่ได้รับ</Badge>}
                 {thb(p.amount)}

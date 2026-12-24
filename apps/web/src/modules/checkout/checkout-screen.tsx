@@ -22,7 +22,7 @@ import { VoidBillDialog } from "./ui/void-bill-dialog";
 import { TaxInvoiceDialog } from "./ui/tax-invoice-dialog";
 import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
 import { useWaitingOrders, WaitingOrdersNotice } from "@/modules/table-qr/waiting-orders";
-import type { Bill, TaxInvoiceBody } from "./schema";
+import type { Bill, PaymentMethod, TaxInvoiceBody } from "./schema";
 
 type DialogState = { kind: "split" | "discount" | "taxInvoice" | "void" | "scan"; billId: string } | null;
 
@@ -71,7 +71,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
 
   const prepare = () => void run(() => checkoutApi.prepareBill(sessionId));
 
-  async function pay(billId: string, p: { method: "cash" | "promptpay" | "card" | "transfer"; amount: number; reference: string | null; change: number }) {
+  async function pay(billId: string, p: { method: PaymentMethod | "other"; amount: number; reference: string | null; change: number }) {
     // Same bill, method and amount → same id: a retry after a timeout can't charge twice.
     const id = payKey.keyFor(`${billId}|${p.method}|${p.amount}`);
     const result = await run(() => checkoutApi.recordPayment(billId, { id, method: p.method, amount: p.amount, reference: p.reference }));
@@ -244,6 +244,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
             title={titleOf(active.id)}
             promptPayId={checkout.branch.promptPayId}
             methods={checkout.paymentMethods}
+            deliveryApp={checkout.deliveryApp}
             busy={busy}
             onPay={(p) => void pay(active.id, p)}
             onConfirm={(payment, accept) => void run(() => checkoutApi.confirmPayment(payment.id, accept))}

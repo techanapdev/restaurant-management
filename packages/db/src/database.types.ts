@@ -290,6 +290,45 @@ export type Database = {
           },
         ]
       }
+      branch_stock: {
+        Row: {
+          branch_id: string
+          ingredient_id: string
+          low_at: number | null
+          on_hand: number
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          ingredient_id: string
+          low_at?: number | null
+          on_hand?: number
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          ingredient_id?: string
+          low_at?: number | null
+          on_hand?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branch_stock_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "branch_stock_ingredient_id_tenant_id_fkey"
+            columns: ["ingredient_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ingredients"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       branches: {
         Row: {
           active: boolean
@@ -1293,6 +1332,44 @@ export type Database = {
           },
         ]
       }
+      ingredients: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          tenant_id: string
+          unit: string
+          unit_cost: number | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          tenant_id: string
+          unit: string
+          unit_cost?: number | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          tenant_id?: string
+          unit?: string
+          unit_cost?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ingredients_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kitchen_stations: {
         Row: {
           backup_receipt: boolean
@@ -2277,6 +2354,7 @@ export type Database = {
           delivery_price: number | null
           menu_item_id: string
           price: number | null
+          sold_out_by_stock: boolean
           sold_out_on: string | null
           station_key: string | null
           takeaway_price: number | null
@@ -2289,6 +2367,7 @@ export type Database = {
           delivery_price?: number | null
           menu_item_id: string
           price?: number | null
+          sold_out_by_stock?: boolean
           sold_out_on?: string | null
           station_key?: string | null
           takeaway_price?: number | null
@@ -2301,6 +2380,7 @@ export type Database = {
           delivery_price?: number | null
           menu_item_id?: string
           price?: number | null
+          sold_out_by_stock?: boolean
           sold_out_on?: string | null
           station_key?: string | null
           takeaway_price?: number | null
@@ -2765,6 +2845,8 @@ export type Database = {
           client_created_at: string
           created_at: string
           customer_ref: string | null
+          delivery_app: string | null
+          delivery_ref: string | null
           device_id: string | null
           id: string
           note: string | null
@@ -2780,6 +2862,8 @@ export type Database = {
           client_created_at: string
           created_at?: string
           customer_ref?: string | null
+          delivery_app?: string | null
+          delivery_ref?: string | null
           device_id?: string | null
           id: string
           note?: string | null
@@ -2795,6 +2879,8 @@ export type Database = {
           client_created_at?: string
           created_at?: string
           customer_ref?: string | null
+          delivery_app?: string | null
+          delivery_ref?: string | null
           device_id?: string | null
           id?: string
           note?: string | null
@@ -3789,6 +3875,49 @@ export type Database = {
           },
         ]
       }
+      recipe_lines: {
+        Row: {
+          ingredient_id: string
+          menu_item_id: string
+          qty: number
+          tenant_id: string
+        }
+        Insert: {
+          ingredient_id: string
+          menu_item_id: string
+          qty: number
+          tenant_id: string
+        }
+        Update: {
+          ingredient_id?: string
+          menu_item_id?: string
+          qty?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_lines_ingredient_id_tenant_id_fkey"
+            columns: ["ingredient_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ingredients"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "recipe_lines_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branch_menu"
+            referencedColumns: ["menu_item_id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "recipe_lines_menu_item_id_tenant_id_fkey"
+            columns: ["menu_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       referral_claims: {
         Row: {
           created_at: string
@@ -4764,6 +4893,73 @@ export type Database = {
           },
         ]
       }
+      stock_moves: {
+        Row: {
+          at: string
+          branch_id: string
+          by_user: string | null
+          change: number
+          cost: number | null
+          id: string
+          ingredient_id: string
+          kind: string
+          note: string | null
+          on_hand: number
+          order_item_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          at?: string
+          branch_id: string
+          by_user?: string | null
+          change: number
+          cost?: number | null
+          id?: string
+          ingredient_id: string
+          kind: string
+          note?: string | null
+          on_hand: number
+          order_item_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          at?: string
+          branch_id?: string
+          by_user?: string | null
+          change?: number
+          cost?: number | null
+          id?: string
+          ingredient_id?: string
+          kind?: string
+          note?: string | null
+          on_hand?: number
+          order_item_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_moves_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "stock_moves_ingredient_id_tenant_id_fkey"
+            columns: ["ingredient_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "ingredients"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "stock_moves_order_item_id_tenant_id_fkey"
+            columns: ["order_item_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       subscription_cards: {
         Row: {
           auto_renew: boolean
@@ -5478,6 +5674,10 @@ export type Database = {
         Returns: Json
       }
       accept_partner_invitation: { Args: { p_token: string }; Returns: string }
+      accounting_month: {
+        Args: { p_branch: string; p_month: string }
+        Returns: Json
+      }
       acknowledge_print_jobs: { Args: { p_jobs: string[] }; Returns: number }
       add_partner_member: {
         Args: { p_email: string; p_partner: string }
@@ -5716,6 +5916,10 @@ export type Database = {
         Returns: undefined
       }
       delete_floor_area: { Args: { p_area: string }; Returns: Json }
+      delivery_report: {
+        Args: { p_branch: string; p_from: string; p_to: string }
+        Returns: Json
+      }
       drop_import_step: { Args: { p_import: string }; Returns: undefined }
       due_subscription_renewals: { Args: { p_limit?: number }; Returns: Json }
       edit_history: {
@@ -5770,6 +5974,7 @@ export type Database = {
       }
       health_check: { Args: never; Returns: boolean }
       import_samples: { Args: { p_import: string }; Returns: Json }
+      ingredient_book: { Args: { p_tenant: string }; Returns: Json }
       invitation_preview: { Args: { p_token: string }; Returns: Json }
       invite_partner_member: {
         Args: { p_email: string; p_partner: string }
@@ -6041,6 +6246,7 @@ export type Database = {
         }
         Returns: Json
       }
+      party_delivery_app: { Args: { p_session: string }; Returns: string }
       platform_attention: { Args: never; Returns: Json }
       platform_finance: { Args: never; Returns: Json }
       platform_overview: { Args: never; Returns: Json }
@@ -6138,6 +6344,18 @@ export type Database = {
           p_reference?: string
         }
         Returns: Json
+      }
+      record_stock: {
+        Args: {
+          p_branch: string
+          p_cost?: number
+          p_id: string
+          p_ingredient: string
+          p_kind: string
+          p_note?: string
+          p_qty: number
+        }
+        Returns: number
       }
       redeem_points: {
         Args: { p_bill: string; p_points: number }
@@ -6264,6 +6482,16 @@ export type Database = {
         }
         Returns: Json
       }
+      save_ingredient: {
+        Args: {
+          p_active?: boolean
+          p_id: string
+          p_name: string
+          p_tenant: string
+          p_unit: string
+        }
+        Returns: string
+      }
       save_line_chat: {
         Args: {
           p_answers: boolean
@@ -6306,6 +6534,7 @@ export type Database = {
         }
         Returns: Json
       }
+      save_recipe: { Args: { p_item: string; p_lines: Json }; Returns: string }
       save_reservation_settings: {
         Args: { p_branch: string; p_settings: Json }
         Returns: undefined
@@ -6370,6 +6599,10 @@ export type Database = {
       }
       set_buffet_branch_price: {
         Args: { p_branch: string; p_package: string; p_prices: Json }
+        Returns: undefined
+      }
+      set_delivery_apps: {
+        Args: { p_branch: string; p_rates: Json }
         Returns: undefined
       }
       set_import_files: {
@@ -6437,6 +6670,14 @@ export type Database = {
           p_printer: Json
           p_station: string
         }
+        Returns: undefined
+      }
+      set_stock_alert: {
+        Args: { p_branch: string; p_ingredient: string; p_low: number }
+        Returns: undefined
+      }
+      set_stock_sold_out: {
+        Args: { p_branch: string; p_on: boolean }
         Returns: undefined
       }
       set_tax_info: { Args: { p_info: Json; p_tenant: string }; Returns: Json }
@@ -6517,6 +6758,11 @@ export type Database = {
         }
         Returns: Json
       }
+      stock_history: {
+        Args: { p_branch: string; p_ingredient: string }
+        Returns: Json
+      }
+      stock_overview: { Args: { p_branch: string }; Returns: Json }
       stop_email: {
         Args: { p_address_hashes: string[]; p_reason: string; p_send?: string }
         Returns: undefined

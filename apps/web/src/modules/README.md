@@ -27,7 +27,9 @@ call those rules, and render.
 | `notifications` | in-app notifications (bell, list, mark read) — built |
 | `profile` | the signed-in user's name and photo — built |
 | `members` | customers (LINE login verified server-side, LINE picture), phone lookup at checkout, points balances and corrections — built |
-| `stock` | recipes, per-branch stock, suppliers, waste |
+| `stock` | add-on: the brand's ingredients and recipes with cost per dish (`/t/<id>/menu/ingredients`); per-branch stock that goes down as dishes sell, receiving, waste, counting, low-stock alerts, marking dishes sold out (`/t/<id>/b/<branch>/stock`) — built |
+| `delivery-apps` | add-on: which apps a branch takes and their GP, sales per app (`/t/<id>/b/<branch>/delivery`); staff key the orders into POS with the app's number — built |
+| `accounting` | add-on: a month's sales, VAT and payment methods per day and per bill as CSV for the accountant (`/t/<id>/b/<branch>/accounting`) — built |
 | `staff` | invitations, assignments, transfers, loans, shifts |
 | `reports` | sales reports, daily close |
 | `landing` | public landing page at `/`: features, screenshots, plans, FAQ, SEO — built |

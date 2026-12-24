@@ -1,4 +1,4 @@
-import { PLAN_FEATURES } from "@rm/platform/billing";
+import { listedFeatures } from "@rm/platform/billing";
 import { Panel } from "@/components/ui";
 import { branchText, offers, priceText } from "../format";
 import type { PlanChoice } from "../schema";
@@ -14,14 +14,15 @@ export function PlanChoices({ tenantId, choices, cycle, pay }: {
     <Panel title="ราคาแต่ละแพ็กเกจ">
       <ul className="divide-y divide-stone-100">
         {choices.map((p) => {
-          const missing = PLAN_FEATURES.filter((f) => !p.features[f.key]).map((f) => f.label);
+          const missing = listedFeatures(p.features).filter((f) => !p.features[f.key]).map((f) => f.label);
+          const extra = listedFeatures(p.features).filter((f) => f.addon).map((f) => f.label);
           return (
             <li key={p.key} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
               <div className="min-w-0 flex-1 basis-56">
                 <p className="font-medium text-stone-900">
                   {p.name}{p.own && <span className="ml-2 text-sm font-normal text-brand-700">แพ็กเกจของร้าน</span>}
                 </p>
-                <p className="text-sm text-stone-600">{branchText(p.branches)}{missing.length > 0 && ` · ไม่มี ${missing.join(", ")}`}</p>
+                <p className="text-sm text-stone-600">{branchText(p.branches)}{extra.length > 0 && ` · รวม ${extra.join(", ")}`}{missing.length > 0 && ` · ไม่มี ${missing.join(", ")}`}</p>
                 <p className="mt-0.5 text-sm tabular-nums text-stone-900">{priceText(p)}</p>
               </div>
               {pay(p) && (

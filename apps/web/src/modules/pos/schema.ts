@@ -1,4 +1,5 @@
 import type { ModifierGroupDto } from "@/lib/menu/modifiers";
+import type { DeliveryApp } from "@rm/restaurant";
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
 import { DEFAULT_BILLING, DEFAULT_PAY_TIMING } from "./settings";
@@ -36,6 +37,8 @@ export interface PosConfig {
   stations: PosStation[];
   /** The shop's print bridge prints kitchen tickets for printer stations: the POS must not print them too. */
   ticketsByBridge: boolean;
+  /** Delivery apps whose orders this branch keys in. Absent in configs cached before they existed. */
+  deliveryApps?: DeliveryApp[];
 }
 
 export interface PosMenuItem {
