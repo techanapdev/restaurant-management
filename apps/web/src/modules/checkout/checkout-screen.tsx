@@ -21,6 +21,7 @@ import { SplitDialog } from "./ui/split-dialog";
 import { VoidBillDialog } from "./ui/void-bill-dialog";
 import { TaxInvoiceDialog } from "./ui/tax-invoice-dialog";
 import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
+import { useWaitingOrders, WaitingOrdersNotice } from "@/modules/table-qr/waiting-orders";
 import type { Bill, TaxInvoiceBody } from "./schema";
 
 type DialogState = { kind: "split" | "discount" | "taxInvoice" | "void" | "scan"; billId: string } | null;
@@ -41,6 +42,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
   const selection = useLineSelection();
   const payKey = useIdempotencyKey();
   const toast = useToast();
+  const waitingOrders = useWaitingOrders(branchId, reload);
   const [activeBillId, setActiveBillId] = useState<string | null>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
   // Cash change is only known here; kept per bill for the receipt.
@@ -125,6 +127,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
           </div>
         </header>
         <PrintAlerts branchId={branchId} />
+        <WaitingOrdersNotice waiting={waitingOrders} />
 
         {error && <ErrorNotice message={error} onRetry={dismissError} />}
 

@@ -7,6 +7,7 @@
 package template
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -198,7 +199,7 @@ func (Adapter) Parse(r source.RawRow) ([]source.Part, []canon.Issue) {
 		if s := r.Get("points"); s != "" {
 			n, err := norm.Int(s)
 			if err != nil || n < 0 {
-				return bad(canon.Members, key, "แต้มไม่ถูกต้อง: "+s)
+				return bad(canon.Members, key, "แต้มไม่ถูกต้อง")
 			}
 			points = n
 		}
@@ -244,4 +245,50 @@ func (c *collector) Add(p source.Part) {
 
 func (c *collector) Finish() (*canon.Dataset, []canon.Issue, mapping.Missing) {
 	return c.ds, nil, mapping.Missing{}
+}
+
+// WriteBlank writes the empty workbook people fill in: titles for them on row 1,
+// the keys we read on row 2 (greyed out), data from row 3. The import screen
+// offers this file, so it always has the layout Parse expects.
+func WriteBlank(path string) error {
+	wb := excelize.NewFile()
+	defer wb.Close()
+	head, err := wb.NewStyle(&excelize.Style{Font: &excelize.Font{Bold: true}})
+	if err != nil {
+		return err
+	}
+	keys, err := wb.NewStyle(&excelize.Style{Font: &excelize.Font{Color: "999999", Size: 9}})
+	if err != nil {
+		return err
+	}
+	text, err := wb.NewStyle(&excelize.Style{NumFmt: 49}) // as text: keeps the 0 a phone starts with
+	if err != nil {
+		return err
+	}
+	for i, s := range Sheets {
+		if i == 0 {
+			err = wb.SetSheetName("Sheet1", s.Name)
+		} else {
+			_, err = wb.NewSheet(s.Name)
+		}
+		if err != nil {
+			return err
+		}
+		last, _ := excelize.ColumnNumberToName(len(s.Columns))
+		for c, col := range s.Columns {
+			for r, v := range []string{col[1], col[0]} {
+				cell, _ := excelize.CoordinatesToCellName(c+1, r+1)
+				if err := wb.SetCellStr(s.Name, cell, v); err != nil {
+					return err
+				}
+			}
+		}
+		if err := errors.Join(
+			wb.SetColStyle(s.Name, "A:"+last, text), wb.SetColWidth(s.Name, "A", last, 20),
+			wb.SetCellStyle(s.Name, "A1", last+"1", head), wb.SetCellStyle(s.Name, "A2", last+"2", keys),
+			wb.SetPanes(s.Name, &excelize.Panes{Freeze: true, YSplit: 2, TopLeftCell: "A3", ActivePane: "bottomLeft"})); err != nil {
+			return err
+		}
+	}
+	return wb.SaveAs(path)
 }

@@ -5,13 +5,17 @@ import { date, thb } from "@/lib/format";
 import { offerNotes, offerText } from "../lib/offer";
 import type { LineMember } from "../schema";
 import { MemberCard } from "./card";
+import { EmailNews } from "./email-news";
 
-/** Promotions with public codes, the shop's posts, and the switch for messages. */
-export function ShopNews({ member, busy, onKeep, onMarketing }: {
+/** Promotions with public codes, the shop's posts, and the switches for messages. */
+export function ShopNews({ member, busy, privacyHref, onKeep, onMarketing, onEmailNews, onEditProfile }: {
   member: LineMember;
   busy: boolean;
   onKeep: (code: string) => void;
   onMarketing: (on: boolean) => void;
+  onEmailNews: (on: boolean) => void;
+  onEditProfile: () => void;
+  privacyHref: string;
 }) {
   return (
     <>
@@ -58,6 +62,7 @@ export function ShopNews({ member, busy, onKeep, onMarketing }: {
       <MemberCard>
         <Switch label="รับข่าวสารและคูปองทาง LINE" checked={member.marketing} disabled={busy} onChange={onMarketing} className="min-h-11" />
         <p className="text-sm text-stone-500">ปิดแล้วร้านจะไม่ส่งข้อความโปรโมชันหาคุณ แต้มและคูปองที่มียังใช้ได้</p>
+        {member.emailNews && <EmailNews state={member.emailNews} email={member.profile?.email ?? null} busy={busy} privacyHref={privacyHref} onChange={onEmailNews} onEditProfile={onEditProfile} />}
       </MemberCard>
     </>
   );

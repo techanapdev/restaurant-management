@@ -7,10 +7,12 @@ import { ApiError, fromDatabaseError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
 import { menuImageUrl } from "@/lib/images/urls";
 import { verifyLineCustomer } from "@/lib/line/api";
+import { askForEmailNews, stopEmailNews } from "@/lib/email/consent";
+import { emailReady } from "@/lib/email/sender";
 import { menuForLineUser } from "@/lib/line/menus";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SAMPLE_POINTS } from "../schema";
-import type { JoinBody, LiffShop, LineMember, MemberUpdate, Offer, ProfileBody, RedeemBody, ScanCode } from "../schema";
+import type { EmailNewsBody, JoinBody, LiffShop, LineMember, MemberUpdate, Offer, ProfileBody, RedeemBody, ScanCode } from "../schema";
 
 type Db = SupabaseClient<Database>;
 type Admin = ReturnType<typeof createAdminClient>;
@@ -41,7 +43,9 @@ async function home(admin: Admin, tenantId: string, lineUserId: string): Promise
   const who = { p_tenant: tenantId, p_line_user_id: lineUserId };
   const m = unwrap(await admin.rpc("line_member_home", who)) as unknown as Omit<LineMember, keyof Area> | null;
   if (!m) return null;
-  return { ...m, coupons: m.coupons.map(amounts), ...toArea(unwrap(await admin.rpc("line_member_area", who)) as unknown as AreaRow) };
+  // Not set up: not offered, but whoever has it on can still turn it off.
+  const emailNews = emailReady() || m.emailNews === "on" ? m.emailNews : null;
+  return { ...m, emailNews, coupons: m.coupons.map(amounts), ...toArea(unwrap(await admin.rpc("line_member_area", who)) as unknown as AreaRow) };
 }
 
 const toArea = ({ posts, ...area }: AreaRow): Area => ({
@@ -56,7 +60,7 @@ export async function previewMember(db: Db, branchId: string): Promise<{ shop: L
   return {
     shop: toLiffShop(shop),
     member: {
-      name: "สมาชิกตัวอย่าง", points: SAMPLE_POINTS, hasPhone: true, marketing: true, profile: null, coupons: [],
+      name: "สมาชิกตัวอย่าง", points: SAMPLE_POINTS, hasPhone: true, marketing: true, profile: null, emailNews: emailReady() ? "off" : null, coupons: [],
       referralCode: shop?.invite ? "REFXXXXXX" : null, ...toArea(area),
     },
   };
@@ -133,6 +137,17 @@ export async function setMarketing(tenantId: string, idToken: string, on: boolea
   const member = await home(admin, tenantId, userId);
   if (!member) throw notJoined();
   return member;
+}
+
+/** Turn news by email on (sends a confirmation link) or off, whatever they chose for LINE. */
+export async function setEmailNews(tenantId: string, b: EmailNewsBody): Promise<MemberUpdate> {
+  const admin = createAdminClient();
+  const { userId } = await verifyLineCustomer(admin, tenantId, b.idToken);
+  const who = { p_tenant: tenantId, p_line_user_id: userId };
+  const problem = b.on ? await askForEmailNews(who, b.privacyNoticeVersion) : (await stopEmailNews(who), null);
+  const member = await home(admin, tenantId, userId);
+  if (!member) throw notJoined();
+  return { member, problem };
 }
 
 /** Verify who is calling, do one thing as them, and answer with their page as it is now. */

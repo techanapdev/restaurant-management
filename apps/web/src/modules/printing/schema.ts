@@ -61,7 +61,7 @@ export interface BranchPrinting {
   receiptBackup: string | null;
   bridges: Array<{ id: string; name: string; createdAt: string; lastSeenAt: string | null }>;
   jobs: Array<{
-    id: string; kind: "kitchen" | "receipt" | "test" | "z_report"; printer: string; status: "queued" | "printing" | "done" | "failed";
+    id: string; kind: "kitchen" | "receipt" | "test" | "z_report" | "table_qr"; printer: string; status: "queued" | "printing" | "done" | "failed";
     attempts: number; error: string | null; createdAt: string; printedAt: string | null;
     /** The printer it was meant for, when it went to another one. */
     movedFrom: string | null; acknowledgedAt: string | null; acknowledgedBy: string | null;

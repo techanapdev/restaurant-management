@@ -4,7 +4,7 @@ import { cartCount, cartReducer, cartToQrItems, emptyCart, newId, type CartActio
 import { failureStatus } from "@/lib/api/client";
 import type { QrSource } from "../api-client";
 
-export type SubmitResult = { ok: true } | { ok: false; message: string; closed: boolean };
+export type SubmitResult = { ok: true; waiting: boolean } | { ok: false; message: string; closed: boolean };
 
 /**
  * Customer cart. The order id is created on the first attempt and reused for
@@ -28,10 +28,10 @@ export function useQrCart(place: QrSource["place"]) {
     orderId.current ??= newId();
     setSubmitting(true);
     try {
-      await place({ orderId: orderId.current, items: cartToQrItems(cart), note: cart.note || null });
+      const placed = await place({ orderId: orderId.current, items: cartToQrItems(cart), note: cart.note || null });
       orderId.current = null;
       dispatchCart({ type: "clear" });
-      return { ok: true };
+      return { ok: true, waiting: placed.status === "waiting" };
     } catch (err) {
       const status = failureStatus(err);
       return {

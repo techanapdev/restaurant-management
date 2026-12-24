@@ -5,8 +5,9 @@ import { date, num, thb } from "@/lib/format";
 import type { PartnerShop } from "../schema";
 
 /** One shop: who to call about what, and its next round. */
-export function ShopRow({ shop: s, today, busy, onBilling, onReceived }: {
+export function ShopRow({ shop: s, historyHref, today, busy, onBilling, onReceived }: {
   shop: PartnerShop;
+  historyHref: string;
   today: string;
   busy: boolean;
   onBilling: () => void;
@@ -40,6 +41,7 @@ export function ShopRow({ shop: s, today, busy, onBilling, onReceived }: {
               {running && state === "soon" && <Badge tone="warn">{days === 0 ? "วันนี้" : `อีก ${num(days)} วัน`}</Badge>}
             </p>
             <p className="text-stone-600">{thb(s.billing.fee)} ต่อ{s.billing.cycle === "yearly" ? "ปี" : "เดือน"}{s.billing.lastPaidAt && ` · รับล่าสุด ${date(s.billing.lastPaidAt)}`}</p>
+            {s.billing.lastPaidAt && <Link href={historyHref} className="inline-flex min-h-11 items-center font-medium text-brand-800 hover:underline">ดูประวัติรับเงิน</Link>}
           </>
         ) : <p className="text-stone-500">ยังไม่ได้ตั้งรอบบิล</p>}
       </div>

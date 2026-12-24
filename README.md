@@ -105,7 +105,9 @@ Every test account, customers included, and how to open the LINE member page loc
   to resize; arrows nudge 10 cm, R rotates, ⌘Z undo, ⌘D duplicate. Saving sends the version it
   started from (someone else saved first → 409, reload). A table's zone is derived from where it
   stands. The floor plan shows the drawing with live table status; unplaced tables stay listed.
-- Customer QR ordering: `/q/<table-qr-token>`. No login; ordering works only while staff have the
+- Which QR a branch uses is set at `/t/<id>/b/<branch>/qr`: table stickers (default) or a new code per visit.
+  Printing visit codes needs a print bridge built from this version or later.
+- Customer QR ordering: `/q/<token>`. No login; ordering works only while staff have the
   table open, prices come from the server, and orders are rate limited per table.
 - Takeaway: on the POS, "ส่งและชำระเงิน" sends the order and opens checkout; "ส่ง (จ่ายทีหลัง)"
   leaves it in the floor plan's "หน้าร้าน · รอชำระ" strip (also where orders taken offline end up).
@@ -209,6 +211,11 @@ Every test account, customers included, and how to open the LINE member page loc
 | PUT | `/api/v1/branches/:id/receipt-printer` | Receipt printer (null: print on the cashier's device) |
 | POST | `/api/v1/branches/:id/print-test` | Test page on a station's printer or the receipt printer |
 | POST | `/api/v1/bills/:id/print` | Queue a formatted receipt / tax invoice for the receipt printer |
+| GET, PUT | `/api/v1/branches/:id/qr-settings` | Which ordering QR the branch uses, and its table stickers |
+| GET | `/api/v1/branches/:id/qr-orders` | QR orders waiting for staff |
+| POST | `/api/v1/qr-orders/:id` | Take or refuse a waiting QR order |
+| GET, POST | `/api/v1/table-sessions/:id/qr` | The visit's code; POST replaces it |
+| POST | `/api/v1/table-sessions/:id/qr/print` | Print the visit's code on the receipt printer |
 | POST | `/api/v1/print-bridge/claim` | Bridge (Bearer token): take waiting jobs |
 | POST | `/api/v1/print-bridge/jobs/:id` | Bridge: report a job printed or failed |
 | PUT | `/api/v1/bills/:id/preset` | Apply a preset discount (null removes it) |

@@ -12,9 +12,11 @@ export interface FloorGridProps {
   onTap: (table: FloorTable) => void;
   /** Free tables booked soon: table id → "HH:MM". */
   bookedAt?: ReadonlyMap<string, string>;
+  /** First QR orders waiting for staff: session id → how many. */
+  waitingOrders?: ReadonlyMap<string, number>;
 }
 
-export function FloorGrid({ tables, sessions, now, isSelected, isDisabled, onTap, bookedAt }: FloorGridProps) {
+export function FloorGrid({ tables, sessions, now, isSelected, isDisabled, onTap, bookedAt, waitingOrders }: FloorGridProps) {
   if (tables.length === 0) return <EmptyState title="ยังไม่มีโต๊ะในสาขานี้" />;
   return (
     <div className="space-y-6">
@@ -32,6 +34,7 @@ export function FloorGrid({ tables, sessions, now, isSelected, isDisabled, onTap
                   disabled={isDisabled(t)}
                   onTap={onTap}
                   bookedAt={bookedAt?.get(t.id)}
+                  waitingOrders={t.sessionId ? waitingOrders?.get(t.sessionId) : undefined}
                 />
               </li>
             ))}

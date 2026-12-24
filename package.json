@@ -10,6 +10,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "preview": "pnpm --filter ./apps/web preview",
+    "email:mock": "node tools/email-mock/server.mjs",
     "line:mock": "node tools/line-mock/server.mjs",
     "db:start": "mkdir -p supabase/.temp && cp supabase/postgres-version supabase/.temp/ && supabase start",
     "db:reset": "supabase db reset",

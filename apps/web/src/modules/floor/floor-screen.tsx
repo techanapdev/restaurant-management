@@ -13,7 +13,6 @@ import { FloorGrid } from "./ui/floor-grid";
 import { FloorSummary } from "./ui/floor-summary";
 import { LiveFloorPlan } from "./ui/plan/live-floor-plan";
 import { placedTable } from "./lib/plan";
-import { QrDialog } from "./ui/qr-dialog";
 import { bkkDate, clock } from "@/modules/reservations/constants";
 import { useDayReservations } from "@/modules/reservations/hooks/use-day-reservations";
 import { ReservationsDialog } from "@/modules/reservations/ui/reservations-dialog";
@@ -21,6 +20,8 @@ import { SeatDialog } from "./ui/seat-dialog";
 import { SessionPanel } from "./ui/session-panel";
 import { SplitDialog } from "./ui/split-dialog";
 import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
+import { SessionQrDialog } from "@/modules/table-qr/session-qr-dialog";
+import { useWaitingOrders, WaitingOrdersNotice } from "@/modules/table-qr/waiting-orders";
 
 const HINTS: Record<Exclude<FloorMode["kind"], "idle">, string> = {
   seat: "เลือกโต๊ะว่างที่จะนั่งด้วยกัน แล้วกด “เปิดโต๊ะ”",
@@ -39,6 +40,7 @@ export function FloorScreen({ tenantId, branchId, canEditLayout, seesDashboard }
   seesDashboard: boolean;
 }) {
   const { floor, sessions, error, live, busy, run, reload, dismissError } = useFloor(branchId);
+  const waitingOrders = useWaitingOrders(branchId, reload);
   const nowMs = useNow();
   const now = new Date(nowMs);
   const [mode, setMode] = useState<FloorMode>(IDLE);
@@ -146,6 +148,7 @@ export function FloorScreen({ tenantId, branchId, canEditLayout, seesDashboard }
           </div>
         </header>
 
+        <WaitingOrdersNotice waiting={waitingOrders} />
         {error && <ErrorNotice message={error} onRetry={dismissError} />}
 
         {mode.kind !== "idle" && (
@@ -179,17 +182,17 @@ export function FloorScreen({ tenantId, branchId, canEditLayout, seesDashboard }
               <FloorSummary tables={floor.tables.filter((t) => t.areaId === area.id)} sessions={sessions} now={now} />
               <div className="min-h-[max(16rem,40dvh)] flex-1">
                 <LiveFloorPlan area={area} assets={floor.assets} onDrop={mode.kind === "idle" && !busy ? dropped : undefined} tables={floor.tables} sessions={sessions} now={now}
-                  isSelected={isSelected} isDisabled={isDisabled} onTap={tap} bookedAt={soon} />
+                  isSelected={isSelected} isDisabled={isDisabled} onTap={tap} bookedAt={soon} waitingOrders={waitingOrders.perSession} />
               </div>
               {unplaced.length > 0 && (
                 <section aria-label="ยังไม่ได้วางในผัง" className="shrink-0 pb-4">
                   <h2 className="mb-2 text-sm font-medium text-stone-500">ยังไม่ได้วางในผัง</h2>
-                  <FloorGrid tables={unplaced} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} bookedAt={soon} />
+                  <FloorGrid tables={unplaced} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} bookedAt={soon} waitingOrders={waitingOrders.perSession} />
                 </section>
               )}
             </>
           ) : (
-            <FloorGrid tables={floor.tables} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} bookedAt={soon} />
+            <FloorGrid tables={floor.tables} sessions={sessions} now={now} isSelected={isSelected} isDisabled={isDisabled} onTap={tap} bookedAt={soon} waitingOrders={waitingOrders.perSession} />
           )}
         </div>
       </section>
@@ -254,12 +257,14 @@ export function FloorScreen({ tenantId, branchId, canEditLayout, seesDashboard }
       )}
 
       {qrFor && sessions.get(qrFor) && (
-        <QrDialog
+        <SessionQrDialog
+          key={qrFor}
+          sessionId={qrFor}
+          label={sessions.get(qrFor)!.label}
           tables={sessions.get(qrFor)!.tableIds.flatMap((id) => tableById.get(id) ?? [])}
-          origin={window.location.origin}
-          busy={busy}
+          tableBusy={busy}
+          onRotateTable={canEditLayout ? (t) => void run(() => floorApi.rotateTableQr(t.id)) : undefined}
           onClose={() => setQrFor(null)}
-          onRotate={(t) => void run(() => floorApi.rotateTableQr(t.id))}
         />
       )}
     </div>

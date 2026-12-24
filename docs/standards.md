@@ -66,6 +66,9 @@ src/modules/<feature>/
   `modules/line/server/coupon-service.ts` (reads the shop's LINE token and records results, only after
   `take_line_coupons` ran as the signed-in user, which checks `promo.manage`).
   `modules/member-area/server/member-area-service.ts` (the same for news messages, after `take_line_post`).
+  `modules/member-area/server/post-email-service.ts` (reads the addresses of the emails just taken and records results, only
+  after `take_email_post`), `lib/email/consent.ts` (after LINE verified the member) and
+  `modules/email-news/server/email-news-service.ts` (whoever holds a link from an email, or a webhook with a valid signature).
   `modules/tiers/server/line-menu-service.ts` (the shop's LINE token for rich menus, only after
   `can_manage_promotions` said yes to the signed-in user) and `lib/line/menus.ts` (which menu a member is due;
   after a bill change, a verified LINE visit, or the daily job).
@@ -76,6 +79,8 @@ src/modules/<feature>/
   or the daily job with its secret).
   `modules/reservations/server/booking-service.ts` (the public booking page: functions that apply every
   rule, and the shop's name and pictures once `booking_availability` has accepted the branch).
+  `modules/imports/server/import-service.ts` (the daily clean-up of uploaded import files, started by the
+  job with its secret; everything else there runs as the signed-in person).
   `lib/api/rate-limit.ts` (counts sign-in, PIN, QR and print-bridge requests in
   `public.rate_limit_hit`, which only the service role may call).
 - Images: resized in the browser to WebP, shop logos to PNG, promotion pictures to JPEG (`lib/images/upload.ts`, limits in
@@ -84,6 +89,8 @@ src/modules/<feature>/
   URL; services turn paths into links (public bucket) or signed links (private bucket).
   Every upload gets a new file name; the replaced file is deleted. External images are
   accepted only from known hosts (LINE's CDN for customer pictures).
+- Import files (`shop-imports`, private) are the exception to images: CSV and Excel from a shop's previous POS,
+  read only by `tools/migrator`, which treats them as hostile. The web server never opens them.
 - People outside the shop (our staff, partners) reach its data only through a support grant
   the owner gave (consent on accepting the invitation, or later from the support page), at most 30 days each.
   Only the owner grants it; leaving the partner, or the partner's suspension, ends it.

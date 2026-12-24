@@ -5,6 +5,7 @@ package mapping
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -20,23 +21,37 @@ const Skip = "-"
 var Payments = []string{"cash", "promptpay", "card", "transfer", "other"}
 
 type Option struct {
-	Name  string `yaml:"name"`
-	Price string `yaml:"price"` // baht, e.g. "10" or "12.50"
+	Name  string `yaml:"name" json:"name"`
+	Price string `yaml:"price" json:"price"` // baht, e.g. "10" or "12.50"
 }
 
 type Modifier struct {
-	Min     int      `yaml:"min"`
-	Max     int      `yaml:"max"`
-	Options []Option `yaml:"options"`
+	Min     int      `yaml:"min" json:"min"`
+	Max     int      `yaml:"max" json:"max"`
+	Options []Option `yaml:"options" json:"options"`
 }
 
 type Mapping struct {
 	// Source store name -> our branch code, or "-" to skip it.
-	Branches map[string]string `yaml:"branches"`
+	Branches map[string]string `yaml:"branches" json:"branches"`
 	// Source payment type -> cash | promptpay | card | transfer | other.
-	Payments map[string]string `yaml:"payments"`
+	Payments map[string]string `yaml:"payments" json:"payments"`
 	// Modifier set name -> its options, when the export only names the set.
-	Modifiers map[string]Modifier `yaml:"modifiers"`
+	Modifiers map[string]Modifier `yaml:"modifiers" json:"modifiers"`
+	// What each sheet of another system's file holds (source mapped-v1 only).
+	Sheets []Sheet `yaml:"sheets,omitempty" json:"sheets,omitempty"`
+}
+
+// Sheet says what one CSV or worksheet holds and which column is which.
+type Sheet struct {
+	File      string `yaml:"file" json:"file"`
+	Sheet     string `yaml:"sheet,omitempty" json:"sheet,omitempty"` // "" for CSV
+	Kind      string `yaml:"kind" json:"kind"`                       // items | members | tables; "" skips it
+	HeaderRow int    `yaml:"header_row" json:"headerRow"`
+	// Field -> column position, from 0.
+	Columns map[string]int `yaml:"columns" json:"columns"`
+	// Tables only: our branch code when the file has no branch column.
+	Branch string `yaml:"branch,omitempty" json:"branch,omitempty"`
 }
 
 func Empty() *Mapping {
@@ -59,6 +74,22 @@ func Load(path string) (*Mapping, error) {
 	if err := yaml.Unmarshal(b, m); err != nil {
 		return nil, fmt.Errorf("mapping %s: %w", path, err)
 	}
+	return m.ready()
+}
+
+// Parse reads the mapping saved from the web page (JSON).
+func Parse(b []byte) (*Mapping, error) {
+	m := Empty()
+	if len(b) == 0 {
+		return m, nil
+	}
+	if err := json.Unmarshal(b, m); err != nil {
+		return nil, fmt.Errorf("mapping: %w", err)
+	}
+	return m.ready()
+}
+
+func (m *Mapping) ready() (*Mapping, error) {
 	if m.Branches == nil {
 		m.Branches = map[string]string{}
 	}
@@ -94,9 +125,9 @@ func GuessPayment(s string) string {
 
 // Missing is what a run needs a person to fill in.
 type Missing struct {
-	Branches  []string
-	Payments  []string
-	Modifiers []string
+	Branches  []string `json:"branches"`
+	Payments  []string `json:"payments"`
+	Modifiers []string `json:"modifiers"`
 }
 
 func (m Missing) Empty() bool { return len(m.Branches)+len(m.Payments)+len(m.Modifiers) == 0 }
@@ -105,6 +136,7 @@ func (m Missing) Empty() bool { return len(m.Branches)+len(m.Payments)+len(m.Mod
 // guessed where possible, branches and modifiers left blank for a person.
 func (m *Mapping) WithSuggestions(miss Missing) *Mapping {
 	out := Empty()
+	out.Sheets = m.Sheets
 	for k, v := range m.Branches {
 		out.Branches[k] = v
 	}

@@ -37,6 +37,12 @@ export const ProfileBody = z.object({
 });
 export type ProfileBody = z.input<typeof ProfileBody>;
 export type MemberProfile = Pick<z.output<typeof ProfileBody>, "birthday" | "gender" | "email">;
+/** News by email, apart from LINE. Turning it on sends a confirmation link to the address in the profile. */
+export const EmailNewsBody = z.discriminatedUnion("on", [
+  z.object({ idToken: IdToken, on: z.literal(true), privacyNoticeVersion: ProfileBody.shape.privacyNoticeVersion }),
+  z.object({ idToken: IdToken, on: z.literal(false) }),
+]);
+export type EmailNewsBody = z.infer<typeof EmailNewsBody>;
 export const ConsentBody = z.object({ idToken: IdToken, marketing: z.boolean() });
 
 /** `requestId` is made once per tap on "swap", so a retry never takes points twice. */
@@ -90,6 +96,8 @@ export interface LineMember {
   marketing: boolean;
   /** Null: they have not filled anything in. */
   profile: MemberProfile | null;
+  /** News by email: `pending` until the link in the email is pressed, `stopped` when the address can't be sent to. Null: not offered. */
+  emailNews: "off" | "pending" | "on" | "stopped" | null;
   /** Null while the referral program is off. */
   referralCode: string | null;
   coupons: MemberCoupon[];
@@ -131,14 +139,16 @@ export interface LineSettings {
   tokenSetAt: string | null;
 }
 
-/** How sending something to members on LINE is going. */
-export interface LineSendStatus {
+/** How sending something to members, on LINE or by email, is going. */
+export interface SendStatus {
   connected: boolean;
   eligible: number;
   waiting: number;
   sent: number;
   failed: number;
   skipped: number;
+  /** Email only: came back as undeliverable after it was sent. */
+  bounced?: number;
   lastSentAt: string | null;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PRIVACY_NOTICE_VERSION } from "@rm/platform/privacy";
 import { menuTab, type MenuButton } from "@rm/platform/line";
 import { Button, Icon, Tabs, useToast } from "@/components/ui";
 import { bookingPath, clearPendingBooking, pendingBooking } from "@/lib/line/member-booking";
@@ -76,7 +77,7 @@ export function MemberHome({ tenantId, shop, member, busy, error, clearError, ch
       </section>
       {member.tier && <TierStatus tier={member.tier} />}
       {editing && (
-        <ProfileForm shop={shop} profile={member.profile} busy={busy} error={error} onClose={() => { clearError(); setEditing(false); }}
+        <ProfileForm shop={shop} profile={member.profile} emailNews={member.emailNews} busy={busy} error={error} onClose={() => { clearError(); setEditing(false); }}
           onSave={(v) => void run("บันทึกแล้ว", (idToken) => lineApi.saveProfile(tenantId, { idToken, ...v })).then((ok) => { if (ok) setEditing(false); })} />
       )}
       {qr && (
@@ -104,7 +105,10 @@ export function MemberHome({ tenantId, shop, member, busy, error, clearError, ch
         }} />
       )}
       {tab === "news" && (
-        <ShopNews member={member} busy={busy}
+        <ShopNews member={member} busy={busy} privacyHref={`/privacy/${shop.slug}`}
+          onEditProfile={() => { clearError(); setEditing(true); }}
+          onEmailNews={(on) => void run(on ? "ส่งลิงก์ยืนยันไปที่อีเมลแล้ว" : "เลิกรับข่าวทางอีเมลแล้ว", (idToken) =>
+            lineApi.setEmailNews(tenantId, on ? { idToken, on, privacyNoticeVersion: PRIVACY_NOTICE_VERSION } : { idToken, on }))}
           onKeep={(code) => void run("เก็บโค้ดไว้ในคูปองแล้ว", (t) => lineApi.saveCode(tenantId, t, code))}
           onMarketing={(on) => void change(async (t) => ({ member: await lineApi.setConsent(tenantId, t, on), problem: null }))} />
       )}

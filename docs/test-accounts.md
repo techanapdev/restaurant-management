@@ -42,6 +42,14 @@
 - ฐานข้อมูลที่มีอยู่แล้วไม่ต้อง reset รันไฟล์นี้เพิ่มได้ และรันซ้ำเพื่อเลื่อนการจองให้เป็นมะรืนนี้อีกครั้ง:
   `psql postgresql://postgres:postgres@127.0.0.1:55322/postgres -1 -f supabase/seed-members.sql`
 
+### อีเมลจำลอง
+
+ลองส่งข่าวทางอีเมลได้โดยไม่มีอีเมลออกจากเครื่อง
+
+1. ใส่ค่าสมมติใน `apps/web/.env.local`: `RESEND_API_KEY` (อะไรก็ได้), `RESEND_WEBHOOK_SECRET` (`whsec_` ตามด้วย Base64), `EMAIL_FROM` และ `RESEND_API_BASE_URL=http://127.0.0.1:3398`
+2. รัน `RESEND_WEBHOOK_SECRET=<ค่าเดียวกัน> pnpm email:mock` ค้างไว้ ถ้าเว็บไม่ได้อยู่ที่พอร์ต 3000 ให้ใส่ `APP_URL` ด้วย
+3. ดูอีเมลที่ "ส่ง" ที่ `http://127.0.0.1:3398/` ชื่อหน้า @ กำหนดผลได้: `bounced` `complained` `full` `refused` `noanswer` `quota`
+
 ## หน้าลูกค้าที่ไม่ต้องมีบัญชี
 
 | หน้า | เปิดอย่างไร |

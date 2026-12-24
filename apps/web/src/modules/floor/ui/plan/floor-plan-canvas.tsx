@@ -11,6 +11,8 @@ export interface CanvasTable extends PlanTable {
   caption?: string;
   /** Dishes ready to serve: a small count at the corner. */
   ready?: number;
+  /** QR orders waiting for staff: a count at the other corner. */
+  waiting?: number;
   selected?: boolean;
   dimmed?: boolean;
   /** Overlaps another table. */
@@ -140,7 +142,7 @@ function Table({ table: t, target, onPointerDown, onActivate }: {
     <g
       role={onActivate ? "button" : undefined}
       tabIndex={onActivate ? 0 : undefined}
-      aria-label={onActivate ? `โต๊ะ ${t.label}${t.caption ? ` ${t.caption}` : ""}${t.ready ? ` พร้อมเสิร์ฟ ${t.ready}` : ""}` : undefined}
+      aria-label={onActivate ? `โต๊ะ ${t.label}${t.caption ? ` ${t.caption}` : ""}${t.ready ? ` พร้อมเสิร์ฟ ${t.ready}` : ""}${t.waiting ? ` รอรับออร์เดอร์ ${t.waiting}` : ""}` : undefined}
       aria-pressed={onActivate ? !!t.selected : undefined}
       data-table={t.label}
       onPointerDown={onPointerDown ? (e) => onPointerDown(t.id, e) : undefined}
@@ -161,6 +163,12 @@ function Table({ table: t, target, onPointerDown, onActivate }: {
       {t.caption && (
         <text x={t.x} y={t.y + font * 0.62} textAnchor="middle" dominantBaseline="central" fontSize={small}
           fill={tone.text} fillOpacity={0.8} pointerEvents="none">{t.caption}</text>
+      )}
+      {!!t.waiting && (
+        <g pointerEvents="none">
+          <circle cx={t.x - t.w / 2 + 4} cy={t.y - t.h / 2 + 2} r={18} fill="#b45309" stroke="#ffffff" strokeWidth={3} />
+          <text x={t.x - t.w / 2 + 4} y={t.y - t.h / 2 + 3} textAnchor="middle" dominantBaseline="central" fontSize={20} fontWeight={600} fill="#ffffff">{t.waiting}</text>
+        </g>
       )}
       {!!t.ready && (
         <g pointerEvents="none">

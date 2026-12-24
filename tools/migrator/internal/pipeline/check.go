@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
+	"unicode/utf8"
 
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/canon"
 )
@@ -53,6 +54,8 @@ func Check(d *canon.Dataset) []canon.Issue {
 		linked[k] = true
 		return dup
 	})
+
+	limits(d, &out)
 
 	// References.
 	cats := set(d.Categories, func(c canon.Category) string { return c.Key })
@@ -124,14 +127,14 @@ func Check(d *canon.Dataset) []canon.Issue {
 	})
 
 	// Members: one per phone (the shop decides about merging points).
-	phones := map[string]string{}
+	phones := map[string]int{}
 	d.Members = slices.DeleteFunc(d.Members, func(m canon.Member) bool {
 		if first, dup := phones[m.Phone]; dup {
 			out = append(out, issue(canon.Warning, canon.Members, m.Ref, m.Key,
-				"เบอร์ซ้ำกับสมาชิก "+first+" นำเข้าเฉพาะคนแรก (แต้มไม่ได้รวม)"))
+				fmt.Sprintf("เบอร์ซ้ำกับสมาชิกแถว %d นำเข้าเฉพาะคนแรก (แต้มไม่ได้รวม)", first)))
 			return true
 		}
-		phones[m.Phone] = m.Key
+		phones[m.Phone] = m.Row
 		return false
 	})
 
@@ -164,6 +167,37 @@ func Check(d *canon.Dataset) []canon.Issue {
 		out = append(out, canon.Issue{Level: canon.Warning, Entity: canon.Sales, Reason: fmt.Sprintf("และบิลที่ยอดไม่ตรงอีก %d บิล", mismatch-20)})
 	}
 	return out
+}
+
+// limits rejects rows the shop's tables would refuse. One such row would
+// otherwise stop its whole entity when the import is applied.
+func limits(d *canon.Dataset, out *[]canon.Issue) {
+	long := func(s string, n int) bool { return utf8.RuneCountInString(s) > n }
+	reject := func(entity string, ref canon.Ref, key, reason string) bool {
+		*out = append(*out, issue(canon.Error, entity, ref, key, reason))
+		return true
+	}
+	d.Groups = slices.DeleteFunc(d.Groups, func(g canon.ModifierGroup) bool {
+		switch {
+		case long(g.Name, 60):
+			return reject(canon.Modifiers, g.Ref, g.Key, "ชื่อกลุ่มตัวเลือกยาวเกิน 60 ตัวอักษร")
+		case g.Min > 10 || g.Max > 20:
+			return reject(canon.Modifiers, g.Ref, g.Key, "เลือกอย่างน้อยได้ไม่เกิน 10 และสูงสุดไม่เกิน 20")
+		}
+		return false
+	})
+	d.Options = slices.DeleteFunc(d.Options, func(o canon.ModifierOption) bool {
+		switch {
+		case long(o.Name, 60):
+			return reject(canon.Modifiers, o.Ref, o.Key, "ชื่อตัวเลือกยาวเกิน 60 ตัวอักษร")
+		case o.Delta < 0 || o.Delta > 100_000_00:
+			return reject(canon.Modifiers, o.Ref, o.Key, "ราคาเพิ่มต้องอยู่ระหว่าง 0 ถึง 100,000 บาท")
+		}
+		return false
+	})
+	d.Members = slices.DeleteFunc(d.Members, func(m canon.Member) bool {
+		return long(m.Name, 100) && reject(canon.Members, m.Ref, m.Key, "ชื่อยาวเกิน 100 ตัวอักษร")
+	})
 }
 
 func dedupe[T any](xs []T, key func(T) (string, canon.Ref), entity string, out *[]canon.Issue, reason string) []T {

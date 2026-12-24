@@ -1,12 +1,20 @@
 import { center, formatKitchenTicket, paperColumns } from "@rm/restaurant";
+import type { QrPart } from "./escpos";
 
 /** What the server hands out (see public.bridge_claim_jobs). */
-export interface PrintJob {
+interface JobBase {
   id: string;
-  kind: "kitchen" | "receipt" | "test" | "z_report";
   target: { host: string; port: number; width: 58 | 80; name: string };
   payload: Record<string, unknown>;
 }
+export interface TextJob extends JobBase {
+  kind: "kitchen" | "receipt" | "test" | "z_report";
+}
+/** A visit's ordering code: text around a QR. */
+export interface TableQrJob extends JobBase {
+  kind: "table_qr";
+}
+export type PrintJob = TextJob | TableQrJob;
 
 interface KitchenPayload {
   station: string;
@@ -17,10 +25,35 @@ interface KitchenPayload {
   items: Array<{ qty: number; name: string; note: string | null }>;
 }
 
+/** A visit's ordering code, handed to the guests when they sit down. */
+interface TableQrPayload {
+  /** "/q/<code>": the app's address goes in front. */
+  path: string;
+  label: string;
+  shop: string;
+  branch: string;
+  at: string;
+}
+
 export const columns = paperColumns;
 
-/** The text a job prints, laid out for its printer's paper. */
-export function jobText(job: PrintJob): string {
+/** What a job prints. `serverUrl` is the app's address, for the links in QR codes. */
+export function jobContent(job: PrintJob, serverUrl: string): Array<string | QrPart> {
+  if (job.kind !== "table_qr") return [jobText(job)];
+  const p = job.payload as unknown as TableQrPayload;
+  if (!/^\/q\/[0-9a-f-]{36}$/.test(p.path)) throw new Error("QR ของโต๊ะไม่ถูกต้อง");
+  const width = columns(job.target.width);
+  const at = new Date(p.at).toLocaleString("th-TH", { timeZone: "Asia/Bangkok", dateStyle: "short", timeStyle: "short" });
+  return [
+    [center(p.shop, width), center(p.branch, width), "", center(`โต๊ะ ${p.label}`, width), center("สแกนเพื่อดูเมนูและสั่งอาหาร", width), ""].join("\n"),
+    // About 3 cm on 58 mm paper and 4 cm on 80 mm.
+    { qr: `${serverUrl}${p.path}`, size: job.target.width === 58 ? 6 : 8 },
+    ["", center("ใช้ได้จนกว่าจะปิดโต๊ะ", width), center(`เปิดโต๊ะ ${at}`, width)].join("\n"),
+  ];
+}
+
+/** The text of a job that has only text, laid out for its printer's paper. */
+export function jobText(job: TextJob): string {
   const width = columns(job.target.width);
   switch (job.kind) {
     case "kitchen": {

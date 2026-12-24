@@ -120,8 +120,9 @@ check "renamed dish still renamed" "$(q "select count(*) from menu_items where t
 
 echo; echo "== 5. isolation and expired access"
 check "other shops untouched (items customers tables)" "$(q "$OTHERS" | tr '\n' ' ')" "$BEFORE"
+check "finished runs keep no names or phones" "$(q "select count(*) from migration.stg_members m join migration.runs r on r.id = m.run_id where r.tenant_id = '$L'")" 0
+RUN2=$(open_run $L loyverse "$(./migrate hash --source loyverse --files delta/loyverse)")
 q "update support_grants set revoked_at = now() where tenant_id = '$L'" >/dev/null
-RUN2=$(q "select id from migration.runs where tenant_id = '$L' order by created_at desc limit 1")
 set +e
 ./migrate plan --run "$RUN2" --source loyverse --files delta/loyverse --out l-revoked > l-revoked.txt 2>&1
 code=$?

@@ -33,9 +33,14 @@ export function SetupShopRow({ shop: s, typeName, onReissue, onAsk }: {
       {s.invitationToken && <CopyLink path={invitationPath(s.invitationToken)} />}
       {s.canReissue && <Button size="sm" variant="secondary" onClick={onReissue}>ออกลิงก์ใหม่</Button>}
       {s.accessUntil ? (
-        <Link href={`/t/${s.tenantId}`} className="flex min-h-11 items-center text-sm font-medium text-brand-800 hover:underline">
-          ตั้งค่าร้าน (ถึง {date(s.accessUntil)})
-        </Link>
+        <>
+          <Link href={`/setup/import/${s.tenantId}`} className="flex min-h-11 items-center text-sm font-medium text-brand-800 hover:underline">
+            นำเข้าข้อมูล
+          </Link>
+          <Link href={`/t/${s.tenantId}`} className="flex min-h-11 items-center text-sm font-medium text-brand-800 hover:underline">
+            ตั้งค่าร้าน (ถึง {date(s.accessUntil)})
+          </Link>
+        </>
       ) : accepted && s.accessRequest === "pending" ? (
         <span className="text-sm text-stone-600">ขอสิทธิ์แล้ว รอเจ้าของตอบ</span>
       ) : accepted && (

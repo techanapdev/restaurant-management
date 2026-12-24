@@ -47,7 +47,9 @@
 - ☐ **ห้ามใส่ `supabase/seed.sql` ใน production** (มีบัญชีเดโมและรหัสผ่านที่เปิดเผย)
 - ☐ Database → Settings: เปิด **Enforce SSL**
 - ☐ Advisors → Security Advisor: ไม่มีรายการระดับ ERROR
-- ☐ บทบาท `migrator` ไม่มีรหัสผ่าน (ตั้งเฉพาะตอนจะนำเข้าข้อมูล แล้วลบออกหลังเสร็จ ดู `tools/migrator/README.md`)
+- ☐ บทบาท `migrator` ไม่มีรหัสผ่าน จนกว่าจะเปิดหน้านำเข้าข้อมูล ถ้าเปิด: ตั้งรหัสผ่านแบบสุ่มไว้ที่ตัว worker ที่เดียว
+  ตั้ง `MIGRATOR_URL` กับ `MIGRATOR_TOKEN` ที่ Vercel และตั้งตัวตั้งเวลาเรียก `/api/v1/jobs/import-cleanup` วันละครั้ง
+  (ดู `tools/migrator/README.md`) ถ้าไม่ตั้ง หน้านำเข้าจะปิดอยู่
 - ☐ สำรองข้อมูล: ทำตาม [backup-and-restore.md](backup-and-restore.md) ข้อ 1–2 **ก่อน** เปิดร้านแรก
 
 ## 3. Vercel: ค่าตั้ง (Environment Variables)

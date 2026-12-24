@@ -3,7 +3,7 @@ import type { BranchPrinting } from "../schema";
 
 type Job = BranchPrinting["jobs"][number];
 
-const KIND: Record<Job["kind"], string> = { kitchen: "ใบครัว", receipt: "ใบเสร็จ", test: "ทดสอบ", z_report: "สรุปปิดรอบ" };
+const KIND: Record<Job["kind"], string> = { kitchen: "ใบครัว", receipt: "ใบเสร็จ", test: "ทดสอบ", z_report: "สรุปปิดรอบ", table_qr: "QR โต๊ะ" };
 const STATUS: Record<Job["status"], { label: string; tone: "neutral" | "info" | "success" | "danger" }> = {
   queued: { label: "รอพิมพ์", tone: "neutral" },
   printing: { label: "กำลังพิมพ์", tone: "info" },

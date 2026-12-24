@@ -1,5 +1,5 @@
 import { api } from "@/lib/api/client";
-import type { PlaceQrOrderBody, QrMenu, QrOrderLine, QrPromo, QrPromoResult } from "./schema";
+import type { PlacedQrOrder, PlaceQrOrderBody, QrMenu, QrOrderLine, QrPromo, QrPromoResult } from "./schema";
 
 /** Where the ordering page gets its data and sends changes: a table's QR, or a preview that sends nothing. */
 export interface QrSource {
@@ -8,7 +8,7 @@ export interface QrSource {
   menu: (signal?: AbortSignal) => Promise<QrMenu>;
   orders: (signal?: AbortSignal) => Promise<QrOrderLine[]>;
   promo: (signal?: AbortSignal) => Promise<QrPromo>;
-  place: (body: PlaceQrOrderBody) => Promise<unknown>;
+  place: (body: PlaceQrOrderBody) => Promise<PlacedQrOrder>;
   setPromo: (code: string | null) => Promise<QrPromoResult>;
 }
 
@@ -26,7 +26,7 @@ const fetchQrMenu = (token: string, signal?: AbortSignal) => api<QrMenu>(`/qr/${
 const fetchQrOrders = (token: string, signal?: AbortSignal) => api<QrOrderLine[]>(`/qr/${token}/orders`, { signal });
 
 const placeQrOrder = (token: string, body: PlaceQrOrderBody) =>
-  api<{ orderId: string; inserted: boolean }>(`/qr/${token}/orders`, { method: "POST", body });
+  api<PlacedQrOrder>(`/qr/${token}/orders`, { method: "POST", body });
 
 const fetchQrPromo = (token: string, signal?: AbortSignal) => api<QrPromo>(`/qr/${token}/promo`, { signal });
 

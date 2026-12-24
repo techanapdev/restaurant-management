@@ -5,8 +5,8 @@ import { DEVICE_COOKIE } from "@/lib/device-cookie";
 import { SESSION_LIFE_COOKIE, sessionLifeCookie } from "@/lib/session-life-cookie";
 
 // Pages anyone may load (/q/ is customer QR ordering, /invite/ an invitation link, /signup self sign-up,
-// /book/ public table booking, /liff/ a shop's page inside LINE, /auth/ the email-confirmation callback). API routes answer 401 themselves.
-const PUBLIC_PATHS = ["/login", "/pos-login", "/invite/", "/signup", "/book/", "/auth/", "/q/", "/privacy/", "/liff/", "/sw.js", "/manifest.webmanifest", "/api/"];
+// /book/ public table booking, /liff/ a shop's page inside LINE, /email/ links in news emails, /auth/ the email-confirmation callback). API routes answer 401 themselves.
+const PUBLIC_PATHS = ["/login", "/pos-login", "/invite/", "/signup", "/book/", "/auth/", "/q/", "/privacy/", "/liff/", "/email/", "/sw.js", "/manifest.webmanifest", "/api/"];
 // The public landing page and what search engines and link previews fetch.
 const PUBLIC_EXACT = new Set(["/", "/refund-policy", "/robots.txt", "/sitemap.xml", "/opengraph-image.png"]);
 

@@ -3,7 +3,7 @@ import type { Database } from "@rm/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unwrap } from "@/lib/api/route";
 import { menuItemImage } from "@/lib/images/urls";
-import type { PlaceQrOrderBody, QrMenu, QrOrderLine, QrPromo, QrPromoResult } from "../schema";
+import type { PlacedQrOrder, PlaceQrOrderBody, QrMenu, QrOrderLine, QrPromo, QrPromoResult } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -47,7 +47,7 @@ export async function placeQrOrder(db: Db, token: string, body: PlaceQrOrderBody
       p_note: body.note ?? undefined,
     }),
   );
-  return result as { orderId: string; inserted: boolean };
+  return result as unknown as PlacedQrOrder;
 }
 
 export async function getQrPromo(db: Db, token: string): Promise<QrPromo> {

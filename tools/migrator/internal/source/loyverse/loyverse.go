@@ -148,7 +148,7 @@ func (Adapter) Parse(r source.RawRow) ([]source.Part, []canon.Issue) {
 		if s := r.Get("Points balance"); s != "" {
 			n, err := norm.Int(s)
 			if err != nil || n < 0 {
-				return bad(canon.Members, key, "แต้มไม่ถูกต้อง: "+s)
+				return bad(canon.Members, key, "แต้มไม่ถูกต้อง")
 			}
 			points = n
 		}
@@ -231,6 +231,14 @@ func (c *collector) Add(p source.Part) {
 	}
 }
 
+// clip shortens a name we made up ourselves to what the shop's table holds.
+func clip(s string, n int) string {
+	if r := []rune(s); len(r) > n {
+		return string(r[:n-1]) + "…"
+	}
+	return s
+}
+
 func byRef(a, b canon.Ref) int { return cmp.Or(cmp.Compare(a.File, b.File), cmp.Compare(a.Row, b.Row)) }
 
 func (c *collector) Finish() (*canon.Dataset, []canon.Issue, mapping.Missing) {
@@ -291,7 +299,7 @@ func (c *collector) Finish() (*canon.Dataset, []canon.Issue, mapping.Missing) {
 		if len(rows) > 1 {
 			gk := h + "#variant"
 			ds.Groups = append(ds.Groups, canon.ModifierGroup{Ref: first.Ref, Key: gk,
-				Name: cmp.Or(strings.Join(first.OptionNames, " / "), "ตัวเลือก") + " (" + first.Name + ")", Min: 1, Max: 1, Sort: first.Row})
+				Name: clip(cmp.Or(strings.Join(first.OptionNames, " / "), "ตัวเลือก")+" ("+first.Name+")", 60), Min: 1, Max: 1, Sort: first.Row})
 			for i, r := range rows {
 				ds.Options = append(ds.Options, canon.ModifierOption{Ref: r.Ref, Key: fmt.Sprintf("%s#%d", gk, i+1), GroupKey: gk,
 					Name: cmp.Or(strings.Join(r.Options, " / "), r.SKU), Delta: r.Price - base.Price, Sort: i})

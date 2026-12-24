@@ -1,15 +1,15 @@
 "use client";
 import { useState } from "react";
 import { POST_LABEL } from "@rm/platform/line";
-import { Badge, Button, Dialog, EmptyState, ErrorNotice, useConfirm } from "@/components/ui";
+import { Badge, Button, Dialog, EmptyState, ErrorNotice, Tabs, useConfirm } from "@/components/ui";
 import { date, num } from "@/lib/format";
-import { LineSender } from "@/modules/line/line-sender";
+import { EMAIL, MemberSender } from "@/modules/line/member-sender";
 import * as areaApi from "./api-client";
 import { useSave } from "@/hooks/use-save";
 import type { MemberPost } from "./schema";
 import { PostForm } from "./ui/post-form";
 
-/** News, new dishes and perks on the member page; each can also be sent as a LINE message. */
+/** News, new dishes and perks on the member page; each can also be sent on LINE or by email. */
 export function PostsPanel({ tenantId, posts, menuItems, tiers, now }: {
   tenantId: string;
   posts: MemberPost[];
@@ -24,7 +24,7 @@ export function PostsPanel({ tenantId, posts, menuItems, tiers, now }: {
   const open = (e: MemberPost | "new") => { clear(); setEditing(e); };
 
   async function remove(p: MemberPost) {
-    if (await confirm({ title: `ลบ “${p.title}”?`, description: "หายจากหน้าสมาชิก ข้อความที่ส่งไปแล้วยังอยู่ใน LINE ของลูกค้า", confirmLabel: "ลบ", tone: "danger" })) {
+    if (await confirm({ title: `ลบ “${p.title}”?`, description: "หายจากหน้าสมาชิก ข้อความและอีเมลที่ส่งไปแล้วยังอยู่กับลูกค้า", confirmLabel: "ลบ", tone: "danger" })) {
       await save("ลบแล้ว", () => areaApi.deletePost(p.id));
     }
   }
@@ -32,7 +32,7 @@ export function PostsPanel({ tenantId, posts, menuItems, tiers, now }: {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-stone-600">แสดงในหน้าสมาชิก LINE ทันที ส่งเป็นข้อความได้เฉพาะคนที่ยินยอมรับข่าวสาร</p>
+        <p className="text-sm text-stone-600">แสดงในหน้าสมาชิกทันที ส่งทาง LINE หรืออีเมลได้เฉพาะคนที่ยินยอมรับทางนั้น</p>
         {posts.length > 0 && <Button onClick={() => open("new")}>เขียนประกาศ</Button>}
       </div>
       {error && editing === null && <ErrorNotice message={error} />}
@@ -61,10 +61,7 @@ export function PostsPanel({ tenantId, posts, menuItems, tiers, now }: {
                   </div>
                 </div>
                 <div className="mt-4 border-t border-stone-100 pt-4">
-                  <LineSender id={p.id} what="ประกาศ" usable={p.active && !over} tiers={tiers}
-                    confirmation={(n) => ({ title: `ส่ง “${p.title}” ทาง LINE?`, description: `ส่งข้อความถึงสมาชิก ${num(n)} คน ใช้โควตาข้อความของร้าน ${num(n)} ข้อความ` })}
-                    noneLeft="ส่งได้เฉพาะสมาชิกที่เชื่อม LINE ยินยอมรับข่าวสาร และยังไม่เคยได้ประกาศนี้"
-                    fetchStatus={areaApi.fetchPostStatus} queue={areaApi.queuePost} sendRound={areaApi.sendPost} />
+                  <PostSender post={p} usable={p.active && !over} tiers={tiers} />
                 </div>
               </li>
             );
@@ -80,5 +77,27 @@ export function PostsPanel({ tenantId, posts, menuItems, tiers, now }: {
         )}
       </Dialog>
     </section>
+  );
+}
+
+/** Sending one post, by LINE or by email. */
+function PostSender({ post, usable, tiers }: { post: MemberPost; usable: boolean; tiers: ReadonlyArray<{ id: string; name: string }> }) {
+  const [by, setBy] = useState<"line" | "email">("line");
+  const shared = { id: post.id, what: "ประกาศ", usable, tiers };
+  return (
+    <div className="space-y-3">
+      <Tabs label="ช่องทางส่ง" value={by} onChange={setBy} options={[{ value: "line", label: "LINE" }, { value: "email", label: "อีเมล" }]} />
+      {by === "line" ? (
+        <MemberSender key="line" {...shared}
+          confirmation={(n) => ({ title: `ส่ง “${post.title}” ทาง LINE?`, description: `ส่งข้อความถึงสมาชิก ${num(n)} คน ใช้โควตาข้อความของร้าน ${num(n)} ข้อความ` })}
+          noneLeft="ส่งได้เฉพาะสมาชิกที่เชื่อม LINE ยินยอมรับข่าวสาร และยังไม่เคยได้ประกาศนี้"
+          fetchStatus={areaApi.fetchPostStatus} queue={areaApi.queuePost} sendRound={areaApi.sendPost} />
+      ) : (
+        <MemberSender key="email" channel={EMAIL} {...shared}
+          confirmation={(n) => ({ title: `ส่ง “${post.title}” ทางอีเมล?`, description: `ส่งอีเมลถึงสมาชิก ${num(n)} คน ส่งแล้วเรียกคืนไม่ได้` })}
+          noneLeft="ส่งได้เฉพาะสมาชิกที่เปิดรับข่าวทางอีเมล ยืนยันอีเมลแล้ว และยังไม่เคยได้ประกาศนี้ทางอีเมล"
+          fetchStatus={areaApi.fetchPostEmailStatus} queue={areaApi.queuePostEmail} sendRound={areaApi.sendPostEmail} />
+      )}
+    </div>
   );
 }

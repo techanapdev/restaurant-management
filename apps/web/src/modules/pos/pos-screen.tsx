@@ -18,6 +18,7 @@ import { deviceId } from "./lib/device";
 import { RejectedOrders } from "./rejected-orders";
 import { openOfflineCash } from "@/modules/offline-cash/lib/paths";
 import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
+import { useWaitingOrders, WaitingOrdersNotice } from "@/modules/table-qr/waiting-orders";
 import { CartPanel } from "./ui/cart-panel";
 import { CategoryTabs } from "./ui/category-tabs";
 import { MenuGrid } from "./ui/menu-grid";
@@ -43,6 +44,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
   useServiceWorker();
   const { config, menu, source, reload } = usePosData(branchId);
   const queue = useOrderQueue();
+  const waitingOrders = useWaitingOrders(branchId);
   const { cart, dispatch, totals } = useCart(config?.billing ?? DEFAULT_BILLING);
   const printing = useKitchenPrinting(config?.ticketsByBridge ? [] : (config?.stations ?? []));
   const [category, setCategory] = useState<string | null>(null);
@@ -167,6 +169,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
           </div>
         </header>
         <PrintAlerts branchId={branchId} />
+        <WaitingOrdersNotice waiting={waitingOrders} />
         <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />
         <div className="@container min-h-0 flex-1 overflow-y-auto">
           <MenuGrid items={items} soldOut={soldOut} onAdd={add} channel={table ? "dine_in" : cart.channel} />

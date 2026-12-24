@@ -8,7 +8,7 @@ import { rows, unwrap } from "@/lib/api/route";
 import { deliverBatch, roundOf, type SendRound } from "@/lib/line/deliver";
 import { lineSender } from "@/lib/line/shop";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { LineSendStatus } from "@/modules/line/schema";
+import type { SendStatus } from "@/modules/line/schema";
 import type { MemberAreaPage, NewRewardBody, PostBody, RewardBody } from "../schema";
 import type { z } from "zod";
 
@@ -67,8 +67,8 @@ export async function deletePost(db: Db, postId: string) {
 }
 
 /* Posts as LINE messages, in rounds like coupons: the database decides who gets one. */
-export async function postStatus(db: Db, postId: string, segment: Segment): Promise<LineSendStatus> {
-  return unwrap(await db.rpc("line_post_status", { p_post: postId, p_segment: segment as never })) as unknown as LineSendStatus;
+export async function postStatus(db: Db, postId: string, segment: Segment): Promise<SendStatus> {
+  return unwrap(await db.rpc("line_post_status", { p_post: postId, p_segment: segment as never })) as unknown as SendStatus;
 }
 export async function queuePost(db: Db, postId: string, segment: Segment) {
   return { queued: unwrap(await db.rpc("queue_line_post", { p_post: postId, p_segment: segment as never })) };

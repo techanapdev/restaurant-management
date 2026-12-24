@@ -1462,7 +1462,7 @@
    "file": "customers.csv",
    "row": 12,
    "key": "CUS90002",
-   "reason": "เบอร์ซ้ำกับสมาชิก CUS00001 นำเข้าเฉพาะคนแรก (แต้มไม่ได้รวม)"
+   "reason": "เบอร์ซ้ำกับสมาชิกแถว 2 นำเข้าเฉพาะคนแรก (แต้มไม่ได้รวม)"
   },
   {
    "level": "error",
@@ -1506,10 +1506,10 @@
   }
  ],
  "missing": {
-  "Branches": null,
-  "Payments": [
+  "branches": null,
+  "payments": [
    "LINE Pay"
   ],
-  "Modifiers": null
+  "modifiers": null
  }
 }

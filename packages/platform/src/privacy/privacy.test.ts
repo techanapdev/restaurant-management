@@ -21,6 +21,12 @@ describe('memberPrivacyNotice', () => {
     expect(n.sections.flatMap((s) => s.body).join(' ')).toMatch(/จะลบ.*วันเกิด.*อีเมล/);
   });
 
+  it('says email news is a choice of its own, confirmed, and who sends it', () => {
+    const text = memberPrivacyNotice({ name: 'ก' }).sections.flatMap((s) => s.body).join(' ');
+    expect(text).toMatch(/ทางอีเมลแยกจากทาง LINE ปิดไว้.*กดยืนยัน.*เลิกรับได้จากลิงก์/);
+    expect(text).toContain('Resend');
+  });
+
   it('matches the version format the database accepts', () => {
     expect(PRIVACY_NOTICE_VERSION).toMatch(/^[A-Za-z0-9._-]{1,20}$/);
   });

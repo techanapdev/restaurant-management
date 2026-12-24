@@ -4,7 +4,7 @@ import { Icon } from "./icon";
 /** A row of headline numbers in one ruled strip (two across on phones). */
 export function StatRow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-stone-200 bg-stone-200 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none", className)}>
+    <div className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-xl *:last:odd:max-lg:col-span-2 border border-stone-200 bg-stone-200 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none", className)}>
       {children}
     </div>
   );

@@ -1,16 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
-import QRCode from "qrcode";
+import { qrImage } from "@/lib/qr-image";
 
-/** SVG data URL of a QR code for `text`, generated on the device (no third-party service). */
+/** The QR code of `text` as an image source; null until it is drawn. */
 export function useQrImage(text: string | null) {
   const [image, setImage] = useState<{ text: string; src: string } | null>(null);
 
   useEffect(() => {
     if (!text) return;
     let cancelled = false;
-    QRCode.toString(text, { type: "svg", errorCorrectionLevel: "M", margin: 1 }).then((svg) => {
-      if (!cancelled) setImage({ text, src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` });
+    void qrImage(text).then((src) => {
+      if (!cancelled) setImage({ text, src });
     });
     return () => {
       cancelled = true;

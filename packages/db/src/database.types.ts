@@ -1051,6 +1051,78 @@ export type Database = {
           },
         ]
       }
+      email_post_sends: {
+        Row: {
+          created_at: string
+          customer_id: string
+          error: string | null
+          first_try_at: string | null
+          id: string
+          post_id: string
+          sent_at: string | null
+          status: string
+          taken_at: string | null
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id: string
+          error?: string | null
+          first_try_at?: string | null
+          id?: string
+          post_id: string
+          sent_at?: string | null
+          status?: string
+          taken_at?: string | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          error?: string | null
+          first_try_at?: string | null
+          id?: string
+          post_id?: string
+          sent_at?: string | null
+          status?: string
+          taken_at?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_post_sends_customer_id_tenant_id_fkey"
+            columns: ["customer_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "email_post_sends_post_id_tenant_id_fkey"
+            columns: ["post_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "member_posts"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      email_stops: {
+        Row: {
+          address_hash: string
+          created_at: string
+          reason: string
+        }
+        Insert: {
+          address_hash: string
+          created_at?: string
+          reason: string
+        }
+        Update: {
+          address_hash?: string
+          created_at?: string
+          reason?: string
+        }
+        Relationships: []
+      }
       floor_areas: {
         Row: {
           branch_id: string
@@ -1896,6 +1968,79 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "member_code_tries_customer_id_tenant_id_fkey"
+            columns: ["customer_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      member_email_consents: {
+        Row: {
+          confirm_expires_at: string
+          confirm_hash: string
+          confirm_sent_at: string
+          confirmed_at: string | null
+          consent_at: string
+          customer_id: string
+          privacy_version: string
+          tenant_id: string
+        }
+        Insert: {
+          confirm_expires_at: string
+          confirm_hash: string
+          confirm_sent_at?: string
+          confirmed_at?: string | null
+          consent_at?: string
+          customer_id: string
+          privacy_version: string
+          tenant_id: string
+        }
+        Update: {
+          confirm_expires_at?: string
+          confirm_hash?: string
+          confirm_sent_at?: string
+          confirmed_at?: string | null
+          consent_at?: string
+          customer_id?: string
+          privacy_version?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_email_consents_customer_id_tenant_id_fkey"
+            columns: ["customer_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      member_email_links: {
+        Row: {
+          address_hash: string
+          created_at: string
+          customer_id: string
+          tenant_id: string
+          token_hash: string
+        }
+        Insert: {
+          address_hash: string
+          created_at?: string
+          customer_id: string
+          tenant_id: string
+          token_hash: string
+        }
+        Update: {
+          address_hash?: string
+          created_at?: string
+          customer_id?: string
+          tenant_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_email_links_customer_id_tenant_id_fkey"
             columns: ["customer_id", "tenant_id"]
             isOneToOne: false
             referencedRelation: "customers"
@@ -2797,6 +2942,72 @@ export type Database = {
           },
         ]
       }
+      partner_receipts: {
+        Row: {
+          amount: number
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          cycle: string
+          due_day: number
+          due_on: string
+          id: string
+          partner_id: string
+          prev_paid_at: string | null
+          received_at: string
+          recorded_by: string | null
+          shop_name: string
+          tenant_id: string | null
+        }
+        Insert: {
+          amount: number
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cycle: string
+          due_day: number
+          due_on: string
+          id?: string
+          partner_id: string
+          prev_paid_at?: string | null
+          received_at?: string
+          recorded_by?: string | null
+          shop_name: string
+          tenant_id?: string | null
+        }
+        Update: {
+          amount?: number
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cycle?: string
+          due_day?: number
+          due_on?: string
+          id?: string
+          partner_id?: string
+          prev_paid_at?: string | null
+          received_at?: string
+          recorded_by?: string | null
+          shop_name?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_receipts_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_receipts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partners: {
         Row: {
           active: boolean
@@ -3505,6 +3716,76 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      qr_order_requests: {
+        Row: {
+          branch_id: string
+          created_at: string
+          customer_ref: string | null
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          items: Json
+          note: string | null
+          reason: string | null
+          session_id: string
+          status: string
+          table_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          customer_ref?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          id: string
+          items: Json
+          note?: string | null
+          reason?: string | null
+          session_id: string
+          status?: string
+          table_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          customer_ref?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          items?: Json
+          note?: string | null
+          reason?: string | null
+          session_id?: string
+          status?: string
+          table_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_order_requests_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "qr_order_requests_session_id_tenant_id_fkey"
+            columns: ["session_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "table_sessions"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "qr_order_requests_table_id_tenant_id_fkey"
+            columns: ["table_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "dining_tables"
+            referencedColumns: ["id", "tenant_id"]
           },
         ]
       }
@@ -4226,6 +4507,45 @@ export type Database = {
           },
           {
             foreignKeyName: "session_promo_codes_session_id_tenant_id_fkey"
+            columns: ["session_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "table_sessions"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      session_qr_codes: {
+        Row: {
+          branch_id: string
+          created_at: string
+          session_id: string
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          session_id: string
+          tenant_id: string
+          token?: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          session_id?: string
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_qr_codes_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "session_qr_codes_session_id_tenant_id_fkey"
             columns: ["session_id", "tenant_id"]
             isOneToOne: false
             referencedRelation: "table_sessions"
@@ -5194,11 +5514,16 @@ export type Database = {
         Args: { p_bill: string; p_code: string }
         Returns: Json
       }
+      approve_import: {
+        Args: { p_checked_at: string; p_import: string; p_members?: boolean }
+        Returns: undefined
+      }
       approve_migration_run: {
         Args: { p_members?: boolean; p_run: string }
         Returns: undefined
       }
       archive_modifier_group: { Args: { p_group: string }; Returns: undefined }
+      ask_import_approval: { Args: { p_import: string }; Returns: undefined }
       ask_support_access: {
         Args: {
           p_days: number
@@ -5211,6 +5536,10 @@ export type Database = {
       attach_subscription_charge: {
         Args: { p_charge: string; p_payment: string }
         Returns: undefined
+      }
+      begin_import_step: {
+        Args: { p_entity?: string; p_import: string; p_step: string }
+        Returns: Json
       }
       book_table_online: {
         Args: {
@@ -5259,6 +5588,10 @@ export type Database = {
         Returns: undefined
       }
       can_manage_promotions: { Args: { p_tenant: string }; Returns: boolean }
+      cancel_partner_receipt: {
+        Args: { p_reason: string; p_receipt: string }
+        Returns: undefined
+      }
       cancel_reservation_by_token: { Args: { p_token: string }; Returns: Json }
       cancel_staff_transfer: { Args: { p_request: string }; Returns: undefined }
       change_staff_role: {
@@ -5284,7 +5617,9 @@ export type Database = {
         }
         Returns: string
       }
+      close_import: { Args: { p_import: string }; Returns: Json }
       close_table_session: { Args: { p_session: string }; Returns: undefined }
+      confirm_member_email: { Args: { p_hash: string }; Returns: boolean }
       confirm_payment: {
         Args: { p_accept: boolean; p_payment: string }
         Returns: Json
@@ -5364,6 +5699,10 @@ export type Database = {
         Returns: Json
       }
       day_close_status: { Args: { p_branch: string }; Returns: Json }
+      decide_qr_order: {
+        Args: { p_accept: boolean; p_reason?: string; p_request: string }
+        Returns: string
+      }
       decide_staff_transfer: {
         Args: { p_approve: boolean; p_note?: string; p_request: string }
         Returns: undefined
@@ -5377,6 +5716,7 @@ export type Database = {
         Returns: undefined
       }
       delete_floor_area: { Args: { p_area: string }; Returns: Json }
+      drop_import_step: { Args: { p_import: string }; Returns: undefined }
       due_subscription_renewals: { Args: { p_limit?: number }; Returns: Json }
       edit_history: {
         Args: {
@@ -5401,8 +5741,16 @@ export type Database = {
         }
         Returns: Json
       }
+      email_link_shop: { Args: { p_hash: string }; Returns: string }
+      email_post_recipients: { Args: { p_sends: string[] }; Returns: Json }
+      email_post_status: {
+        Args: { p_post: string; p_segment?: Json }
+        Returns: Json
+      }
       erase_member: { Args: { p_customer: string }; Returns: Json }
+      expire_imports: { Args: never; Returns: string[] }
       export_member: { Args: { p_customer: string }; Returns: Json }
+      finish_email_post: { Args: { p_results: Json }; Returns: undefined }
       finish_line_coupons: { Args: { p_results: Json }; Returns: undefined }
       finish_line_post: { Args: { p_results: Json }; Returns: undefined }
       finish_line_reports: { Args: { p_results: Json }; Returns: undefined }
@@ -5421,6 +5769,7 @@ export type Database = {
         Returns: boolean
       }
       health_check: { Args: never; Returns: boolean }
+      import_samples: { Args: { p_import: string }; Returns: Json }
       invitation_preview: { Args: { p_token: string }; Returns: Json }
       invite_partner_member: {
         Args: { p_email: string; p_partner: string }
@@ -5477,6 +5826,19 @@ export type Database = {
       }
       line_coupon_status: {
         Args: { p_promotion: string; p_segment?: Json }
+        Returns: Json
+      }
+      line_email_news_off: {
+        Args: { p_line_user_id: string; p_tenant: string }
+        Returns: undefined
+      }
+      line_email_news_on: {
+        Args: {
+          p_confirm_hash: string
+          p_line_user_id: string
+          p_privacy_version: string
+          p_tenant: string
+        }
         Returns: Json
       }
       line_member_area: {
@@ -5642,6 +6004,10 @@ export type Database = {
         Args: { p_branch: string; p_float: number }
         Returns: string
       }
+      open_import: {
+        Args: { p_source: string; p_tenant: string }
+        Returns: string
+      }
       open_shop: { Args: { p_tenant: string }; Returns: Json }
       open_table_session: {
         Args: {
@@ -5653,13 +6019,27 @@ export type Database = {
         }
         Returns: string
       }
+      owner_imports: { Args: { p_tenant: string }; Returns: Json }
       partner_dashboard: { Args: never; Returns: Json }
       partner_detail: { Args: { p_partner: string }; Returns: Json }
+      partner_income: {
+        Args: { p_partner: string; p_tenant?: string }
+        Returns: Json
+      }
       partner_invitation_preview: { Args: { p_token: string }; Returns: Json }
       partner_list: { Args: never; Returns: Json }
       partner_payment_received: {
-        Args: { p_due: string; p_tenant: string }
+        Args: { p_due: string; p_fee?: number; p_tenant: string }
         Returns: string
+      }
+      partner_receipt_list: {
+        Args: {
+          p_page?: number
+          p_partner: string
+          p_size?: number
+          p_tenant?: string
+        }
+        Returns: Json
       }
       platform_attention: { Args: never; Returns: Json }
       platform_finance: { Args: never; Returns: Json }
@@ -5683,6 +6063,7 @@ export type Database = {
         Args: { p_bill: string; p_text: string }
         Returns: string
       }
+      print_session_qr: { Args: { p_session: string }; Returns: string }
       print_test_page: {
         Args: { p_branch: string; p_station?: string }
         Returns: string
@@ -5716,6 +6097,10 @@ export type Database = {
         Returns: Json
       }
       queue_daily_line_reports: { Args: never; Returns: number }
+      queue_email_post: {
+        Args: { p_post: string; p_segment?: Json }
+        Returns: number
+      }
       queue_line_coupons: {
         Args: { p_promotion: string; p_segment?: Json }
         Returns: number
@@ -5853,6 +6238,7 @@ export type Database = {
         Returns: undefined
       }
       revoke_support_access: { Args: { p_grant: string }; Returns: undefined }
+      rotate_session_qr: { Args: { p_session: string }; Returns: string }
       rotate_table_qr: { Args: { p_table: string }; Returns: string }
       save_buffet_package: {
         Args: { p_pkg: Json; p_tenant: string }
@@ -5867,6 +6253,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_email_links: { Args: { p_links: Json }; Returns: undefined }
       save_floor_area: {
         Args: {
           p_area: string
@@ -5951,6 +6338,7 @@ export type Database = {
       seat_reservation: { Args: { p_id: string }; Returns: string }
       session_checkout: { Args: { p_session: string }; Returns: Json }
       session_offline_cash: { Args: { p_session: string }; Returns: Json }
+      session_qr: { Args: { p_session: string }; Returns: Json }
       session_summary: { Args: { p_session: string }; Returns: Json }
       set_auto_renew: {
         Args: { p_on: boolean; p_tenant: string }
@@ -5976,8 +6364,20 @@ export type Database = {
         Args: { p_branch: string; p_payment: Json }
         Returns: Json
       }
+      set_branch_qr: {
+        Args: { p_branch: string; p_settings: Json }
+        Returns: Json
+      }
       set_buffet_branch_price: {
         Args: { p_branch: string; p_package: string; p_prices: Json }
+        Returns: undefined
+      }
+      set_import_files: {
+        Args: { p_files: Json; p_import: string }
+        Returns: string[]
+      }
+      set_import_mapping: {
+        Args: { p_import: string; p_mapping: Json }
         Returns: undefined
       }
       set_item_sold_out: {
@@ -6050,6 +6450,7 @@ export type Database = {
         }
         Returns: string
       }
+      setup_imports: { Args: { p_tenant: string }; Returns: Json }
       shop_contact: { Args: { p_tenant: string }; Returns: Json }
       shop_draft_list: { Args: never; Returns: Json }
       shop_features: { Args: { p_tenant: string }; Returns: Json }
@@ -6116,6 +6517,10 @@ export type Database = {
         }
         Returns: Json
       }
+      stop_email: {
+        Args: { p_address_hashes: string[]; p_reason: string; p_send?: string }
+        Returns: undefined
+      }
       submit_sales_lead: {
         Args: {
           p_branch_count: number
@@ -6155,6 +6560,10 @@ export type Database = {
           order_id: string
         }[]
       }
+      take_email_post: {
+        Args: { p_limit: number; p_post: string; p_retry_failed?: boolean }
+        Returns: Json
+      }
       take_line_coupons: {
         Args: { p_limit: number; p_promotion: string }
         Returns: Json
@@ -6170,6 +6579,7 @@ export type Database = {
       take_over_tenant: { Args: { p_tenant: string }; Returns: undefined }
       take_request: { Args: { p_request: string }; Returns: undefined }
       tax_info: { Args: { p_tenant: string }; Returns: Json }
+      unsubscribe_member_email: { Args: { p_hash: string }; Returns: undefined }
       update_branch: {
         Args: { p_address?: string; p_branch: string; p_name: string }
         Returns: Json

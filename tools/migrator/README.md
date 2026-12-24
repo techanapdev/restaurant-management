@@ -19,8 +19,48 @@ Status: proof of concept, tested on generated data only.
 - Old sales go to `legacy_sales` (read-only history): no stock, no points.
 - Members get no marketing consent unless the file has a dated consent.
 - Reports name rows by file, row and source key; no names or phones.
+- A run whose data is all in is closed at once and its staging rows (names, phones) deleted.
+  It stays open only while members wait for the owner's approval.
 
-## Use
+## The import screen (`migrate serve`)
+
+The setup team normally uses `/setup/import/<shop>` in the web app instead of the commands below.
+The same code does the work: the web app calls this worker, one step per request
+(`internal/serve`). Rules for reading and checking files live only here.
+
+```
+browser ─upload─▶ private bucket shop-imports/<shop>/<import>/…
+browser ─▶ web app ─begin_import_step (as the person)─▶ database: one-time ticket
+web app ─ticket + 2-minute links─▶ worker ─claim_step─▶ database checks the person again
+worker ─▶ inspect | check (stage, dry run) | apply one entity ─▶ end_step
+```
+
+- The worker acts only on a ticket. It keeps nothing between requests, deletes its copy of the
+  files after each step, and logs step, source, time and SQLSTATE: never names, keys or error texts.
+- Files: up to 20 MB, 200,000 rows and 500 columns each; the unpacked size of a workbook is measured
+  before it is parsed (150 MB); macros, `.xls` and anything that is not what its name says are refused.
+  Cells are read as values; formulas never run.
+- A change of files or matching, or a new check, clears the owner's approval.
+- Source `mapped-v1`: any CSV or `.xlsx`. A person picks the columns (`internal/source/mapped` guesses
+  first); rows then go through the template's rules. Menus, members and tables only.
+
+| Worker's environment | |
+|---|---|
+| `MIGRATOR_DATABASE_URL` | logs in as `migrator`; session mode (port 5432), only the worker has it |
+| `MIGRATOR_TOKEN` | 32+ random characters, the same as in the web app |
+| `MIGRATOR_STORAGE_ORIGIN` | `https://<ref>.supabase.co`: the only host files are fetched from |
+| `PORT` or `MIGRATOR_ADDR` | default `:8080` |
+
+The web app needs `MIGRATOR_URL` and `MIGRATOR_TOKEN`; without them the screen says it is off.
+A daily job must call `/api/v1/jobs/import-cleanup` (ends imports left for 7 days, deletes their files).
+
+Run it anywhere that takes a container (`Dockerfile`) with 1 GB of memory and requests of up to
+5 minutes, near the database (Singapore). It handles two steps at a time and says "busy" to a third.
+
+After changing `template.Sheets`, write the workbook people download again (a test checks it):
+`go run ./cmd/migrate template --out ../../apps/web/public/import-template.xlsx`
+
+## Use from the command line
 
 ```sh
 go build -o migrate ./cmd/migrate

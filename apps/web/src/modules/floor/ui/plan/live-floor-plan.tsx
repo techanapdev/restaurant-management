@@ -19,6 +19,8 @@ export interface LiveFloorPlanProps {
   onDrop?: (from: FloorTable, to: FloorTable) => void;
   /** Free tables booked soon: table id → "HH:MM". */
   bookedAt?: ReadonlyMap<string, string>;
+  /** First QR orders waiting for staff: session id → how many. */
+  waitingOrders?: ReadonlyMap<string, number>;
 }
 
 export function toneOf(session: FloorSession | undefined, now: Date): TableTone {
@@ -32,7 +34,7 @@ export function toneOf(session: FloorSession | undefined, now: Date): TableTone 
 const SLOP = 10;
 
 /** The area drawn to scale with each table's live status: tap a table, or drag it onto another. */
-export function LiveFloorPlan({ area, assets, tables, sessions, now, isSelected, isDisabled, onTap, onDrop, bookedAt }: LiveFloorPlanProps) {
+export function LiveFloorPlan({ area, assets, tables, sessions, now, isSelected, isDisabled, onTap, onDrop, bookedAt, waitingOrders }: LiveFloorPlanProps) {
   const svg = useRef<SVGSVGElement>(null);
   const press = useRef<{ id: string; pointer: number; x: number; y: number } | null>(null);
   const dragged = useRef(false);
@@ -52,6 +54,7 @@ export function LiveFloorPlan({ area, assets, tables, sessions, now, isSelected,
     return [{
       ...placed, caption, tone: toneOf(session, now),
       ready: session && session.status !== "billing" ? session.readyCount : 0,
+      waiting: session && waitingOrders?.get(session.id),
       selected: isSelected(t),
       dimmed: isDisabled(t),
     }];

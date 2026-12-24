@@ -1506,7 +1506,7 @@
    "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
    "row": 10,
    "key": "MB90002",
-   "reason": "แต้มไม่ถูกต้อง: -5"
+   "reason": "แต้มไม่ถูกต้อง"
   },
   {
    "level": "warning",
@@ -1514,7 +1514,7 @@
    "file": "ร้านจำลอง-template-v1.xlsx#สมาชิก",
    "row": 11,
    "key": "MB90003",
-   "reason": "เบอร์ซ้ำกับสมาชิก MB00001 นำเข้าเฉพาะคนแรก (แต้มไม่ได้รวม)"
+   "reason": "เบอร์ซ้ำกับสมาชิกแถว 3 นำเข้าเฉพาะคนแรก (แต้มไม่ได้รวม)"
   },
   {
    "level": "error",
@@ -1590,8 +1590,8 @@
   }
  ],
  "missing": {
-  "Branches": null,
-  "Payments": null,
-  "Modifiers": null
+  "branches": null,
+  "payments": null,
+  "modifiers": null
  }
 }

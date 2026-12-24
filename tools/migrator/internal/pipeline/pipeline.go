@@ -26,6 +26,7 @@ import (
 type Options struct {
 	Workers int // parse workers; 0 = GOMAXPROCS
 	Buffer  int // channel size; 0 = 1024
+	MaxRows int // rows per file; 0 = source.MaxRows
 }
 
 type Stats struct {
@@ -75,6 +76,7 @@ func Run(ctx context.Context, a source.Adapter, dir string, m *mapping.Mapping, 
 	var mu sync.Mutex // guards stats.Files only
 	var readers sync.WaitGroup
 	for _, f := range files {
+		f.MaxRows = o.MaxRows
 		readers.Add(1)
 		g.Go(func() error {
 			defer readers.Done()

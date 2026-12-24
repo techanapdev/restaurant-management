@@ -54,12 +54,19 @@ export interface QrMenuItem {
   modifierGroupIds: string[];
 }
 
+/** off: the shop turned QR ordering off. visit_only: a sticker where guests get a code when seated. ended: that visit is over. */
+export type QrNotice = "off" | "visit_only" | "ended" | "not_open" | "billing";
+
 export interface QrMenu {
   shop: { name: string; theme: unknown; logoPath: string | null; coverPath: string | null };
   branch: { name: string; theme: unknown };
   table: string;
   /** Staff have opened the table and the shop accepts QR orders. */
   orderingOpen: boolean;
+  /** Why ordering is closed; null while it is open. */
+  notice: QrNotice | null;
+  /** The next order waits until staff take it. */
+  firstOrderWaits: boolean;
   session: {
     label: string;
     dueAt: string | null;
@@ -78,12 +85,22 @@ export interface QrMenu {
   modifierGroups: ModifierGroupDto[];
 }
 
+/** The answer to an order; `inserted` is false when it had been received before. */
+export interface PlacedQrOrder {
+  orderId: string;
+  inserted: boolean;
+  status: "accepted" | "waiting" | "refused" | "expired";
+}
+
 export interface QrOrderLine {
   id: string;
   name: string;
   qty: number;
   unitPrice: number;
   buffetIncluded: boolean;
-  status: "pending" | "sent" | "preparing" | "ready" | "served";
+  /** waiting: staff have not taken the order yet. refused: they will not. */
+  status: "waiting" | "refused" | "pending" | "sent" | "preparing" | "ready" | "served";
+  /** Why staff refused it. */
+  reason?: string | null;
   orderedAt: string;
 }

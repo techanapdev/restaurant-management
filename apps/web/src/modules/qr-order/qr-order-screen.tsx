@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { baht, sessionClock, toBaht, type ChosenModifier } from "@rm/restaurant";
 import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
@@ -11,7 +11,7 @@ import { thb } from "@/lib/format";
 import { menuImageUrl } from "@/lib/images/urls";
 import { ShopBanner } from "@/components/shop-banner";
 import { tableSource, type QrSource } from "./api-client";
-import type { QrMenuItem } from "./schema";
+import type { QrMenuItem, QrNotice } from "./schema";
 import { useQrPromo } from "./hooks/use-qr-promo";
 import { useQrCart } from "./hooks/use-qr-cart";
 import { CartSheet } from "./ui/cart-sheet";
@@ -20,6 +20,15 @@ import { PromoCode } from "./ui/promo-code";
 import { OrderStatusList } from "./ui/order-status-list";
 
 type Tab = "menu" | "orders";
+
+/** Why the page cannot order, and what to do about it. */
+const NOTICES: Record<QrNotice, string> = {
+  off: "ร้านนี้ปิดการสั่งผ่าน QR อยู่ ดูเมนูแล้วสั่งกับพนักงานได้เลย",
+  visit_only: "QR นี้ใช้ดูเมนูได้อย่างเดียว ถ้าจะสั่งอาหาร ขอ QR ของโต๊ะจากพนักงาน",
+  ended: "โต๊ะนี้ปิดแล้ว QR นี้สั่งอาหารไม่ได้อีก ถ้ายังนั่งอยู่ ขอ QR ใหม่จากพนักงาน",
+  not_open: "โต๊ะนี้ยังไม่เปิดรับออร์เดอร์ ดูเมนูได้ก่อน หรือเรียกพนักงานเพื่อเปิดโต๊ะ",
+  billing: "โต๊ะนี้กำลังเช็กบิล ถ้าจะสั่งเพิ่ม เรียกพนักงาน",
+};
 
 /** Container for customer self-ordering from a table's QR code. */
 export function QrOrderScreen({ token }: { token: string }) {
@@ -44,6 +53,15 @@ export function QrOrderView({ source }: { source: QrSource }) {
   const modifierGroups = useMemo(() => toModifierGroups(menuQuery.data?.modifierGroups ?? []), [menuQuery.data]);
 
   const menu = menuQuery.data;
+  const waiting = (ordersQuery.data ?? []).some((l) => l.status === "waiting");
+  // Staff decided: whether the next order waits has changed too.
+  const reloadMenu = menuQuery.reload;
+  const wasWaiting = useRef(waiting);
+  useEffect(() => {
+    if (wasWaiting.current === waiting) return;
+    wasWaiting.current = waiting;
+    reloadMenu();
+  }, [waiting, reloadMenu]);
   const included = useMemo(() => new Set(menu?.session?.buffet?.includedItemIds ?? []), [menu]);
   const inCart = useMemo(() => {
     const m = new Map<string, number>();
@@ -91,7 +109,8 @@ export function QrOrderView({ source }: { source: QrSource }) {
     if (result.ok) {
       setCartOpen(false);
       setSubmitError(null);
-      toast.success("ส่งรายการเข้าครัวแล้ว");
+      if (result.waiting) toast.success("ส่งแล้ว รอพนักงานรับออร์เดอร์", "ออร์เดอร์แรกของโต๊ะเข้าครัวหลังพนักงานกดรับ");
+      else toast.success("ส่งรายการเข้าครัวแล้ว");
       setTab("orders");
       ordersQuery.reload();
     } else {
@@ -133,7 +152,12 @@ export function QrOrderView({ source }: { source: QrSource }) {
       <main className="mx-auto max-w-2xl px-4 pt-3">
         {!menu.orderingOpen && (
           <p role="status" className="mb-3 rounded-[var(--brand-radius)] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            โต๊ะนี้ยังไม่เปิดรับออร์เดอร์ ดูเมนูได้ก่อน หรือเรียกพนักงานเพื่อเปิดโต๊ะ
+            {NOTICES[menu.notice ?? "not_open"]}
+          </p>
+        )}
+        {menu.firstOrderWaits && (
+          <p role="status" className="mb-3 rounded-[var(--brand-radius)] border border-stone-200 bg-white p-3 text-sm text-stone-700">
+            {waiting ? "ออร์เดอร์แรกกำลังรอพนักงานรับ เมื่อรับแล้วสั่งเพิ่มเข้าครัวได้เลย" : "ออร์เดอร์แรกของโต๊ะ พนักงานจะกดรับก่อนเข้าครัว"}
           </p>
         )}
         {tab === "menu" ? (

@@ -8,7 +8,7 @@ import { deliverBatch, roundOf, type SendRound } from "@/lib/line/deliver";
 import { lineSender } from "@/lib/line/shop";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { offerNotes, offerText } from "../lib/offer";
-import type { LineSendStatus, Offer } from "../schema";
+import type { SendStatus, Offer } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -21,8 +21,8 @@ const BATCH = 30;
  * and closing the page only pauses the sending.
  */
 
-export async function couponStatus(db: Db, promotionId: string, segment: Segment): Promise<LineSendStatus> {
-  return unwrap(await db.rpc("line_coupon_status", { p_promotion: promotionId, p_segment: segment as never })) as unknown as LineSendStatus;
+export async function couponStatus(db: Db, promotionId: string, segment: Segment): Promise<SendStatus> {
+  return unwrap(await db.rpc("line_coupon_status", { p_promotion: promotionId, p_segment: segment as never })) as unknown as SendStatus;
 }
 
 export async function queueCoupons(db: Db, promotionId: string, segment: Segment) {

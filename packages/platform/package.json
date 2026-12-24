@@ -10,6 +10,7 @@
     "./billing": "./src/billing/index.ts",
     "./booking": "./src/booking/index.ts",
     "./line": "./src/line/index.ts",
+    "./email": "./src/email/index.ts",
     "./notifications": "./src/notifications/index.ts",
     "./membership": "./src/membership/index.ts",
     "./media": "./src/media/index.ts",
@@ -21,8 +22,10 @@
     "./contact": "./src/contact/index.ts",
     "./requests": "./src/requests/index.ts",
     "./privacy": "./src/privacy/index.ts",
+    "./csv": "./src/csv/index.ts",
     "./partners": "./src/partners/index.ts",
     "./segment": "./src/segment/index.ts",
+    "./imports": "./src/imports/index.ts",
     "./http": "./src/http/index.ts"
   },
   "scripts": {

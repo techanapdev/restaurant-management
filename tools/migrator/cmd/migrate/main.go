@@ -5,6 +5,8 @@
 //	migrate plan   --run ID --source S --files DIR [--mapping F]         read, check, stage, dry run, report
 //	migrate apply  --run ID --source S --files DIR [--mapping F]         stage what is missing, apply entity by entity
 //	migrate status --run ID
+//	migrate serve                                                        worker for the import screen (env, see README)
+//	migrate template --out FILE                                          the empty workbook people fill in
 //
 // The database URL comes from MIGRATOR_DATABASE_URL and must log in as the
 // `migrator` role. Runs are opened by the setup team (create_migration_run) and
@@ -14,17 +16,16 @@ package main
 import (
 	"cmp"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"flag"
 	"fmt"
-	"io"
+	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
-	"slices"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/canon"
@@ -32,6 +33,7 @@ import (
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/mapping"
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/pipeline"
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/report"
+	"github.com/techanapdev/restaurant-management/tools/migrator/internal/serve"
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/source"
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/source/loyverse"
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/source/template"
@@ -50,7 +52,7 @@ func main() {
 	if len(os.Args) < 2 {
 		usage()
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	var err error
 	code := exitOK
@@ -63,6 +65,10 @@ func main() {
 		code, err = run(ctx, "plan", os.Args[2:])
 	case "apply":
 		code, err = run(ctx, "apply", os.Args[2:])
+	case "serve":
+		err = serveHTTP(ctx)
+	case "template":
+		err = blankTemplate(os.Args[2:])
 	case "status":
 		err = status(ctx, os.Args[2:])
 	default:
@@ -78,7 +84,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: migrate gen|hash|plan|apply|status [flags]   (migrate <cmd> -h for flags)")
+	fmt.Fprintln(os.Stderr, "usage: migrate gen|template|hash|plan|apply|status|serve [flags]   (migrate <cmd> -h for flags)")
 	os.Exit(exitFail)
 }
 
@@ -114,35 +120,49 @@ func gen(args []string) error {
 	return nil
 }
 
-// fileHash is sha256 over each input's name and content, in a fixed order.
-func fileHash(a source.Adapter, dir string) (string, error) {
-	files, err := a.Files(dir)
+func blankTemplate(args []string) error {
+	fs := flag.NewFlagSet("template", flag.ExitOnError)
+	out := fs.String("out", "", "file to write (.xlsx)")
+	_ = fs.Parse(args)
+	if *out == "" {
+		return errors.New("--out is required")
+	}
+	return template.WriteBlank(*out)
+}
+
+// serveHTTP runs the worker until it is told to stop, then lets the steps in
+// progress finish.
+func serveHTTP(ctx context.Context) error {
+	url := os.Getenv("MIGRATOR_DATABASE_URL")
+	if url == "" {
+		return errors.New("set MIGRATOR_DATABASE_URL (log in as the migrator role)")
+	}
+	db, err := store.Open(ctx, url, 4, 5000)
 	if err != nil {
-		return "", err
+		return err
 	}
-	paths := map[string]bool{}
-	for _, f := range files {
-		paths[f.Path] = true
+	defer db.Close()
+	h, err := serve.New(serve.Config{Token: os.Getenv("MIGRATOR_TOKEN"), Storage: os.Getenv("MIGRATOR_STORAGE_ORIGIN"),
+		DB: db, Log: slog.New(slog.NewJSONHandler(os.Stdout, nil)), Jobs: 2})
+	if err != nil {
+		return err
 	}
-	sorted := make([]string, 0, len(paths))
-	for p := range paths {
-		sorted = append(sorted, p)
+	srv := &http.Server{Addr: cmp.Or(os.Getenv("MIGRATOR_ADDR"), ":"+cmp.Or(os.Getenv("PORT"), "8080")), Handler: h,
+		ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: time.Minute}
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		<-ctx.Done()
+		end, stop := context.WithTimeout(context.Background(), 5*time.Minute)
+		defer stop()
+		_ = srv.Shutdown(end)
+	}()
+	fmt.Println("import worker listening on", srv.Addr)
+	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		return err
 	}
-	slices.Sort(sorted)
-	h := sha256.New()
-	for _, p := range sorted {
-		fh, err := os.Open(p)
-		if err != nil {
-			return "", err
-		}
-		fmt.Fprintf(h, "%s\x00", filepath.Base(p))
-		_, err = io.Copy(h, fh)
-		fh.Close()
-		if err != nil {
-			return "", err
-		}
-	}
-	return hex.EncodeToString(h.Sum(nil)), nil
+	<-stopped
+	return nil
 }
 
 func hash(args []string) error {
@@ -154,7 +174,7 @@ func hash(args []string) error {
 	if err != nil {
 		return err
 	}
-	h, err := fileHash(a, *dir)
+	h, err := source.Hash(a, *dir)
 	if err != nil {
 		return err
 	}
@@ -195,7 +215,7 @@ func run(ctx context.Context, mode string, args []string) (int, error) {
 	if err != nil {
 		return exitFail, err
 	}
-	hash, err := fileHash(a, *dir)
+	hash, err := source.Hash(a, *dir)
 	if err != nil {
 		return exitFail, err
 	}
@@ -306,6 +326,15 @@ func run(ctx context.Context, mode string, args []string) (int, error) {
 	}
 	sum.Timings["apply"] = time.Since(t).Round(time.Millisecond).String()
 	fmt.Printf("applied in %s\n", sum.Timings["apply"])
+	if r.MembersApproved || res.Data.Rows(canon.Members) == 0 {
+		// Nothing is left to do: close the run and delete its names and phones.
+		if err := db.FinishRun(ctx, r.ID); err != nil {
+			return exitFail, err
+		}
+		fmt.Println("run closed, staging rows deleted")
+	} else {
+		fmt.Println("run left open: members wait for the owner's approval (then run apply again)")
+	}
 	return exitOK, report.Write(*outDir, sum, res.Issues)
 }
 

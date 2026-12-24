@@ -5,6 +5,8 @@ import { requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { SupportAccessScreen } from "@/modules/access/support-access-screen";
 import { listSupportAccess, supportAccessOptions } from "@/modules/access/server/support-service";
+import { OwnerImports } from "@/modules/imports/owner-imports";
+import { listOwnerImports } from "@/modules/imports/server/import-service";
 
 export const metadata: Metadata = { title: "สิทธิ์ทีมเซตอัป" };
 
@@ -25,6 +27,18 @@ async function Access({ params }: { params: Props["params"] }) {
   const { tenantId } = await params;
   await requirePermission("support.grant", { tenantId });
   const db = await createClient();
-  const [list, options] = await Promise.all([listSupportAccess(db, tenantId), supportAccessOptions(db, tenantId)]);
-  return <SupportAccessScreen tenantId={tenantId} initial={list} initialOptions={options} />;
+  const [list, options, imports] = await Promise.all([
+    listSupportAccess(db, tenantId), supportAccessOptions(db, tenantId),
+    // Only the shop's owner of record approves imports; anyone else on this page has none to answer.
+    listOwnerImports(db, tenantId).catch((err: { code?: string }) => {
+      if (err.code === "PT404") return [];
+      throw err;
+    }),
+  ]);
+  return (
+    <>
+      <OwnerImports tenantId={tenantId} initial={imports} />
+      <SupportAccessScreen tenantId={tenantId} initial={list} initialOptions={options} />
+    </>
+  );
 }

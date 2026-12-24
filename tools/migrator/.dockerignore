@@ -1,0 +1,6 @@
+.git
+sim
+**/testdata
+report-*
+migrate
+Dockerfile

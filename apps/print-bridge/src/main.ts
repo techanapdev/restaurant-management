@@ -63,6 +63,7 @@ async function loop() {
         finish: (jobId, ok, error) => call(`jobs/${jobId}`, { ok, error }),
         send,
         codePage,
+        serverUrl: url!,
         allowAnyHost,
         log,
       });

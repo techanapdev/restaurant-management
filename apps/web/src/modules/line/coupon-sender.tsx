@@ -1,7 +1,7 @@
 "use client";
 import { num } from "@/lib/format";
 import * as lineApi from "./api-client";
-import { LineSender } from "./line-sender";
+import { MemberSender } from "./member-sender";
 
 /** Send a coupon promotion to members on LINE who agreed to news and offers, one personal coupon each. */
 export function LineCouponSender({ promotionId, name, usable, tiers, onIssued }: {
@@ -13,7 +13,7 @@ export function LineCouponSender({ promotionId, name, usable, tiers, onIssued }:
   onIssued: () => void;
 }) {
   return (
-    <LineSender id={promotionId} what="คูปอง" usable={usable} tiers={tiers} maxQueued={500} onSent={onIssued}
+    <MemberSender id={promotionId} what="คูปอง" usable={usable} tiers={tiers} maxQueued={500} onSent={onIssued}
       confirmation={(n) => ({
         title: `ส่งคูปอง “${name}” ทาง LINE?`,
         description: `ออกคูปองคนละ 1 ใบและส่งข้อความถึงสมาชิก ${num(n)} คน ใช้โควตาข้อความของร้าน ${num(n)} ข้อความ`,

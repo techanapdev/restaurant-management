@@ -3,14 +3,15 @@ import { useState } from "react";
 import { memberPrivacyNotice } from "@rm/platform/privacy";
 import { Button, Dialog, ErrorNotice, Field, Input, Select } from "@/components/ui";
 import { GENDERS, GENDER_LABEL, type Gender } from "@rm/platform/segment";
-import type { LiffShop, MemberProfile } from "../schema";
+import type { LiffShop, LineMember, MemberProfile } from "../schema";
 
 export type ProfileValues = MemberProfile & { privacyNoticeVersion: string };
 
 /** Birthday, gender and email: all optional, and each can be cleared again. */
-export function ProfileForm({ shop, profile, busy, error, onSave, onClose }: {
+export function ProfileForm({ shop, profile, emailNews, busy, error, onSave, onClose }: {
   shop: Pick<LiffShop, "name" | "legalName" | "slug">;
   profile: MemberProfile | null;
+  emailNews: LineMember["emailNews"];
   busy: boolean;
   error: string | null;
   onSave: (v: ProfileValues) => void;
@@ -33,6 +34,9 @@ export function ProfileForm({ shop, profile, busy, error, onSave, onClose }: {
             options={[{ value: "", label: "ไม่ระบุ" }, ...GENDERS.map((g) => ({ value: g, label: GENDER_LABEL[g] }))]} />
         </Field>
         <Field label="อีเมล"><Input type="email" inputMode="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+        {(emailNews === "on" || emailNews === "pending") && email.trim().toLowerCase() !== (profile?.email ?? "") && (
+          <p role="status" className="text-sm text-stone-600">เปลี่ยนอีเมลแล้ว ข่าวทางอีเมลจะปิดไว้จนกว่าจะเปิดและยืนยันอีเมลใหม่</p>
+        )}
         <p className="text-sm text-stone-600">
           ร้านใช้ดูภาพรวมสมาชิก และเลือกโปรโมชันที่เหมาะกับคุณถ้าคุณเปิดรับข่าวสาร{" "}
           <a href={`/privacy/${shop.slug}`} target="_blank" rel="noopener" className="underline underline-offset-2">อ่านประกาศฉบับเต็ม</a>

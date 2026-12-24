@@ -12,8 +12,9 @@ call those rules, and render.
 | `qr-order` | customer self-order by table QR / LIFF |
 | `kitchen` | station screens over Supabase Realtime — built |
 | `orders` | order sync API for staff devices — built |
-| `floor` | floor plan: seat, add / move / remove a table, merge, split, close (buttons, or drag a table onto another), table QR codes; to-scale layout editor with drag and drop, built-in fixtures and the shop's own assets — built |
+| `floor` | floor plan: seat, add / move / remove a table, merge, split, close (buttons, or drag a table onto another); to-scale layout editor with drag and drop, built-in fixtures and the shop's own assets — built |
 | `qr-order` | customer self-ordering from a table QR (public) — built |
+| `table-qr` | which ordering QR a branch uses (`/t/<id>/b/<branch>/qr`): permanent table stickers, printed in bulk, or a new code per visit shown or printed from the floor plan; the first sticker order of a visit can wait for staff, who take it on the floor plan, POS or checkout (`qr_order_requests`, not an order until then) — built |
 | `checkout` | bills, split/merge, discounts, payments, receipts, scanning a member's QR, credit notes — built |
 | `billing` | split/merge bills, payments, cashier confirmation, tax invoices |
 | `buffet` | packages (weekday/weekend, rules, included dishes), branch prices — built |
@@ -34,7 +35,8 @@ call those rules, and render.
 | `reservations` | table booking: public link `/book/<branch>` (customer picks day, time, party, zone; the system picks the smallest free table), customer link to view/cancel, staff phone bookings and seat / cancel / no-show from the floor screen, branch rules at `/t/<id>/b/<branch>/reservations`; no double booking (database exclusion constraint) — built |
 | `promotions` | promotion codes, single-use coupons, member referrals (friend discount + reward coupon), owner page `/t/<id>/promotions` with usage report; applied at checkout — built |
 | `line` | the shop's page inside LINE (LIFF) at `/liff/<id>`: join with consent, points and their history, a coupon wallet, swapping points, news, own bookings, "ชวนเพื่อน" cards through `shareTargetPicker`, claiming an invitation, news on/off; owner settings at `/t/<id>/line`; coupons sent as LINE messages from the promotions page — built, needs each shop's LINE channels ([setup](../../../../docs/line-setup.md)) |
-| `member-area` | what a shop puts on its members' LINE page: rewards for points, and news, new dishes and perks, which can also go out as LINE messages to members who agreed; managed in the promotions page, shown by `line` — built |
+| `member-area` | what a shop puts on its members' LINE page: rewards for points, and news, new dishes and perks, which can also go out on LINE or by email to members who agreed to that channel; managed in the promotions page, shown by `line` — built |
+| `email-news` | the links in emails (confirm the address, stop) and the provider's bounce webhook; sending is in `lib/email` and `member-area` — built ([setup](../../../../docs/email-setup.md)) |
 | `tiers` | member levels a shop names itself, by what a member paid in 12 months: points times so much, a birthday coupon, offers for a level and above, and a LINE menu per level — built |
 | `line-reports` | daily close in LINE to the people and groups the owner links, a daily round-up with branches not closed yet, and the shop's bot answering in those chats — built ([setup](../../../../docs/line-setup.md)) |
 | `subscription` | the shop paying us: a month or a year at a time by PromptPay or card (Omise, test mode only), automatic card renewal by a daily job, payment history, lock on new bills after an unpaid trial — built ([setup](../../../../docs/omise-setup.md)) |
@@ -48,5 +50,6 @@ call those rules, and render.
 | `tax-info` | VAT registration, tax ID and each branch's tax address at `/t/<id>/tax` — built |
 | `offline-cash` | cash without internet: device snapshot, payment outbox, manager review of what does not match — built |
 | `partners` | partners, their teams and invitation links (platform admins) — built |
-| `partner-home` | a partner's first page: the shops it looks after, when each next pays it (written down by the partner; nothing is charged), and which need a call — built |
+| `partner-home` | a partner's first page: the shops it looks after, when each next pays it (written down by the partner; nothing is charged), and which need a call; every payment received, by month and shop, with cancelling and CSV — built |
+| `imports` | moving a shop's data from its previous POS at `/setup/import/<shop>`: upload, match columns, preview, ask the owner, bring in, close; the owner approves on `/t/<shop>/support`. Files are read by `tools/migrator` (`migrate serve`), not here — built |
 | `customer-view` | "มุมมองลูกค้า": the real QR ordering, member and booking pages in a phone-sized frame for owners and managers; reads through `STABLE` functions (read-only transaction), every change is refused before it leaves the page — built |

@@ -1,5 +1,5 @@
 import { escposDocument } from "./escpos";
-import { isPrivateIPv4, jobStyle, jobText, type PrintJob } from "./jobs";
+import { isPrivateIPv4, jobContent, jobStyle, type PrintJob } from "./jobs";
 
 export interface BridgeDeps {
   /** Ask the server for waiting jobs (marks them as printing). */
@@ -9,6 +9,8 @@ export interface BridgeDeps {
   /** Send bytes to a printer. */
   send: (host: string, port: number, data: Uint8Array) => Promise<void>;
   codePage: number;
+  /** The app's address, for links printed as QR codes. */
+  serverUrl: string;
   allowAnyHost?: boolean;
   log?: (msg: string) => void;
   /** Wait between tries to report a printed job (tests pass a no-op). */
@@ -47,7 +49,7 @@ async function printInOrder(jobs: PrintJob[], deps: BridgeDeps, startedAt: numbe
         if (!deps.allowAnyHost && !isPrivateIPv4(job.target.host)) {
           throw new Error(`${job.target.host} ไม่ใช่ IP ในร้าน (ต้องเป็น 192.168.x.x, 10.x.x.x หรือ 172.16-31.x.x)`);
         }
-        await deps.send(job.target.host, job.target.port, escposDocument(jobText(job), { codePage: deps.codePage, ...jobStyle(job) }));
+        await deps.send(job.target.host, job.target.port, escposDocument(jobContent(job, deps.serverUrl), { codePage: deps.codePage, ...jobStyle(job) }));
       } catch (err) {
         failure = err instanceof Error ? err.message : String(err);
       }

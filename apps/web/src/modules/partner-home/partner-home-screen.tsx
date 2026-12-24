@@ -7,6 +7,7 @@ import { useSave } from "@/hooks/use-save";
 import * as partnerApi from "./api-client";
 import type { PartnerHome, PartnerShop } from "./schema";
 import { BillingForm } from "./ui/billing-form";
+import { receiptsHref } from "./receipts-href";
 import { ShopRow } from "./ui/shop-row";
 
 /** One partner: how many shops, what is due, and who needs a call. */
@@ -19,8 +20,8 @@ export function PartnerHomeScreen({ partner: p, today, titled }: { partner: Part
 
   async function received(s: PartnerShop) {
     const b = s.billing!;
-    if (await confirm({ title: `รับ ${thb(b.fee)} จาก “${s.name}” แล้ว?`, description: `รอบที่ครบกำหนด ${date(b.dueOn)} จะปิด และเลื่อนไปรอบถัดไป`, confirmLabel: "รับเงินแล้ว" })) {
-      await save("บันทึกการรับเงินแล้ว", () => partnerApi.markReceived(s.id, b.dueOn));
+    if (await confirm({ title: `รับ ${thb(b.fee)} จาก “${s.name}” แล้ว?`, description: `รอบที่ครบกำหนด ${date(b.dueOn)} จะปิด และเลื่อนไปรอบถัดไป ถ้าบันทึกผิดยกเลิกได้ในประวัติรับเงิน`, confirmLabel: "รับเงินแล้ว" })) {
+      await save("บันทึกการรับเงินแล้ว", () => partnerApi.markReceived(s.id, { dueOn: b.dueOn, fee: b.fee }));
     }
   }
 
@@ -39,14 +40,14 @@ export function PartnerHomeScreen({ partner: p, today, titled }: { partner: Part
           ร้านขอให้ติดต่อกลับ {num(p.openRequests)} คำขอ <LinkButton href="/requests" size="sm">ดูคำขอ</LinkButton>
         </div>
       )}
-      <Panel title="ร้านและรอบบิล" description="เรียงจากรอบที่ใกล้ครบกำหนดที่สุด">
+      <Panel title="ร้านและรอบบิล" description="เรียงจากรอบที่ใกล้ครบกำหนดที่สุด" action={<LinkButton href={receiptsHref({ partner: p.id })} size="sm">ประวัติรับเงิน</LinkButton>}>
         {error && !editing && <ErrorNotice message={error} />}
         {p.shops.length === 0 ? (
           <EmptyState icon="store" title="ยังไม่มีร้านที่ดูแล" action={<LinkButton href="/setup">เปิดร้านแรก</LinkButton>}>ร้านที่ทีมคุณเปิดจะขึ้นที่นี่ พร้อมรอบบิล</EmptyState>
         ) : (
           <ul className="divide-y divide-stone-100">
             {byDue(p.shops).map((s) => (
-              <ShopRow key={s.id} shop={s} today={today} busy={busy} onBilling={() => { clear(); setEditing(s); }} onReceived={() => void received(s)} />
+              <ShopRow key={s.id} shop={s} historyHref={receiptsHref({ partner: p.id, shop: s.id })} today={today} busy={busy} onBilling={() => { clear(); setEditing(s); }} onReceived={() => void received(s)} />
             ))}
           </ul>
         )}

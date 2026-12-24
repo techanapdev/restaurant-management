@@ -90,6 +90,7 @@ async function TenantNav({ params }: { params: LayoutProps<"/t/[tenantId]">["par
               ? [
                   { href: `${at}/billing`, label: "นโยบายบิล" },
                   { href: `${at}/buffet-prices`, label: "ราคาบุฟเฟต์" },
+                  { href: `${at}/qr`, label: "QR สั่งอาหาร" },
                   { href: `${at}/printers`, label: "เครื่องพิมพ์" },
                 ]
               : [],

@@ -41,6 +41,15 @@ export const RATE_LIMITS = {
   omise_webhook_ip: { limit: 300, windowSeconds: 60 },
   /** A shop's LINE bot webhook, per sender IP and shop: busy groups included. */
   line_webhook: { limit: 600, windowSeconds: 60 },
+  /** Confirmation links for news by email: per member, and per address, so nobody fills a stranger's mailbox. */
+  email_confirm_member: { limit: 10, windowSeconds: 86400 },
+  email_confirm_address: { limit: 4, windowSeconds: 86400 },
+  /** Pressing the button behind a link in an email, per client IP. */
+  email_link_ip: { limit: 30, windowSeconds: 60 },
+  /** One-click unsubscribe, per sender IP: mail companies post many people's from one address. */
+  email_unsubscribe_ip: { limit: 1200, windowSeconds: 60 },
+  /** Bounce and complaint webhooks from the email provider, per sender IP. */
+  resend_webhook_ip: { limit: 1200, windowSeconds: 60 },
   /** Print bridge polling, per bridge token. */
   print_bridge: { limit: 120, windowSeconds: 60 },
 } as const satisfies Record<string, { limit: number; windowSeconds: number }>;
