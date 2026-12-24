@@ -25,6 +25,7 @@ export * from './sold-out';
 export * from './edit-history';
 export * from './offline-cash';
 export * from './delivery-apps';
+export * from './delivery-payout';
 export * from './stock';
 export * from './accounting';
 export * from './photo-match';

@@ -96,6 +96,8 @@ src/modules/<feature>/
   URL; services turn paths into links (public bucket) or signed links (private bucket).
   Every upload gets a new file name; the replaced file is deleted. External images are
   accepted only from known hosts (LINE's CDN for customer pictures).
+- Reports from delivery apps are read in the browser (`@rm/platform/sheets`) and never uploaded: only the chosen
+  columns are sent, so customer names and phones in them stay on the shop's device.
 - Import files (`shop-imports`, private) are the exception to images: CSV and Excel from a shop's previous POS,
   read only by `tools/migrator`, which treats them as hostile. The web server never opens them.
 - People outside the shop (our staff, partners) reach its data only through a support grant

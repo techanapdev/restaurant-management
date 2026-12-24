@@ -23,6 +23,7 @@
     "./requests": "./src/requests/index.ts",
     "./privacy": "./src/privacy/index.ts",
     "./csv": "./src/csv/index.ts",
+    "./sheets": "./src/sheets/index.ts",
     "./partners": "./src/partners/index.ts",
     "./segment": "./src/segment/index.ts",
     "./imports": "./src/imports/index.ts",

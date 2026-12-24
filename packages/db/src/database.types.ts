@@ -1313,6 +1313,122 @@ export type Database = {
           },
         ]
       }
+      delivery_statement_lines: {
+        Row: {
+          branch_id: string
+          day: string
+          fee: number
+          gross: number
+          kind: string
+          label: string | null
+          line: number
+          net: number
+          ref: string | null
+          statement_id: string
+          tenant_id: string
+        }
+        Insert: {
+          branch_id: string
+          day: string
+          fee: number
+          gross: number
+          kind: string
+          label?: string | null
+          line: number
+          net: number
+          ref?: string | null
+          statement_id: string
+          tenant_id: string
+        }
+        Update: {
+          branch_id?: string
+          day?: string
+          fee?: number
+          gross?: number
+          kind?: string
+          label?: string | null
+          line?: number
+          net?: number
+          ref?: string | null
+          statement_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_statement_lines_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+          {
+            foreignKeyName: "delivery_statement_lines_statement_id_tenant_id_fkey"
+            columns: ["statement_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_statements"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
+      delivery_statements: {
+        Row: {
+          app: string
+          branch_id: string
+          columns: Json
+          created_at: string
+          created_by: string | null
+          file_hash: string
+          file_name: string
+          from_day: string
+          id: string
+          net: number
+          orders: number
+          received: number | null
+          tenant_id: string
+          to_day: string
+        }
+        Insert: {
+          app: string
+          branch_id: string
+          columns: Json
+          created_at?: string
+          created_by?: string | null
+          file_hash: string
+          file_name: string
+          from_day: string
+          id: string
+          net: number
+          orders: number
+          received?: number | null
+          tenant_id: string
+          to_day: string
+        }
+        Update: {
+          app?: string
+          branch_id?: string
+          columns?: Json
+          created_at?: string
+          created_by?: string | null
+          file_hash?: string
+          file_name?: string
+          from_day?: string
+          id?: string
+          net?: number
+          orders?: number
+          received?: number | null
+          tenant_id?: string
+          to_day?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_statements_branch_id_tenant_id_fkey"
+            columns: ["branch_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "tenant_id"]
+          },
+        ]
+      }
       dining_tables: {
         Row: {
           active: boolean
@@ -7119,12 +7235,20 @@ export type Database = {
         Args: { p_approve: boolean; p_request: string }
         Returns: undefined
       }
+      delete_delivery_statement: {
+        Args: { p_statement: string }
+        Returns: undefined
+      }
       delete_floor_area: { Args: { p_area: string }; Returns: Json }
       delete_staff_shift: {
         Args: { p_branch: string; p_id: string }
         Returns: undefined
       }
       delete_webhook: { Args: { p_endpoint: string }; Returns: undefined }
+      delivery_check: {
+        Args: { p_branch: string; p_from: string; p_to: string }
+        Returns: Json
+      }
       delivery_report: {
         Args: { p_branch: string; p_from: string; p_to: string }
         Returns: Json
@@ -7196,6 +7320,18 @@ export type Database = {
         Returns: boolean
       }
       health_check: { Args: never; Returns: boolean }
+      import_delivery_statement: {
+        Args: {
+          p_app: string
+          p_branch: string
+          p_columns: Json
+          p_file_hash: string
+          p_file_name: string
+          p_id: string
+          p_lines: Json
+        }
+        Returns: string
+      }
       import_samples: { Args: { p_import: string }; Returns: Json }
       ingredient_book: { Args: { p_tenant: string }; Returns: Json }
       invitation_preview: { Args: { p_token: string }; Returns: Json }
@@ -8038,6 +8174,10 @@ export type Database = {
           p_rate: number
           p_user: string
         }
+        Returns: undefined
+      }
+      set_statement_received: {
+        Args: { p_amount: number; p_statement: string }
         Returns: undefined
       }
       set_station_printer: {

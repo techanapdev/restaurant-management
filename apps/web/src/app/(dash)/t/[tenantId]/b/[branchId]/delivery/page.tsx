@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { can } from "@rm/platform/rbac";
 import { todayIn } from "@rm/platform/staff-transfers";
-import { PageHeader, Skeleton } from "@/components/ui";
+import { LinkButton, PageHeader, Panel, Skeleton } from "@/components/ui";
 import { getAccess, requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { DeliveryAppsForm } from "@/modules/delivery-apps/apps-form";
@@ -41,6 +41,9 @@ async function Delivery({ params }: { params: Props["params"] }) {
   return (
     <div className="space-y-6">
       <DeliveryReportPanel branchId={branchId} today={today} initial={{ query, rows }} />
+      <Panel title="ตรวจยอดโอนจากแอป" description="นำเข้ารายงานที่โหลดจากแอป แล้วดูว่าออร์เดอร์ไหนขาด ยอดไหนไม่ตรง และแอปหัก GP เกินไหม">
+        <LinkButton href={`/t/${tenantId}/b/${branchId}/delivery/payouts`}>ตรวจยอดโอน</LinkButton>
+      </Panel>
       {can(scopes, "branch.settings", { tenantId, branchId }) && <DeliveryAppsForm branchId={branchId} rates={rates} />}
     </div>
   );

@@ -31,7 +31,7 @@ export function DeliveryReportPanel({ branchId, today, initial }: {
   }
 
   return (
-    <Panel title="ยอดตามแอป" description="นับบิลที่บันทึกรับเงินแล้ว ค่า GP คิดจากอัตราที่ตั้งไว้ตอนนี้ ยอดโอนจริงดูจากรายงานของแอป">
+    <Panel title="ยอดตามแอป" description="นับบิลที่บันทึกรับเงินแล้ว ค่า GP คิดจากอัตราที่ตั้งไว้ตอนนี้ ยอดโอนจริงดูที่ตรวจยอดโอนจากแอป">
       <form className="mb-4 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); if (ok) void load(); }}>
         <Field label="ตั้งแต่"><Input type="date" max={today} value={query.from} onChange={(e) => setQuery({ ...query, from: e.target.value })} /></Field>
         <Field label="ถึง"><Input type="date" max={today} value={query.to} onChange={(e) => setQuery({ ...query, to: e.target.value })} /></Field>
