@@ -38,6 +38,7 @@ var words = map[string]map[string][]string{
 		"key":         {"รหัสเมนู", "รหัสสินค้า", "item code", "product code", "handle", "code", "id", "รหัส"},
 		"sku":         {"sku", "barcode", "บาร์โค้ด"},
 		"description": {"คำอธิบาย", "รายละเอียด", "description"},
+		"options":     {"ตัวเลือก", "ตัวเลือกเสริม", "options", "modifiers"},
 		"available":   {"ขายอยู่", "สถานะ", "available", "active"},
 	},
 	"members": {

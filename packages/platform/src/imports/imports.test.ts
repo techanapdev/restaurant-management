@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkImportFile, guessBranch, importStage, optionsText, parseOptions, problemsCsv, remaining, sheetsProblem, type SheetChoice } from './index';
+import { checkImportFile, guessBranch, importStage, optionsText, parseOptions, problemsCsv, remaining, readableKey, sheetsProblem, type SheetChoice } from './index';
 
 describe('checkImportFile', () => {
   it('takes the types a source reads and nothing else', () => {
@@ -60,4 +60,9 @@ it('reads modifier options typed one per line', () => {
   expect(parseOptions('ไข่ดาว, 10\n\nไม่เผ็ด\nพิเศษ, 12.50')).toEqual({ ok: true, options: [{ name: 'ไข่ดาว', price: '10' }, { name: 'ไม่เผ็ด', price: '0' }, { name: 'พิเศษ', price: '12.50' }] });
   expect(parseOptions('ไข่ดาว, 10\nชีส, ฟรี')).toEqual({ ok: false, line: 2 });
   expect(optionsText([{ name: 'ก', price: '5' }])).toBe('ก, 5');
+});
+
+it('reads made-up keys as what they stand for', () => {
+  expect(readableKey('name:เครื่องดื่ม/ชาเย็น')).toBe('เครื่องดื่ม/ชาเย็น');
+  expect(readableKey('mod:ความเผ็ด#1a2b3c4d/เผ็ดมาก')).toBe('ความเผ็ด/เผ็ดมาก');
 });

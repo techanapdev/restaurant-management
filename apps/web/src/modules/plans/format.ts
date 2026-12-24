@@ -4,6 +4,9 @@ import { num } from "@/lib/format";
 export const CYCLES = [{ key: "monthly", per: "เดือน", label: "รายเดือน" }, { key: "yearly", per: "ปี", label: "รายปี" }] as const;
 export const cycleOf = (key: "monthly" | "yearly") => CYCLES[key === "yearly" ? 1 : 0];
 
+/** Every plan and add-on price we show or charge already includes VAT. */
+export const VAT_INCLUDED = "รวม VAT แล้ว";
+
 export const bahtText = (n: number) => `฿${num(n)}`;
 export const branchText = (n: number) => (n === 1 ? "1 สาขา" : `สูงสุด ${num(n)} สาขา`);
 /** Who a plan is for: "5 สาขาขึ้นไป", "คิดตามจำนวนสาขา", "สูงสุด 3 สาขา". */

@@ -1,6 +1,6 @@
 import { listedFeatures } from "@rm/platform/billing";
 import { Panel } from "@/components/ui";
-import { bahtText, offers, priceText, sizeText } from "../format";
+import { bahtText, offers, priceText, sizeText, VAT_INCLUDED } from "../format";
 import type { PlanChoice } from "../schema";
 
 /** The plans this shop can see; `pay` = it may pay for this one here. */
@@ -12,7 +12,7 @@ export function PlanChoices({ tenantId, choices, openBranches, cycle, pay }: {
   pay: (p: PlanChoice) => boolean;
 }) {
   return (
-    <Panel title="ราคาแต่ละแพ็กเกจ">
+    <Panel title="ราคาแต่ละแพ็กเกจ" description={`ทุกราคา${VAT_INCLUDED}`}>
       <ul className="divide-y divide-stone-100">
         {choices.map((p) => {
           const missing = listedFeatures(p.features).filter((f) => !p.features[f.key]).map((f) => f.label);

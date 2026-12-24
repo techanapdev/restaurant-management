@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import type { PublicPlan } from "@/modules/leads/schema";
 import { ChoosePlan } from "@/modules/leads/ui/choose-plan";
 import { AddonList } from "@/modules/plans/ui/addon-list";
-import { bahtText, offers, sizeText } from "@/modules/plans/format";
+import { bahtText, offers, sizeText, VAT_INCLUDED } from "@/modules/plans/format";
 import { TRIAL_DAYS } from "@/modules/signup/constants";
 import { SectionHeading } from "./sections";
 
@@ -69,7 +69,7 @@ function PlanCards({ plans, differ }: { plans: readonly PublicPlan[]; differ: bo
         })}
       </ul>
       <p className="mt-4 text-sm text-stone-600">
-        ทดลองฟรี {TRIAL_DAYS} วันทุกแพ็กเกจ ไม่ต้องใส่บัตร ทีมงานยืนยันราคา ภาษี และเงื่อนไขการชำระเงินกับคุณอีกครั้งก่อนครบกำหนดทดลอง
+        ราคา{VAT_INCLUDED} ทดลองฟรี {TRIAL_DAYS} วันทุกแพ็กเกจ ไม่ต้องใส่บัตร
       </p>
       <Addons plans={plans} />
     </>
@@ -83,7 +83,7 @@ function Addons({ plans }: { plans: readonly PublicPlan[] }) {
     <div className="mt-12 grid gap-x-10 gap-y-4 border-t border-stone-300 pt-8 md:grid-cols-[1fr_2fr]">
       <div>
         <h3 className="text-xl font-semibold text-stone-900">ส่วนเสริม</h3>
-        <p className="mt-1 text-stone-700">เลือกเพิ่มเฉพาะที่ร้านใช้{all.length > 0 && ` (มีใน ${all.join(" และ ")} แล้ว)`} ราคาต่อสาขา จ่ายรายปีประหยัด 2 เดือน แจ้งทีมงานเพื่อเปิดใช้</p>
+        <p className="mt-1 text-stone-700">เลือกเพิ่มเฉพาะที่ร้านใช้{all.length > 0 && ` (มีใน ${all.join(" และ ")} แล้ว)`} ราคาต่อสาขา {VAT_INCLUDED} จ่ายรายปีประหยัด 2 เดือน แจ้งทีมงานเพื่อเปิดใช้</p>
         <LinkButton href="#contact" className="mt-4">สอบถามส่วนเสริม</LinkButton>
       </div>
       <AddonList />

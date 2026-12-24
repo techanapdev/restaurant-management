@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Badge, Button, ErrorNotice, Icon, LinkButton, Panel, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { thb } from "@/lib/format";
-import { cycleOf } from "@/modules/plans/format";
+import { cycleOf, VAT_INCLUDED } from "@/modules/plans/format";
 import * as subscriptionApi from "./api-client";
 import { usePayment } from "./hooks/use-payment";
 import { tokenizeCard, type CardInput } from "./lib/omise-js";
@@ -59,7 +59,7 @@ export function PayScreen({ tenantId, plan, publicKey, paymentId }: {
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <Panel title={`แพ็กเกจ ${plan.name}`} action={<Badge tone="warn">โหมดทดสอบ</Badge>} description={`1 ${per} เริ่มนับเมื่อครบช่วงทดลองหรือรอบที่จ่ายไว้`}>
-        <p className="text-3xl font-semibold tabular-nums">{thb(plan.amount)}</p>
+        <p className="text-3xl font-semibold tabular-nums">{thb(plan.amount)} <span className="text-base font-normal text-stone-600">{VAT_INCLUDED}</span></p>
         {plan.unit && (
           <p className="mt-1 text-sm text-stone-600">
             {thb(plan.unit.price)} × {plan.unit.branches} สาขา{plan.cycle === "monthly" ? " สาขาที่เปิดเพิ่มคิดในรอบถัดไป" : " เปิดสาขาเพิ่มระหว่างปี ติดต่อทีมงาน"}

@@ -36,6 +36,11 @@ export function FilesForm({ source, busy, onUpload, onCancel }: {
           ยังไม่มีไฟล์? <a href="/import-template.xlsx" download className="font-medium text-brand-800 underline underline-offset-2">ดาวน์โหลดเทมเพลต</a> แล้วกรอกตั้งแต่แถวที่ 3 เว้นชีตที่ไม่มีข้อมูลไว้ได้
         </p>
       )}
+      {source === "mapped-v1" && (
+        <p className="text-sm text-stone-600">
+          ร้านยังไม่มีไฟล์เมนู? ส่ง <a href="/menu-template.xlsx" download className="font-medium text-brand-800 underline underline-offset-2">แบบฟอร์มเมนูหน้าเดียว</a> ให้ร้านกรอก หนึ่งแถวต่อหนึ่งเมนู ไม่ต้องใส่รหัส
+        </p>
+      )}
       {source === "loyverse" && <p className="text-sm text-stone-600">ใส่เท่าที่มี ถ้าจะย้ายประวัติการขายให้ใส่ทั้งไฟล์บิลและรายการในบิล</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         {slots.map((s) => (

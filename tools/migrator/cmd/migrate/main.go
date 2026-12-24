@@ -6,7 +6,7 @@
 //	migrate apply  --run ID --source S --files DIR [--mapping F]         stage what is missing, apply entity by entity
 //	migrate status --run ID
 //	migrate serve                                                        worker for the import screen (env, see README)
-//	migrate template --out FILE                                          the empty workbook people fill in
+//	migrate template --out FILE [--menu]                                 the empty workbook people fill in (--menu: one page, menu only)
 //
 // The database URL comes from MIGRATOR_DATABASE_URL and must log in as the
 // `migrator` role. Runs are opened by the setup team (create_migration_run) and
@@ -36,6 +36,7 @@ import (
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/serve"
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/source"
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/source/loyverse"
+	"github.com/techanapdev/restaurant-management/tools/migrator/internal/source/mapped"
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/source/template"
 	"github.com/techanapdev/restaurant-management/tools/migrator/internal/store"
 )
@@ -123,9 +124,13 @@ func gen(args []string) error {
 func blankTemplate(args []string) error {
 	fs := flag.NewFlagSet("template", flag.ExitOnError)
 	out := fs.String("out", "", "file to write (.xlsx)")
+	menu := fs.Bool("menu", false, "the one-page menu a shop fills in itself")
 	_ = fs.Parse(args)
 	if *out == "" {
 		return errors.New("--out is required")
+	}
+	if *menu {
+		return mapped.WriteMenu(*out)
 	}
 	return template.WriteBlank(*out)
 }

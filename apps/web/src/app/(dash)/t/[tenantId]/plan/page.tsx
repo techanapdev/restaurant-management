@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { shopContact } from "@/modules/contact/server/contact-service";
 import { ContactPanel } from "@/modules/contact/ui/contact-panel";
 import { num } from "@/lib/format";
-import { bahtText, branchText, cycleOf, priceText } from "@/modules/plans/format";
+import { bahtText, branchText, cycleOf, priceText, VAT_INCLUDED } from "@/modules/plans/format";
 import { getShopTerms, planChoices } from "@/modules/plans/server/plan-service";
 import { AddonList } from "@/modules/plans/ui/addon-list";
 import { PlanChoices } from "@/modules/plans/ui/plan-choices";
@@ -72,6 +72,7 @@ async function Plan({ params }: { params: Props["params"] }) {
           <div>
             <dt className="text-sm text-stone-500">ราคา{terms.special && "พิเศษของร้าน"}</dt>
             <dd className="mt-1 font-medium text-stone-900">{priceText(terms.now)}</dd>
+            <dd className="mt-0.5 text-sm text-stone-600">{VAT_INCLUDED}</dd>
             {terms.next.perBranch && terms.due[terms.cycle] !== null && (
               <dd className="mt-0.5 text-sm text-stone-600">ครั้งถัดไป {bahtText(terms.due[terms.cycle]!)} / {cycleOf(terms.cycle).per}</dd>
             )}
@@ -113,7 +114,7 @@ async function Plan({ params }: { params: Props["params"] }) {
       <PlanChoices tenantId={tenantId} choices={choices} openBranches={terms.openBranches} cycle={terms.cycle}
         pay={(c) => sub.payable && (trial.status === "trial" || (trial.status === "active" && c.own))} />
       {!ADDONS.every((a) => terms.next.features[a.key]) && (
-        <Panel title="ส่วนเสริม" description="ราคาต่อสาขา เพิ่มจากราคาแพ็กเกจ จ่ายรายปีประหยัด 2 เดือน ติดต่อทีมงานเพื่อเปิดใช้">
+        <Panel title="ส่วนเสริม" description={`ราคาต่อสาขา ${VAT_INCLUDED} เพิ่มจากราคาแพ็กเกจ จ่ายรายปีประหยัด 2 เดือน ติดต่อทีมงานเพื่อเปิดใช้`}>
           <AddonList has={terms.now.features} />
         </Panel>
       )}

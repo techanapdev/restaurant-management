@@ -3,8 +3,8 @@
 //
 // It only renames columns: each row becomes a template-v1 row and goes through
 // the template's own rules, so there is one set of rules for prices, phones and
-// so on. It covers menus, tables and members; modifier groups, branch prices
-// and sales need our template or a source with its own adapter.
+// so on. It covers menus (with their options in one cell), tables and members;
+// branch prices and sales need our template or a source with its own adapter.
 //
 // Most exports have no id column, so a missing id is made from what identifies
 // the row (dish in its category, table at its branch, phone). The same file
@@ -32,7 +32,7 @@ const Name = "mapped-v1"
 
 // Fields a sheet of each kind can have; those in Required must have a column.
 var Fields = map[string][]string{
-	"items":   {"name", "price", "category", "key", "sku", "description", "available"},
+	"items":   {"name", "price", "category", "key", "sku", "description", "available", "options"},
 	"members": {"phone", "name", "points", "key", "consent_at"},
 	"tables":  {"label", "branch", "zone", "seats", "key"},
 }
@@ -131,11 +131,20 @@ func (a *Adapter) Parse(r source.RawRow) ([]source.Part, []canon.Issue) {
 		}
 	}
 	cells["key"] = key
+	raw := cells["options"]
 	p, issues := template.Adapter{}.Parse(r)
 	if len(p) == 0 {
 		return nil, issues
 	}
-	return append(parts, p...), issues
+	parts = append(parts, p...)
+	if s.Kind == "items" {
+		opts, err := options(raw, r.Ref(), key)
+		if err != nil {
+			issues = append(issues, source.Issue(r, canon.Warning, canon.Items, key, "นำเข้าเมนูโดยไม่มีตัวเลือก: "+err.Error()))
+		}
+		parts = append(parts, opts...)
+	}
+	return parts, issues
 }
 
 func (a *Adapter) NewCollector(m *mapping.Mapping) source.Collector {
@@ -158,18 +167,13 @@ func (c *collector) Finish() (*canon.Dataset, []canon.Issue, mapping.Missing) {
 	ds, issues, miss := c.Collector.Finish()
 
 	// A category appears on every one of its dishes: keep the first.
-	slices.SortFunc(ds.Categories, func(a, b canon.Category) int {
-		return cmp.Or(cmp.Compare(a.File, b.File), cmp.Compare(a.Row, b.Row), cmp.Compare(a.Key, b.Key))
-	})
-	seen := map[string]bool{}
-	ds.Categories = slices.DeleteFunc(ds.Categories, func(k canon.Category) bool {
-		dup := seen[k.Key]
-		seen[k.Key] = true
-		return dup
-	})
+	ds.Categories = first(ds.Categories, func(x canon.Category) (string, canon.Ref) { return x.Key, x.Ref })
 	for i := range ds.Categories {
 		ds.Categories[i].Sort = i + 1
 	}
+
+	ds.Groups = first(ds.Groups, func(x canon.ModifierGroup) (string, canon.Ref) { return x.Key, x.Ref })
+	ds.Options = first(ds.Options, func(x canon.ModifierOption) (string, canon.Ref) { return x.Key, x.Ref })
 
 	// A key made from the row says nothing to a person: name what repeats instead.
 	ds.Items = once(ds.Items, func(x canon.Item) (string, canon.Ref) { return x.Key, x.Ref }, "name:", canon.Items,

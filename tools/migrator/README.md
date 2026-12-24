@@ -43,6 +43,8 @@ worker ─▶ inspect | check (stage, dry run) | apply one entity ─▶ end_ste
 - A change of files or matching, or a new check, clears the owner's approval.
 - Source `mapped-v1`: any CSV or `.xlsx`. A person picks the columns (`internal/source/mapped` guesses
   first); rows then go through the template's rules. Menus, members and tables only.
+  A dish's options fit in one cell: `ความเผ็ด*: น้อย, มาก; ท็อปปิ้ง: ไข่ดาว +10` (`*` = must pick one).
+- `public/menu-template.xlsx` is the one-page menu a shop fills in itself, read as `mapped-v1`.
 
 | Worker's environment | |
 |---|---|
@@ -58,7 +60,8 @@ Run it anywhere that takes a container (`Dockerfile`) with 1 GB of memory and re
 5 minutes, near the database (Singapore): steps for Cloud Run in `docs/operations/import-worker.md`. It handles two steps at a time and says "busy" to a third.
 
 After changing `template.Sheets`, write the workbook people download again (a test checks it):
-`go run ./cmd/migrate template --out ../../apps/web/public/import-template.xlsx`
+`go run ./cmd/migrate template --out ../../apps/web/public/import-template.xlsx`, and the one-page menu with
+`go run ./cmd/migrate template --menu --out ../../apps/web/public/menu-template.xlsx`
 
 ## Use from the command line
 

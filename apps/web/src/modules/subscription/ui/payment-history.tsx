@@ -1,5 +1,6 @@
 import { Badge, EmptyState, Panel } from "@/components/ui";
 import { date, thb } from "@/lib/format";
+import { VAT_INCLUDED } from "@/modules/plans/format";
 import type { Subscription } from "../schema";
 
 const STATE = {
@@ -8,7 +9,7 @@ const STATE = {
 
 export function PaymentHistory({ payments }: { payments: Subscription["payments"] }) {
   return (
-    <Panel title="ประวัติการชำระ">
+    <Panel title="ประวัติการชำระ" description={payments.length > 0 ? `ยอด${VAT_INCLUDED}` : undefined}>
       {payments.length === 0 ? <EmptyState icon="receipt" title="ยังไม่มีการชำระ" /> : (
         <ul className="divide-y divide-stone-100">
           {payments.map((p) => (

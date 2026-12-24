@@ -54,6 +54,7 @@ export const SHEET_FIELDS: Record<SheetKind, ReadonlyArray<{ key: string; label:
     { key: 'name', label: 'ชื่อเมนู', required: true }, { key: 'price', label: 'ราคา', required: true },
     { key: 'category', label: 'หมวด' }, { key: 'key', label: 'รหัสเมนู' }, { key: 'sku', label: 'SKU / บาร์โค้ด' },
     { key: 'description', label: 'คำอธิบาย' }, { key: 'available', label: 'ขายอยู่ (Y/N)' },
+    { key: 'options', label: 'ตัวเลือก' },
   ],
   members: [
     { key: 'phone', label: 'เบอร์โทร', required: true }, { key: 'name', label: 'ชื่อ' }, { key: 'points', label: 'แต้มคงเหลือ' },
@@ -140,7 +141,7 @@ export interface ImportProblem {
 }
 
 /** Keys made up from the row ("name:เครื่องดื่ม/ชาเย็น", "cat:…") read as what they stand for. */
-export const readableKey = (key: string) => key.replace(/^(name|table|cat|mod):/, '');
+export const readableKey = (key: string) => key.replace(/^(name|table|cat|mod):/, '').replace(/#[0-9a-f]{8}(?=\/|$)/, '');
 
 // A cell starting with one of these runs as a formula in Excel or Sheets.
 const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replaceAll('"', '""')}"`;

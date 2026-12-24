@@ -42,10 +42,10 @@ export function PlanForm({ plan, busy, error, onSave }: { plan: AdminPlan | null
           <input type="checkbox" className={box} checked={perBranch} disabled={!!plan && plan.shops > 0} onChange={(e) => { setPerBranch(e.target.checked); if (!e.target.checked) setMinBranches("1"); }} />
           <span>คิดราคาต่อสาขา <span className="text-stone-500">{plan && plan.shops > 0 ? "(มีร้านใช้อยู่ เปลี่ยนไม่ได้)" : "(ไม่ติ๊ก = ราคาเดียวทั้งร้าน)"}</span></span>
         </label>
-        <Field label={`ราคารายเดือน${unit} (บาท)`} hint="เว้นว่าง = ไม่ขายรายเดือน">
+        <Field label={`ราคารายเดือน${unit} (บาท)`} hint="รวม VAT เว้นว่าง = ไม่ขายรายเดือน">
           <Input type="number" inputMode="decimal" min={1} step="0.01" value={monthly} onChange={(e) => setMonthly(e.target.value)} />
         </Field>
-        <Field label={`ราคารายปี${unit} (บาท)`} hint="เว้นว่าง = ไม่ขายรายปี">
+        <Field label={`ราคารายปี${unit} (บาท)`} hint="รวม VAT เว้นว่าง = ไม่ขายรายปี">
           <Input type="number" inputMode="decimal" min={1} step="0.01" value={yearly} onChange={(e) => setYearly(e.target.value)} />
         </Field>
       </div>

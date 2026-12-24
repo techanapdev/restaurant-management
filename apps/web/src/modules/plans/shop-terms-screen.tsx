@@ -89,10 +89,10 @@ export function ShopTermsScreen({ shop, plans }: { shop: AdminShopTerms; plans: 
             <Field label="จำนวนสาขาสูงสุด" className="sm:col-span-2">
               <Input type="number" inputMode="numeric" min={1} max={500} placeholder="ตามแพ็กเกจ" value={branches} onChange={(e) => setBranches(e.target.value)} />
             </Field>
-            <Field label="ราคารายเดือนทั้งร้าน (บาท)">
+            <Field label="ราคารายเดือนทั้งร้าน รวม VAT (บาท)">
               <Input type="number" inputMode="decimal" min={1} step="0.01" placeholder="ตามแพ็กเกจ" value={monthly} onChange={(e) => setMonthly(e.target.value)} />
             </Field>
-            <Field label="ราคารายปีทั้งร้าน (บาท)">
+            <Field label="ราคารายปีทั้งร้าน รวม VAT (บาท)">
               <Input type="number" inputMode="decimal" min={1} step="0.01" placeholder="ตามแพ็กเกจ" value={yearly} onChange={(e) => setYearly(e.target.value)} />
             </Field>
             {PLAN_FEATURES.map((f) => (

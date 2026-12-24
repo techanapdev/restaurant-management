@@ -110,6 +110,7 @@ function StructuredData({ plans, offersOnly }: { plans: readonly PublicPlan[] | 
         name: p.name,
         price: o.amount.toFixed(2),
         priceCurrency: "THB",
+        priceSpecification: { "@type": "PriceSpecification", price: o.amount.toFixed(2), priceCurrency: "THB", valueAddedTaxIncluded: true },
         description: `${sizeText(p)} ราคาต่อ${p.perBranch ? "สาขาต่อ" : ""}${o.per}`,
       }))),
     });
