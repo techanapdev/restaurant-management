@@ -7,7 +7,7 @@ import { Faq, Features, Hero, HowItWorks, SectionHeading, Showcase, SiteFooter, 
 import type { PublicPlan } from "@/modules/leads/schema";
 import { publicPlans } from "@/modules/leads/server/leads-service";
 import { LeadForm } from "@/modules/leads/ui/lead-form";
-import { branchText, offers } from "@/modules/plans/format";
+import { sizeText, offers } from "@/modules/plans/format";
 
 const TITLE = `${SITE.name} | ระบบ POS และจัดการร้านอาหาร หลายสาขา`;
 
@@ -110,7 +110,7 @@ function StructuredData({ plans, offersOnly }: { plans: readonly PublicPlan[] | 
         name: p.name,
         price: o.amount.toFixed(2),
         priceCurrency: "THB",
-        description: `${branchText(p.branches)} ราคาต่อ${o.per}`,
+        description: `${sizeText(p)} ราคาต่อ${p.perBranch ? "สาขาต่อ" : ""}${o.per}`,
       }))),
     });
   }

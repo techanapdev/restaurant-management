@@ -1,12 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ADDONS } from "@rm/platform/billing";
 import { Badge, PageHeader, Panel, Skeleton } from "@/components/ui";
 import { isPartnerBilled, requirePermission } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { shopContact } from "@/modules/contact/server/contact-service";
 import { ContactPanel } from "@/modules/contact/ui/contact-panel";
-import { branchText, priceText } from "@/modules/plans/format";
+import { num } from "@/lib/format";
+import { bahtText, branchText, cycleOf, priceText } from "@/modules/plans/format";
 import { getShopTerms, planChoices } from "@/modules/plans/server/plan-service";
 import { AddonList } from "@/modules/plans/ui/addon-list";
 import { PlanChoices } from "@/modules/plans/ui/plan-choices";
@@ -65,11 +67,14 @@ async function Plan({ params }: { params: Props["params"] }) {
           </div>
           <div>
             <dt className="text-sm text-stone-500">จำนวนสาขา</dt>
-            <dd className="mt-1 font-medium text-stone-900">{branchText(terms.now.branches)}</dd>
+            <dd className="mt-1 font-medium text-stone-900">เปิดอยู่ {num(terms.openBranches)} · {branchText(terms.now.branches)}</dd>
           </div>
           <div>
             <dt className="text-sm text-stone-500">ราคา{terms.special && "พิเศษของร้าน"}</dt>
             <dd className="mt-1 font-medium text-stone-900">{priceText(terms.now)}</dd>
+            {terms.next.perBranch && terms.due[terms.cycle] !== null && (
+              <dd className="mt-0.5 text-sm text-stone-600">ครั้งถัดไป {bahtText(terms.due[terms.cycle]!)} / {cycleOf(terms.cycle).per}</dd>
+            )}
           </div>
           <div>
             <dt className="text-sm text-stone-500">สถานะ</dt>
@@ -105,11 +110,13 @@ async function Plan({ params }: { params: Props["params"] }) {
           : "การชำระเงินออนไลน์ยังไม่เปิด ติดต่อทีมงานเพื่อชำระเงิน เมื่อครบช่วงทดลองแล้วยังไม่ชำระ จะดูข้อมูลได้แต่เปิดบิลใหม่ไม่ได้"}
       </ContactPanel>
 
-      <PlanChoices tenantId={tenantId} choices={choices} cycle={terms.cycle}
+      <PlanChoices tenantId={tenantId} choices={choices} openBranches={terms.openBranches} cycle={terms.cycle}
         pay={(c) => sub.payable && (trial.status === "trial" || (trial.status === "active" && c.own))} />
-      <Panel title="ส่วนเสริม" description="ราคาต่อสาขา เพิ่มจากราคาแพ็กเกจ จ่ายรายปีประหยัด 2 เดือน ติดต่อทีมงานเพื่อเปิดใช้">
-        <AddonList has={terms.now.features} />
-      </Panel>
+      {!ADDONS.every((a) => terms.next.features[a.key]) && (
+        <Panel title="ส่วนเสริม" description="ราคาต่อสาขา เพิ่มจากราคาแพ็กเกจ จ่ายรายปีประหยัด 2 เดือน ติดต่อทีมงานเพื่อเปิดใช้">
+          <AddonList has={terms.now.features} />
+        </Panel>
+      )}
       {(sub.payable || sub.payments.length > 0) && <PaymentHistory payments={sub.payments} />}
     </div>
   );

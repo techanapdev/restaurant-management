@@ -38,7 +38,7 @@ insert into public.platform_staff (user_id, role) values
 
 -- Demo tenant: 2 branches ------------------------------------------------
 insert into public.tenants (id, name, slug, plan_key, business_type, owner_user_id, theme, vat_registered)
-values ('b0000000-0000-0000-0000-000000000001', 'ครัวบ้านสวน', 'baan-suan', 'growth', 'made_to_order',
+values ('b0000000-0000-0000-0000-000000000001', 'ครัวบ้านสวน', 'baan-suan', 'pro', 'made_to_order',
         'a0000000-0000-0000-0000-000000000002', '{"preset":"classic"}', true);
 
 insert into public.branches (id, tenant_id, name, code, settings) values

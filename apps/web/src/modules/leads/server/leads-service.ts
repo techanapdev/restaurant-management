@@ -41,14 +41,16 @@ export async function publicPlans(): Promise<PublicPlan[] | null> {
   try {
     const admin = createAdminClient();
     const rows = listOf(
-      await admin.from("plans").select("key, name, branch_quota, monthly_price, yearly_price, features").eq("published", true)
-        .order("branch_quota").order("monthly_price").order("key"),
+      await admin.from("plans").select("key, name, branch_quota, per_branch, min_branches, monthly_price, yearly_price, features").eq("published", true)
+        .order("min_branches").order("monthly_price").order("key"),
     );
     cacheLife("hours");
     return rows.map((p) => ({
       key: p.key,
       name: p.name,
       branches: p.branch_quota,
+      perBranch: p.per_branch,
+      minBranches: p.min_branches,
       monthly: p.monthly_price,
       yearly: p.yearly_price,
       features: planFeatures(p.features),

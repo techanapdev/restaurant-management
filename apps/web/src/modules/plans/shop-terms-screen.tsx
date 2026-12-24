@@ -6,7 +6,7 @@ import { Badge, Button, ErrorNotice, Field, Input, Panel, Select, Textarea, useC
 import { useActionRunner } from "@/hooks/use-action-runner";
 import { date, num } from "@/lib/format";
 import * as plansApi from "./api-client";
-import { addonPriceLine, branchText, CYCLES, priceText } from "./format";
+import { addonPriceLine, CYCLES, priceText, sizeText } from "./format";
 import type { AdminPlan, AdminShopTerms, ShopTermsBody } from "./schema";
 import { amountOf, textOf } from "./ui/amount";
 import { TermChanges } from "./ui/term-changes";
@@ -78,7 +78,7 @@ export function ShopTermsScreen({ shop, plans }: { shop: AdminShopTerms; plans: 
       <Panel title="เงื่อนไขเฉพาะร้านนี้" description="เว้นว่างไว้เพื่อใช้ตามแพ็กเกจ เงื่อนไขนี้อยู่จนกว่าจะแก้หรือย้ายแพ็กเกจ">
         <form onSubmit={(e) => void save(e)} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="แพ็กเกจ" hint={plan && `${branchText(plan.branches)} · ${priceText(plan)}`}>
+            <Field label="แพ็กเกจ" hint={plan && `${sizeText(plan)} · ${priceText(plan)}`}>
               <Select value={planKey} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => choose(e.target.value)}
                 options={plans.map((p) => ({ value: p.key, label: p.published ? p.name : `${p.name} (ซ่อนอยู่)` }))} />
             </Field>
@@ -89,10 +89,10 @@ export function ShopTermsScreen({ shop, plans }: { shop: AdminShopTerms; plans: 
             <Field label="จำนวนสาขาสูงสุด" className="sm:col-span-2">
               <Input type="number" inputMode="numeric" min={1} max={500} placeholder="ตามแพ็กเกจ" value={branches} onChange={(e) => setBranches(e.target.value)} />
             </Field>
-            <Field label="ราคารายเดือน (บาท)">
+            <Field label="ราคารายเดือนทั้งร้าน (บาท)">
               <Input type="number" inputMode="decimal" min={1} step="0.01" placeholder="ตามแพ็กเกจ" value={monthly} onChange={(e) => setMonthly(e.target.value)} />
             </Field>
-            <Field label="ราคารายปี (บาท)">
+            <Field label="ราคารายปีทั้งร้าน (บาท)">
               <Input type="number" inputMode="decimal" min={1} step="0.01" placeholder="ตามแพ็กเกจ" value={yearly} onChange={(e) => setYearly(e.target.value)} />
             </Field>
             {PLAN_FEATURES.map((f) => (
@@ -104,7 +104,8 @@ export function ShopTermsScreen({ shop, plans }: { shop: AdminShopTerms; plans: 
           </div>
           <p className="rounded-lg bg-stone-50 p-3 text-sm text-stone-700">
             ราคาส่วนเสริมต่อสาขา (ต่อเดือน / ต่อปี): {addonPriceLine}{" "}
-            ระบบไม่บวกให้เอง เมื่อเปิดส่วนเสริมให้ใส่ราคารวมของร้านในช่องราคาด้านบนด้วย
+            ระบบไม่บวกให้เอง เมื่อเปิดส่วนเสริมให้ใส่ราคารวมทั้งร้านในช่องราคาด้านบนด้วย
+            ราคาพิเศษไม่คูณจำนวนสาขา จึงควรกำหนดจำนวนสาขาสูงสุดไว้ด้วยกัน
           </p>
           <Field label="บันทึกของทีม" hint="เช่น ที่มาของดีล ร้านไม่เห็นข้อความนี้">
             <Textarea rows={2} maxLength={300} value={note} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNote(e.target.value)} />

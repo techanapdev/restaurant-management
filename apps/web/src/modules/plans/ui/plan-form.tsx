@@ -13,12 +13,15 @@ const box = "size-5 shrink-0 accent-brand-700";
 export function PlanForm({ plan, busy, error, onSave }: { plan: AdminPlan | null; busy: boolean; error: string | null; onSave: (body: PlanBody) => void }) {
   const [name, setName] = useState(plan?.name ?? "");
   const [branches, setBranches] = useState(textOf(plan?.branches ?? 1));
+  const [perBranch, setPerBranch] = useState(plan?.perBranch ?? true);
+  const [minBranches, setMinBranches] = useState(textOf(plan?.minBranches ?? 1));
   const [monthly, setMonthly] = useState(textOf(plan?.monthly));
   const [yearly, setYearly] = useState(textOf(plan?.yearly));
   const [features, setFeatures] = useState<PlanBody["features"]>(
     () => plan?.features ?? (Object.fromEntries(PLAN_FEATURES.map((f) => [f.key, !f.addon])) as PlanBody["features"]),
   );
   const [published, setPublished] = useState(plan?.published ?? true);
+  const unit = perBranch ? "ต่อสาขา" : "";
   const feature = (f: (typeof PLAN_FEATURES)[number]) => (
     <label key={f.key} className={check}>
       <input type="checkbox" className={box} checked={features[f.key]} onChange={(e) => setFeatures({ ...features, [f.key]: e.target.checked })} />{f.label}
@@ -27,15 +30,22 @@ export function PlanForm({ plan, busy, error, onSave }: { plan: AdminPlan | null
   return (
     <form className="space-y-5" onSubmit={(e) => {
       e.preventDefault();
-      onSave({ name: name.trim(), branches: Number(branches), monthly: amountOf(monthly), yearly: amountOf(yearly), features, published });
+      onSave({ name: name.trim(), branches: Number(branches), perBranch, minBranches: Number(minBranches), monthly: amountOf(monthly), yearly: amountOf(yearly), features, published });
     }}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="ชื่อแพ็กเกจ"><Input value={name} onChange={(e) => setName(e.target.value)} required maxLength={40} autoComplete="off" /></Field>
+        <Field label="ชื่อแพ็กเกจ" className="sm:col-span-2"><Input value={name} onChange={(e) => setName(e.target.value)} required maxLength={40} autoComplete="off" /></Field>
         <Field label="จำนวนสาขาสูงสุด"><Input type="number" inputMode="numeric" min={1} max={500} required value={branches} onChange={(e) => setBranches(e.target.value)} /></Field>
-        <Field label="ราคารายเดือน (บาท)" hint="เว้นว่าง = ไม่ขายรายเดือน">
+        <Field label="จำนวนสาขาขั้นต่ำ" hint="ร้านที่มีน้อยกว่านี้จ่ายเท่าจำนวนนี้">
+          <Input type="number" inputMode="numeric" min={1} max={500} required disabled={!perBranch} value={perBranch ? minBranches : "1"} onChange={(e) => setMinBranches(e.target.value)} />
+        </Field>
+        <label className={`${check} sm:col-span-2`}>
+          <input type="checkbox" className={box} checked={perBranch} disabled={!!plan && plan.shops > 0} onChange={(e) => { setPerBranch(e.target.checked); if (!e.target.checked) setMinBranches("1"); }} />
+          <span>คิดราคาต่อสาขา <span className="text-stone-500">{plan && plan.shops > 0 ? "(มีร้านใช้อยู่ เปลี่ยนไม่ได้)" : "(ไม่ติ๊ก = ราคาเดียวทั้งร้าน)"}</span></span>
+        </label>
+        <Field label={`ราคารายเดือน${unit} (บาท)`} hint="เว้นว่าง = ไม่ขายรายเดือน">
           <Input type="number" inputMode="decimal" min={1} step="0.01" value={monthly} onChange={(e) => setMonthly(e.target.value)} />
         </Field>
-        <Field label="ราคารายปี (บาท)" hint="เว้นว่าง = ไม่ขายรายปี">
+        <Field label={`ราคารายปี${unit} (บาท)`} hint="เว้นว่าง = ไม่ขายรายปี">
           <Input type="number" inputMode="decimal" min={1} step="0.01" value={yearly} onChange={(e) => setYearly(e.target.value)} />
         </Field>
       </div>

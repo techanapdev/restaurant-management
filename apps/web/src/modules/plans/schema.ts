@@ -16,11 +16,15 @@ const featureKeys = PLAN_FEATURES.map((f) => f.key) as [PlanFeature, ...PlanFeat
 export const PlanBody = z.object({
   name: z.string().trim().min(1, "ใส่ชื่อแพ็กเกจ").max(40, "ชื่อยาวไม่เกิน 40 ตัวอักษร"),
   branches: Branches,
+  /** The prices are for one branch. */
+  perBranch: z.boolean(),
+  minBranches: Branches,
   monthly: Price,
   yearly: Price,
   features: z.record(z.enum(featureKeys), z.boolean()),
   published: z.boolean(),
-}).refine((p) => !p.published || p.monthly !== null || p.yearly !== null, "ใส่ราคารายเดือนหรือรายปีก่อนเปิดขาย");
+}).refine((p) => !p.published || p.monthly !== null || p.yearly !== null, "ใส่ราคารายเดือนหรือรายปีก่อนเปิดขาย")
+  .refine((p) => p.minBranches <= p.branches, "จำนวนสาขาขั้นต่ำต้องไม่เกินจำนวนสาขาสูงสุด");
 export type PlanBody = z.infer<typeof PlanBody>;
 
 /** One shop's own terms; null or a missing feature = as the plan. */
@@ -46,11 +50,16 @@ export interface AdminPlan extends PlanTerms {
   shops: number;
 }
 
+/** A payment in baht; null = the cycle is not offered. */
+export interface Due { monthly: number | null; yearly: number | null }
+
 export interface PlanChoice extends PlanTerms {
   key: string;
   name: string;
   /** The shop is on it; its own prices then. */
   own: boolean;
+  /** What this shop would pay now, for its branches. */
+  due: Due;
 }
 
 /** A shop's terms today, and from its next payment on (baht). */
@@ -60,6 +69,9 @@ export interface ShopTerms {
   cycle: z.infer<typeof Cycle>;
   /** A price only this shop has. */
   special: boolean;
+  openBranches: number;
+  /** What the next payment comes to. */
+  due: Due;
   now: PlanTerms;
   next: PlanTerms;
 }

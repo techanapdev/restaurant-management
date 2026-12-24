@@ -1,4 +1,4 @@
-import { ADDON_BUNDLE_PRICE, addonYearly, ADDONS, type PlanFeatures } from "@rm/platform/billing";
+import { addonYearly, ADDONS, type PlanFeatures } from "@rm/platform/billing";
 import { Badge } from "@/components/ui";
 import { bahtText } from "../format";
 
@@ -21,10 +21,6 @@ export function AddonList({ has }: { has?: PlanFeatures }) {
           <span className="font-medium"><Price monthly={a.price} /></span>
         </li>
       ))}
-      <li className="flex items-center justify-between gap-4 py-3 font-semibold text-stone-900">
-        <span>ครบชุดทั้ง {ADDONS.length} อย่าง</span>
-        <Price monthly={ADDON_BUNDLE_PRICE} />
-      </li>
     </ul>
   );
 }

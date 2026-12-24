@@ -21,6 +21,8 @@ end $$;
 grant execute on function pg_temp.login(uuid), pg_temp.logout() to authenticated;
 
 -- users: a* platform, b* tenant A, c* tenant B, d* partner
+-- A plan with one price for the whole shop and room for one branch.
+update public.plans set per_branch = false, branch_quota = 1 where key = 'starter';
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'admin@platform.test'),
   ('00000000-0000-0000-0000-0000000000a2', 'sales@platform.test'),

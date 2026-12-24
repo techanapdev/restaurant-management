@@ -1,12 +1,13 @@
 import { listedFeatures } from "@rm/platform/billing";
 import { Panel } from "@/components/ui";
-import { branchText, offers, priceText } from "../format";
+import { bahtText, offers, priceText, sizeText } from "../format";
 import type { PlanChoice } from "../schema";
 
 /** The plans this shop can see; `pay` = it may pay for this one here. */
-export function PlanChoices({ tenantId, choices, cycle, pay }: {
+export function PlanChoices({ tenantId, choices, openBranches, cycle, pay }: {
   tenantId: string;
   choices: PlanChoice[];
+  openBranches: number;
   cycle: "monthly" | "yearly";
   pay: (p: PlanChoice) => boolean;
 }) {
@@ -22,8 +23,14 @@ export function PlanChoices({ tenantId, choices, cycle, pay }: {
                 <p className="font-medium text-stone-900">
                   {p.name}{p.own && <span className="ml-2 text-sm font-normal text-brand-700">แพ็กเกจของร้าน</span>}
                 </p>
-                <p className="text-sm text-stone-600">{branchText(p.branches)}{extra.length > 0 && ` · รวม ${extra.join(", ")}`}{missing.length > 0 && ` · ไม่มี ${missing.join(", ")}`}</p>
+                <p className="text-sm text-stone-600">{sizeText(p)}{extra.length > 0 && ` · รวม ${extra.join(", ")}`}{missing.length > 0 && ` · ไม่มี ${missing.join(", ")}`}</p>
                 <p className="mt-0.5 text-sm tabular-nums text-stone-900">{priceText(p)}</p>
+                {p.perBranch && (
+                  <p className="mt-0.5 text-sm tabular-nums text-stone-600">
+                    ร้านนี้จ่าย {offers(p.due).map((o) => `${bahtText(o.amount)} / ${o.per}`).join(" หรือ ")}
+                    {p.minBranches > openBranches && ` (คิดขั้นต่ำ ${p.minBranches} สาขา)`}
+                  </p>
+                )}
               </div>
               {pay(p) && (
                 <div className="flex flex-wrap gap-2">

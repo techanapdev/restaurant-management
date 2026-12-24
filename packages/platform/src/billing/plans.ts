@@ -16,11 +16,10 @@ export type PlanFeatures = Record<PlanFeature, boolean>;
 
 type AddonKey = Extract<(typeof PLAN_FEATURES)[number], { addon: true }>['key'];
 /**
- * Baht per branch per month for each add-on, and for all of them together. A price list only: our team switches
+ * Baht per branch per month for each add-on on a plan without it. A price list only: our team switches
  * an add-on on for a shop and agrees the shop's price with it (`/admin/shops/<id>`); nothing charges these by itself.
  */
 export const ADDON_PRICES: Record<AddonKey, number> = { stock: 390, accounting: 190, delivery_apps: 99 };
-export const ADDON_BUNDLE_PRICE = 490;
 /** Paying for a year costs ten months, as with the plans. */
 const YEAR_IN_MONTHS = 10;
 export const addonYearly = (monthly: number) => monthly * YEAR_IN_MONTHS;
@@ -35,23 +34,33 @@ export const planFeatures = (stored: unknown): PlanFeatures => {
 /** What to list for a plan: every ordinary feature, and the add-ons it includes. */
 export const listedFeatures = (features: PlanFeatures) => PLAN_FEATURES.filter((f) => !f.addon || features[f.key]);
 
-/** What a plan gives and costs. Prices are per payment; null = that cycle is not offered. */
+/** What a plan gives and costs. Prices are per payment, for one branch where `perBranch`; null = that cycle is not offered. */
 export interface PlanTerms {
+  /** The most branches a shop on it can open. */
   branches: number;
+  perBranch: boolean;
+  /** Paid for even when fewer are open. */
+  minBranches: number;
   monthly: number | null;
   yearly: number | null;
   features: PlanFeatures;
 }
 
+/** What a shop with this many open branches pays each time. Mirrors app.plan_price() (paying checks the amount). */
+export const amountDue = (t: Pick<PlanTerms, 'perBranch' | 'minBranches'>, price: number, openBranches: number): number =>
+  t.perBranch ? (Math.round(price * 100) * Math.max(openBranches, t.minBranches)) / 100 : price;
+
 export type TermChange =
-  | { kind: 'price'; from: number | null; to: number | null }
+  | { kind: 'price'; from: number | null; to: number | null; fromPerBranch: boolean; toPerBranch: boolean }
   | { kind: 'branches'; from: number; to: number }
   | { kind: 'feature'; label: string; on: boolean };
 
 /** What will be different from the next payment on, for a shop paying on this cycle. */
 export function termChanges(now: PlanTerms, next: PlanTerms, cycle: 'monthly' | 'yearly'): TermChange[] {
   const out: TermChange[] = [];
-  if (now[cycle] !== next[cycle]) out.push({ kind: 'price', from: now[cycle], to: next[cycle] });
+  if (now[cycle] !== next[cycle] || now.perBranch !== next.perBranch) {
+    out.push({ kind: 'price', from: now[cycle], to: next[cycle], fromPerBranch: now.perBranch, toPerBranch: next.perBranch });
+  }
   if (now.branches !== next.branches) out.push({ kind: 'branches', from: now.branches, to: next.branches });
   for (const { key, label } of PLAN_FEATURES) {
     if (now.features[key] !== next.features[key]) out.push({ kind: 'feature', label, on: next.features[key] });

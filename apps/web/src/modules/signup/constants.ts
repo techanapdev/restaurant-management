@@ -32,4 +32,6 @@ export interface PlanOption {
   key: string;
   name: string;
   branches: number;
+  perBranch: boolean;
+  minBranches: number;
 }

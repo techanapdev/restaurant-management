@@ -3795,8 +3795,10 @@ export type Database = {
           branch_quota: number
           features: Json
           key: string
+          min_branches: number
           monthly_price: number | null
           name: string
+          per_branch: boolean
           price_raised_at: string | null
           published: boolean
           updated_at: string
@@ -3806,8 +3808,10 @@ export type Database = {
           branch_quota: number
           features?: Json
           key: string
+          min_branches?: number
           monthly_price?: number | null
           name: string
+          per_branch?: boolean
           price_raised_at?: string | null
           published?: boolean
           updated_at?: string
@@ -3817,8 +3821,10 @@ export type Database = {
           branch_quota?: number
           features?: Json
           key?: string
+          min_branches?: number
           monthly_price?: number | null
           name?: string
+          per_branch?: boolean
           price_raised_at?: string | null
           published?: boolean
           updated_at?: string
@@ -5937,6 +5943,7 @@ export type Database = {
         Row: {
           amount: number
           automatic: boolean
+          branches: number | null
           charge_id: string | null
           created_at: string
           created_by: string | null
@@ -5954,6 +5961,7 @@ export type Database = {
         Insert: {
           amount: number
           automatic?: boolean
+          branches?: number | null
           charge_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -5971,6 +5979,7 @@ export type Database = {
         Update: {
           amount?: number
           automatic?: boolean
+          branches?: number | null
           charge_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -6450,7 +6459,9 @@ export type Database = {
           deal_note: string | null
           deal_yearly: number | null
           features: Json
+          min_branches: number
           monthly_price: number | null
+          per_branch: boolean
           plan_key: string
           tenant_id: string
           yearly_price: number | null
@@ -6464,7 +6475,9 @@ export type Database = {
           deal_note?: string | null
           deal_yearly?: number | null
           features?: Json
+          min_branches?: number
           monthly_price?: number | null
+          per_branch?: boolean
           plan_key: string
           tenant_id: string
           yearly_price?: number | null
@@ -6478,7 +6491,9 @@ export type Database = {
           deal_note?: string | null
           deal_yearly?: number | null
           features?: Json
+          min_branches?: number
           monthly_price?: number | null
+          per_branch?: boolean
           plan_key?: string
           tenant_id?: string
           yearly_price?: number | null
@@ -7821,8 +7836,10 @@ export type Database = {
           p_branches: number
           p_features: Json
           p_key: string
+          p_min_branches?: number
           p_monthly: number
           p_name: string
+          p_per_branch?: boolean
           p_published: boolean
           p_yearly: number
         }

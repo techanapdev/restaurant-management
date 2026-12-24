@@ -39,7 +39,7 @@ export async function listShopTemplates(db: Db): Promise<ShopTemplate[]> {
 }
 
 export async function listPlans(db: Db) {
-  return rows(await db.from("plans").select("key, name, branch_quota, published").order("branch_quota"));
+  return rows(await db.from("plans").select("key, name, branch_quota, min_branches, published").order("min_branches").order("monthly_price"));
 }
 
 type SavedDraft = Omit<ShopDraft, "slug" | "planKey"> & { slug: string | null; planKey: string | null };

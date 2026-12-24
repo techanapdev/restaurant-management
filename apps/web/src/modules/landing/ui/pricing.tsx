@@ -1,10 +1,10 @@
-import { listedFeatures, monthsSaved } from "@rm/platform/billing";
+import { ADDONS, listedFeatures, monthsSaved } from "@rm/platform/billing";
 import { Icon, LinkButton, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { PublicPlan } from "@/modules/leads/schema";
 import { ChoosePlan } from "@/modules/leads/ui/choose-plan";
 import { AddonList } from "@/modules/plans/ui/addon-list";
-import { bahtText, branchText, offers } from "@/modules/plans/format";
+import { bahtText, offers, sizeText } from "@/modules/plans/format";
 import { TRIAL_DAYS } from "@/modules/signup/constants";
 import { SectionHeading } from "./sections";
 
@@ -36,19 +36,20 @@ function PlanCards({ plans, differ }: { plans: readonly PublicPlan[]; differ: bo
           return (
             <li key={p.key} className="flex flex-col bg-white p-6 ring-1 ring-stone-300">
               <h3 className="font-semibold text-stone-900">{p.name}</h3>
-              <p className="text-stone-700">{branchText(p.branches)}</p>
+              <p className="text-stone-700">{sizeText(p)}</p>
               {first && (
                 <p className="mt-5 text-stone-700">
-                  <span className="text-3xl font-semibold text-stone-900 tabular-nums">{bahtText(first.amount)}</span> / {first.per}
+                  <span className="text-3xl font-semibold text-stone-900 tabular-nums">{bahtText(first.amount)}</span> / {p.perBranch && "สาขา / "}{first.per}
                 </p>
               )}
               {second && (
                 <p className="mt-1 text-sm text-stone-600">
-                  หรือ {bahtText(second.amount)} / {second.per}{saved > 0 && ` (ประหยัด ${saved} เดือน)`}
+                  หรือ {bahtText(second.amount)} / {p.perBranch && "สาขา / "}{second.per}{saved > 0 && ` (ประหยัด ${saved} เดือน)`}
                 </p>
               )}
               {differ && (
                 <ul className="mt-5 space-y-1.5 text-sm">
+                  <li className="flex items-start gap-2 text-stone-800"><Icon name="check" size={16} className="mt-0.5 shrink-0" />สั่งงานและถามข้อมูลร้านผ่านแอป AI ที่ใช้อยู่</li>
                   {listedFeatures(p.features).map((f) => (
                     <li key={f.key} className={cn("flex items-start gap-2", p.features[f.key] ? "text-stone-800" : "text-stone-500")}>
                       <Icon name={p.features[f.key] ? "check" : "x"} size={16} className="mt-0.5 shrink-0" />
@@ -70,18 +71,19 @@ function PlanCards({ plans, differ }: { plans: readonly PublicPlan[]; differ: bo
       <p className="mt-4 text-sm text-stone-600">
         ทดลองฟรี {TRIAL_DAYS} วันทุกแพ็กเกจ ไม่ต้องใส่บัตร ทีมงานยืนยันราคา ภาษี และเงื่อนไขการชำระเงินกับคุณอีกครั้งก่อนครบกำหนดทดลอง
       </p>
-      <Addons />
+      <Addons plans={plans} />
     </>
   );
 }
 
-/** Sold on top of any plan. */
-function Addons() {
+/** Sold on top of a plan that leaves them out. */
+function Addons({ plans }: { plans: readonly PublicPlan[] }) {
+  const all = plans.filter((p) => ADDONS.every((a) => p.features[a.key])).map((p) => p.name);
   return (
     <div className="mt-12 grid gap-x-10 gap-y-4 border-t border-stone-300 pt-8 md:grid-cols-[1fr_2fr]">
       <div>
         <h3 className="text-xl font-semibold text-stone-900">ส่วนเสริม</h3>
-        <p className="mt-1 text-stone-700">เลือกเพิ่มเฉพาะที่ร้านใช้ ราคาต่อสาขา จ่ายรายปีประหยัด 2 เดือน แจ้งทีมงานเพื่อเปิดใช้</p>
+        <p className="mt-1 text-stone-700">เลือกเพิ่มเฉพาะที่ร้านใช้{all.length > 0 && ` (มีใน ${all.join(" และ ")} แล้ว)`} ราคาต่อสาขา จ่ายรายปีประหยัด 2 เดือน แจ้งทีมงานเพื่อเปิดใช้</p>
         <LinkButton href="#contact" className="mt-4">สอบถามส่วนเสริม</LinkButton>
       </div>
       <AddonList />

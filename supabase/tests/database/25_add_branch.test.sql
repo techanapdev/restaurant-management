@@ -88,7 +88,7 @@ select is((select code from public.branches where id = (select v from ids where 
 select throws_like($$ select public.create_branch('10000000-0000-0000-0000-000000002501', 'สาขาสี่') $$,
   '%ใช้ครบ 3 สาขาตามแพ็กเกจ Growth%', 'a fourth branch is refused on Growth');
 select is((public.branch_admin_overview('10000000-0000-0000-0000-000000002501') -> 'quota'),
-  '{"used": 3, "limit": 3, "plan": "Growth"}'::jsonb, 'the overview reports the quota');
+  '{"used": 3, "limit": 3, "plan": "Growth (เดิม)"}'::jsonb, 'the overview reports the quota');
 select is(jsonb_array_length(public.branch_admin_overview('10000000-0000-0000-0000-000000002501') -> 'branches'), 3,
   'the overview lists every branch');
 

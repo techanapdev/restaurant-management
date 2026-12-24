@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button, ErrorNotice, Field, Icon, Input, Select, Textarea } from "@/components/ui";
+import { sizeText } from "@/modules/plans/format";
 import { ApiRequestError, NetworkError } from "@/lib/api/client";
 import { sendLead } from "../api-client";
 import { LEAD_NOTICE } from "../constants";
-import type { LeadBody, LeadFieldErrors } from "../schema";
+import type { LeadBody, LeadFieldErrors, PublicPlan } from "../schema";
 
 /** Fired by "เลือกแพ็กเกจนี้" on the pricing cards so the form picks that plan. */
 export const CHOOSE_PLAN_EVENT = "lead:choose-plan";
@@ -18,7 +19,7 @@ const EMPTY = { shopName: "", contactName: "", phone: "", email: "", branchCount
  * The landing contact form. Validates with the same schema as the API, keeps what was
  * typed when sending fails, and says plainly what happens next once sent.
  */
-export function LeadForm({ plans }: { plans: readonly { key: string; name: string; branches: number }[] }) {
+export function LeadForm({ plans }: { plans: readonly PublicPlan[] }) {
   const [values, setValues] = useState(EMPTY);
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<LeadFieldErrors>({});
@@ -111,7 +112,7 @@ export function LeadForm({ plans }: { plans: readonly { key: string; name: strin
             name="planKey"
             value={values.planKey}
             onChange={set("planKey")}
-            options={[{ value: "", label: "ยังไม่แน่ใจ ให้ทีมงานแนะนำ" }, ...plans.map((p) => ({ value: p.key, label: `${p.name} (${p.branches} สาขา)` }))]}
+            options={[{ value: "", label: "ยังไม่แน่ใจ ให้ทีมงานแนะนำ" }, ...plans.map((p) => ({ value: p.key, label: `${p.name} (${sizeText(p)})` }))]}
           />
         </Field>
       </div>

@@ -2,12 +2,12 @@ import "server-only";
 import { cache } from "react";
 import { revalidateTag } from "next/cache";
 import type { Database } from "@rm/db";
-import { planFeatures, type PlanFeature, type PlanFeatures } from "@rm/platform/billing";
+import { amountDue, planFeatures, type PlanFeature, type PlanFeatures } from "@rm/platform/billing";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unwrap } from "@/lib/api/route";
 import { createClient } from "@/lib/supabase/server";
 import { publicPlans } from "@/modules/leads/server/leads-service";
-import type { AdminPlan, AdminShopTerms, PlanBody, PlanChoice, ShopTerms, ShopTermsBody } from "../schema";
+import type { AdminPlan, AdminShopTerms, Due, PlanBody, PlanChoice, ShopTerms, ShopTermsBody } from "../schema";
 
 type Db = SupabaseClient<Database>;
 
@@ -23,6 +23,7 @@ export async function savePlan(db: Db, key: string | null, body: PlanBody) {
     // null = new plan, or a cycle that is not offered; the generated types cannot say so.
     p_key: key!, p_name: body.name, p_branches: body.branches, p_monthly: body.monthly!, p_yearly: body.yearly!,
     p_features: body.features, p_published: body.published,
+    p_per_branch: body.perBranch, p_min_branches: body.minBranches,
   })) as unknown as { key: string; told: number };
   revalidateTag("plans", { expire: 0 });
   return saved;
@@ -51,10 +52,14 @@ export async function getShopTerms(db: Db, tenantId: string): Promise<ShopTerms>
 
 /** The price list for one shop: its own plan, hidden or not, at its next price; the others as published. */
 export async function planChoices(terms: ShopTerms): Promise<PlanChoice[]> {
-  const own = { key: terms.planKey, name: terms.planName, own: true, ...terms.next };
-  const others = (await publicPlans()) ?? [];
-  return others.some((p) => p.key === own.key) ? others.map((p) => (p.key === own.key ? own : { ...p, own: false }))
-    : [own, ...others.map((p) => ({ ...p, own: false }))];
+  const own: PlanChoice = { key: terms.planKey, name: terms.planName, own: true, due: terms.due, ...terms.next };
+  const list = (await publicPlans()) ?? [];
+  const choices = list.map((p): PlanChoice => {
+    if (p.key === own.key) return own;
+    const pay = (price: number | null) => (price === null ? null : amountDue(p, price, terms.openBranches));
+    return { ...p, own: false, due: { monthly: pay(p.monthly), yearly: pay(p.yearly) } satisfies Due };
+  });
+  return choices.includes(own) ? choices : [own, ...choices];
 }
 
 /** Whether the shop's plan has a feature. For wording only (the database enforces it), so a failed read says yes. */

@@ -27,10 +27,10 @@ reset role;
 select pg_temp.login('00000000-0000-0000-0000-0000000000f1');
 select throws_ok($$ select public.start_trial('ร้าน', 'cafe', 'nope') $$, 'P0001', 'ไม่พบแพ็กเกจนี้', 'an unknown plan is refused');
 select throws_ok($$ select public.start_trial('   ', 'cafe', 'starter') $$, 'P0001', null, 'a blank shop name is refused');
-select lives_ok($$ select public.start_trial(' ร้านกาแฟทดลอง ', 'cafe', 'growth', 'สาขาแรก') $$, 'a confirmed user starts a trial');
+select lives_ok($$ select public.start_trial(' ร้านกาแฟทดลอง ', 'cafe', 'pro', 'สาขาแรก') $$, 'a confirmed user starts a trial');
 select is((select name || '|' || status || '|' || plan_key || '|' || self_signup from public.tenants
             where owner_user_id = '00000000-0000-0000-0000-0000000000f1'),
-  'ร้านกาแฟทดลอง|trial|growth|true', 'the shop is a self-signup trial on the chosen plan');
+  'ร้านกาแฟทดลอง|trial|pro|true', 'the shop is a self-signup trial on the chosen plan');
 select ok((select trial_ends_at between now() + interval '13 days 23 hours' and now() + interval '14 days 1 minute'
              from public.tenants where owner_user_id = '00000000-0000-0000-0000-0000000000f1'),
   'the trial ends in 14 days');

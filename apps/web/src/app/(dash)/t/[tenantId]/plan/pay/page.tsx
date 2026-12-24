@@ -34,11 +34,11 @@ async function Pay({ params, searchParams }: Pick<Props, "params" | "searchParam
   const terms = await getShopTerms(await createClient(), tenantId);
   const payment = Id.safeParse(query.payment);
   const plan = (await planChoices(terms)).find((p) => p.key === (query.plan ?? terms.planKey));
-  const sold = plan ? offers(plan) : [];
+  const sold = plan ? offers(plan.due) : [];
   const offer = sold.find((o) => o.key === (query.cycle ?? terms.cycle)) ?? sold[0];
   if (!plan || !offer) notFound();
   return (
     <PayScreen tenantId={tenantId} publicKey={publicKey} paymentId={payment.success ? payment.data : null}
-      plan={{ key: plan.key, name: plan.name, amount: offer.amount, cycle: offer.key }} />
+      plan={{ key: plan.key, name: plan.name, amount: offer.amount, cycle: offer.key, unit: plan.perBranch ? { price: plan[offer.key]!, branches: Math.max(terms.openBranches, plan.minBranches) } : null }} />
   );
 }

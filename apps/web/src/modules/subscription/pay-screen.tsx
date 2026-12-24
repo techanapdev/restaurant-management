@@ -14,7 +14,7 @@ import { CardForm } from "./ui/card-form";
 /** Pay a month or a year of a plan, or follow a payment the bank sent the owner back from. */
 export function PayScreen({ tenantId, plan, publicKey, paymentId }: {
   tenantId: string;
-  plan: { key: string; name: string; amount: number; cycle: "monthly" | "yearly" };
+  plan: { key: string; name: string; amount: number; cycle: "monthly" | "yearly"; unit: { price: number; branches: number } | null };
   publicKey: string;
   paymentId: string | null;
 }) {
@@ -60,6 +60,11 @@ export function PayScreen({ tenantId, plan, publicKey, paymentId }: {
     <div className="mx-auto max-w-lg space-y-6">
       <Panel title={`แพ็กเกจ ${plan.name}`} action={<Badge tone="warn">โหมดทดสอบ</Badge>} description={`1 ${per} เริ่มนับเมื่อครบช่วงทดลองหรือรอบที่จ่ายไว้`}>
         <p className="text-3xl font-semibold tabular-nums">{thb(plan.amount)}</p>
+        {plan.unit && (
+          <p className="mt-1 text-sm text-stone-600">
+            {thb(plan.unit.price)} × {plan.unit.branches} สาขา{plan.cycle === "monthly" ? " สาขาที่เปิดเพิ่มคิดในรอบถัดไป" : " เปิดสาขาเพิ่มระหว่างปี ติดต่อทีมงาน"}
+          </p>
+        )}
       </Panel>
 
       {current.waiting ? (
