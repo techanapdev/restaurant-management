@@ -63,8 +63,8 @@ export function requestProblem(r: AppRequest): string | null {
 /** The owner said yes: remember the app and give it a code to trade for tokens. */
 export async function allowApp(db: SupabaseClient<Database>, tenantId: string, { branchId, request, allowed }: AllowAppBody): Promise<{ location: string }> {
   const client = await findClient(request.client_id, request.redirect_uri);
-  // Of what the app asked for, what the owner switched on. An app of one branch can't touch the whole shop's promotions.
-  const scopes = grantScopes(request.scope)?.filter((s) => s === "shop.read" || (allowed.includes(s) && (s !== "promo.write" || branchId === null)));
+  // Of what the app asked for, what the owner switched on. An app of one branch can't touch what belongs to the whole shop.
+  const scopes = grantScopes(request.scope)?.filter((s) => s === "shop.read" || (allowed.includes(s) && (s === "menu.write" || branchId === null)));
   if (!client || !scopes || requestProblem(request)) throw new ApiError(422, "rule_violation", "คำขอจากแอปนี้ใช้ไม่ได้ กลับไปเริ่มเชื่อมจากในแอปอีกครั้ง");
   const code = newSecret("rmc");
   unwrap(await db.rpc("allow_ai_app", {

@@ -1,7 +1,8 @@
-import { aiChangeLines, aiChangeTitle } from "@rm/restaurant";
+import { aiChangeLines, aiChangeRooms, aiChangeTitle } from "@rm/restaurant";
 import { Badge, Button, EmptyState, Icon } from "@/components/ui";
 import { date, time } from "@/lib/format";
 import type { AiChange } from "../schema";
+import { RoomPreview } from "./room-preview";
 
 type Step = "approve" | "reject" | "undo";
 const STATUS = {
@@ -29,6 +30,7 @@ export function ChangeList({ changes, busy, onDecide }: { changes: AiChange[]; b
               </summary>
               <div className="space-y-4 pb-5 sm:pl-7">
                 <Lines change={c} />
+                {aiChangeRooms(c.rows).map((r) => <RoomPreview key={r.name} {...r} />)}
                 {c.status === "proposed" && (
                   <div className="flex flex-wrap gap-3">
                     <Button disabled={busy} onClick={() => onDecide(c, "approve")}>อนุมัติและใช้ทันที</Button>

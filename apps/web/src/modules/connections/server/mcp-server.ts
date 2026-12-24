@@ -7,6 +7,8 @@ import { ApiError, fromDatabaseError } from "@/lib/api/errors";
 import { Id } from "@/lib/schemas";
 import { answer } from "./mcp-answer";
 import { registerChangeTools, WRITE_RULES } from "./mcp-changes";
+import { registerInsightTools } from "./mcp-insight";
+import { registerSetupTools } from "./mcp-setup";
 import { RESOURCE_METADATA_URL, SCOPE_WORDS } from "./oauth-service";
 import { mcpHashOf, openRpc } from "./open-api-service";
 
@@ -102,6 +104,8 @@ function build(hash: string, shop: Shop) {
   server.registerTool("promotions", { title: "โปรโมชัน", description: "The shop's promotions, running ones first: discount, limits, dates and how often each was used.", inputSchema: z.object({}), annotations: READ_ONLY },
     () => answer(async () => ({ promotions: await openRpc<unknown[]>("api_promotions", { p_hash: hash }) })));
 
+  registerInsightTools(server, hash, Period);
+  registerSetupTools(server, hash, shop);
   if (writes) registerChangeTools(server, hash, shop);
   return server;
 }

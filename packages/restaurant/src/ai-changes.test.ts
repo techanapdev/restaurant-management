@@ -24,4 +24,14 @@ describe('AI changes in words', () => {
     expect(line).toContain('ลด 10% · ไม่เกิน ฿50.00 · เมื่อสั่งครบ ฿200.00 · โค้ด BAI10 · ถึง 31 ธ.ค. 2569');
     expect(line).toContain('ไม่จำกัดจำนวนครั้ง');
   });
+  it('sums up a whole setup and spells out its parts', () => {
+    const rows = [
+      { type: 'station' as const, name: 'ครัวร้อน', branch: 'หลัก', after: { key: 'hot' } },
+      { type: 'dish' as const, name: 'กะเพรา', after: { category: 'ข้าว', price: 60 } },
+      { type: 'options' as const, name: 'ไข่', after: { options: [{ name: 'ไข่ดาว', price: 10 }, { name: 'ไม่ใส่', price: 0 }], dishes: ['กะเพรา'] } },
+      { type: 'room' as const, name: 'ในร้าน', branch: 'หลัก', after: { tables: [{ seats: 4 }, { seats: 2 }] } },
+    ];
+    expect(aiChangeTitle('setup', rows)).toBe('ตั้งร้าน 1 เมนู · 1 จุดครัว · 1 กลุ่มตัวเลือก · 2 โต๊ะ');
+    expect(aiChangeLines('setup', rows).map((l) => l.after)).toEqual(['หลัก', '฿60.00', 'ไข่ดาว +฿10.00, ไม่ใส่', '2 โต๊ะ 6 ที่นั่ง']);
+  });
 });

@@ -8,6 +8,7 @@ import { uploadImage } from "@/lib/images/upload";
 import * as menuApi from "./api-client";
 import type { MenuEditorData, MenuEditorItem, MenuItemBody } from "./schema";
 import { BulkEditDialog } from "./ui/bulk-edit-dialog";
+import { PhotosDialog } from "./ui/photos-dialog";
 import { MenuItemEditor, NEW_ITEM, type PhotoChange } from "./ui/menu-item-editor";
 
 type Editing = { kind: "new" } | { kind: "edit"; item: MenuEditorItem } | null;
@@ -21,6 +22,7 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
   /** Dishes ticked to change together; null when not choosing. */
   const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
   const [bulk, setBulk] = useState(false);
+  const [photos, setPhotos] = useState(false);
   const pick = (ids: string[], on: boolean) => setPicked((now) => {
     const next = new Set(now);
     for (const id of ids) if (on) next.add(id); else next.delete(id);
@@ -79,6 +81,7 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
         </form>
         <div className="flex flex-wrap gap-2">
           {data.items.length > 1 && !picked && <Button variant="secondary" onClick={() => setPicked(new Set())}><Icon name="edit" size={16} />แก้หลายเมนู</Button>}
+          {data.items.length > 0 && !picked && <Button variant="secondary" onClick={() => setPhotos(true)}>ใส่รูปหลายเมนู</Button>}
           <Button onClick={() => open({ kind: "new" })}><Icon name="plus" size={16} />เพิ่มเมนู</Button>
         </div>
       </div>
@@ -138,6 +141,8 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
         </div>
       )}
       {bulk && <BulkEditDialog tenantId={tenantId} items={chosen} data={data} onSaved={() => setPicked(null)} onClose={() => setBulk(false)} />}
+
+      {photos && <PhotosDialog tenantId={tenantId} items={data.items} onClose={() => setPhotos(false)} />}
 
       {editing && (
         <Dialog open title={editing.kind === "new" ? "เพิ่มเมนู" : `แก้ไข ${editing.item.name}`} onClose={() => open(null)} className="max-w-xl">

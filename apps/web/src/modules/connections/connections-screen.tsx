@@ -41,7 +41,7 @@ export function ConnectionsScreen({ tenantId, data, branches, siteUrl }: {
     await save("เพิกถอนคีย์แล้ว", () => connectionsApi.revokeKey(k.id));
   }
   async function decide(c: AiChange, step: "approve" | "reject" | "undo") {
-    if (step === "undo" && !(await confirm({ title: "ย้อนกลับการแก้ไขนี้?", description: c.kind === "add_dishes" ? "เมนูที่เพิ่มจะไม่แสดงในเมนู แต่ประวัติการขายยังอยู่" : "ค่าจะกลับเป็นเหมือนก่อนแก้", confirmLabel: "ย้อนกลับ" }))) return;
+    if (step === "undo" && !(await confirm({ title: "ย้อนกลับการแก้ไขนี้?", description: c.kind === "setup" ? "เมนู ตัวเลือก โต๊ะ และผังที่ตั้งไว้จะถูกเอาออก แต่ประวัติการขายยังอยู่" : c.kind === "add_dishes" ? "เมนูที่เพิ่มจะไม่แสดงในเมนู แต่ประวัติการขายยังอยู่" : "ค่าจะกลับเป็นเหมือนก่อนแก้", confirmLabel: "ย้อนกลับ" }))) return;
     const done = { approve: "อนุมัติแล้ว ร้านใช้ค่าใหม่ทันที", reject: "ไม่อนุมัติแล้ว ไม่มีอะไรเปลี่ยน", undo: "ย้อนกลับแล้ว" }[step];
     await save(done, () => connectionsApi.decideChange(c.id, step));
   }

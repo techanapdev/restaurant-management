@@ -12,4 +12,5 @@ export const READ_LINES = ["อ่านยอดขาย เมนู รา�
 export const WRITE_SCOPES = [
   { scope: "menu.write", label: "แก้เมนูและราคา", short: "แก้เมนู", hint: "เปลี่ยนราคา ตั้งของหมด เปิดปิดและเพิ่มเมนู", wholeShop: false },
   { scope: "promo.write", label: "ตั้งและหยุดโปรโมชัน", short: "โปรโมชัน", hint: "โปรโมชันใหม่ต้องให้คุณอนุมัติในระบบนี้ทุกครั้ง", wholeShop: true },
+  { scope: "setup.write", label: "ช่วยตั้งร้าน", short: "ตั้งร้าน", hint: "เตรียมเมนู จุดครัว ตัวเลือก และผังโต๊ะ ให้คุณอนุมัติทั้งชุด", wholeShop: true },
 ] as const;

@@ -2,7 +2,7 @@
  * Letting AI apps in by signing in: OAuth 2.1 with PKCE, for the MCP server alone. Apps are known by
  * the address of a document they publish (Client ID Metadata Document), so nothing is registered here.
  */
-export const SCOPES = ['shop.read', 'menu.write', 'promo.write'] as const;
+export const SCOPES = ['shop.read', 'menu.write', 'promo.write', 'setup.write'] as const;
 export type Scope = (typeof SCOPES)[number];
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);

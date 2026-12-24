@@ -29,13 +29,15 @@ export const WRITE_RULES = [
   "Changes can be undone for 7 days with undo_change. Cancelling bills, refunds, staff and money are not possible here.",
 ].join("\n");
 
+/** What the assistant and the user see of a change. */
+export const toldChange = (shopId: string, c: AiChange) => ({
+  change_id: c.id, title: aiChangeTitle(c.kind, c.rows), lines: aiChangeLines(c.kind, c.rows), status: c.status, needs_owner: c.needsOwner,
+  ...(c.status === "proposed" && { expires_at: c.expiresAt, ...(c.needsOwner && { approve_at: `${SITE.url}/t/${shopId}/connections` }) }),
+  ...(c.status === "applied" && { can_undo: c.canUndo }),
+});
+
 export function registerChangeTools(server: McpServer, hash: string, shop: { id: string; scopes: readonly Scope[] }) {
-  /** What the assistant and the user see of a change. */
-  const told = (c: AiChange) => ({
-    change_id: c.id, title: aiChangeTitle(c.kind, c.rows), lines: aiChangeLines(c.kind, c.rows), status: c.status, needs_owner: c.needsOwner,
-    ...(c.status === "proposed" && { expires_at: c.expiresAt, ...(c.needsOwner && { approve_at: `${SITE.url}/t/${shop.id}/connections` }) }),
-    ...(c.status === "applied" && { can_undo: c.canUndo }),
-  });
+  const told = (c: AiChange) => toldChange(shop.id, c);
   const propose = (kind: AiChange["kind"], items: object[]) =>
     answer(async () => told(await openRpc<AiChange>("propose_ai_change", { p_hash: hash, p_kind: kind, p_input: { items } })));
 

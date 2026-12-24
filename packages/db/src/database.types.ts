@@ -2305,6 +2305,60 @@ export type Database = {
           },
         ]
       }
+      market_sharing: {
+        Row: {
+          agreed_at: string
+          agreed_by: string | null
+          tenant_id: string
+          terms_version: string
+        }
+        Insert: {
+          agreed_at?: string
+          agreed_by?: string | null
+          tenant_id: string
+          terms_version: string
+        }
+        Update: {
+          agreed_at?: string
+          agreed_by?: string | null
+          tenant_id?: string
+          terms_version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_sharing_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_sharing_terms_version_fkey"
+            columns: ["terms_version"]
+            isOneToOne: false
+            referencedRelation: "market_terms"
+            referencedColumns: ["version"]
+          },
+        ]
+      }
+      market_terms: {
+        Row: {
+          body: string
+          published_at: string
+          version: string
+        }
+        Insert: {
+          body: string
+          published_at?: string
+          version: string
+        }
+        Update: {
+          body?: string
+          published_at?: string
+          version?: string
+        }
+        Relationships: []
+      }
       member_birthday_gifts: {
         Row: {
           code_id: string | null
@@ -6754,17 +6808,28 @@ export type Database = {
         }
         Returns: Json
       }
+      api_dish_costs: { Args: { p_hash: string }; Returns: Json }
       api_dishes: {
         Args: { p_branch: string; p_from: string; p_hash: string; p_to: string }
         Returns: Json
       }
+      api_market: { Args: { p_hash: string }; Returns: Json }
       api_menu: { Args: { p_hash: string }; Returns: Json }
       api_promotions: { Args: { p_hash: string }; Returns: Json }
+      api_returning: {
+        Args: { p_branch: string; p_hash: string }
+        Returns: Json
+      }
       api_sales: {
         Args: { p_branch: string; p_from: string; p_hash: string; p_to: string }
         Returns: Json
       }
+      api_setup: { Args: { p_hash: string }; Returns: Json }
       api_shop: { Args: { p_hash: string }; Returns: Json }
+      api_visits: {
+        Args: { p_branch: string; p_from: string; p_hash: string; p_to: string }
+        Returns: Json
+      }
       apply_ai_change: {
         Args: { p_change: string; p_hash: string }
         Returns: Json
@@ -7468,6 +7533,10 @@ export type Database = {
         Args: { p_hash: string; p_input: Json; p_kind: string }
         Returns: Json
       }
+      propose_shop_setup: {
+        Args: { p_branch: string; p_hash: string; p_input: Json }
+        Returns: Json
+      }
       purge_feedback: { Args: never; Returns: number }
       purge_preorders: { Args: never; Returns: number }
       purge_reservations: { Args: never; Returns: number }
@@ -7892,6 +7961,10 @@ export type Database = {
       set_leftover: {
         Args: { p_grams: number; p_session: string }
         Returns: string
+      }
+      set_market_sharing: {
+        Args: { p_tenant: string; p_version: string }
+        Returns: undefined
       }
       set_partner_active: {
         Args: { p_active: boolean; p_partner: string }
