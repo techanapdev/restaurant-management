@@ -8,6 +8,11 @@ import { TourTip } from "./tour-tip";
 
 const TRIGGER = "inline-flex h-8 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 hover:border-stone-400 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 pointer-coarse:h-11 pointer-coarse:px-3.5";
 
+// A floating card on a small screen (or a stacked POS) would sit on top of the buttons staff need, such as
+// "ส่งออร์เดอร์", so there the offer is a "ใหม่" mark on the button instead.
+const ROOMY_ONLY = "hidden [@media(min-width:1024px)_and_(min-height:600px)]:block";
+const ROOMY_HIDDEN = "[@media(min-width:1024px)_and_(min-height:600px)]:hidden";
+
 /**
  * The "วิธีใช้" button for a screen and the tour tips it starts. Put one in the screen's header and mark
  * the elements the guides point at with `data-tour`. Content lives in `@rm/platform/guides`.
@@ -50,7 +55,7 @@ export function PageTour({ screen }: { screen: GuideScreen }) {
   return (
     <>
       <DropdownMenu label="วิธีใช้หน้านี้" triggerClassName={TRIGGER}
-        trigger={<><Icon name="info" size={16} />วิธีใช้</>}
+        trigger={<><Icon name="info" size={16} />วิธีใช้{!offered && <span className={`rounded bg-brand-100 px-1.5 text-xs font-semibold text-brand-800 ${ROOMY_HIDDEN}`}>ใหม่</span>}</>}
         items={[{ kind: "label", label: "ดูทีละขั้นบนหน้าจอ" }, ...guides.map((g) => ({ label: g.title, onSelect: () => start(g.id) }))]} />
 
       {guide && step !== undefined ? (
@@ -59,7 +64,7 @@ export function PageTour({ screen }: { screen: GuideScreen }) {
           onNext={() => setRunningTour(step + 1 < guide.steps.length ? { id: guide.id, step: step + 1, leaving: nextScreen(guide, step) !== undefined } : null)}
           onClose={() => setRunningTour(null)} />
       ) : !offered && (
-        <div role="status" className="fixed bottom-4 left-4 z-[55] w-[min(22rem,calc(100vw-2rem))] animate-pop-in rounded-xl border border-stone-200 bg-white p-4 shadow-modal">
+        <div role="status" className={`fixed bottom-4 left-4 z-[55] w-88 animate-pop-in rounded-xl border border-stone-200 bg-white p-4 shadow-modal ${ROOMY_ONLY}`}>
           <p className="font-semibold">ใหม่: ดูวิธีใช้หน้านี้ทีละขั้น</p>
           <p className="mt-1 text-sm text-stone-600">{guides[0]!.summary} เปิดดูอีกครั้งได้ทุกเมื่อจากปุ่ม “วิธีใช้”</p>
           <div className="mt-3 flex justify-end gap-2">
