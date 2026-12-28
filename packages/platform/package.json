@@ -29,7 +29,8 @@
     "./imports": "./src/imports/index.ts",
     "./http": "./src/http/index.ts",
     "./webhooks": "./src/webhooks/index.ts",
-    "./oauth": "./src/oauth/index.ts"
+    "./oauth": "./src/oauth/index.ts",
+    "./help": "./src/help/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

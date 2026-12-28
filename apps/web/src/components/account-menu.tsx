@@ -5,7 +5,7 @@ import { InstallDialog } from "@/modules/app-shell/install-dialog";
 import { useInstall } from "@/modules/app-shell/hooks/use-install";
 import { Avatar, DropdownMenu, Icon } from "./ui";
 
-/** Avatar button with profile, notifications and sign-out. */
+/** Avatar button with profile, notifications, help and sign-out. */
 export function AccountMenu({ name, email, avatarUrl }: { name: string; email: string; avatarUrl: string | null }) {
   const [pending, start] = useTransition();
   const signOut = useSafeSignOut();
@@ -27,6 +27,7 @@ export function AccountMenu({ name, email, avatarUrl }: { name: string; email: s
           { kind: "label", label: email },
           { kind: "link", label: "โปรไฟล์ของฉัน", href: "/me", icon: "user" },
           { kind: "link", label: "การแจ้งเตือน", href: "/notifications", icon: "bell" },
+          { kind: "link", label: "ศูนย์ช่วยเหลือ", href: "/help", icon: "info" },
           ...(installed ? [] : [{ label: "ติดตั้งแอป", icon: "plus" as const, onSelect: () => void install().then((asked) => { if (!asked) setGuide(true); }) }]),
           { kind: "separator" },
           { label: pending ? "กำลังออกจากระบบ…" : "ออกจากระบบ", icon: "logout", tone: "danger", disabled: pending, onSelect: () => start(() => signOut()) },
