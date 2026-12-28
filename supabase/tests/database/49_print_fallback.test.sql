@@ -172,7 +172,9 @@ select is(pg_temp.alert('00000000-0000-0000-0000-000000049701') ->> 'where', '�
 select is(pg_temp.alert('00000000-0000-0000-0000-000000049702'), null, 'but not about a bill from days ago');
 select is(pg_temp.alert('00000000-0000-0000-0000-000000049703'), null, 'nor a day-close report');
 select ok(pg_temp.alert(:'j1') is not null, 'a cashier takes orders, so kitchen tickets too');
-select ok(public.print_alerts('00000000-0000-0000-0000-0000000049b0')::text !~ '987|192\.168|กะเพรา|ECONN|payload', 'no amounts, dishes, addresses or error texts');
+-- Without ids and times: their random digits can contain 987.
+select ok(regexp_replace(public.print_alerts('00000000-0000-0000-0000-0000000049b0')::text,
+    '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|\d{4}-\d\d-\d\dT[\d:.]+', '', 'g') !~ '987|192\.168|กะเพรา|ECONN|payload', 'no amounts, dishes, addresses or error texts');
 select throws_ok($$ select public.reprint_print_job('00000000-0000-0000-0000-000000049702') $$, 'PT404', null, 'nor can they print an old receipt');
 select throws_ok($$ select public.reprint_print_job('00000000-0000-0000-0000-000000049703') $$, 'PT404', null, 'or a day-close report');
 select throws_ok($$ select public.reroute_print_job('00000000-0000-0000-0000-000000049701', '00000000-0000-0000-0000-0000000049d3') $$, 'P0001', null, 'a receipt does not go to narrower paper');

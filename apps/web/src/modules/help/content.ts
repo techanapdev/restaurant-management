@@ -593,13 +593,14 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "LINE Login และ LIFF: ใส่ Channel ID และ LIFF ID แล้วคัดลอก URL เต็มไปใส่เป็น Endpoint ใน LINE",
       "ใช้ Provider เดียวกับ LINE OA ของร้าน scope openid และ profile เปิด Share target picker และตั้งช่องเป็น Published",
       "LINE Messaging API: วาง Channel access token (long-lived) แล้วกด “บันทึก token”",
+      "ดูกล่อง “ความพร้อมของ LINE” บนสุดของหน้า ระบบถาม LINE ให้ว่าขั้นไหนเสร็จแล้ว และบอกวิธีทำขั้นที่เหลือ",
     ],
     notes: [
       "token เก็บแบบเข้ารหัส และจะไม่แสดงอีก เลิกใช้กด “เลิกเชื่อม”",
       "โลโก้และรูปปกตั้งที่หน้ามุมมองลูกค้า",
       "“ส่งแล้ว” แปลว่า LINE รับข้อความแล้ว ไม่ได้แปลว่าลูกค้าอ่านแล้ว",
     ],
-    keywords: ["line", "ไลน์", "line oa", "liff", "messaging api", "token"],
+    keywords: ["line", "ไลน์", "line oa", "liff", "messaging api", "token", "ความพร้อม"],
     related: ["line-day-close-report", "customer-view", "member-tiers-rewards"],
   },
   {
@@ -610,7 +611,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
     who: "เจ้าของร้าน",
     where: "เมนูร้าน › ลูกค้า › เชื่อม LINE › สรุปปิดยอดทาง LINE",
     steps: [
-      "ใส่ Channel secret และตั้ง Webhook URL ใน LINE โดยเปิด Use webhook และ Allow bot to join group chats",
+      "ที่กล่อง “ความพร้อมของ LINE” กด “ตั้ง Webhook URL ให้” ระบบตั้งใน LINE ให้เอง (ต้องใส่ Channel access token ก่อน)",
+      "ใน LINE Developers Console เปิด Use webhook และ Allow bot to join group chats เอง เพราะ LINE ไม่ให้ระบบเปิดแทน",
+      "ใส่ Channel secret ที่ “บอทของร้าน” กด “บันทึก secret” แล้วกด “ทดสอบ webhook” ที่กล่อง “ความพร้อมของ LINE” ต้องขึ้นว่า “บอทพร้อมใช้”",
       "กด “เพิ่มผู้รับ” ตั้งชื่อ เลือกสาขาที่ให้เห็น และส่งเมื่อไร แล้วกด “เพิ่มและรับรหัส”",
       "ในแชทนั้นพิมพ์ “เชื่อม <รหัส>” ภายใน 15 นาที",
       "กด “ส่งทดสอบ”",
@@ -620,7 +623,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "คำสั่งบอท: ยอดวันนี้ ยอดเมื่อวาน ยังไม่ปิดยอด เมนูขายดี ช่วยเหลือ",
       "โควตา LINE นับตามจำนวนคนในกลุ่ม",
     ],
-    keywords: ["สรุปยอด", "line", "บอท", "แจ้งยอด", "กลุ่ม line", "ปิดยอด"],
+    keywords: ["สรุปยอด", "line", "บอท", "แจ้งยอด", "กลุ่ม line", "ปิดยอด", "webhook"],
     related: ["line-connect", "day-close"],
   },
   {
