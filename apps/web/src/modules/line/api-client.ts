@@ -1,6 +1,6 @@
 import { segmentQuery, type Segment } from "@rm/platform/segment";
 import { api } from "@/lib/api/client";
-import type { EmailNewsBody, ClaimBody, RedeemBody, JoinBody, ProfileBody, SendStatus, LineMember, LineSettingsBody, MemberUpdate, ScanCode, SendRound } from "./schema";
+import type { EmailNewsBody, ClaimBody, RedeemBody, JoinBody, ProfileBody, SendStatus, LineMember, LineSettingsBody, LineSetupStatus, MemberUpdate, ScanCode, SendRound } from "./schema";
 
 /* Customer page (LIFF). */
 export const fetchMe = (tenantId: string, idToken: string) =>
@@ -26,6 +26,13 @@ export const saveSettings = (tenantId: string, body: LineSettingsBody) =>
   api<{ tenantId: string }>(`/tenants/${tenantId}/line-settings`, { method: "PUT", body });
 export const saveToken = (tenantId: string, token: string | null) =>
   api<{ tenantId: string }>(`/tenants/${tenantId}/line-settings/token`, { method: "PUT", body: { token } });
+/** Ask LINE how the shop's setup stands (takes a few seconds). */
+export const checkSetup = (tenantId: string, signal?: AbortSignal) =>
+  api<LineSetupStatus>(`/tenants/${tenantId}/line-settings/check`, { signal, timeoutMs: 30_000 });
+export const setWebhook = (tenantId: string) =>
+  api<{ webhookUrl: string }>(`/tenants/${tenantId}/line-settings/webhook`, { method: "POST", timeoutMs: 30_000 });
+export const testWebhook = (tenantId: string) =>
+  api<{ ok: boolean; message: string }>(`/tenants/${tenantId}/line-settings/webhook/test`, { method: "POST", timeoutMs: 30_000 });
 
 export const fetchCouponStatus = (promotionId: string, segment: Segment, signal?: AbortSignal) =>
   api<SendStatus>(`/promotions/${promotionId}/line-coupons?${segmentQuery(segment)}`, { signal });

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LoadFailed } from "@/modules/dashboards/ui/load-failed";
 import { getLineSettings } from "@/modules/line/server/settings-service";
 import { LineSettingsScreen } from "@/modules/line/settings-screen";
+import { SetupCheckPanel } from "@/modules/line/setup-check-panel";
 import { NotInPlan } from "@/modules/plans/server/not-in-plan";
 import { planHas } from "@/modules/plans/server/plan-service";
 import { ReportSettingsPanel } from "@/modules/line-reports/report-settings-panel";
@@ -43,6 +44,7 @@ async function LineSettings({ params }: { params: Props["params"] }) {
         <NotInPlan tenantId={tenantId} what="การเชื่อม LINE" still="เชื่อมใหม่ไม่ได้ ถ้าเชื่อมไว้แล้วยังใช้ได้ต่อ" />
       )}
       <p className="text-sm text-stone-600">โลโก้และรูปปกของร้านย้ายไปที่ <Link href={`/t/${tenantId}/customer-view`} className="font-medium text-brand-700 underline underline-offset-2">มุมมองลูกค้า</Link></p>
+      <SetupCheckPanel tenantId={tenantId} stamp={[line.channelId, line.liffId, line.tokenSetAt, reports.secretSetAt].join("|")} />
       <LineSettingsScreen tenantId={tenantId} settings={line} />
       <ReportSettingsPanel tenantId={tenantId} settings={reports} />
     </div>

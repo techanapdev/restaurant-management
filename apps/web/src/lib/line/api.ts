@@ -1,5 +1,8 @@
 import "server-only";
-import { LINE_VERIFY_PATH, lineApiBase, profileFromVerifiedToken, pushOutcome, type BotMessage, type LineProfile, type PushOutcome } from "@rm/platform/line";
+import {
+  LINE_VERIFY_PATH, lineApiBase, profileFromVerifiedToken, pushOutcome, readBotInfo, readWebhookEndpoint, readWebhookTest,
+  type Asked, type BotInfo, type BotMessage, type LineProfile, type PushOutcome, type WebhookEndpoint, type WebhookTest,
+} from "@rm/platform/line";
 import { ApiError } from "@/lib/api/errors";
 import { unwrap } from "@/lib/api/route";
 import type { createAdminClient } from "@/lib/supabase/admin";
@@ -98,4 +101,34 @@ export async function setDefaultRichMenu(token: string, id: string | null): Prom
 export async function linkRichMenu(token: string, id: string | null, userIds: string[]): Promise<boolean> {
   const res = await asShop(token, "POST", `${base()}/v2/bot/richmenu/bulk/${id ? "link" : "unlink"}`, JSON.stringify(id ? { richMenuId: id, userIds } : { userIds }));
   return Boolean(res?.ok);
+}
+
+/* Setting up the shop's OA. None of these uses the shop's message quota. */
+
+/** Ask LINE with the shop's token: its answer read by `read`, a refused token, or no answer. */
+async function ask<T>(res: Response | null, read: (body: unknown) => T | null): Promise<Asked<T>> {
+  if (!res || res.status >= 500) return { kind: "unreachable" };
+  if (res.status === 401 || res.status === 403) return { kind: "refused" };
+  const value = res.ok ? read(await res.json().catch(() => null)) : null;
+  return value === null ? { kind: "unreachable" } : { kind: "ok", value };
+}
+
+/** Who the token speaks for. Also how a pasted token is checked before it is kept. */
+export const getBotInfo = async (token: string): Promise<Asked<BotInfo>> =>
+  ask(await asShop(token, "GET", `${base()}/v2/bot/info`), readBotInfo);
+
+export const getWebhookEndpoint = async (token: string): Promise<Asked<WebhookEndpoint>> =>
+  ask(await asShop(token, "GET", `${base()}/v2/bot/channel/webhook/endpoint`), readWebhookEndpoint);
+
+/** Point the OA's webhook at us. "Use webhook" stays as the owner left it: LINE offers no call for it. */
+export async function setWebhookEndpoint(token: string, url: string): Promise<boolean> {
+  const res = await asShop(token, "PUT", `${base()}/v2/bot/channel/webhook/endpoint`, JSON.stringify({ endpoint: url }));
+  return Boolean(res?.ok);
+}
+
+/** LINE sends a signed test event to the address, so a wrong channel secret shows up here. Null: LINE did not answer. */
+export async function testWebhookEndpoint(token: string, url: string): Promise<WebhookTest | null> {
+  const res = await asShop(token, "POST", `${base()}/v2/bot/channel/webhook/test`, JSON.stringify({ endpoint: url }));
+  if (!res || res.status === 401 || res.status === 403 || res.status >= 500) return null;
+  return readWebhookTest(await res.json().catch(() => null));
 }

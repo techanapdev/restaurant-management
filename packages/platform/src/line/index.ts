@@ -3,6 +3,7 @@
 
 export * from './messages';
 export * from './rich-menu';
+export * from './setup';
 
 export type LineMessageKind = 'reply' | 'push';
 

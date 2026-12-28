@@ -17,6 +17,8 @@ const messages = [];
 const menus = new Map();
 const menuOf = new Map();
 let usualMenu = null;
+/** The OA's webhook, as LINE's console would show it. */
+const webhook = { endpoint: "", active: false };
 
 /** Runs in the browser in place of LINE's SDK. */
 function sdk(people) {
@@ -122,6 +124,17 @@ createServer((req, res) => {
     let menu;
     try { menu = richMenu(req.method, req.url, raw); } catch { return json(400, { message: "invalid" }); }
     if (menu) return json(...menu);
+    // Setting up the OA (the page "เชื่อม LINE" checks these).
+    if (req.method === "GET" && req.url === "/v2/bot/info") return json(200, { userId: "U" + "0".repeat(32), basicId: "@linemock", displayName: "LINE จำลอง", chatMode: "bot", markAsReadMode: "manual" });
+    if (req.method === "GET" && req.url === "/v2/bot/channel/webhook/endpoint") return json(200, webhook);
+    if (req.method === "PUT" && req.url === "/v2/bot/channel/webhook/endpoint") {
+      try { webhook.endpoint = JSON.parse(body).endpoint ?? ""; } catch { return json(400, { message: "invalid" }); }
+      // In LINE's console "Use webhook" is a switch of its own; here it goes on with the address.
+      webhook.active = Boolean(webhook.endpoint);
+      return json(200, {});
+    }
+    // LINE cannot reach a site on this machine; say so the way LINE does.
+    if (req.method === "POST" && req.url === "/v2/bot/channel/webhook/test") return json(200, { success: false, timestamp: new Date().toISOString(), statusCode: 0, reason: "COULD_NOT_CONNECT", detail: "LINE จำลองไม่ส่ง webhook จริง" });
     if (req.method !== "POST") return json(404, {});
     if (req.url === "/oauth2/v2.1/verify") {
       const form = new URLSearchParams(body);

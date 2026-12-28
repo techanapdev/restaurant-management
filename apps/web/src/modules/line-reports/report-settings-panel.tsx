@@ -118,9 +118,9 @@ function SecretPanel({ tenantId, secretSetAt, busy, save, onCopy }: {
         if (/^[0-9a-f]{32}$/.test(value) && await save(value)) setSecret("");
       }}>
         <ol className="list-decimal space-y-1 pl-5 text-sm text-stone-600">
-          <li>ใน LINE Developers Console แท็บ Messaging API ใส่ Webhook URL ด้านล่าง แล้วเปิด Use webhook</li>
+          <li>กด “ตั้ง Webhook URL ให้” ที่ “ความพร้อมของ LINE” ด้านบน (หรือวาง URL ด้านล่างเองในแท็บ Messaging API) แล้วเปิด Use webhook ใน LINE Developers Console</li>
           <li>เปิด Allow bot to join group chats</li>
-          <li>คัดลอก Channel secret จากแท็บ Basic settings มาใส่ที่นี่</li>
+          <li>คัดลอก Channel secret จากแท็บ Basic settings มาใส่ที่นี่ แล้วกด “ทดสอบ webhook” ด้านบน</li>
         </ol>
         <div className="flex flex-wrap items-center gap-2 rounded-lg bg-stone-50 p-3 text-sm">
           <span className="text-stone-500">Webhook URL</span>

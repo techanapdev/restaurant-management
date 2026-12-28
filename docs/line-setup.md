@@ -10,6 +10,19 @@
 
 ถ้าเชื่อมแค่อย่างแรก การชวนเพื่อนใช้ได้ แต่ส่งคูปองทาง LINE ไม่ได้
 
+ด้านบนของหน้า `/t/<ร้าน>/line` มีกล่อง **ความพร้อมของ LINE** ระบบถาม LINE ด้วย token ของร้านแล้วบอกว่าขั้นไหนเสร็จ ขั้นไหนเหลือ
+พร้อมชื่อ LINE OA, QR กับลิงก์เพิ่มเพื่อน และลิงก์หน้าสมาชิก กดตรวจซ้ำได้ทุกเมื่อ token ไม่ออกจากเซิร์ฟเวอร์
+
+| สิ่งที่ตรวจ | ตรวจอย่างไร |
+|---|---|
+| LIFF ID มาจาก LINE Login channel ที่ใส่ไว้ | LIFF ID ต้องขึ้นต้นด้วย Channel ID ตามด้วย `-` |
+| token ใช้ได้ และเป็นของ OA ไหน | `GET /v2/bot/info` (ตอนบันทึก token ก็ตรวจ ถ้า LINE ไม่รับจะไม่บันทึก) |
+| Webhook URL ใน LINE ชี้มาที่ร้านนี้ และเปิด Use webhook แล้ว | `GET /v2/bot/channel/webhook/endpoint` ปุ่ม "ตั้ง Webhook URL ให้" ใช้ `PUT` ตั้งแทนการคัดลอกเอง |
+| Channel secret ตรงกับ OA | ปุ่ม "ทดสอบ webhook" ให้ LINE ส่งเหตุการณ์ทดสอบที่ลงลายเซ็นมา ถ้า secret ผิดระบบตอบ 401 และหน้าจอบอกว่า secret ไม่ตรง |
+
+LINE ไม่มี API ให้เปิด **Use webhook** และ **Allow bot to join group chats** สองอย่างนี้ต้องกดเองใน LINE Developers Console
+ส่วน Provider เดียวกันระบบตรวจไม่ได้ ต้องเลือกให้ถูกตั้งแต่สร้าง channel
+
 ## 1. LINE Login และ LIFF
 
 1. เข้า [LINE Developers Console](https://developers.line.biz/console/) เลือก Provider **เดียวกับ LINE OA ของร้าน**
@@ -35,9 +48,9 @@ LINE ไม่บอกว่าใครบล็อก OA ไว้ จำน�
 
 1. ใส่ Channel access token ตามข้อ 2 ก่อน
 2. ใน LINE Developers Console แท็บ **Messaging API** ของ LINE OA
-   - Webhook URL: คัดลอกจากหน้า `/t/<ร้าน>/line` (ต้องเป็น https) เปิด **Use webhook** แล้วกด Verify
+   - Webhook URL: กด "ตั้ง Webhook URL ให้" ที่กล่องความพร้อมของ LINE หรือคัดลอกจากหน้า `/t/<ร้าน>/line` มาวางเอง (ต้องเป็น https) แล้วเปิด **Use webhook**
    - เปิด **Allow bot to join group chats** (LINE ปิดไว้เป็นค่าเริ่มต้น)
-3. คัดลอก **Channel secret** จากแท็บ Basic settings มาใส่ที่หน้า `/t/<ร้าน>/line`
+3. คัดลอก **Channel secret** จากแท็บ Basic settings มาใส่ที่หน้า `/t/<ร้าน>/line` แล้วกด "ทดสอบ webhook" ต้องขึ้นว่า LINE ส่งถึงระบบแล้ว
 4. กด "เพิ่มผู้รับ" เลือกสาขาและเวลาส่ง ระบบจะให้รหัสใช้ครั้งเดียว อายุ 15 นาที
 5. คนที่จะรับเพิ่มเพื่อน LINE OA หรือเชิญ LINE OA เข้ากลุ่ม แล้วพิมพ์ `เชื่อม <รหัส>` ในแชทนั้น
 6. กด "ส่งทดสอบ"
