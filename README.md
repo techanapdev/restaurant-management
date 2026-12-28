@@ -25,7 +25,14 @@ supabase/tests/database  pgTAP tests for RLS/RBAC
 
 ## Getting started
 
-Requires Node 22+, pnpm 10, Docker, and the Supabase CLI.
+New here, or a designer who wants to look around? [docs/start-here.md](docs/start-here.md) (Thai). With Node 22+
+and Docker running, one command installs everything and opens the site with demo data:
+
+```bash
+node tools/quickstart/start.mjs
+```
+
+By hand: Node 22+, pnpm 10, Docker, and the Supabase CLI.
 
 ```bash
 pnpm install
