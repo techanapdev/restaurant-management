@@ -7,6 +7,7 @@ call those rules, and render.
 | Module | Scope |
 |---|---|
 | `dashboards` | platform admin, owner (brand), branch manager — built |
+| `search` | the search box in the top bar (⌘K on Apple devices, Ctrl+K elsewhere): a shop's working screens, the pages in its side menu (`lib/shop-pages.ts`, the same list the menu shows) with other words people type for them, and its dishes for people who edit the menu (opens `/t/<id>/menu/items?item=<id>`); also the user's other shops and branches. The list comes from `GET /api/v1/tenants/<id>/search` when the box opens and is filtered in the browser by `@rm/platform/search` — built |
 | `app-shell` | the installed app (PWA): registers `public/sw.js`, the install button and guide, and the "new version" notice; `public/offline.html` is what other pages show without a connection — built |
 | `pos` | PWA cashier: order entry, offline outbox (IndexedDB), direct ticket printing — built |
 | `tables` | floor plan, table sessions, merge/move, buffet timers |

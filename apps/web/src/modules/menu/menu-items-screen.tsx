@@ -1,7 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saleTimesText, timesOfDish } from "@rm/restaurant";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Badge, Button, Dialog, EmptyState, ErrorNotice, Panel, Icon } from "@/components/ui";
 import { thb } from "@/lib/format";
 import { uploadImage } from "@/lib/images/upload";
@@ -29,6 +29,21 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
     return next;
   });
   const chosen = data.items.filter((i) => picked?.has(i.id));
+
+  // The search box links here with ?item=<id> to open a dish, or ?new=1 to add one.
+  const path = usePathname();
+  const params = useSearchParams();
+  const asked = params.get("new") ? "new" : params.get("item");
+  const [answered, setAnswered] = useState<string | null>(null);
+  if (asked !== answered) {
+    setAnswered(asked);
+    const item = asked && asked !== "new" ? data.items.find((i) => i.id === asked) : undefined;
+    if (asked === "new") setEditing({ kind: "new" });
+    else if (item) setEditing({ kind: "edit", item });
+  }
+  useEffect(() => {
+    if (asked) router.replace(path, { scroll: false });
+  }, [asked, path, router]);
 
   // A new item is created before its photo can be uploaded; if the photo fails, saving again
   // must update that item, not create a second one.
