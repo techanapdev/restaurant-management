@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { guideById, guidesFor, resumeStep, type GuideScreen } from "@rm/platform/guides";
+import { guideById, guidesFor, nextScreen, resumeStep, type GuideScreen } from "@rm/platform/guides";
 import { Button, DropdownMenu, Icon } from "@/components/ui";
 import { TOUR_PARAM } from "@/lib/guides";
 import { setRunningTour, useOffered, useRunningTour } from "./tour-store";
@@ -31,7 +31,14 @@ export function PageTour({ screen }: { screen: GuideScreen }) {
   }, [markOffered]);
 
   const guide = running ? guideById(running.id) : undefined;
-  const step = guide && running ? resumeStep(guide, running.step, screen) : undefined;
+  const step = guide && running ? resumeStep(guide, running.step, screen, running.leaving) : undefined;
+
+  // Arrived at the next screen: from here on, going back to the last one carries on from there.
+  const arrived = running?.leaving && step !== undefined ? running.id : undefined;
+  useEffect(() => {
+    if (arrived && step !== undefined) setRunningTour({ id: arrived, step });
+  }, [arrived, step]);
+
   if (guides.length === 0) return null;
 
   const start = (id: string) => {
@@ -49,7 +56,7 @@ export function PageTour({ screen }: { screen: GuideScreen }) {
       {guide && step !== undefined ? (
         <TourTip key={`${guide.id}:${step}`} guide={guide} step={step} screen={screen}
           onBack={back === undefined ? undefined : () => setRunningTour({ id: guide.id, step: back })}
-          onNext={() => setRunningTour(step + 1 < guide.steps.length ? { id: guide.id, step: step + 1 } : null)}
+          onNext={() => setRunningTour(step + 1 < guide.steps.length ? { id: guide.id, step: step + 1, leaving: nextScreen(guide, step) !== undefined } : null)}
           onClose={() => setRunningTour(null)} />
       ) : !offered && (
         <div role="status" className="fixed bottom-4 left-4 z-[55] w-[min(22rem,calc(100vw-2rem))] animate-pop-in rounded-xl border border-stone-200 bg-white p-4 shadow-modal">

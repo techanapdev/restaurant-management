@@ -11,7 +11,12 @@ const OFFER_KEY = (screen: string) => `rm:tour-offered:${screen}`;
 const EVENT = "rm:tour";
 const STALE_MS = 30 * 60_000;
 
-export interface RunningTour { id: string; step: number }
+export interface RunningTour {
+  id: string;
+  step: number;
+  /** The step is on another screen and staff haven't got there yet. */
+  leaving?: boolean;
+}
 
 const subscribe = (cb: () => void) => {
   window.addEventListener(EVENT, cb);
@@ -47,8 +52,8 @@ export function setRunningTour(tour: RunningTour | null) {
 export function useRunningTour(): RunningTour | null {
   const raw = useSyncExternalStore(subscribe, read, () => null);
   if (!raw) return null;
-  const { id, step } = JSON.parse(raw) as RunningTour;
-  return { id, step };
+  const { id, step, leaving } = JSON.parse(raw) as RunningTour;
+  return { id, step, leaving };
 }
 
 /** Whether this device has already been offered the tips for a screen (asked once, then left to the button). */

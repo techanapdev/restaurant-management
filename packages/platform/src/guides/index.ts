@@ -112,8 +112,12 @@ export const guidesFor = (screen: GuideScreen): Guide[] => GUIDES.filter((g) => 
  * Where a tour should pick up when someone lands on `screen` while on step `from`: that step if it is on this
  * screen, else the next one that is (a guide moves on when they follow it to the next screen). Undefined when
  * nothing is left here; a later screen may still have steps.
+ *
+ * `leaving` means the reader has just finished the step before `from` and hasn't reached its screen yet. While they
+ * are still where they were, nothing shows: the next step here comes after the work on the other screen.
  */
-export function resumeStep(guide: Guide, from: number, screen: GuideScreen): number | undefined {
+export function resumeStep(guide: Guide, from: number, screen: GuideScreen, leaving = false): number | undefined {
+  if (leaving && guide.steps[from - 1]?.screen === screen && nextScreen(guide, from - 1)) return undefined;
   for (let i = Math.max(0, from); i < guide.steps.length; i++) if (guide.steps[i]!.screen === screen) return i;
   return undefined;
 }

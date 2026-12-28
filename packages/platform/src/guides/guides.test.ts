@@ -32,6 +32,17 @@ describe('resumeStep', () => {
     expect(resumeStep(tour, 2, 'pos')).toBe(3);
     expect(resumeStep(tour, 5, 'floor')).toBe(6);
   });
+  it('waits, rather than skipping ahead, while the reader is still on the screen they are leaving', () => {
+    expect(resumeStep(tour, 3, 'floor', true)).toBeUndefined();
+    expect(resumeStep(tour, 3, 'pos', true)).toBe(3);
+    expect(resumeStep(tour, 6, 'pos', true)).toBeUndefined();
+    expect(resumeStep(tour, 6, 'floor', true)).toBe(6);
+  });
+  it('picks up further on when they come back or go straight to a later screen', () => {
+    expect(resumeStep(tour, 3, 'floor')).toBe(6);
+    expect(resumeStep(tour, 3, 'checkout', true)).toBe(7);
+  });
+  it('is not held back when the next step is on the same screen', () => expect(resumeStep(tour, 1, 'floor', true)).toBe(1));
   it('has nothing when no step is left here', () => expect(resumeStep(tour, 7, 'pos')).toBeUndefined());
   it('starts at the first step for a negative index', () => expect(resumeStep(tour, -3, 'floor')).toBe(0));
 });
