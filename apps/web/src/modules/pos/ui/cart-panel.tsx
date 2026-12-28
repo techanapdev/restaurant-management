@@ -82,7 +82,7 @@ export function CartPanel({ cart, totals, soldOut, vatMode, tableLabel, delivery
         <Button variant="secondary" size="lg" disabled={empty || submitting} onClick={() => onAction({ type: "clear" })}>
           ล้าง
         </Button>
-        <Button size="lg" variant={canPayNow ? "secondary" : "primary"} disabled={empty || submitting} onClick={onSubmit}>
+        <Button size="lg" variant={canPayNow ? "secondary" : "primary"} disabled={empty || submitting} onClick={onSubmit} data-tour="pos-send">
           {submitting ? "กำลังบันทึก…" : canPayNow ? "ส่ง (จ่ายทีหลัง)" : "ส่งออร์เดอร์"}
         </Button>
       </div>

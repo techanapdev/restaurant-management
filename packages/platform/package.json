@@ -31,7 +31,8 @@
     "./webhooks": "./src/webhooks/index.ts",
     "./oauth": "./src/oauth/index.ts",
     "./search": "./src/search/index.ts",
-    "./help": "./src/help/index.ts"
+    "./help": "./src/help/index.ts",
+    "./guides": "./src/guides/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { can } from "@rm/platform/rbac";
 import { PageHeader, Skeleton } from "@/components/ui";
+import { PageTour } from "@/components/tour/page-tour";
 import { getAccess } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { DayCloseScreen } from "@/modules/day-close/day-close-screen";
@@ -17,7 +18,7 @@ type Props = PageProps<"/t/[tenantId]/b/[branchId]/day-close">;
 export default function DayClosePage({ params }: Props) {
   return (
     <>
-      <PageHeader title="ปิดรอบรายวัน" description="เงินในลิ้นชัก ยอดรับเงินตามช่องทาง และสรุปปิดวัน" />
+      <PageHeader title="ปิดรอบรายวัน" description="เงินในลิ้นชัก ยอดรับเงินตามช่องทาง และสรุปปิดวัน" actions={<PageTour screen="day-close" />} />
       <Suspense fallback={<DayCloseSkeleton />}>
         <DayClose params={params} />
       </Suspense>

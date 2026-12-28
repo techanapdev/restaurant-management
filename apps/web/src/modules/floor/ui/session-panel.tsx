@@ -52,8 +52,8 @@ export function SessionPanel({ session, tables, posHref, checkoutHref, now, busy
       </p>
 
       <div className="grid grid-cols-2 gap-2">
-        <LinkButton href={posHref} variant="primary" size="lg">สั่งอาหาร</LinkButton>
-        <LinkButton href={checkoutHref} size="lg">เช็กบิล</LinkButton>
+        <LinkButton href={posHref} variant="primary" size="lg" data-tour="floor-order">สั่งอาหาร</LinkButton>
+        <LinkButton href={checkoutHref} size="lg" data-tour="floor-checkout">เช็กบิล</LinkButton>
       </div>
 
       <section aria-label="โต๊ะของกลุ่มนี้">

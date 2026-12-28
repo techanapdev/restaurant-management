@@ -88,7 +88,7 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
   return (
     <div className={picked ? "space-y-4 pb-24" : "space-y-4"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <form onSubmit={addCategory} className="flex items-center gap-2">
+        <form onSubmit={addCategory} className="flex items-center gap-2" data-tour="menu-category">
           <input required maxLength={60} value={category} onChange={(e) => setCategory(e.target.value)}
             aria-label="ชื่อหมวดใหม่" placeholder="ชื่อหมวดใหม่ เช่น ของหวาน"
             className="h-10 w-56 rounded-lg border px-3 pointer-coarse:h-12" />
@@ -97,52 +97,54 @@ export function MenuItemsScreen({ tenantId, data }: { tenantId: string; data: Me
         <div className="flex flex-wrap gap-2">
           {data.items.length > 1 && !picked && <Button variant="secondary" onClick={() => setPicked(new Set())}><Icon name="edit" size={16} />แก้หลายเมนู</Button>}
           {data.items.length > 0 && !picked && <Button variant="secondary" onClick={() => setPhotos(true)}>ใส่รูปหลายเมนู</Button>}
-          <Button onClick={() => open({ kind: "new" })}><Icon name="plus" size={16} />เพิ่มเมนู</Button>
+          <Button onClick={() => open({ kind: "new" })} data-tour="menu-add"><Icon name="plus" size={16} />เพิ่มเมนู</Button>
         </div>
       </div>
       {error && <ErrorNotice message={error} />}
 
       {data.items.length === 0 && <EmptyState title="ยังไม่มีเมนู">กด “เพิ่มเมนู” เพื่อเริ่ม</EmptyState>}
-      {groups.map((g) => (
-        <Panel key={g.id} title={g.name} action={picked && g.items.length > 0 && (
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-            <input type="checkbox" className="size-5 accent-brand-700" checked={g.items.every((i) => picked.has(i.id))}
-              onChange={(e) => pick(g.items.map((i) => i.id), e.target.checked)} />
-            ทั้งหมวด
-          </label>
-        )}>
-          {g.items.length === 0 ? (
-            <p className="text-sm text-stone-500">ยังไม่มีเมนูในหมวดนี้</p>
-          ) : (
-            <ul className="divide-y divide-stone-100">
-              {g.items.map((i) => (
-                <li key={i.id} className="flex items-center gap-3">
-                  {picked && <input type="checkbox" aria-label={`เลือก ${i.name}`} tabIndex={-1} className="size-5 shrink-0 accent-brand-700" checked={picked.has(i.id)} onChange={(e) => pick([i.id], e.target.checked)} />}
-                  <button type="button" onClick={() => (picked ? pick([i.id], !picked.has(i.id)) : open({ kind: "edit", item: i }))} aria-pressed={picked ? picked.has(i.id) : undefined}
-                    className="group -mx-5 flex w-[calc(100%+2.5rem)] min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-left hover:bg-stone-50">
-                    <span className="flex items-center gap-3 font-medium">
-                      {i.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- already resized WebP in Storage
-                        <img src={i.imageUrl} alt="" loading="lazy" className="size-11 rounded-md object-cover" />
-                      ) : (
-                        <span className="grid size-11 place-items-center rounded-md bg-stone-100 text-stone-400"><Icon name="utensils" size={16} /></span>
-                      )}
-                      {i.name} {!i.active && <Badge tone="neutral">ปิดขาย</Badge>}
-                    </span>
-                    <span className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
-                      <SoldAt item={i} times={data.times} />
-                      {i.takeawayPrice !== null && <Badge tone="neutral">กลับบ้าน {thb(i.takeawayPrice)}</Badge>}
-                      {i.deliveryPrice !== null && <Badge tone="neutral">เดลิเวอรี {thb(i.deliveryPrice)}</Badge>}
-                      <span className="w-24 text-right font-semibold text-stone-900">{thb(i.price)}</span>
-                      {!picked && <Icon name="chevron-right" size={16} className="text-stone-300 group-hover:text-stone-500" />}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      ))}
+      <div data-tour="menu-list" className="space-y-4">
+        {groups.map((g) => (
+          <Panel key={g.id} title={g.name} action={picked && g.items.length > 0 && (
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+              <input type="checkbox" className="size-5 accent-brand-700" checked={g.items.every((i) => picked.has(i.id))}
+                onChange={(e) => pick(g.items.map((i) => i.id), e.target.checked)} />
+              ทั้งหมวด
+            </label>
+          )}>
+            {g.items.length === 0 ? (
+              <p className="text-sm text-stone-500">ยังไม่มีเมนูในหมวดนี้</p>
+            ) : (
+              <ul className="divide-y divide-stone-100">
+                {g.items.map((i) => (
+                  <li key={i.id} className="flex items-center gap-3">
+                    {picked && <input type="checkbox" aria-label={`เลือก ${i.name}`} tabIndex={-1} className="size-5 shrink-0 accent-brand-700" checked={picked.has(i.id)} onChange={(e) => pick([i.id], e.target.checked)} />}
+                    <button type="button" onClick={() => (picked ? pick([i.id], !picked.has(i.id)) : open({ kind: "edit", item: i }))} aria-pressed={picked ? picked.has(i.id) : undefined}
+                      className="group -mx-5 flex w-[calc(100%+2.5rem)] min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-left hover:bg-stone-50">
+                      <span className="flex items-center gap-3 font-medium">
+                        {i.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- already resized WebP in Storage
+                          <img src={i.imageUrl} alt="" loading="lazy" className="size-11 rounded-md object-cover" />
+                        ) : (
+                          <span className="grid size-11 place-items-center rounded-md bg-stone-100 text-stone-400"><Icon name="utensils" size={16} /></span>
+                        )}
+                        {i.name} {!i.active && <Badge tone="neutral">ปิดขาย</Badge>}
+                      </span>
+                      <span className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
+                        <SoldAt item={i} times={data.times} />
+                        {i.takeawayPrice !== null && <Badge tone="neutral">กลับบ้าน {thb(i.takeawayPrice)}</Badge>}
+                        {i.deliveryPrice !== null && <Badge tone="neutral">เดลิเวอรี {thb(i.deliveryPrice)}</Badge>}
+                        <span className="w-24 text-right font-semibold text-stone-900">{thb(i.price)}</span>
+                        {!picked && <Icon name="chevron-right" size={16} className="text-stone-300 group-hover:text-stone-500" />}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        ))}
+      </div>
 
       {picked && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
