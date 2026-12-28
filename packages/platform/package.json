@@ -30,7 +30,8 @@
     "./http": "./src/http/index.ts",
     "./webhooks": "./src/webhooks/index.ts",
     "./oauth": "./src/oauth/index.ts",
-    "./search": "./src/search/index.ts"
+    "./search": "./src/search/index.ts",
+    "./help": "./src/help/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

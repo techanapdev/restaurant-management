@@ -31,6 +31,7 @@ call those rules, and render.
 | `menu` | menu items and prices per channel (dine-in / takeaway / delivery) — built; option groups (modifiers) editor — built; menu photos (upload, replace, remove; shown in POS and QR) — built; many dishes changed at once, and parts of the menu sold only at certain times (`/t/<id>/menu/times`) — built; branch override editor |
 | `access` | shop creation by the setup team (also from drafts of accepted requests), invitation links, owner consent and setup-access renewal — built |
 | `shop` | readiness checklist, opening the shop, branch payout details — built |
+| `help` | help centre (`/help`, linked from the account menu): what each screen is for and how to use it, one article per task with who may do it and where it is (`content.ts`, written from the screens; shape and search in `@rm/platform/help`) — built |
 | `notifications` | in-app notifications (bell, list, mark read) — built |
 | `profile` | the signed-in user's name and photo — built |
 | `members` | customers (LINE login verified server-side, LINE picture), phone lookup at checkout, points balances and corrections — built |
