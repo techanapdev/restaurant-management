@@ -4,24 +4,9 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 
-export interface SectionTab {
-  href: string;
-  label: string;
-  /** Match only this exact path (overview pages), not its sub-pages. */
-  exact?: boolean;
-}
+import type { SectionNavData } from "@/lib/shop-pages";
 
-export interface SectionGroup {
-  /** Heading in the side menu; the first group has none. */
-  title?: string;
-  tabs: SectionTab[];
-}
-
-export interface SectionNavData {
-  /** Brand-wide pages, when the user has a brand-wide role. */
-  brand: SectionGroup[] | null;
-  branches: Array<{ id: string; name: string; groups: SectionGroup[] }>;
-}
+export type { SectionGroup, SectionNavData, SectionTab } from "@/lib/shop-pages";
 
 /** The shop's menu, or the current branch's: a grouped side menu on wide screens, a scrolling row below that. */
 export function SectionTabs({ tenantId, data }: { tenantId: string; data: SectionNavData }) {
