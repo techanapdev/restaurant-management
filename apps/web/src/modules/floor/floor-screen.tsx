@@ -24,6 +24,7 @@ import { OfflineCashStatus } from "@/modules/offline-cash/offline-cash-status";
 import { SessionQrDialog } from "@/modules/table-qr/session-qr-dialog";
 import { PreorderNotice } from "@/modules/preorder/preorder-notice";
 import { useWaitingOrders, WaitingOrdersNotice } from "@/modules/table-qr/waiting-orders";
+import { PageTour } from "@/components/tour/page-tour";
 
 const HINTS: Record<Exclude<FloorMode["kind"], "idle">, string> = {
   seat: "เลือกโต๊ะว่างที่จะนั่งด้วยกัน แล้วกด “เปิดโต๊ะ”",
@@ -140,6 +141,7 @@ export function FloorScreen({ tenantId, branchId, canEditLayout, seesDashboard }
           <div className="flex flex-wrap items-center gap-2">
             <LiveBadge state={live} />
             <OfflineCashStatus />
+            <PageTour screen="floor" />
             <Button variant="secondary" size="sm" onClick={() => setBookings(true)}>
               การจอง{waiting > 0 && <span className="rounded-md bg-sky-100 px-1.5 text-xs font-semibold text-sky-800">{waiting}</span>}
             </Button>
@@ -156,7 +158,7 @@ export function FloorScreen({ tenantId, branchId, canEditLayout, seesDashboard }
         {error && <ErrorNotice message={error} onRetry={dismissError} />}
 
         {mode.kind !== "idle" && (
-          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2 text-brand-900">
+          <div role="status" data-tour="floor-seat-bar" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2 text-brand-900">
             <span>{HINTS[mode.kind]}</span>
             <div className="flex gap-2">
               <Button variant="secondary" size="sm" onClick={() => setMode(IDLE)}>ยกเลิก</Button>
@@ -176,7 +178,7 @@ export function FloorScreen({ tenantId, branchId, canEditLayout, seesDashboard }
           />
         )}
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+        <div data-tour="floor-tables" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
           <CounterStrip
             sessions={floor.sessions.filter((s) => s.tableIds.length === 0)}
             checkoutHref={(s) => `/t/${tenantId}/b/${branchId}/checkout/${s.id}?bill=1`}

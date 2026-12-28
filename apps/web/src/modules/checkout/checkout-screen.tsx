@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DashboardLink } from "@/components/dashboard-link";
 import { Button, EmptyState, ErrorNotice, Icon, LinkButton, LiveBadge, Skeleton, useToast } from "@/components/ui";
+import { PageTour } from "@/components/tour/page-tour";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { thb } from "@/lib/format";
 import * as checkoutApi from "./api-client";
@@ -120,6 +121,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
           <div className="flex items-center gap-3">
             <LiveBadge state={live} />
             <OfflineCashStatus sessionId={sessionId} />
+            <PageTour screen="checkout" />
             {session.status === "billing" && (
               <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => checkoutApi.reopenSession(sessionId))}>
                 กลับไปสั่งเพิ่ม
@@ -156,14 +158,14 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
         {!closed && checkout.unbilledCount > 0 && (
           bills.length === 0 ? (
             <EmptyState icon="receipt" title="ยังไม่ได้ออกบิล"
-              action={<Button size="lg" loading={busy} onClick={prepare}><Icon name="receipt" size={18} />ออกบิล</Button>}>
+              action={<Button size="lg" loading={busy} onClick={prepare} data-tour="checkout-issue"><Icon name="receipt" size={18} />ออกบิล</Button>}>
               มี {checkout.unbilledCount} รายการรอออกบิล ตรวจรายการและส่วนลดได้หลังออกบิล
             </EmptyState>
           ) : (
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               <Icon name="info" className="text-amber-600" />
               <span className="flex-1">มี {checkout.unbilledCount} รายการใหม่ที่ยังไม่อยู่ในบิล</span>
-              <Button size="sm" variant="secondary" disabled={busy} onClick={prepare}>เพิ่มเข้าบิล</Button>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={prepare} data-tour="checkout-issue">เพิ่มเข้าบิล</Button>
             </div>
           )
         )}
@@ -222,7 +224,7 @@ export function CheckoutScreen({ tenantId, branchId, sessionId, autoBill = false
         </div>
       </section>
 
-      <aside className="border-t border-stone-200 bg-white p-4 lg:border-l lg:border-t-0 lg:overflow-y-auto">
+      <aside data-tour="checkout-pay" className="border-t border-stone-200 bg-white p-4 lg:border-l lg:border-t-0 lg:overflow-y-auto">
         {active && (
           <div className="mb-4">
             <BillDiscounts key={active.id} bill={active} presets={checkout.presets} loyalty={checkout.loyalty}

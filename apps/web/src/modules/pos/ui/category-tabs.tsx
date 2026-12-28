@@ -9,11 +9,13 @@ export interface CategoryTabsProps {
 
 export function CategoryTabs({ categories, selected, onSelect }: CategoryTabsProps) {
   return (
-    <Tabs<string | null>
-      label="หมวดเมนู"
-      options={[{ value: null, label: "ทั้งหมด" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
-      value={selected}
-      onChange={onSelect}
-    />
+    <div data-tour="pos-categories">
+      <Tabs<string | null>
+        label="หมวดเมนู"
+        options={[{ value: null, label: "ทั้งหมด" }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
+        value={selected}
+        onChange={onSelect}
+      />
+    </div>
   );
 }

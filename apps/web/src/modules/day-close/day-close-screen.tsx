@@ -96,73 +96,81 @@ export function DayCloseScreen({ branchId, initial, bills }: {
 
       <OfflineReviewPanel branchId={branchId} canResolve={canClose} onChanged={() => void reload()} />
 
-      <StatRow>
-        <Stat label="รับเงินวันนี้" value={thb(totals.paymentsTotal)} hint={`${num(totals.billsCount)} บิลที่ชำระแล้ว`} />
-        <Stat label="เงินสด" value={thb(totals.byMethod.cash ?? 0)} hint="ยืนยันแล้ววันนี้" />
-        <Stat label="เงินสดที่ควรมีในลิ้นชัก" value={expected === null ? "-" : thb(expected / 100)}
-          hint={drawer ? "อัปเดตเองเมื่อมีการขาย" : "ยังไม่ได้เปิดลิ้นชัก"} />
-        <Stat label="ส่วนลด / ยกเลิก" value={thb(totals.discountsTotal + totals.voidsTotal)}
-          hint={`ยกเลิก ${num(totals.voidsCount)} รายการ`} />
-      </StatRow>
+      <div data-tour="dayclose-stats">
+        <StatRow>
+          <Stat label="รับเงินวันนี้" value={thb(totals.paymentsTotal)} hint={`${num(totals.billsCount)} บิลที่ชำระแล้ว`} />
+          <Stat label="เงินสด" value={thb(totals.byMethod.cash ?? 0)} hint="ยืนยันแล้ววันนี้" />
+          <Stat label="เงินสดที่ควรมีในลิ้นชัก" value={expected === null ? "-" : thb(expected / 100)}
+            hint={drawer ? "อัปเดตเองเมื่อมีการขาย" : "ยังไม่ได้เปิดลิ้นชัก"} />
+          <Stat label="ส่วนลด / ยกเลิก" value={thb(totals.discountsTotal + totals.voidsTotal)}
+            hint={`ยกเลิก ${num(totals.voidsCount)} รายการ`} />
+        </StatRow>
+      </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <DrawerPanel drawer={drawer} expected={expected === null ? null : expected / 100} canClose={canClose} busy={busy}
-          onOpen={(f) => void run(() => dayCloseApi.openDrawer(branchId, f), "เปิดลิ้นชักแล้ว")}
-          onMovement={(kind) => setMovement({ kind, id: newId() })} />
+        <div data-tour="dayclose-drawer">
+          <DrawerPanel drawer={drawer} expected={expected === null ? null : expected / 100} canClose={canClose} busy={busy}
+            onOpen={(f) => void run(() => dayCloseApi.openDrawer(branchId, f), "เปิดลิ้นชักแล้ว")}
+            onMovement={(kind) => setMovement({ kind, id: newId() })} />
+        </div>
 
-        {status.todayClosed ? (
-          <Panel title="ปิดรอบวันนี้แล้ว" action={lastClose && <DifferenceBadge value={lastClose.cashDifference} />}>
-            {lastClose && <DaySummary t={lastClose} />}
-            {lastClose && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => setDetailId(lastClose.id)}>ดูรายละเอียด</Button>
-                <Button variant="secondary" disabled={busy} onClick={() => void print(lastClose)}>พิมพ์ใบสรุป</Button>
-              </div>
-            )}
-            {drawer && canClose && (
-              <p className="mt-4 text-sm text-stone-500">ลิ้นชักที่เปิดอยู่จะรวมในการปิดรอบของวันถัดไป</p>
-            )}
-          </Panel>
-        ) : (
-          <Panel title="นับเงินและปิดรอบ"
-            description={drawer ? "นับเงินในลิ้นชักแล้วเทียบกับยอดที่ควรมี" : "วันนี้ไม่ได้เปิดลิ้นชัก ปิดรอบได้โดยไม่ต้องนับเงิน"}
-            action={status.unclaimedDrawers > 0 ? <Badge tone="info">ปิดลิ้นชักแล้ว {status.unclaimedDrawers} กะ</Badge> : undefined}>
-            {!canClose ? (
-              <p className="text-sm text-stone-500">ผู้จัดการสาขาเป็นคนนับเงินและปิดรอบ</p>
-            ) : (
-              <div className="space-y-4">
-                {drawer && expected !== null && (
-                  <>
-                    <CashCount state={count.state} onChange={count.setState} counted={count.counted} />
-                    <CashDifference expected={expected} counted={count.counted} difference={difference} />
-                  </>
-                )}
-                <Field label="หมายเหตุ" hint="เช่น เหตุผลที่เงินขาดหรือเกิน">
-                  <Textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
-                </Field>
-                <div className="flex flex-wrap justify-end gap-2">
-                  {drawer && (
-                    <Button variant="secondary" disabled={busy || count.counted === null} onClick={() => void closeDrawerOnly()}>
-                      ปิดลิ้นชัก (เปลี่ยนกะ)
-                    </Button>
-                  )}
-                  <Button loading={busy} disabled={drawer !== null && count.counted === null} onClick={() => void closeDay()}>
-                    ปิดรอบวัน
-                  </Button>
+        <div data-tour="dayclose-count">
+          {status.todayClosed ? (
+            <Panel title="ปิดรอบวันนี้แล้ว" action={lastClose && <DifferenceBadge value={lastClose.cashDifference} />}>
+              {lastClose && <DaySummary t={lastClose} />}
+              {lastClose && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button variant="secondary" onClick={() => setDetailId(lastClose.id)}>ดูรายละเอียด</Button>
+                  <Button variant="secondary" disabled={busy} onClick={() => void print(lastClose)}>พิมพ์ใบสรุป</Button>
                 </div>
-              </div>
-            )}
-          </Panel>
-        )}
+              )}
+              {drawer && canClose && (
+                <p className="mt-4 text-sm text-stone-500">ลิ้นชักที่เปิดอยู่จะรวมในการปิดรอบของวันถัดไป</p>
+              )}
+            </Panel>
+          ) : (
+            <Panel title="นับเงินและปิดรอบ"
+              description={drawer ? "นับเงินในลิ้นชักแล้วเทียบกับยอดที่ควรมี" : "วันนี้ไม่ได้เปิดลิ้นชัก ปิดรอบได้โดยไม่ต้องนับเงิน"}
+              action={status.unclaimedDrawers > 0 ? <Badge tone="info">ปิดลิ้นชักแล้ว {status.unclaimedDrawers} กะ</Badge> : undefined}>
+              {!canClose ? (
+                <p className="text-sm text-stone-500">ผู้จัดการสาขาเป็นคนนับเงินและปิดรอบ</p>
+              ) : (
+                <div className="space-y-4">
+                  {drawer && expected !== null && (
+                    <>
+                      <CashCount state={count.state} onChange={count.setState} counted={count.counted} />
+                      <CashDifference expected={expected} counted={count.counted} difference={difference} />
+                    </>
+                  )}
+                  <Field label="หมายเหตุ" hint="เช่น เหตุผลที่เงินขาดหรือเกิน">
+                    <Textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+                  </Field>
+                  <div className="flex flex-wrap justify-end gap-2" data-tour="dayclose-actions">
+                    {drawer && (
+                      <Button variant="secondary" disabled={busy || count.counted === null} onClick={() => void closeDrawerOnly()}>
+                        ปิดลิ้นชัก (เปลี่ยนกะ)
+                      </Button>
+                    )}
+                    <Button loading={busy} disabled={drawer !== null && count.counted === null} onClick={() => void closeDay()}>
+                      ปิดรอบวัน
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </Panel>
+          )}
+        </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
         <Panel title="ยอดวันนี้ตามช่องทาง" description="นับเฉพาะการชำระที่ยืนยันแล้ว">
           <DaySummary t={totals} />
         </Panel>
-        <Panel title="ปิดรอบที่ผ่านมา">
-          <CloseHistory closes={history} onOpen={(c) => setDetailId(c.id)} />
-        </Panel>
+        <div data-tour="dayclose-history">
+          <Panel title="ปิดรอบที่ผ่านมา">
+            <CloseHistory closes={history} onOpen={(c) => setDetailId(c.id)} />
+          </Panel>
+        </div>
       </div>
 
       {bills && (

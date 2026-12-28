@@ -7,6 +7,7 @@ import { ModifierDialog } from "@/components/modifier-dialog";
 import { groupsFor, toModifierGroups } from "@/lib/menu/modifiers";
 import { menuItemPrices, withSoldOut } from "./lib/menu-prices";
 import { ErrorNotice, Icon, LinkButton, Skeleton, Switch, useToast } from "@/components/ui";
+import { PageTour } from "@/components/tour/page-tour";
 import { SoldOutButton } from "@/modules/sold-out/sold-out-button";
 import { PickupQueueButton } from "@/modules/pickup/pickup-queue-button";
 import { pickupNumber } from "@/modules/pickup/lib/pickup-number";
@@ -179,6 +180,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
               onReview={() => setReviewing(true)}
               menuSource={source}
             />
+            <PageTour screen="pos" />
             <SoldOutButton branchId={branchId} onChanged={reload} />
             {config.pickup && <PickupQueueButton branchId={branchId} />}
             <OfflineCashStatus sessionId={table?.sessionId} />
@@ -193,7 +195,7 @@ export function PosScreen({ tenantId, branchId, table, canSettle, seesDashboard 
         <WaitingOrdersNotice waiting={waitingOrders} />
         <PreorderNotice tenantId={tenantId} branchId={branchId} />
         <CategoryTabs categories={menu.categories} selected={category} onSelect={setCategory} />
-        <div className="@container min-h-0 flex-1 overflow-y-auto">
+        <div data-tour="pos-menu" className="@container min-h-0 flex-1 overflow-y-auto">
           <MenuGrid items={items} soldOut={soldOut} offHours={offHours} onAdd={add} channel={table ? "dine_in" : cart.channel} />
         </div>
       </section>
