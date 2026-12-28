@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Id } from "@/lib/schemas";
-import type { PostKind } from "@rm/platform/line";
+import type { PostKind, SetupCheck } from "@rm/platform/line";
 import { GENDERS } from "@rm/platform/segment";
 import type { MemberCoupon } from "@/modules/promotions/constants";
 
@@ -139,6 +139,17 @@ export interface LineSettings {
   liffId: string | null;
   /** When the messaging token was set; the token itself is never read back. */
   tokenSetAt: string | null;
+}
+
+/** The owner's check of the shop's LINE. The token and LINE's ids for people never come back. */
+export interface LineSetupStatus {
+  checks: SetupCheck[];
+  ready: { members: boolean; messages: boolean; bot: boolean };
+  /** The OA the token speaks for; null without a working token. */
+  oa: { name: string; basicId: string | null; pictureUrl: string | null; addFriendUrl: string | null } | null;
+  webhookUrl: string;
+  /** The member page in LINE; null without a LIFF app. */
+  memberUrl: string | null;
 }
 
 /** How sending something to members, on LINE or by email, is going. */
